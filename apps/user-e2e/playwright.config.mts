@@ -1,0 +1,51 @@
+import { defineConfig, devices } from '@playwright/test';
+import { nxE2EPreset } from '@nx/playwright/preset';
+import { getReadyUrl, workspaceRoot } from '@nx/devkit';
+
+const isCI = !!process.env['CI'];
+// getReadyUrl moves the address to the port the server task reported.
+const webServerAddress = getReadyUrl(
+  isCI ? 'http://localhost:4200' : 'http://127.0.0.1:4200',
+);
+
+// For CI, you may want to set BASE_URL to the deployed application.
+const baseURL = process.env['BASE_URL'] || webServerAddress;
+
+/**
+ * Read environment variables from file.
+ * https://github.com/motdotla/dotenv
+ */
+// import 'dotenv/config';
+
+/**
+ * See https://playwright.dev/docs/test-configuration.
+ *
+ * Generated as a .mts file so Node forces ESM regardless of workspace
+ * `type`. Playwright routes `.mts` through its ESM loader (dynamic import,
+ * bypassing the pirates CJS-compile path), and Nx's native TS strip loads
+ * `.mts` directly. Playwright's configLoader auto-discovers
+ * `playwright.config.mts` via its extension list
+ * (.ts/.js/.mts/.mjs/.cts/.cjs).
+ */
+export default defineConfig({
+  ...nxE2EPreset(import.meta.dirname, { testDir: './src' }),
+  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
+  use: {
+    baseURL,
+    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
+    trace: 'on-first-retry',
+  },
+  webServer: {
+    command: isCI ? 'pnpm exec nx run user:start' : 'pnpm exec nx run user:dev',
+    url: webServerAddress,
+    reuseExistingServer: true,
+    cwd: workspaceRoot,
+  },
+  // 기본은 chromium만 돌린다. 사용자 기기 비중을 보고 Mobile Safari 등을 추가한다.
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+    },
+  ],
+});

@@ -1,6 +1,21 @@
-# Add files here to ignore them from prettier formatting
 /dist
 /coverage
 /.nx/cache
 /.nx/workspace-data
 .nx/self-healing
+pnpm-lock.yaml
+**/.next
+**/.expo
+**/test-output
+# 생성물
+apps/backend/openapi.json
+packages/api-client/src/generated
+# nx configure-ai-agents가 관리하는 파일
+.agents
+.claude
+.codex
+.cursor
+.gemini
+.opencode
+.github/agents
+.github/prompts

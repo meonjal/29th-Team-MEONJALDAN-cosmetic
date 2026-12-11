@@ -1,0 +1,14 @@
+{
+  "name": "@cosmetic/admin-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "admin"
+    ],
+    "tags": [
+      "scope:admin",
+      "type:e2e"
+    ]
+  }
+}

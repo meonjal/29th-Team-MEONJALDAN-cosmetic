@@ -48,3 +48,39 @@ Thumbs.db
 .nx/polygraph
 .nx/self-healing
 .nx/migrate-runs
+
+# Next.js
+.next
+out
+
+# Expo
+node_modules/
+.expo/
+.yarn/
+dist/
+npm-debug.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+web-build/
+cache/
+
+
+vite.config.*.timestamp*
+test-output
+vitest.config.*.timestamp*
+.vitest
+# 앱 산출물
+.next
+.expo
+test-output
+apps/mobile/dist
+apps/mobile/expo-env.d.ts
+
+# 환경 변수 (.env.example만 커밋)
+.env
+.env.*
+!.env.example

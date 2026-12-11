@@ -2,6 +2,34 @@
   "extends": "./tsconfig.base.json",
   "compileOnSave": false,
   "files": [],
-  "references": [],
+  "references": [
+    {
+      "path": "./apps/user-e2e"
+    },
+    {
+      "path": "./apps/user"
+    },
+    {
+      "path": "./apps/admin-e2e"
+    },
+    {
+      "path": "./apps/admin"
+    },
+    {
+      "path": "./apps/backend"
+    },
+    {
+      "path": "./apps/mobile"
+    },
+    {
+      "path": "./packages/design-system"
+    },
+    {
+      "path": "./packages/api-client"
+    },
+    {
+      "path": "./packages/native-bridge"
+    }
+  ],
   "compilerOptions": {}
 }

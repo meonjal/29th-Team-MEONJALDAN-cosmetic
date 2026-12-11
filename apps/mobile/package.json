@@ -1,0 +1,39 @@
+{
+  "name": "@cosmetic/mobile",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "eas-build-pre-install": "cd ../../ && node tools/scripts/eas-build-pre-install.mjs . apps/mobile",
+    "eas-build-post-install": "cd ../../ && node tools/scripts/eas-build-post-install.mjs . apps/mobile"
+  },
+  "nx": {
+    "name": "mobile",
+    "tags": [
+      "scope:mobile",
+      "type:app"
+    ]
+  },
+  "dependencies": {
+    "@cosmetic/native-bridge": "workspace:*",
+    "@expo/metro": "*",
+    "@expo/vector-icons": "*",
+    "@testing-library/react-native": "*",
+    "expo": "*",
+    "expo-constants": "*",
+    "expo-linking": "*",
+    "expo-router": "*",
+    "expo-splash-screen": "*",
+    "expo-status-bar": "*",
+    "expo-system-ui": "*",
+    "jest-expo": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-screens": "*",
+    "react-native-svg": "*",
+    "react-native-svg-transformer": "*",
+    "react-native-web": "*",
+    "react-native-webview": "*"
+  },
+  "main": "expo-router/entry"
+}

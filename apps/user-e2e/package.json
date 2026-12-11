@@ -1,0 +1,14 @@
+{
+  "name": "@cosmetic/user-e2e",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "implicitDependencies": [
+      "user"
+    ],
+    "tags": [
+      "scope:user",
+      "type:e2e"
+    ]
+  }
+}
