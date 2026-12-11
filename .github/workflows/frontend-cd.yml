@@ -3,25 +3,76 @@ name: Deploy Frontend
 on:
   workflow_dispatch:
     inputs:
-      service:
-        description: Frontend service to deploy
-        type: choice
-        default: user
-        options: [user, admin]
+      user:
+        description: Deploy User
+        type: boolean
+        default: true
+      admin:
+        description: Deploy Admin
+        type: boolean
+        default: false
       ci_run_id:
-        description: Successful main Frontend CI run ID with an image for the selected service
+        description: Successful main Frontend CI run ID with images for all selected services
         type: string
         required: true
 
 permissions:
   actions: read
   contents: read
-  packages: read
 
 jobs:
-  deploy:
+  resolve-images:
     if: github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/deploy-onprem.yml
-    with:
-      service: ${{ inputs.service }}
-      ci_run_id: ${{ inputs.ci_run_id }}
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.resolve.outputs.images }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - id: resolve
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          DEPLOY_USER: ${{ inputs.user }}
+          DEPLOY_ADMIN: ${{ inputs.admin }}
+          TARGET: frontend
+        run: |
+          if [[ "$DEPLOY_USER" != true && "$DEPLOY_ADMIN" != true ]]; then
+            echo '::error::Select at least one frontend service to deploy.'
+            exit 1
+          fi
+          SERVICES=$(jq -cn --argjson user "$DEPLOY_USER" --argjson admin "$DEPLOY_ADMIN" \
+            '[(if $user then "user" else empty end), (if $admin then "admin" else empty end)]')
+          export SERVICES
+          bash tools/scripts/resolve-deployment-images.sh
+
+  deploy:
+    needs: resolve-images
+    runs-on:
+      group: cosmetic-onprem
+      labels: [self-hosted, macOS, ARM64]
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: cosmetic-onprem-docker-desktop
+      cancel-in-progress: false
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Deploy selected frontend services in order
+        shell: bash
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COSMETIC_DEPLOY_DIR: ${{ vars.COSMETIC_DEPLOY_DIR }}
+          COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}
+          IMAGES: ${{ needs.resolve-images.outputs.images }}
+        run: |
+          release=$(jq -er '.[] | [.service, .image] | @tsv' <<< "$IMAGES")
+          while IFS=$'\t' read -r service image; do
+            SERVICE="$service" IMAGE="$image" bash tools/scripts/deploy-onprem.sh
+          done <<< "$release"

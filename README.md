@@ -61,19 +61,19 @@ docker compose --env-file .env.tunnel logs managed-tunnel
 
 **Frontend CI**와 **Backend CI**는 PR 및 `main` 변경에서 독립적으로 실행된다. **Actions → Run workflow**에서도 각각 실행할 수 있다.
 
-- **Frontend CI**는 `all`, `user`, `admin`, `mobile` 중 하나를 선택한다. 레포 공통 검사와 선택한 앱의 검사가 병렬로 실행된다. `main`에서는 공통 검사와 해당 앱 검사가 성공한 사용자 웹 또는 운영자 웹의 `linux/arm64` 이미지를 GHCR에 발행한다.
-- **Backend CI**는 API 서버 검사와 OpenAPI 생성물 검사를 병렬로 실행한다. `main`에서 두 검사가 성공하면 `linux/arm64` 백엔드 이미지를 GHCR에 발행한다.
+- **Frontend CI**는 `user`, `admin`, `mobile`을 체크박스로 선택한다. 레포 공통 검사와 선택한 앱의 검사가 병렬로 실행된다. `main`에서는 공통 검사와 해당 앱 검사가 성공한 사용자 웹과 운영자 웹의 `linux/arm64` 이미지를 각각 GHCR에 발행한다. 모바일은 Expo 번들을 검사한다.
+- **Backend CI**에서 `backend`를 선택하면 API 서버 검사와 OpenAPI 생성물 검사를 병렬로 실행한다. `main`에서 두 검사가 성공하면 `linux/arm64` 백엔드 이미지를 GHCR에 발행한다.
 
-**Deploy Frontend**에서 `user` 또는 `admin`과 해당 이미지를 발행한 **Frontend CI** 실행 ID를 입력한다. **Deploy Backend**에는 **Backend CI** 실행 ID를 입력한다. 맥의 러너가 CI의 이미지 다이제스트를 받아 선택한 서비스만 업데이트하며 운영 중인 Compose 프로젝트를 사용한다. 운영자 웹은 첫 배포 때 컨테이너가 추가된다. 모든 배포에서 공개 웹과 `/api/health`를 검사하고, 운영자 웹 배포 때는 맥에서 운영자 웹과 API 응답도 확인한다. 배포 검증에 실패하면 이전 이미지를 복구한다. 첫 운영자 웹 배포에 실패하면 해당 컨테이너를 중지한다.
+**Deploy Frontend**에서 `user`, `admin` 중 하나 이상을 선택하고, 선택한 이미지를 모두 발행한 **Frontend CI** 실행 ID를 입력한다. 두 이미지를 먼저 검증한 뒤 사용자 웹, 운영자 웹 순서로 배포한다. **Deploy Backend**는 `backend`를 선택하고 **Backend CI** 실행 ID를 입력한다. 맥의 러너가 CI의 이미지 다이제스트를 받아 같은 Compose 프로젝트의 해당 서비스만 업데이트한다. 운영자 웹은 첫 배포 때 컨테이너가 추가된다. 배포 후 공개 웹과 `/api/health`를 검사하고, 운영자 웹 배포 때는 맥에서 운영자 웹과 API 응답도 확인한다. 검증에 실패한 서비스는 이전 이미지로 복구한다. 첫 운영자 웹 배포에 실패하면 해당 컨테이너를 중지한다.
 
 맥에서 처음 설정할 때 필요한 값과 접근 범위는 다음과 같다.
 
-| 설정                  | 값 또는 범위                                                                                                             |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| 조직 러너 그룹        | `cosmetic-onprem`. 이 레포와 `YAPP-Github/29th-Team-MEONJALDAN-cosmetic/.github/workflows/deploy-onprem.yml@main`만 허용 |
-| 그룹의 러너           | Docker Desktop을 실행하는 로그인 사용자로 설치한 macOS ARM64 러너. `docker`, `curl`, `jq` 필요                           |
-| `COSMETIC_DEPLOY_DIR` | 현재 `compose.yaml`이 있는 맥의 절대 경로                                                                                |
-| `COSMETIC_PUBLIC_URL` | `https://cosmetic-onprem.meonjaldan.workers.dev`                                                                         |
+| 설정                  | 값 또는 범위                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------- |
+| 조직 러너 그룹        | `cosmetic-onprem`. 이 레포의 `frontend-cd.yml@refs/heads/main`, `backend-cd.yml@refs/heads/main`만 허용 |
+| 그룹의 러너           | Docker Desktop을 실행하는 로그인 사용자로 설치한 macOS ARM64 러너. `docker`, `curl`, `jq` 필요          |
+| `COSMETIC_DEPLOY_DIR` | 현재 `compose.yaml`이 있는 맥의 절대 경로                                                               |
+| `COSMETIC_PUBLIC_URL` | `https://cosmetic-onprem.meonjaldan.workers.dev`                                                        |
 
 두 값은 레포의 **Settings → Secrets and variables → Actions → Variables**에 등록한다. 조직에서 신뢰된 `main` 워크플로에만 그룹 접근을 제한할 수 있을 때 맥의 러너를 등록한다. CI와 CD의 GHCR 권한은 `GITHUB_TOKEN`을 사용하며, Cloudflare 토큰은 기존 맥의 `.env.tunnel`에 보관한다.
 
