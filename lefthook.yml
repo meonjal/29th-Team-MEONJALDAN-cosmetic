@@ -1,0 +1,28 @@
+# git hook. 어떤 AI 도구(Claude, Gemini, Codex)로 커밋해도 똑같이 적용된다.
+# 설치: pnpm install 시 prepare 스크립트가 `lefthook install`을 실행한다.
+# --no-verify로 건너뛰지 않는다. CI가 같은 검사를 다시 한다.
+
+pre-commit:
+  piped: true # 순서대로 실행: 린트 자동 수정 → 포맷 → 문서 검사
+  jobs:
+    - name: lint
+      glob: '*.{js,mjs,cjs,ts,tsx,jsx}'
+      run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
+      stage_fixed: true
+    - name: format
+      glob: '*.{js,mjs,cjs,ts,tsx,jsx,json,css,yaml,yml,md}'
+      run: pnpm exec prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: docs
+      glob: '{*.md,**/package.json}'
+      run: pnpm docs:check
+
+pre-push:
+  jobs:
+    - name: affected
+      run: |
+        if git rev-parse --verify -q origin/main >/dev/null; then
+          pnpm nx affected -t lint typecheck test --base=origin/main --head=HEAD
+        else
+          pnpm nx run-many -t lint typecheck test
+        fi

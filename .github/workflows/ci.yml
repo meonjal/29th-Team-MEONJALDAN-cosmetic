@@ -35,6 +35,7 @@ jobs:
       - uses: nrwl/nx-set-shas@v4
 
       - run: pnpm format:check
+      - run: pnpm docs:check
 
       # 생성물이 백엔드 코드와 일치하는지 확인한다.
       - run: pnpm api:generate

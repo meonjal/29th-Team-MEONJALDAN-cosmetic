@@ -1,0 +1,62 @@
+name: Doc gardening
+
+# 문서가 실제 코드와 어긋난 곳을 AI 에이전트가 찾아 수정 PR을 연다.
+# 필요: 레포 Secrets에 ANTHROPIC_API_KEY 또는 CLAUDE_CODE_OAUTH_TOKEN.
+# 없으면 아무것도 하지 않고 끝난다.
+
+on:
+  schedule:
+    - cron: '0 0 * * 1' # 매주 월요일 09:00 KST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: doc-gardening
+  cancel-in-progress: false
+
+jobs:
+  garden:
+    runs-on: ubuntu-latest
+    env:
+      HAS_CREDENTIAL: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
+    steps:
+      - if: env.HAS_CREDENTIAL != 'true'
+        run: echo "ANTHROPIC_API_KEY 또는 CLAUDE_CODE_OAUTH_TOKEN이 없어 건너뜁니다."
+
+      - if: env.HAS_CREDENTIAL == 'true'
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - if: env.HAS_CREDENTIAL == 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          claude_args: >-
+            --max-turns 40
+            --allowedTools "Read,Glob,Grep,Edit,Bash(node tools/scripts/check-docs.mjs),Bash(git:*),Bash(gh pr list:*),Bash(gh pr create:*)"
+          prompt: |
+            이 레포의 문서가 실제 코드와 맞는지 점검하고, 어긋난 부분만 고치는 PR을 연다.
+
+            대상: 루트와 각 앱·패키지의 AGENTS.md, README.md, docs/ 아래 문서.
+            (.agents, .claude, .cursor, .codex, .gemini, .opencode, .github/agents·prompts·skills는 제외)
+
+            확인할 것:
+            - 문서에 적힌 폴더 구조, 명령(pnpm·nx 타깃), 포트, 환경 변수, 파일 경로가 실제와 같은가
+            - 문서가 설명하는 규칙이 설정(eslint.config.mjs, nx.json, package.json, lefthook.yml)과 같은가
+            - 새로 생긴 앱·패키지·주요 폴더가 문서에 빠지지 않았는가
+
+            규칙:
+            - 코드는 고치지 않는다. 문서만 고친다. 코드와 문서가 다르면 코드가 사실이다.
+            - 결정의 이유나 의도(ADR의 배경·결정)는 바꾸지 않는다. 사실이 달라졌으면 PR 본문에 "ADR 갱신 필요"로 적는다.
+            - 수정 후 `node tools/scripts/check-docs.mjs`가 통과해야 한다.
+            - 이미 열린 doc-gardening PR이 있으면(`gh pr list --label doc-gardening`) 새 PR을 만들지 않는다.
+            - 고칠 것이 없으면 아무것도 만들지 않고 끝낸다.
+            - 브랜치 이름은 `docs/gardening-<YYYYMMDD>`, 커밋은 `docs: 코드와 어긋난 문서를 바로잡는다`,
+              PR에는 `doc-gardening` 라벨을 붙이고 본문에 고친 항목과 근거(파일 경로)를 나열한다.

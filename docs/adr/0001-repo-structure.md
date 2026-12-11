@@ -102,6 +102,13 @@ src/
 - `CLAUDE.md`는 같은 폴더 `AGENTS.md`의 심볼릭 링크다. Gemini CLI는 `contextFileName`으로 `AGENTS.md`를 읽는다.
 - 레포 전체에 걸친 결정은 `docs/adr/`, 앱 내부 설계는 앱 폴더에 둔다.
 
+### 강제 수단
+
+- 커밋 시 git hook(lefthook): 바뀐 파일만 ESLint 자동 수정 → Prettier → 문서 검사. 푸시 시 `nx affected -t lint typecheck test`.
+  AI 도구마다 hook 방식이 달라 모든 도구에 공통으로 걸리는 git hook을 쓴다.
+- 문서 최신화: `pnpm docs:check`(링크, 레포 구성 표, CLAUDE.md 링크, ADR 목록)를 hook·CI에서 실행하고, 주 1회 doc-gardening 에이전트가 코드와 어긋난 문서를 고치는 PR을 연다.
+- 생성물 보호: Claude Code는 `.claude/settings.json`의 `permissions.deny`로 편집을 막는다. 다른 도구는 CI의 생성물 일치 검사로 잡는다.
+
 ## 결과
 
 - 구조 위반은 `pnpm lint`에서 실패한다. AI가 규칙을 어겨도 CI에서 걸린다.

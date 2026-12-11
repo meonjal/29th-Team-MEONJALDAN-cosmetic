@@ -12,7 +12,15 @@
   },
   "sandbox": {
     "network": {
-      "allowedDomains": ["www.google-analytics.com"]
+      "allowedDomains": [
+        "www.google-analytics.com"
+      ]
     }
+  },
+  "permissions": {
+    "deny": [
+      "Edit(/apps/backend/openapi.json)",
+      "Edit(/packages/api-client/src/generated/**)"
+    ]
   }
 }

@@ -26,5 +26,6 @@ pnpm install
 | `pnpm check`        | 바뀐 프로젝트의 lint, typecheck, test |
 | `pnpm e2e`          | 백엔드 E2E, 웹 E2E (Playwright)       |
 | `pnpm format`       | Prettier 적용                         |
+| `pnpm docs:check`   | 문서 링크·구성 표 검사                |
 | `pnpm api:generate` | 백엔드 OpenAPI → api-client 재생성    |
 | `pnpm graph`        | 프로젝트 의존 관계 보기               |
