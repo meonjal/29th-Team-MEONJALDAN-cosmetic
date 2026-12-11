@@ -38,11 +38,8 @@ jobs:
       - run: pnpm format:check
       - run: pnpm docs:check
 
-      # mobile은 eas-build(클라우드) 대신 export로 번들을 검증한다.
-      - run: pnpm nx affected -t lint typecheck test build export --exclude=user,backend,user-e2e
-
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm nx affected -t e2e --exclude=backend,user-e2e
+      # 앱별 검사는 각 CI가 담당하고, 여기서는 영향받은 공용 패키지를 검증한다.
+      - run: pnpm nx affected -t lint typecheck test build --exclude='apps/*'
 
   frontend:
     uses: ./.github/workflows/frontend-ci.yml

@@ -23,6 +23,8 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm nx run-many -t lint typecheck test build -p user
+      - run: pnpm nx run-many -t lint typecheck test build -p user admin mobile user-e2e admin-e2e
+      # Expo 번들을 검증한다. EAS 클라우드 빌드는 실행하지 않는다.
+      - run: pnpm nx export mobile
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm nx e2e user-e2e
+      - run: pnpm nx run-many -t e2e -p user-e2e admin-e2e
