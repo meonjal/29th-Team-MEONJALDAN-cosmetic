@@ -26,6 +26,7 @@ jobs:
         run: |
           case "$SERVICE" in
             user) port=4200 ;;
+            admin) port=4300 ;;
             backend) port=3000 ;;
             *) exit 1 ;;
           esac
@@ -85,6 +86,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: deployment-images-${{ github.run_attempt }}
+          name: deployment-image-${{ inputs.service }}-${{ github.run_attempt }}
           path: images.json
           if-no-files-found: error

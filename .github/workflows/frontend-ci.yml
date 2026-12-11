@@ -62,3 +62,13 @@ jobs:
     uses: ./.github/workflows/publish-image.yml
     with:
       service: user
+
+  publish-admin:
+    needs: [workspace, admin]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-image.yml
+    with:
+      service: admin

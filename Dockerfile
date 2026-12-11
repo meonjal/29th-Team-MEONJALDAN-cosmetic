@@ -26,3 +26,13 @@ ENV NODE_ENV=production \
 WORKDIR /workspace/apps/user
 USER node
 CMD ["node", "node_modules/next/dist/bin/next", "start"]
+
+FROM workspace AS admin
+ENV NEXT_PUBLIC_API_URL="" \
+    COSMETIC_ADMIN_BACKEND_URL=http://backend:3000
+RUN pnpm nx build admin && chown -R node:node apps/admin/.next
+ENV NODE_ENV=production \
+    PORT=4300
+WORKDIR /workspace/apps/admin
+USER node
+CMD ["node", "node_modules/next/dist/bin/next", "start"]

@@ -8,3 +8,8 @@ services:
     build: !reset null
     image: ${COSMETIC_USER_IMAGE:-cosmetic-onprem-user:latest}
     platform: linux/arm64
+
+  admin:
+    build: !reset null
+    image: ${COSMETIC_ADMIN_IMAGE:-cosmetic-onprem-admin:latest}
+    platform: linux/arm64

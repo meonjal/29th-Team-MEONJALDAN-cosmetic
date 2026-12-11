@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           [[ "$CI_RUN_ID" =~ ^[0-9]+$ ]]
           case "$SERVICE" in
-            user) workflow=frontend-ci.yml ;;
+            user|admin) workflow=frontend-ci.yml ;;
             backend) workflow=backend-ci.yml ;;
             *) exit 1 ;;
           esac
@@ -49,7 +49,7 @@ jobs:
           run_attempt=$(jq -er '.run_attempt' <<< "$run")
           sha=$(jq -er '.head_sha' <<< "$run")
           gh run download "$CI_RUN_ID" --repo "$GITHUB_REPOSITORY" \
-            --name "deployment-images-$run_attempt" --dir release
+            --name "deployment-image-$SERVICE-$run_attempt" --dir release
           image=$(jq -er --arg service "$SERVICE" --arg sha "$sha" \
             'select(.sha == $sha) | .images[$service]' release/images.json)
           expected_prefix="ghcr.io/${GITHUB_REPOSITORY,,}-$SERVICE@sha256:"

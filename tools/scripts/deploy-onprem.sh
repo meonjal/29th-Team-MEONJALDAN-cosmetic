@@ -10,6 +10,7 @@ export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 
 case "$SERVICE" in
   user) image_variable=COSMETIC_USER_IMAGE ;;
+  admin) image_variable=COSMETIC_ADMIN_IMAGE ;;
   backend) image_variable=COSMETIC_BACKEND_IMAGE ;;
   *) printf 'Unsupported service: %s\n' "$SERVICE" >&2; exit 1 ;;
 esac
@@ -21,16 +22,18 @@ unset DOCKER_HOST DOCKER_CONTEXT
 docker_desktop=(docker --context desktop-linux)
 compose=("${docker_desktop[@]}" compose
   --project-directory "$COSMETIC_DEPLOY_DIR"
-  --file "$COSMETIC_DEPLOY_DIR/compose.yaml"
+  --file "$GITHUB_WORKSPACE/compose.yaml"
   --file "$GITHUB_WORKSPACE/infra/compose.deploy.yaml")
 
-previous_container=$("${compose[@]}" ps --quiet "$SERVICE")
-if [[ -z "$previous_container" ]]; then
+previous_container=$("${compose[@]}" ps --all --quiet "$SERVICE")
+previous_image=''
+if [[ -n "$previous_container" ]]; then
+  previous_image=$("${docker_desktop[@]}" inspect --format '{{.Config.Image}}' "$previous_container")
+  "${docker_desktop[@]}" image inspect "$previous_image" > /dev/null
+elif [[ "$SERVICE" != admin ]]; then
   printf 'Start the existing Compose service before deploying: %s\n' "$SERVICE" >&2
   exit 1
 fi
-previous_image=$("${docker_desktop[@]}" inspect --format '{{.Config.Image}}' "$previous_container")
-"${docker_desktop[@]}" image inspect "$previous_image" > /dev/null
 
 docker_host=$("${docker_desktop[@]}" context inspect desktop-linux --format '{{.Endpoints.docker.Host}}')
 auth_directory=$(mktemp -d "${RUNNER_TEMP:-/tmp}/cosmetic-ghcr.XXXXXX")
@@ -46,8 +49,8 @@ start_image() {
     --pull never --wait --wait-timeout 90 "$SERVICE"
 }
 
-verify_public_routes() {
-  local base_url=${COSMETIC_PUBLIC_URL%/}
+verify_routes() {
+  local base_url=${1%/}
   local request=(curl --fail --silent --show-error --max-time 10
     --retry 5 --retry-all-errors --retry-delay 3)
   local health
@@ -57,15 +60,28 @@ verify_public_routes() {
   jq -e '.status == "ok"' <<< "$health" > /dev/null
 }
 
-if start_image "$IMAGE" && verify_public_routes; then
-  printf 'Deployed `%s` as `%s` and verified `/` and `/api/health`.\n' "$SERVICE" "$IMAGE" \
+verify_deployment() {
+  if [[ "$SERVICE" == admin ]]; then
+    verify_routes http://127.0.0.1:4300 || return 1
+  fi
+  verify_routes "$COSMETIC_PUBLIC_URL"
+}
+
+if start_image "$IMAGE" && verify_deployment; then
+  printf 'Deployed `%s` as `%s` and verified its routes and the public site.\n' "$SERVICE" "$IMAGE" \
     >> "$GITHUB_STEP_SUMMARY"
   exit 0
 fi
 
+if [[ -z "$previous_image" ]]; then
+  printf 'First deployment failed verification. Stopping %s.\n' "$SERVICE" >&2
+  "${compose[@]}" stop "$SERVICE"
+  exit 1
+fi
+
 printf 'Deployment failed verification. Restoring %s.\n' "$previous_image" >&2
-if start_image "$previous_image" && verify_public_routes; then
-  printf 'Previous image restored and public routes verified.\n' >&2
+if start_image "$previous_image" && verify_deployment; then
+  printf 'Previous image restored and routes verified.\n' >&2
 else
   printf 'Could not verify the previous image after rollback. Check Docker Desktop.\n' >&2
 fi

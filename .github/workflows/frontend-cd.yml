@@ -3,8 +3,13 @@ name: Deploy Frontend
 on:
   workflow_dispatch:
     inputs:
+      service:
+        description: Frontend service to deploy
+        type: choice
+        default: user
+        options: [user, admin]
       ci_run_id:
-        description: Successful main Frontend CI run ID with a published user image
+        description: Successful main Frontend CI run ID with an image for the selected service
         type: string
         required: true
 
@@ -18,5 +23,5 @@ jobs:
     if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/deploy-onprem.yml
     with:
-      service: user
+      service: ${{ inputs.service }}
       ci_run_id: ${{ inputs.ci_run_id }}
