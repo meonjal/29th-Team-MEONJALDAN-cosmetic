@@ -5,6 +5,13 @@
   "nx": {
     "name": "backend",
     "targets": {
+      "generate-queries": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "node apps/backend/db/generate-queries.mjs"
+        }
+      },
       "prune-lockfile": {
         "dependsOn": [
           "build"

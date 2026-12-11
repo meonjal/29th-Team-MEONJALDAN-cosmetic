@@ -5,20 +5,72 @@
  * OpenAPI spec version: 0.0.1
  */
 import { HttpResponse, http } from 'msw';
-import type { HttpResponseResolver, RequestHandlerOptions } from 'msw';
+import type {
+  HttpResponseResolver,
+  PathParams,
+  RequestHandlerOptions,
+} from 'msw';
 
-import { getGetHealthResponseMock } from './api.faker';
+import {
+  getCreateAdminBrandResponseMock,
+  getCreateAdminInterestResponseMock,
+  getGetHealthResponseMock,
+  getGetMyProfileResponseMock,
+  getGetSampleResponseMock,
+  getIssueStorageUploadUrlResponseMock,
+  getListInterestsResponseMock,
+  getListMyInterestsResponseMock,
+  getRegisterSampleResponseMock,
+  getSearchBrandsResponseMock,
+  getSocialLoginResponseMock,
+  getUpdateAdminBrandResponseMock,
+  getUpdateAdminInterestResponseMock,
+} from './api.faker';
 
-import type { HealthResponseDto } from './model';
+import type {
+  BrandApiResponse,
+  BrandPageResponse,
+  CreateBrandRequest,
+  CreateInterestRequest,
+  GetSampleApiResponse,
+  HealthApiResponse,
+  InterestApiResponse,
+  InterestPageResponse,
+  IssueUploadApiResponse,
+  IssueUploadRequest,
+  MyInterestsApiResponse,
+  MyProfileApiResponse,
+  RegisterSampleApiResponse,
+  RegisterSampleRequest,
+  ReplaceProfileRequest,
+  SocialLoginApiResponse,
+  SocialLoginRequest,
+  UpdateBrandRequest,
+  UpdateInterestRequest,
+} from './model';
 
-export { getGetHealthResponseMock } from './api.faker';
+export {
+  getGetHealthResponseMock,
+  getCreateAdminInterestResponseMock,
+  getUpdateAdminInterestResponseMock,
+  getListInterestsResponseMock,
+  getCreateAdminBrandResponseMock,
+  getUpdateAdminBrandResponseMock,
+  getSearchBrandsResponseMock,
+  getRegisterSampleResponseMock,
+  getGetSampleResponseMock,
+  getGetMyProfileResponseMock,
+  getListMyInterestsResponseMock,
+  getIssueStorageUploadUrlResponseMock,
+  getSocialLoginResponseMock,
+} from './api.faker';
 
 export const getGetHealthMockHandler = (
   overrideResponse?:
-    | HealthResponseDto
+    | HealthApiResponse
     | ((
         info: Parameters<HttpResponseResolver>[0],
-      ) => Promise<HealthResponseDto> | HealthResponseDto),
+      ) => Promise<HealthApiResponse> | HealthApiResponse),
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
@@ -36,4 +88,414 @@ export const getGetHealthMockHandler = (
     options,
   );
 };
-export const getCosmeticAPIMock = () => [getGetHealthMockHandler()];
+
+export const getCreateAdminInterestMockHandler = (
+  overrideResponse?:
+    | InterestApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, CreateInterestRequest>
+        >[0],
+      ) => Promise<InterestApiResponse> | InterestApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, CreateInterestRequest>(
+    '*/api/admin/interests',
+    async (
+      info: Parameters<
+        HttpResponseResolver<PathParams, CreateInterestRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCreateAdminInterestResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getUpdateAdminInterestMockHandler = (
+  overrideResponse?:
+    | InterestApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ id: string }, UpdateInterestRequest>
+        >[0],
+      ) => Promise<InterestApiResponse> | InterestApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<{ id: string }, UpdateInterestRequest>(
+    '*/api/admin/interests/:id',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ id: string }, UpdateInterestRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateAdminInterestResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeleteAdminInterestMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ id: string }>(
+    '*/api/admin/interests/:id',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getListInterestsMockHandler = (
+  overrideResponse?:
+    | InterestPageResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<InterestPageResponse> | InterestPageResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/interests',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListInterestsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCreateAdminBrandMockHandler = (
+  overrideResponse?:
+    | BrandApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, CreateBrandRequest>
+        >[0],
+      ) => Promise<BrandApiResponse> | BrandApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, CreateBrandRequest>(
+    '*/api/admin/brands',
+    async (
+      info: Parameters<HttpResponseResolver<PathParams, CreateBrandRequest>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCreateAdminBrandResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getUpdateAdminBrandMockHandler = (
+  overrideResponse?:
+    | BrandApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ id: string }, UpdateBrandRequest>
+        >[0],
+      ) => Promise<BrandApiResponse> | BrandApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<{ id: string }, UpdateBrandRequest>(
+    '*/api/admin/brands/:id',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ id: string }, UpdateBrandRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateAdminBrandResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeleteAdminBrandMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ id: string }>(
+    '*/api/admin/brands/:id',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getSearchBrandsMockHandler = (
+  overrideResponse?:
+    | BrandPageResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<BrandPageResponse> | BrandPageResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/brands',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getSearchBrandsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getRegisterSampleMockHandler = (
+  overrideResponse?:
+    | RegisterSampleApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, RegisterSampleRequest>
+        >[0],
+      ) => Promise<RegisterSampleApiResponse> | RegisterSampleApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, RegisterSampleRequest>(
+    '*/api/samples',
+    async (
+      info: Parameters<
+        HttpResponseResolver<PathParams, RegisterSampleRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRegisterSampleResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetSampleMockHandler = (
+  overrideResponse?:
+    | GetSampleApiResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<GetSampleApiResponse> | GetSampleApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ id: string }>(
+    '*/api/samples/:id',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetSampleResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetMyProfileMockHandler = (
+  overrideResponse?:
+    | MyProfileApiResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<MyProfileApiResponse> | MyProfileApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/profile',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetMyProfileResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getReplaceMyProfileMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, ReplaceProfileRequest>
+        >[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put<PathParams, ReplaceProfileRequest>(
+    '*/api/users/me/profile',
+    async (
+      info: Parameters<
+        HttpResponseResolver<PathParams, ReplaceProfileRequest>
+      >[0],
+    ) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getListMyInterestsMockHandler = (
+  overrideResponse?:
+    | MyInterestsApiResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<MyInterestsApiResponse> | MyInterestsApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/interests',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListMyInterestsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getIssueStorageUploadUrlMockHandler = (
+  overrideResponse?:
+    | IssueUploadApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, IssueUploadRequest>
+        >[0],
+      ) => Promise<IssueUploadApiResponse> | IssueUploadApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, IssueUploadRequest>(
+    '*/api/storage/upload-urls',
+    async (
+      info: Parameters<HttpResponseResolver<PathParams, IssueUploadRequest>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getIssueStorageUploadUrlResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getSocialLoginMockHandler = (
+  overrideResponse?:
+    | SocialLoginApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, SocialLoginRequest>
+        >[0],
+      ) => Promise<SocialLoginApiResponse> | SocialLoginApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, SocialLoginRequest>(
+    '*/api/users/social-login',
+    async (
+      info: Parameters<HttpResponseResolver<PathParams, SocialLoginRequest>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getSocialLoginResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+export const getCosmeticAPIMock = () => [
+  getGetHealthMockHandler(),
+  getCreateAdminInterestMockHandler(),
+  getUpdateAdminInterestMockHandler(),
+  getDeleteAdminInterestMockHandler(),
+  getListInterestsMockHandler(),
+  getCreateAdminBrandMockHandler(),
+  getUpdateAdminBrandMockHandler(),
+  getDeleteAdminBrandMockHandler(),
+  getSearchBrandsMockHandler(),
+  getRegisterSampleMockHandler(),
+  getGetSampleMockHandler(),
+  getGetMyProfileMockHandler(),
+  getReplaceMyProfileMockHandler(),
+  getListMyInterestsMockHandler(),
+  getIssueStorageUploadUrlMockHandler(),
+  getSocialLoginMockHandler(),
+];

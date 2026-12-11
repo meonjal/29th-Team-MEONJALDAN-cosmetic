@@ -38,6 +38,8 @@ jobs:
       - run: pnpm docs:check
 
       # 생성물이 백엔드 코드와 일치하는지 확인한다.
+      - run: pnpm nx run backend:generate-queries
+      - run: git diff --exit-code -- apps/backend/src/app/queries.generated.ts
       - run: pnpm api:generate
       - run: git diff --exit-code -- apps/backend/openapi.json packages/api-client/src/generated
 

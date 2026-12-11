@@ -36,7 +36,9 @@
         ],
         "cache": true,
         "inputs": [
-          "{workspaceRoot}/apps/backend/openapi.json",
+          {
+            "dependentTasksOutputFiles": "**/openapi.json"
+          },
           "{projectRoot}/orval.config.ts",
           "{projectRoot}/src/lib/**/*"
         ],

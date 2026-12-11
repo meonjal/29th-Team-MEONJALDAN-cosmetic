@@ -9,6 +9,8 @@ pnpm-lock.yaml
 **/test-output
 # 생성물
 apps/backend/openapi.json
+apps/backend/src/app/queries.generated.ts
+apps/backend/reylo/.cache
 packages/api-client/src/generated
 # nx configure-ai-agents가 관리하는 파일
 .agents

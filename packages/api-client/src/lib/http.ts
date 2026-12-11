@@ -8,10 +8,11 @@ export function setApiBaseUrl(url: string): void {
   baseUrl = url.replace(/\/$/, '');
 }
 
-export class ApiError extends Error {
+export class ApiError<T = unknown> extends Error {
   constructor(
     readonly status: number,
-    readonly body: unknown,
+    readonly body: T,
+    readonly requestId: string | null = null,
   ) {
     super(`API request failed with status ${status}`);
     this.name = 'ApiError';
@@ -24,7 +25,14 @@ export async function http<T>(url: string, init?: RequestInit): Promise<T> {
   const body: unknown = text ? JSON.parse(text) : undefined;
 
   if (!response.ok) {
-    throw new ApiError(response.status, body);
+    throw new ApiError(
+      response.status,
+      body,
+      response.headers.get('X-Request-Id'),
+    );
   }
   return body as T;
 }
+
+// Orval은 ErrorType을 생성된 React Query 훅의 오류 타입으로 사용한다.
+export type ErrorType<T> = ApiError<T>;

@@ -4,24 +4,89 @@
  * Cosmetic API
  * OpenAPI spec version: 0.0.1
  */
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from '@tanstack/react-query';
 
-import type { HealthResponseDto } from './model';
+import type {
+  ApiFailureBody,
+  BrandApiResponse,
+  BrandPageResponse,
+  CreateBrandRequest,
+  CreateInterestRequest,
+  GetSampleApiResponse,
+  HealthApiResponse,
+  InterestApiResponse,
+  InterestPageResponse,
+  IssueUploadApiResponse,
+  IssueUploadRequest,
+  ListInterestsParams,
+  MyInterestsApiResponse,
+  MyProfileApiResponse,
+  RegisterSampleApiResponse,
+  RegisterSampleRequest,
+  ReplaceProfileRequest,
+  SearchBrandsParams,
+  SocialLoginApiResponse,
+  SocialLoginRequest,
+  UpdateBrandRequest,
+  UpdateInterestRequest,
+} from './model';
 
 import { http } from '../lib/http';
+import type { ErrorType } from '../lib/http';
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+const getHeaders = (
+  ...sources: (
+    | RequestInit['headers']
+    | Record<
+        string,
+        string | number | boolean | bigint | readonly string[] | undefined
+      >
+  )[]
+) => {
+  const seen = new Set<string>();
+  const layers: [string, string | readonly string[]][][] = [];
+  for (const source of sources.reverse()) {
+    if (!source) continue;
+    const entries =
+      source instanceof Headers
+        ? source.entries()
+        : Symbol.iterator in source
+          ? Array.from(
+              source as Iterable<Iterable<string>>,
+              (entry) => Array.from(entry) as [string, string],
+            )
+          : Object.entries<
+              string | number | boolean | bigint | readonly string[] | undefined
+            >(source);
+    const layer: [string, string | readonly string[]][] = [];
+    for (const [name, value] of entries) {
+      if (value !== undefined && !seen.has(name.toLowerCase()))
+        layer.push([name, typeof value === 'object' ? value : String(value)]);
+    }
+    for (const [name] of layer) seen.add(name.toLowerCase());
+    layers.push(layer);
+  }
+  return Object.fromEntries(layers.reverse().flat()) as Extract<
+    RequestInit['headers'],
+    Record<string, unknown>
+  >;
+};
 
 const withQueryKey = <T extends object, K>(
   query: T,
@@ -47,8 +112,8 @@ export const getGetHealthUrl = () => {
 
 export const getHealth = async (
   options?: Parameters<typeof http>[1],
-): Promise<HealthResponseDto> => {
-  return http<HealthResponseDto>(getGetHealthUrl(), {
+): Promise<HealthApiResponse> => {
+  return http<HealthApiResponse>(getGetHealthUrl(), {
     ...options,
     method: 'GET',
   });
@@ -60,7 +125,7 @@ export const getGetHealthQueryKey = () => {
 
 export const getGetHealthQueryOptions = <
   TData = Awaited<ReturnType<typeof getHealth>>,
-  TError = unknown,
+  TError = ErrorType<ApiFailureBody>,
 >(options?: {
   query?: Partial<
     UseQueryOptions<Awaited<ReturnType<typeof getHealth>>, TError, TData>
@@ -85,11 +150,11 @@ export const getGetHealthQueryOptions = <
 export type GetHealthQueryResult = NonNullable<
   Awaited<ReturnType<typeof getHealth>>
 >;
-export type GetHealthQueryError = unknown;
+export type GetHealthQueryError = ErrorType<ApiFailureBody>;
 
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
-  TError = unknown,
+  TError = ErrorType<ApiFailureBody>,
 >(
   options: {
     query: Partial<
@@ -111,7 +176,7 @@ export function useGetHealth<
 };
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
-  TError = unknown,
+  TError = ErrorType<ApiFailureBody>,
 >(
   options?: {
     query?: Partial<
@@ -133,7 +198,7 @@ export function useGetHealth<
 };
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
-  TError = unknown,
+  TError = ErrorType<ApiFailureBody>,
 >(
   options?: {
     query?: Partial<
@@ -147,7 +212,7 @@ export function useGetHealth<
 };
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
-  TError = unknown,
+  TError = ErrorType<ApiFailureBody>,
 >(
   options?: {
     query?: Partial<
@@ -168,3 +233,1622 @@ export function useGetHealth<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getCreateAdminInterestUrl = () => {
+  return `/api/admin/interests`;
+};
+
+export const createAdminInterest = async (
+  createInterestRequest: CreateInterestRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<InterestApiResponse> => {
+  return http<InterestApiResponse>(getCreateAdminInterestUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createInterestRequest),
+  });
+};
+
+export const getCreateAdminInterestMutationKey = () =>
+  ['createAdminInterest'] as const;
+
+export const getCreateAdminInterestMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminInterest>>,
+    TError,
+    CreateAdminInterestMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminInterest>>,
+  TError,
+  CreateAdminInterestMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAdminInterestMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminInterest>>,
+    CreateAdminInterestMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminInterest(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminInterestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminInterest>>
+>;
+export type CreateAdminInterestMutationBody = CreateInterestRequest;
+export type CreateAdminInterestMutationError = ErrorType<ApiFailureBody>;
+export type CreateAdminInterestMutationVariables = {
+  data: CreateInterestRequest;
+};
+
+export const useCreateAdminInterest = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdminInterest>>,
+      TError,
+      CreateAdminInterestMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminInterest>>,
+  TError,
+  CreateAdminInterestMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCreateAdminInterestMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getUpdateAdminInterestUrl = (id: string) => {
+  return `/api/admin/interests/${id}`;
+};
+
+export const updateAdminInterest = async (
+  id: string,
+  updateInterestRequest: UpdateInterestRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<InterestApiResponse> => {
+  return http<InterestApiResponse>(getUpdateAdminInterestUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(updateInterestRequest),
+  });
+};
+
+export const getUpdateAdminInterestMutationKey = () =>
+  ['updateAdminInterest'] as const;
+
+export const getUpdateAdminInterestMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminInterest>>,
+    TError,
+    UpdateAdminInterestMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminInterest>>,
+  TError,
+  UpdateAdminInterestMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateAdminInterestMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminInterest>>,
+    UpdateAdminInterestMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminInterest(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminInterestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminInterest>>
+>;
+export type UpdateAdminInterestMutationBody = UpdateInterestRequest;
+export type UpdateAdminInterestMutationError = ErrorType<ApiFailureBody>;
+export type UpdateAdminInterestMutationVariables = {
+  id: string;
+  data: UpdateInterestRequest;
+};
+
+export const useUpdateAdminInterest = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdminInterest>>,
+      TError,
+      UpdateAdminInterestMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminInterest>>,
+  TError,
+  UpdateAdminInterestMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUpdateAdminInterestMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getDeleteAdminInterestUrl = (id: string) => {
+  return `/api/admin/interests/${id}`;
+};
+
+export const deleteAdminInterest = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getDeleteAdminInterestUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeleteAdminInterestMutationKey = () =>
+  ['deleteAdminInterest'] as const;
+
+export const getDeleteAdminInterestMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdminInterest>>,
+    TError,
+    DeleteAdminInterestMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAdminInterest>>,
+  TError,
+  DeleteAdminInterestMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteAdminInterestMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAdminInterest>>,
+    DeleteAdminInterestMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAdminInterest(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAdminInterestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAdminInterest>>
+>;
+
+export type DeleteAdminInterestMutationError = ErrorType<ApiFailureBody>;
+export type DeleteAdminInterestMutationVariables = { id: string };
+
+export const useDeleteAdminInterest = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteAdminInterest>>,
+      TError,
+      DeleteAdminInterestMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAdminInterest>>,
+  TError,
+  DeleteAdminInterestMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getDeleteAdminInterestMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getListInterestsUrl = (params?: ListInterestsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/interests?${stringifiedParams}`
+    : `/api/interests`;
+};
+
+export const listInterests = async (
+  params?: ListInterestsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<InterestPageResponse> => {
+  return http<InterestPageResponse>(getListInterestsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListInterestsQueryKey = (params?: ListInterestsParams) => {
+  return [`/api/interests`, ...(params ? [params] : [])] as const;
+};
+
+export const getListInterestsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListInterestsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listInterests>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListInterestsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listInterests>>> = ({
+    signal,
+  }) => listInterests(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listInterests>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListInterestsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listInterests>>
+>;
+export type ListInterestsQueryError = ErrorType<ApiFailureBody>;
+
+export function useListInterests<
+  TData = Awaited<ReturnType<typeof listInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListInterestsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listInterests>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listInterests>>,
+          TError,
+          Awaited<ReturnType<typeof listInterests>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListInterests<
+  TData = Awaited<ReturnType<typeof listInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListInterestsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listInterests>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listInterests>>,
+          TError,
+          Awaited<ReturnType<typeof listInterests>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListInterests<
+  TData = Awaited<ReturnType<typeof listInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListInterestsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listInterests>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListInterests<
+  TData = Awaited<ReturnType<typeof listInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListInterestsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listInterests>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListInterestsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreateAdminBrandUrl = () => {
+  return `/api/admin/brands`;
+};
+
+export const createAdminBrand = async (
+  createBrandRequest: CreateBrandRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<BrandApiResponse> => {
+  return http<BrandApiResponse>(getCreateAdminBrandUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createBrandRequest),
+  });
+};
+
+export const getCreateAdminBrandMutationKey = () =>
+  ['createAdminBrand'] as const;
+
+export const getCreateAdminBrandMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminBrand>>,
+    TError,
+    CreateAdminBrandMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminBrand>>,
+  TError,
+  CreateAdminBrandMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAdminBrandMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminBrand>>,
+    CreateAdminBrandMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminBrand(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminBrand>>
+>;
+export type CreateAdminBrandMutationBody = CreateBrandRequest;
+export type CreateAdminBrandMutationError = ErrorType<ApiFailureBody>;
+export type CreateAdminBrandMutationVariables = { data: CreateBrandRequest };
+
+export const useCreateAdminBrand = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdminBrand>>,
+      TError,
+      CreateAdminBrandMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminBrand>>,
+  TError,
+  CreateAdminBrandMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateAdminBrandMutationOptions(options), queryClient);
+};
+
+export const getUpdateAdminBrandUrl = (id: string) => {
+  return `/api/admin/brands/${id}`;
+};
+
+export const updateAdminBrand = async (
+  id: string,
+  updateBrandRequest: UpdateBrandRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<BrandApiResponse> => {
+  return http<BrandApiResponse>(getUpdateAdminBrandUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(updateBrandRequest),
+  });
+};
+
+export const getUpdateAdminBrandMutationKey = () =>
+  ['updateAdminBrand'] as const;
+
+export const getUpdateAdminBrandMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminBrand>>,
+    TError,
+    UpdateAdminBrandMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminBrand>>,
+  TError,
+  UpdateAdminBrandMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateAdminBrandMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminBrand>>,
+    UpdateAdminBrandMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminBrand(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminBrand>>
+>;
+export type UpdateAdminBrandMutationBody = UpdateBrandRequest;
+export type UpdateAdminBrandMutationError = ErrorType<ApiFailureBody>;
+export type UpdateAdminBrandMutationVariables = {
+  id: string;
+  data: UpdateBrandRequest;
+};
+
+export const useUpdateAdminBrand = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdminBrand>>,
+      TError,
+      UpdateAdminBrandMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminBrand>>,
+  TError,
+  UpdateAdminBrandMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateAdminBrandMutationOptions(options), queryClient);
+};
+
+export const getDeleteAdminBrandUrl = (id: string) => {
+  return `/api/admin/brands/${id}`;
+};
+
+export const deleteAdminBrand = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getDeleteAdminBrandUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeleteAdminBrandMutationKey = () =>
+  ['deleteAdminBrand'] as const;
+
+export const getDeleteAdminBrandMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdminBrand>>,
+    TError,
+    DeleteAdminBrandMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAdminBrand>>,
+  TError,
+  DeleteAdminBrandMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteAdminBrandMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAdminBrand>>,
+    DeleteAdminBrandMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAdminBrand(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAdminBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAdminBrand>>
+>;
+
+export type DeleteAdminBrandMutationError = ErrorType<ApiFailureBody>;
+export type DeleteAdminBrandMutationVariables = { id: string };
+
+export const useDeleteAdminBrand = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteAdminBrand>>,
+      TError,
+      DeleteAdminBrandMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAdminBrand>>,
+  TError,
+  DeleteAdminBrandMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteAdminBrandMutationOptions(options), queryClient);
+};
+
+export const getSearchBrandsUrl = (params?: SearchBrandsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/brands?${stringifiedParams}`
+    : `/api/brands`;
+};
+
+export const searchBrands = async (
+  params?: SearchBrandsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<BrandPageResponse> => {
+  return http<BrandPageResponse>(getSearchBrandsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getSearchBrandsQueryKey = (params?: SearchBrandsParams) => {
+  return [`/api/brands`, ...(params ? [params] : [])] as const;
+};
+
+export const getSearchBrandsQueryOptions = <
+  TData = Awaited<ReturnType<typeof searchBrands>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: SearchBrandsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof searchBrands>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getSearchBrandsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof searchBrands>>> = ({
+    signal,
+  }) => searchBrands(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof searchBrands>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type SearchBrandsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof searchBrands>>
+>;
+export type SearchBrandsQueryError = ErrorType<ApiFailureBody>;
+
+export function useSearchBrands<
+  TData = Awaited<ReturnType<typeof searchBrands>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | SearchBrandsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof searchBrands>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchBrands>>,
+          TError,
+          Awaited<ReturnType<typeof searchBrands>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useSearchBrands<
+  TData = Awaited<ReturnType<typeof searchBrands>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: SearchBrandsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof searchBrands>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof searchBrands>>,
+          TError,
+          Awaited<ReturnType<typeof searchBrands>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useSearchBrands<
+  TData = Awaited<ReturnType<typeof searchBrands>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: SearchBrandsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof searchBrands>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useSearchBrands<
+  TData = Awaited<ReturnType<typeof searchBrands>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: SearchBrandsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof searchBrands>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getSearchBrandsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getRegisterSampleUrl = () => {
+  return `/api/samples`;
+};
+
+export const registerSample = async (
+  registerSampleRequest: RegisterSampleRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<RegisterSampleApiResponse> => {
+  return http<RegisterSampleApiResponse>(getRegisterSampleUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(registerSampleRequest),
+  });
+};
+
+export const getRegisterSampleMutationKey = () => ['registerSample'] as const;
+
+export const getRegisterSampleMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof registerSample>>,
+    TError,
+    RegisterSampleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof registerSample>>,
+  TError,
+  RegisterSampleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRegisterSampleMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof registerSample>>,
+    RegisterSampleMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return registerSample(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RegisterSampleMutationResult = NonNullable<
+  Awaited<ReturnType<typeof registerSample>>
+>;
+export type RegisterSampleMutationBody = RegisterSampleRequest;
+export type RegisterSampleMutationError = ErrorType<ApiFailureBody>;
+export type RegisterSampleMutationVariables = { data: RegisterSampleRequest };
+
+export const useRegisterSample = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof registerSample>>,
+      TError,
+      RegisterSampleMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof registerSample>>,
+  TError,
+  RegisterSampleMutationVariables,
+  TContext
+> => {
+  return useMutation(getRegisterSampleMutationOptions(options), queryClient);
+};
+
+export const getGetSampleUrl = (id: string) => {
+  return `/api/samples/${id}`;
+};
+
+export const getSample = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<GetSampleApiResponse> => {
+  return http<GetSampleApiResponse>(getGetSampleUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetSampleQueryKey = (id: string) => {
+  return [`/api/samples/${id}`] as const;
+};
+
+export const getGetSampleQueryOptions = <
+  TData = Awaited<ReturnType<typeof getSample>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSample>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetSampleQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getSample>>> = ({
+    signal,
+  }) => getSample(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getSample>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetSampleQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getSample>>
+>;
+export type GetSampleQueryError = ErrorType<ApiFailureBody>;
+
+export function useGetSample<
+  TData = Awaited<ReturnType<typeof getSample>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSample>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSample>>,
+          TError,
+          Awaited<ReturnType<typeof getSample>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetSample<
+  TData = Awaited<ReturnType<typeof getSample>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSample>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getSample>>,
+          TError,
+          Awaited<ReturnType<typeof getSample>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetSample<
+  TData = Awaited<ReturnType<typeof getSample>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSample>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetSample<
+  TData = Awaited<ReturnType<typeof getSample>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getSample>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetSampleQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetMyProfileUrl = () => {
+  return `/api/users/me/profile`;
+};
+
+export const getMyProfile = async (
+  options?: Parameters<typeof http>[1],
+): Promise<MyProfileApiResponse> => {
+  return http<MyProfileApiResponse>(getGetMyProfileUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMyProfileQueryKey = () => {
+  return [`/api/users/me/profile`] as const;
+};
+
+export const getGetMyProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyProfileQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyProfile>>> = ({
+    signal,
+  }) => getMyProfile({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyProfile>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMyProfileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyProfile>>
+>;
+export type GetMyProfileQueryError = ErrorType<ApiFailureBody>;
+
+export function useGetMyProfile<
+  TData = Awaited<ReturnType<typeof getMyProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getMyProfile>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyProfile<
+  TData = Awaited<ReturnType<typeof getMyProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getMyProfile>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyProfile<
+  TData = Awaited<ReturnType<typeof getMyProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyProfile<
+  TData = Awaited<ReturnType<typeof getMyProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetMyProfileQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getReplaceMyProfileUrl = () => {
+  return `/api/users/me/profile`;
+};
+
+export const replaceMyProfile = async (
+  replaceProfileRequest: ReplaceProfileRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getReplaceMyProfileUrl(), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(replaceProfileRequest),
+  });
+};
+
+export const getReplaceMyProfileMutationKey = () =>
+  ['replaceMyProfile'] as const;
+
+export const getReplaceMyProfileMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof replaceMyProfile>>,
+    TError,
+    ReplaceMyProfileMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof replaceMyProfile>>,
+  TError,
+  ReplaceMyProfileMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReplaceMyProfileMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof replaceMyProfile>>,
+    ReplaceMyProfileMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return replaceMyProfile(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReplaceMyProfileMutationResult = NonNullable<
+  Awaited<ReturnType<typeof replaceMyProfile>>
+>;
+export type ReplaceMyProfileMutationBody = ReplaceProfileRequest;
+export type ReplaceMyProfileMutationError = ErrorType<ApiFailureBody>;
+export type ReplaceMyProfileMutationVariables = { data: ReplaceProfileRequest };
+
+export const useReplaceMyProfile = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof replaceMyProfile>>,
+      TError,
+      ReplaceMyProfileMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof replaceMyProfile>>,
+  TError,
+  ReplaceMyProfileMutationVariables,
+  TContext
+> => {
+  return useMutation(getReplaceMyProfileMutationOptions(options), queryClient);
+};
+
+export const getListMyInterestsUrl = () => {
+  return `/api/users/me/interests`;
+};
+
+export const listMyInterests = async (
+  options?: Parameters<typeof http>[1],
+): Promise<MyInterestsApiResponse> => {
+  return http<MyInterestsApiResponse>(getListMyInterestsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListMyInterestsQueryKey = () => {
+  return [`/api/users/me/interests`] as const;
+};
+
+export const getListMyInterestsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listMyInterests>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMyInterestsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyInterests>>> = ({
+    signal,
+  }) => listMyInterests({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyInterests>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListMyInterestsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyInterests>>
+>;
+export type ListMyInterestsQueryError = ErrorType<ApiFailureBody>;
+
+export function useListMyInterests<
+  TData = Awaited<ReturnType<typeof listMyInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyInterests>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyInterests>>,
+          TError,
+          Awaited<ReturnType<typeof listMyInterests>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListMyInterests<
+  TData = Awaited<ReturnType<typeof listMyInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyInterests>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyInterests>>,
+          TError,
+          Awaited<ReturnType<typeof listMyInterests>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListMyInterests<
+  TData = Awaited<ReturnType<typeof listMyInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyInterests>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListMyInterests<
+  TData = Awaited<ReturnType<typeof listMyInterests>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyInterests>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListMyInterestsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getIssueStorageUploadUrlUrl = () => {
+  return `/api/storage/upload-urls`;
+};
+
+export const issueStorageUploadUrl = async (
+  issueUploadRequest: IssueUploadRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<IssueUploadApiResponse> => {
+  return http<IssueUploadApiResponse>(getIssueStorageUploadUrlUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(issueUploadRequest),
+  });
+};
+
+export const getIssueStorageUploadUrlMutationKey = () =>
+  ['issueStorageUploadUrl'] as const;
+
+export const getIssueStorageUploadUrlMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof issueStorageUploadUrl>>,
+    TError,
+    IssueStorageUploadUrlMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof issueStorageUploadUrl>>,
+  TError,
+  IssueStorageUploadUrlMutationVariables,
+  TContext
+> => {
+  const mutationKey = getIssueStorageUploadUrlMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof issueStorageUploadUrl>>,
+    IssueStorageUploadUrlMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return issueStorageUploadUrl(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type IssueStorageUploadUrlMutationResult = NonNullable<
+  Awaited<ReturnType<typeof issueStorageUploadUrl>>
+>;
+export type IssueStorageUploadUrlMutationBody = IssueUploadRequest;
+export type IssueStorageUploadUrlMutationError = ErrorType<ApiFailureBody>;
+export type IssueStorageUploadUrlMutationVariables = {
+  data: IssueUploadRequest;
+};
+
+export const useIssueStorageUploadUrl = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof issueStorageUploadUrl>>,
+      TError,
+      IssueStorageUploadUrlMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof issueStorageUploadUrl>>,
+  TError,
+  IssueStorageUploadUrlMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getIssueStorageUploadUrlMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getSocialLoginUrl = () => {
+  return `/api/users/social-login`;
+};
+
+export const socialLogin = async (
+  socialLoginRequest: SocialLoginRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<SocialLoginApiResponse> => {
+  return http<SocialLoginApiResponse>(getSocialLoginUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(socialLoginRequest),
+  });
+};
+
+export const getSocialLoginMutationKey = () => ['socialLogin'] as const;
+
+export const getSocialLoginMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof socialLogin>>,
+    TError,
+    SocialLoginMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof socialLogin>>,
+  TError,
+  SocialLoginMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSocialLoginMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof socialLogin>>,
+    SocialLoginMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return socialLogin(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SocialLoginMutationResult = NonNullable<
+  Awaited<ReturnType<typeof socialLogin>>
+>;
+export type SocialLoginMutationBody = SocialLoginRequest;
+export type SocialLoginMutationError = ErrorType<ApiFailureBody>;
+export type SocialLoginMutationVariables = { data: SocialLoginRequest };
+
+export const useSocialLogin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof socialLogin>>,
+      TError,
+      SocialLoginMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof socialLogin>>,
+  TError,
+  SocialLoginMutationVariables,
+  TContext
+> => {
+  return useMutation(getSocialLoginMutationOptions(options), queryClient);
+};

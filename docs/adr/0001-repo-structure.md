@@ -52,12 +52,20 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 ```
 src/<domain>/
 ├── domain/                  # 엔티티, 도메인 규칙 (프레임워크 의존 없음)
-├── application/             # 유스케이스, 포트(인터페이스)
-├── adapters/
-│   ├── in/http/             # 컨트롤러, 요청·응답 DTO
-│   └── out/persistence/     # 리포지토리 구현
+├── application/             # inbound(UseCase), outbound(Port), Service, Tx
+├── web/                     # HTTP 컨트롤러, 요청·응답 DTO
+├── infra-persistence/
+│   ├── command/             # TypeORM 쓰기 어댑터, Entity, Mapper
+│   └── query/               # Reylo 조회 어댑터, sql/*.sql
+├── infra-external/          # 외부 연동이 있는 경우에만 추가
 └── <domain>.module.ts
 ```
+
+쓰기 트랜잭션과 화면 조회의 변경 이유가 다르므로 CommandPort와 QueryPort를 분리한다. Nest 모듈에서 추상 계약과 구현을 연결한다. [백엔드 규칙](../../apps/backend/AGENTS.md)과 [sample 모듈](../../apps/backend/src/sample/sample.module.ts)을 따른다.
+
+논리적 CQRS를 적용한다. TypeORM은 변경에 필요한 조회·잠금·저장을 하나의 트랜잭션으로 묶는다. 화면 조회는 SQL을 직접 관리하고 Reylo가 PostgreSQL에서 파라미터와 결과 타입을 추론한다. TypeScript 6, Webpack, Jest에서 같은 코드를 사용하도록 생성한 TypeScript 모듈을 버전 관리한다.
+
+기본 구성은 PostgreSQL 한 대와 쓰기·읽기 연결 풀 두 개다. 조회 연결은 진행 중인 쓰기 트랜잭션에 참여하지 않는다. 인스턴스별 두 풀의 연결 수를 합산해 관리한다. 조회 전용 DB를 지정하면 커밋 이후에도 복제 지연이 생길 수 있다.
 
 ### 프론트 내부 구조 (Next, RN 공통)
 
