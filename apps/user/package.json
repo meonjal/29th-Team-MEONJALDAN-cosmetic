@@ -23,6 +23,21 @@
             "--port=4200"
           ]
         }
+      },
+      "typecheck": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": [
+          "default",
+          "^default"
+        ],
+        "options": {
+          "cwd": "apps/user",
+          "commands": [
+            "tsc -p tsconfig.spec.json --noEmit"
+          ],
+          "parallel": false
+        }
       }
     }
   },

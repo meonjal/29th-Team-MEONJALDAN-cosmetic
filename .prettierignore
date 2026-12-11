@@ -19,3 +19,4 @@ packages/api-client/src/generated
 .opencode
 .github/agents
 .github/prompts
+**/next-env.d.ts

@@ -23,7 +23,7 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 - 명령은 `pnpm nx ...`로 실행한다. 의존성은 루트에서 `pnpm add -w`로 추가하고, 앱이 쓰는 워크스페이스 패키지는 앱 package.json에 `workspace:*`로 선언한다.
 - 작업을 마치면 `pnpm check`(`nx affected -t lint typecheck test`)를 통과시킨다. 실패를 남긴 채 끝내지 않는다.
-- 경계 규칙(`@nx/enforce-module-boundaries`, `import-x/no-restricted-paths`)을 끄거나 우회하지 않는다. 걸리면 코드 위치를 옮긴다.
+- 경계 규칙(`@nx/enforce-module-boundaries`, `app-boundaries/no-restricted-paths`)을 끄거나 우회하지 않는다. 걸리면 코드 위치를 옮긴다.
 - 생성물(`apps/backend/openapi.json`, `packages/api-client/src/generated`)은 직접 고치지 않는다. 백엔드를 바꾼 뒤 `pnpm api:generate`로 다시 만들고 결과를 함께 커밋한다.
 - 새 앱·패키지는 Nx 생성기(`pnpm nx g ...`)로 만들고 `scope:*`, `type:*` 태그를 붙인다. 실제로 필요해지기 전에는 만들지 않는다.
 - 비밀 값은 커밋하지 않는다. 앱별 `.env.example`에 키 이름만 둔다.

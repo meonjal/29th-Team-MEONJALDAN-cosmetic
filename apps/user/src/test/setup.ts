@@ -6,6 +6,6 @@ import { setupServer } from 'msw/node';
 // 테스트별 응답은 server.use(getXxxMockHandler(...))로 덮어쓴다.
 export const server = setupServer(...getCosmeticAPIMock());
 
-beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());

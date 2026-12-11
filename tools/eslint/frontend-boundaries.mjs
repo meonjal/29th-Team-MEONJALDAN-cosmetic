@@ -10,8 +10,12 @@ import importX from 'eslint-plugin-import-x';
  * - feature끼리는 서로 import하지 않는다.
  *
  * @param {string} appRoot 앱 폴더의 절대 경로 (예: import.meta.dirname)
+ * @param {{ tsconfig?: string }} [options] `@/` 별칭을 해석할 tsconfig (앱 폴더 기준)
  */
-export function frontendBoundaries(appRoot) {
+export function frontendBoundaries(
+  appRoot,
+  { tsconfig = 'tsconfig.json' } = {},
+) {
   const src = join(appRoot, 'src');
   const shared = ['components', 'hooks', 'lib', 'stores', 'utils'].map(
     (dir) => `./src/${dir}`,
@@ -52,16 +56,20 @@ export function frontendBoundaries(appRoot) {
   return [
     {
       files: ['src/**/*.{ts,tsx}'],
-      plugins: { 'import-x': importX },
+      // 앱 설정이 이미 import-x를 등록했을 수 있어 별도 이름으로 등록한다.
+      plugins: { 'app-boundaries': importX },
       settings: {
         'import-x/resolver-next': [
           createTypeScriptImportResolver({
-            project: join(appRoot, 'tsconfig.json'),
+            project: join(appRoot, tsconfig),
           }),
         ],
       },
       rules: {
-        'import-x/no-restricted-paths': ['error', { basePath: appRoot, zones }],
+        'app-boundaries/no-restricted-paths': [
+          'error',
+          { basePath: appRoot, zones },
+        ],
       },
     },
   ];

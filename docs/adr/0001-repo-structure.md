@@ -77,7 +77,7 @@ src/
 - import 방향은 `공용 → features → app` 한쪽으로만 흐른다. feature끼리는 import하지 않는다.
 - 한 페이지에서만 쓰는 코드는 라우트 옆 `_components/`에 둔다 (Next).
 - 컴포넌트는 폴더 하나에 묶는다: `Button/{Button.tsx, Button.test.tsx, index.ts}`. hooks·utils는 파일 두 개(`useX.ts`, `useX.test.ts`)로 둔다.
-- 강제 수단: `tools/eslint/frontend-boundaries.mjs` (`import-x/no-restricted-paths`).
+- 강제 수단: `tools/eslint/frontend-boundaries.mjs` (`app-boundaries/no-restricted-paths`).
 - cosmetic mobile은 WebView 셸이라 이 구조를 적용하지 않는다.
 
 ### 테스트
