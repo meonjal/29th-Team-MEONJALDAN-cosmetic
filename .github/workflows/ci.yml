@@ -5,6 +5,7 @@ on:
     branches:
       - main
   pull_request:
+  workflow_dispatch:
 
 permissions:
   actions: read
@@ -37,12 +38,98 @@ jobs:
       - run: pnpm format:check
       - run: pnpm docs:check
 
-      # 생성물이 백엔드 코드와 일치하는지 확인한다.
-      - run: pnpm api:generate
-      - run: git diff --exit-code -- apps/backend/openapi.json packages/api-client/src/generated
-
       # mobile은 eas-build(클라우드) 대신 export로 번들을 검증한다.
-      - run: pnpm nx affected -t lint typecheck test build export
+      - run: pnpm nx affected -t lint typecheck test build export --exclude=user,backend,user-e2e
 
       - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm nx affected -t e2e
+      - run: pnpm nx affected -t e2e --exclude=backend,user-e2e
+
+  frontend:
+    uses: ./.github/workflows/frontend-ci.yml
+
+  backend:
+    uses: ./.github/workflows/backend-ci.yml
+
+  publish:
+    name: Publish verified images
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [main, frontend, backend]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - id: images
+        name: Set image names
+        shell: bash
+        run: |
+          namespace="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf 'user=%s-user\nbackend=%s-backend\n' "$namespace" "$namespace" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: user-image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: user
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.images.outputs.user }}:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=cosmetic-user
+          cache-to: type=gha,scope=cosmetic-user,mode=max
+
+      - id: backend-image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: backend
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.images.outputs.backend }}:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=cosmetic-backend
+          cache-to: type=gha,scope=cosmetic-backend,mode=max
+
+      - name: Verify published containers through the gateway
+        env:
+          COSMETIC_USER_IMAGE: ${{ steps.images.outputs.user }}@${{ steps.user-image.outputs.digest }}
+          COSMETIC_BACKEND_IMAGE: ${{ steps.images.outputs.backend }}@${{ steps.backend-image.outputs.digest }}
+        run: |
+          docker compose -f compose.yaml -f infra/compose.deploy.yaml up --no-build --wait --wait-timeout 120
+          curl --fail --silent --show-error --output /dev/null http://127.0.0.1:8080/
+          curl --fail --silent --show-error http://127.0.0.1:8080/api/health | jq -e '.status == "ok"'
+
+      - name: Show container logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Record exact image references
+        env:
+          USER_IMAGE: ${{ steps.images.outputs.user }}@${{ steps.user-image.outputs.digest }}
+          BACKEND_IMAGE: ${{ steps.images.outputs.backend }}@${{ steps.backend-image.outputs.digest }}
+        run: |
+          jq -n --arg sha "$GITHUB_SHA" --arg user "$USER_IMAGE" --arg backend "$BACKEND_IMAGE" \
+            '{sha: $sha, images: {user: $user, backend: $backend}}' > images.json
+          printf 'CI run ID for deployment: `%s`\n' "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployment-images-${{ github.run_attempt }}
+          path: images.json
+          if-no-files-found: error

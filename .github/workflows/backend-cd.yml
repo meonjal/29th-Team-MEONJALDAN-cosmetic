@@ -1,0 +1,22 @@
+name: Deploy Backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: Successful main CI run ID from the CI summary
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+  packages: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/deploy-onprem.yml
+    with:
+      service: backend
+      ci_run_id: ${{ inputs.ci_run_id }}

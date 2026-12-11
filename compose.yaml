@@ -1,0 +1,78 @@
+name: cosmetic-onprem
+
+services:
+  backend:
+    build:
+      context: .
+      target: backend
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  user:
+    build:
+      context: .
+      target: user
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:4200/').then(r => process.exit(r.ok ? 0 : 1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  gateway:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      user:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${COSMETIC_HTTP_PORT:-8080}:8080'
+    volumes:
+      - ./infra/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    healthcheck:
+      test:
+        ['CMD', 'wget', '-qO', '/dev/null', 'http://127.0.0.1:8080/api/health']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  quick-tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [quick-tunnel]
+    command: tunnel --no-autoupdate --url http://gateway:8080
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+  managed-tunnel:
+    image: cloudflare/cloudflared:latest
+    profiles: [managed-tunnel]
+    command: tunnel --no-autoupdate run --token-file /run/secrets/cloudflare_tunnel_token
+    restart: unless-stopped
+    secrets:
+      - cloudflare_tunnel_token
+    depends_on:
+      gateway:
+        condition: service_healthy
+
+secrets:
+  cloudflare_tunnel_token:
+    environment: TUNNEL_TOKEN

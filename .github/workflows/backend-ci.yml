@@ -1,0 +1,29 @@
+name: Backend CI
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm nx run-many -t lint typecheck test build -p backend
+      - run: pnpm api:generate
+      - run: git diff --exit-code -- apps/backend/openapi.json packages/api-client/src/generated
+      - run: pnpm nx e2e backend
