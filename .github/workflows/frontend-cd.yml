@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ci_run_id:
-        description: Successful main CI run ID from the CI summary
+        description: Successful main Frontend CI run ID with a published user image
         type: string
         required: true
 

@@ -1,7 +1,9 @@
 name: Backend CI
 
 on:
-  workflow_call:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -24,6 +26,29 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm nx run-many -t lint typecheck test build -p backend
+      - run: pnpm nx e2e backend
+
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
       - run: pnpm api:generate
       - run: git diff --exit-code -- apps/backend/openapi.json packages/api-client/src/generated
-      - run: pnpm nx e2e backend
+
+  publish-backend:
+    needs: [verify, contract]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-image.yml
+    with:
+      service: backend

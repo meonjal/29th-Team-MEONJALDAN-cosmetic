@@ -57,11 +57,12 @@ docker compose --env-file .env.tunnel logs managed-tunnel
 
 ## GitHub Actions에서 수동 배포
 
-**Actions → CI → Run workflow**에서 `main`을 선택한다. 이 워크플로는 레포 포맷·문서와 영향받은 공용 패키지를 검사하고 `Frontend CI`, `Backend CI`를 호출한다. 전체 CI가 통과하면 맥의 Docker Desktop과 호환되는 `linux/arm64` 사용자 웹·백엔드 이미지를 GHCR에 발행한다.
+**Frontend CI**와 **Backend CI**는 PR 및 `main` 변경에서 독립적으로 실행된다. **Actions → Run workflow**에서도 각각 실행할 수 있다.
 
-`Frontend CI`는 사용자 웹·운영자 웹의 앱 검사와 E2E, 모바일의 앱 검사와 Expo 번들 검증을 실행한다. `Backend CI`는 API 서버 검사와 OpenAPI 생성물 검증을 실행한다. 두 워크플로는 Actions에서 단독으로 실행할 수 있다.
+- **Frontend CI**는 `all`, `user`, `admin`, `mobile` 중 하나를 선택한다. 레포 공통 검사와 선택한 앱의 검사가 병렬로 실행된다. `main`에서 `user`가 포함된 실행은 사용자 웹과 공통 검사가 성공하면 `linux/arm64` 사용자 웹 이미지를 GHCR에 발행한다.
+- **Backend CI**는 API 서버 검사와 OpenAPI 생성물 검사를 병렬로 실행한다. `main`에서 두 검사가 성공하면 `linux/arm64` 백엔드 이미지를 GHCR에 발행한다.
 
-성공한 **CI** 실행 요약의 `CI run ID`를 복사한다. **Deploy Frontend** 또는 **Deploy Backend**에서 `main`과 `ci_run_id`를 지정해 실행한다. CD는 해당 CI가 기록한 이미지 다이제스트로 선택한 서비스만 교체하고, 공개 주소의 `/`와 `/api/health`를 검사한다. 배포 후 검증이 실패하면 이전 이미지를 복구하고 워크플로를 실패로 표시한다. 현재 Compose가 먼저 실행되어 있어야 한다.
+성공한 **Frontend CI**의 사용자 웹 이미지 발행 실행 ID를 **Deploy Frontend**에, 성공한 **Backend CI**의 실행 ID를 **Deploy Backend**에 입력한다. CD는 해당 CI의 이미지 다이제스트로 선택한 서비스만 교체하고, 공개 주소의 `/`와 `/api/health`를 검사한다. 배포 후 검증이 실패하면 이전 이미지를 복구하고 워크플로를 실패로 표시한다. 현재 Compose가 먼저 실행되어 있어야 한다. 운영자 웹과 모바일은 지금 Compose 배포 대상에 포함되어 있지 않다.
 
 맥에서 처음 설정할 때 필요한 값과 접근 범위는 다음과 같다.
 

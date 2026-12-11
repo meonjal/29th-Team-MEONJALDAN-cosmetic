@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       ci_run_id:
-        description: Successful main CI run ID from the CI summary
+        description: Successful main Backend CI run ID from the run summary
         type: string
         required: true
 

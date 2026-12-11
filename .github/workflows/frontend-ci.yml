@@ -1,14 +1,22 @@
 name: Frontend CI
 
 on:
-  workflow_call:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
+    inputs:
+      project:
+        description: Frontend project to verify
+        type: choice
+        default: all
+        options: [all, user, admin, mobile]
 
 permissions:
   contents: read
 
 jobs:
-  verify:
+  workspace:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -23,8 +31,34 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
-      - run: pnpm nx run-many -t lint typecheck test build -p user admin mobile user-e2e admin-e2e
-      # Expo 번들을 검증한다. EAS 클라우드 빌드는 실행하지 않는다.
-      - run: pnpm nx export mobile
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm nx run-many -t e2e -p user-e2e admin-e2e
+      - run: pnpm format:check
+      - run: pnpm docs:check
+      - run: pnpm nx run-many -t lint typecheck test build -p 'packages/*'
+
+  user:
+    if: github.event_name != 'workflow_dispatch' || inputs.project == 'all' || inputs.project == 'user'
+    uses: ./.github/workflows/verify-frontend.yml
+    with:
+      project: user
+
+  admin:
+    if: github.event_name != 'workflow_dispatch' || inputs.project == 'all' || inputs.project == 'admin'
+    uses: ./.github/workflows/verify-frontend.yml
+    with:
+      project: admin
+
+  mobile:
+    if: github.event_name != 'workflow_dispatch' || inputs.project == 'all' || inputs.project == 'mobile'
+    uses: ./.github/workflows/verify-frontend.yml
+    with:
+      project: mobile
+
+  publish-user:
+    needs: [workspace, user]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-image.yml
+    with:
+      service: user

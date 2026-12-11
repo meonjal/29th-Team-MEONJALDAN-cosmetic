@@ -31,8 +31,12 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$CI_RUN_ID" =~ ^[0-9]+$ ]]
-          [[ "$SERVICE" == user || "$SERVICE" == backend ]]
-          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml" --jq '.id')
+          case "$SERVICE" in
+            user) workflow=frontend-ci.yml ;;
+            backend) workflow=backend-ci.yml ;;
+            *) exit 1 ;;
+          esac
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow" --jq '.id')
           run=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CI_RUN_ID")
           jq -e --arg repo "$GITHUB_REPOSITORY" --argjson workflow_id "$workflow_id" '
             .workflow_id == $workflow_id and
