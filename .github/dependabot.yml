@@ -1,0 +1,12 @@
+version: 2
+updates:
+  # 워크플로의 액션은 SHA로 고정한다. Dependabot이 새 버전의 SHA로 갱신 PR을 연다.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      github-actions:
+        patterns: ['*']
+    commit-message:
+      prefix: ci
