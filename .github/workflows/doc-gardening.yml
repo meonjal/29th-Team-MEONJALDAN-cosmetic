@@ -21,26 +21,29 @@ concurrency:
 jobs:
   garden:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       HAS_CREDENTIAL: ${{ secrets.ANTHROPIC_API_KEY != '' || secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}
     steps:
       - if: env.HAS_CREDENTIAL != 'true'
         run: echo "ANTHROPIC_API_KEY 또는 CLAUDE_CODE_OAUTH_TOKEN이 없어 건너뜁니다."
 
-      - if: env.HAS_CREDENTIAL == 'true'
-        uses: actions/checkout@v5
+      - if: env.HAS_CREDENTIAL == 'true' # zizmor: ignore[artipacked]
+        # 에이전트가 수정 브랜치를 push해야 하므로 자격 증명을 유지한다.
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
           fetch-depth: 0
 
       - if: env.HAS_CREDENTIAL == 'true'
-        uses: anthropics/claude-code-action@v1
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          # git은 `-c` 옵션·alias로 임의 명령을 실행할 수 있어 필요한 하위 명령만 허용한다.
           claude_args: >-
             --max-turns 40
-            --allowedTools "Read,Glob,Grep,Edit,Bash(node tools/scripts/check-docs.mjs),Bash(git:*),Bash(gh pr list:*),Bash(gh pr create:*)"
+            --allowedTools "Read,Glob,Grep,Edit,Bash(node tools/scripts/check-docs.mjs),Bash(git status:*),Bash(git diff:*),Bash(git checkout -b docs/gardening-:*),Bash(git add:*),Bash(git commit -m:*),Bash(git push -u origin docs/gardening-:*),Bash(gh pr list:*),Bash(gh pr create:*)"
           prompt: |
             이 레포의 문서가 실제 코드와 맞는지 점검하고, 어긋난 부분만 고치는 PR을 연다.
 
