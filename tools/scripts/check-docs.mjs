@@ -5,7 +5,7 @@
  *
  * 1. Markdown 상대 링크가 실제 파일을 가리키는가
  * 2. 루트 AGENTS.md의 레포 구성 표에 모든 프로젝트가 있는가 (표에 없는 경로도 없는가)
- * 3. 앱과 AGENTS.md가 있는 packages/*에 CLAUDE.md -> AGENTS.md 심볼릭 링크가 있는가
+ * 3. 앱과 AGENTS.md가 있는 apps/shared/*에 CLAUDE.md -> AGENTS.md 심볼릭 링크가 있는가
  * 4. docs/adr의 모든 ADR이 docs/README.md 목록에 있는가
  */
 import { execFileSync } from 'node:child_process';
@@ -61,7 +61,7 @@ for (const file of markdownFiles) {
 }
 
 // 2. 루트 AGENTS.md 레포 구성 표
-const projectDirs = ['apps', 'apps/web', 'packages'].flatMap((base) =>
+const projectDirs = ['apps', 'apps/web', 'apps/shared'].flatMap((base) =>
   existsSync(join(root, base))
     ? readdirSync(join(root, base), { withFileTypes: true })
         .filter(
@@ -73,9 +73,9 @@ const projectDirs = ['apps', 'apps/web', 'packages'].flatMap((base) =>
     : [],
 );
 const agents = readFileSync(join(root, 'AGENTS.md'), 'utf8');
-const tablePaths = [
-  ...agents.matchAll(/^\|\s*`((?:apps|packages)\/[^`]+)`/gm),
-].map(([, path]) => path);
+const tablePaths = [...agents.matchAll(/^\|\s*`(apps\/[^`]+)`/gm)].map(
+  ([, path]) => path,
+);
 const toRegExp = (pattern) =>
   new RegExp(
     `^${pattern.replace(/[.+?^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '[^/]+')}$`,
@@ -100,7 +100,7 @@ for (const pattern of tablePaths) {
 
 // 3. CLAUDE.md 심볼릭 링크
 for (const dir of projectDirs) {
-  const isApp = dir.startsWith('apps/') && !dir.endsWith('-e2e');
+  const isApp = !dir.startsWith('apps/shared/') && !dir.endsWith('-e2e');
   const hasAgents = existsSync(join(root, dir, 'AGENTS.md'));
   if (isApp && !hasAgents) {
     fail(

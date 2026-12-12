@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "./out-tsc/vitest",
     "types": [
@@ -9,7 +9,7 @@
       "node",
       "vitest"
     ],
-    "jsx": "react-jsx",
+    "forceConsistentCasingInFileNames": true,
     "module": "esnext",
     "moduleResolution": "bundler"
   },
@@ -26,8 +26,7 @@
     "src/**/*.spec.js",
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
-    "src/**/*.d.ts",
-    "src/test/**/*.ts"
+    "src/**/*.d.ts"
   ],
   "references": [
     {

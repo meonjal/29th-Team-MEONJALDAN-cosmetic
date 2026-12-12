@@ -17,7 +17,7 @@ src/
 
 ## 웹 ↔ 네이티브 기능 추가 순서
 
-1. `packages/native-bridge/src/messages.ts`에 메시지 타입을 추가한다.
+1. `apps/shared/native-bridge/src/messages.ts`에 메시지 타입을 추가한다.
 2. `src/bridge-handlers/index.ts`의 `handlers`에 구현을 추가한다. 빠뜨리면 타입 에러가 난다.
 3. 핸들러 테스트를 `src/bridge-handlers/`에 추가한다.
 4. 웹(`apps/web/user`)에서 메시지를 보내는 쪽을 구현한다.

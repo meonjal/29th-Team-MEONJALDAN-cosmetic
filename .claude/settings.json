@@ -20,7 +20,7 @@
   "permissions": {
     "deny": [
       "Edit(/apps/backend/openapi.json)",
-      "Edit(/packages/api-client/src/generated/**)"
+      "Edit(/apps/shared/api-client/src/generated/**)"
     ]
   }
 }

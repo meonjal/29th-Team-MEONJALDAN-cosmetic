@@ -41,7 +41,7 @@ jobs:
       - run: pnpm nx run backend:generate-queries
       - run: git diff --exit-code -- apps/backend/src/app/queries.generated.ts
       - run: pnpm api:generate
-      - run: git diff --exit-code -- apps/backend/openapi.json packages/api-client/src/generated
+      - run: git diff --exit-code -- apps/backend/openapi.json apps/shared/api-client/src/generated
 
       # mobile은 eas-build(클라우드) 대신 export로 번들을 검증한다.
       - run: pnpm nx affected -t lint typecheck test build export

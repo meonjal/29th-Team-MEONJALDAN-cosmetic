@@ -11,7 +11,7 @@ pnpm-lock.yaml
 apps/backend/openapi.json
 apps/backend/src/app/queries.generated.ts
 apps/backend/reylo/.cache
-packages/api-client/src/generated
+apps/shared/api-client/src/generated
 # nx configure-ai-agents가 관리하는 파일
 .agents
 .claude

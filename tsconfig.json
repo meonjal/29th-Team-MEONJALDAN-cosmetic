@@ -22,13 +22,10 @@
       "path": "./apps/mobile"
     },
     {
-      "path": "./packages/design-system"
+      "path": "./apps/shared/api-client"
     },
     {
-      "path": "./packages/api-client"
-    },
-    {
-      "path": "./packages/native-bridge"
+      "path": "./apps/shared/native-bridge"
     }
   ],
   "compilerOptions": {}

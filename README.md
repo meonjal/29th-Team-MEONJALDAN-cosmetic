@@ -2,6 +2,8 @@
 
 Nx + pnpm 모노레포. 구조와 결정 배경은 [docs/adr/0001-repo-structure.md](docs/adr/0001-repo-structure.md), 작업 규칙은 [AGENTS.md](AGENTS.md)를 본다.
 
+공유 패키지는 `apps/shared/`에 둔다. 웹 앱은 [API 클라이언트](apps/shared/api-client/README.md)를 사용하고, WebView와 모바일 앱은 [브리지 메시지 규격](apps/shared/native-bridge/README.md)을 공유한다. 워크스페이스 명령은 저장소 루트에서 실행한다.
+
 ## 시작하기
 
 ```sh

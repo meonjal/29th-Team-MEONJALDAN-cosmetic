@@ -14,7 +14,7 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 
 - 모노레포: **Nx + pnpm**. 태그 기반 경계 규칙, `nx affected`, 생성기, `nx graph`를 쓰기 위해 선택했다. Turborepo는 경계 강제가 약해 제외했다.
 - 린트·포맷: **ESLint + Prettier**. Nx 경계 규칙이 ESLint 플러그인이라 oxlint 단독 구성은 제외했다.
-- 공유 코드 폴더 이름: `packages/`.
+- 공유 코드 폴더 이름: `apps/shared/`.
 
 ### 앱
 
@@ -25,7 +25,7 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 ### API 계약
 
 - 원본은 **백엔드 코드**(Nest DTO + `@nestjs/swagger`)다.
-- `nx run backend:openapi` → `apps/backend/openapi.json` → `nx run api-client:generate`(orval) → `packages/api-client/src/generated`.
+- `nx run backend:openapi` → `apps/backend/openapi.json` → `nx run api-client:generate`(orval) → `apps/shared/api-client/src/generated`.
 - 생성물은 커밋한다. PR에서 API 변경이 diff로 보이게 하기 위해서다.
 - orval은 타입, React Query 훅, MSW 핸들러를 함께 만든다. MSW 핸들러는 `@cosmetic/api-client/mocks`로만 노출한다.
 
@@ -36,7 +36,7 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 | `scope:user` / `admin` / `mobile` / `backend` | 앱 소속                    | 자기 scope + `scope:shared`  |
 | `scope:shared`                                | 공용 패키지                | `scope:shared`               |
 | `type:app`                                    | 실행 앱                    | ui, api-client, bridge, util |
-| `type:ui`                                     | design-system              | util                         |
+| `type:ui`                                     | 공용 UI (필요할 때 생성)   | util                         |
 | `type:api-client`                             | 생성된 API 클라이언트      | util                         |
 | `type:bridge`                                 | native-bridge              | util                         |
 | `type:util`                                   | 범용 유틸 (필요할 때 생성) | util                         |

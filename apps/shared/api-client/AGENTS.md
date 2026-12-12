@@ -1,6 +1,6 @@
 # api-client
 
-루트 [AGENTS.md](../../AGENTS.md)를 먼저 따른다.
+루트 [AGENTS.md](../../../AGENTS.md)를 먼저 따른다.
 
 `apps/backend/openapi.json`에서 orval로 생성한 타입, React Query 훅, MSW 목을 담는다.
 

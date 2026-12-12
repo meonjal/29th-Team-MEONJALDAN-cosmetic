@@ -45,7 +45,6 @@
     "next": "~16.4.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@cosmetic/api-client": "workspace:*",
-    "@cosmetic/design-system": "workspace:*"
+    "@cosmetic/api-client": "workspace:*"
   }
 }

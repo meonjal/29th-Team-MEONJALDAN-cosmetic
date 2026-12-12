@@ -6,16 +6,15 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 ## 레포 구성
 
-| 경로                     | 역할                                                | 태그                        |
-| ------------------------ | --------------------------------------------------- | --------------------------- |
-| `apps/web/user`          | 사용자 웹 (Next.js). mobile WebView 안에서도 열린다 | `scope:user`, `type:app`    |
-| `apps/web/admin`         | 운영자 웹 (Next.js)                                 | `scope:admin`, `type:app`   |
-| `apps/mobile`            | Expo WebView 셸                                     | `scope:mobile`, `type:app`  |
-| `apps/backend`           | API 서버 (NestJS)                                   | `scope:backend`, `type:app` |
-| `apps/web/*-e2e`         | 웹 E2E (Playwright)                                 | `type:e2e`                  |
-| `packages/api-client`    | OpenAPI에서 생성한 타입·React Query 훅·MSW 목       | `type:api-client`           |
-| `packages/design-system` | user·admin 공용 UI                                  | `type:ui`                   |
-| `packages/native-bridge` | 웹 ↔ 앱 메시지 규격                                 | `type:bridge`               |
+| 경로                        | 역할                                                | 태그                        |
+| --------------------------- | --------------------------------------------------- | --------------------------- |
+| `apps/web/user`             | 사용자 웹 (Next.js). mobile WebView 안에서도 열린다 | `scope:user`, `type:app`    |
+| `apps/web/admin`            | 운영자 웹 (Next.js)                                 | `scope:admin`, `type:app`   |
+| `apps/mobile`               | Expo WebView 셸                                     | `scope:mobile`, `type:app`  |
+| `apps/backend`              | API 서버 (NestJS)                                   | `scope:backend`, `type:app` |
+| `apps/web/*-e2e`            | 웹 E2E (Playwright)                                 | `type:e2e`                  |
+| `apps/shared/api-client`    | OpenAPI에서 생성한 타입·React Query 훅·MSW 목       | `type:api-client`           |
+| `apps/shared/native-bridge` | 웹 ↔ 앱 메시지 규격                                 | `type:bridge`               |
 
 결정 배경과 태그 규칙 전문은 [docs/adr/0001-repo-structure.md](docs/adr/0001-repo-structure.md)에 있다.
 
@@ -24,7 +23,7 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 - 명령은 `pnpm nx ...`로 실행한다. 의존성은 루트에서 `pnpm add -w`로 추가하고, 앱이 쓰는 워크스페이스 패키지는 앱 package.json에 `workspace:*`로 선언한다.
 - 작업을 마치면 `pnpm check`(`nx affected -t lint typecheck test`)를 통과시킨다. 실패를 남긴 채 끝내지 않는다.
 - 경계 규칙(`@nx/enforce-module-boundaries`, `app-boundaries/no-restricted-paths`)을 끄거나 우회하지 않는다. 걸리면 코드 위치를 옮긴다.
-- 생성물(`apps/backend/openapi.json`, `packages/api-client/src/generated`)은 직접 고치지 않는다. 백엔드를 바꾼 뒤 `pnpm api:generate`로 다시 만들고 결과를 함께 커밋한다. Claude Code는 `.claude/settings.json`에서 편집이 막혀 있다.
+- 생성물(`apps/backend/openapi.json`, `apps/shared/api-client/src/generated`)은 직접 고치지 않는다. 백엔드를 바꾼 뒤 `pnpm api:generate`로 다시 만들고 결과를 함께 커밋한다. Claude Code는 `.claude/settings.json`에서 편집이 막혀 있다.
 - 백엔드 조회 SQL이나 스키마를 바꾸면 Docker를 실행하고 `pnpm nx run backend:generate-queries`로 Reylo 코드를 다시 생성한다. `apps/backend/src/app/queries.generated.ts`는 생성 결과를 함께 커밋한다.
 - 새 앱·패키지는 Nx 생성기(`pnpm nx g ...`)로 만들고 `scope:*`, `type:*` 태그를 붙인다. 실제로 필요해지기 전에는 만들지 않는다.
 - 커밋·푸시할 때 git hook(lefthook)이 린트 자동 수정, 포맷, 문서 검사(커밋)와 affected 검사(푸시)를 실행한다. `--no-verify`로 건너뛰지 않는다.

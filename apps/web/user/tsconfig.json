@@ -68,10 +68,7 @@
   ],
   "references": [
     {
-      "path": "../../../packages/design-system"
-    },
-    {
-      "path": "../../../packages/api-client"
+      "path": "../../shared/api-client"
     }
   ]
 }

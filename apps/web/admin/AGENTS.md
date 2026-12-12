@@ -9,7 +9,7 @@ src/
 ├── app/          # 라우트. page.tsx는 조립만 하고 로직을 넣지 않는다
 │   └── **/_components/   # 그 라우트에서만 쓰는 컴포넌트
 ├── features/     # 도메인별 {api, components, hooks, types}. index.ts로만 공개
-├── components/   # 이 앱 공용 UI (두 앱 이상이 쓰면 packages/design-system)
+├── components/   # 이 앱 공용 UI
 ├── hooks/
 ├── lib/
 ├── stores/
