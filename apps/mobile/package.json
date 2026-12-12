@@ -11,7 +11,15 @@
     "tags": [
       "scope:mobile",
       "type:app"
-    ]
+    ],
+    "targets": {
+      "open-ios": {
+        "executor": "nx:run-commands",
+        "options": {
+          "command": "xcrun simctl launch --terminate-running-process booted host.exp.Exponent --initialUrl exp://127.0.0.1:8081"
+        }
+      }
+    }
   },
   "dependencies": {
     "@cosmetic/native-bridge": "workspace:*",
@@ -26,7 +34,7 @@
     "expo-status-bar": "*",
     "expo-system-ui": "*",
     "jest-expo": "*",
-    "react": "*",
+    "react": "19.2.3",
     "react-native": "*",
     "react-native-safe-area-context": "*",
     "react-native-screens": "*",

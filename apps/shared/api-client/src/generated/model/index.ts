@@ -35,6 +35,7 @@ export * from './registerSampleRequest';
 export * from './registerSampleResponse';
 export * from './replaceProfileRequest';
 export * from './searchBrandsParams';
+export * from './signupConsentRequest';
 export * from './socialLoginApiResponse';
 export * from './socialLoginRequest';
 export * from './socialLoginRequestProvider';

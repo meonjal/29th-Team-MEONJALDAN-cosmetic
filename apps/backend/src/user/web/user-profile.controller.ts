@@ -1,3 +1,4 @@
+import { ProtectMutation } from '../../auth/web/csrf.guard';
 import { ApiHttpException } from '../../app/http/error-response';
 import {
   Body,
@@ -11,7 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
-  ApiBearerAuth,
+  ApiCookieAuth,
   ApiNoContentResponse,
   ApiNotFoundResponse,
   ApiOkResponse,
@@ -31,16 +32,13 @@ import {
 } from '../application';
 import { ReplaceProfileRequest } from './dto/replace-profile.request';
 import { MyProfileApiResponse } from './dto/my-profile.response';
-import {
-  UserTokenGuard,
-  type UserRequest,
-} from '../../auth/web/user-token.guard';
+import { SessionGuard, type UserRequest } from '../../auth/web/session.guard';
 
 @ApiTags('user')
-@ApiBearerAuth()
-@ApiUnauthorizedResponse({ description: '서비스 JWT 누락 또는 무효' })
-@ApiServiceUnavailableResponse({ description: '서비스 토큰 또는 DB 미설정' })
-@UseGuards(UserTokenGuard, DatabaseGuard)
+@ApiCookieAuth('session')
+@ApiUnauthorizedResponse({ description: '세션 쿠키 누락 또는 만료' })
+@ApiServiceUnavailableResponse({ description: 'DB 연결 필요' })
+@UseGuards(SessionGuard, DatabaseGuard)
 @Controller('users/me')
 export class UserProfileController {
   constructor(private readonly users: UserUseCase) {}
@@ -78,6 +76,7 @@ export class UserProfileController {
   }
 
   @Put('profile')
+  @ProtectMutation()
   @HttpCode(204)
   @ApiNoContentResponse({
     description: '별명, 프로필 사진, 관심사와 선호 브랜드를 함께 저장',

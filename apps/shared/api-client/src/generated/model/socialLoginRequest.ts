@@ -4,6 +4,7 @@
  * Cosmetic API
  * OpenAPI spec version: 0.0.1
  */
+import type { SignupConsentRequest } from './signupConsentRequest';
 import type { SocialLoginRequestProvider } from './socialLoginRequestProvider';
 
 export interface SocialLoginRequest {
@@ -20,4 +21,6 @@ export interface SocialLoginRequest {
   kakaoAccessToken?: string;
   /** Apple 최초 동의 시 받은 표시 이름 */
   appleName?: string;
+  /** 신규 회원에게 필수. 기존 회원은 생략하며 이 API로 기존 동의를 변경할 수 없습니다. */
+  signupConsent?: SignupConsentRequest;
 }

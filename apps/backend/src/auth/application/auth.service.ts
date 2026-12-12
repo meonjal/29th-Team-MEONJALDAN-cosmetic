@@ -9,6 +9,9 @@ export class AuthService implements SocialLoginUseCase {
     private readonly tx: AuthTx,
   ) {}
   async socialLogin(command: SocialLoginCommand) {
-    return this.tx.login(await this.identities.verify(command));
+    return this.tx.login(
+      await this.identities.verify(command),
+      command.signupConsent,
+    );
   }
 }

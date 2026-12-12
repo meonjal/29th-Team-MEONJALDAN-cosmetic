@@ -2316,7 +2316,7 @@
             }
           },
           "401": {
-            "description": "서비스 JWT 누락 또는 무효",
+            "description": "세션 쿠키 누락 또는 만료",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2403,7 +2403,7 @@
             }
           },
           "503": {
-            "description": "서비스 토큰 또는 DB 미설정",
+            "description": "DB 연결 필요",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2427,15 +2427,6 @@
                       }
                     }
                   },
-                  "TOKEN_SERVICE_UNAVAILABLE": {
-                    "summary": "TOKEN_SERVICE_UNAVAILABLE · 서비스 토큰 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "TOKEN_SERVICE_UNAVAILABLE",
-                        "message": "서비스 토큰 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "STORAGE_UNAVAILABLE": {
                     "summary": "STORAGE_UNAVAILABLE · 사진 저장소를 사용할 수 없습니다.",
                     "value": {
@@ -2452,7 +2443,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "session": []
           }
         ],
         "tags": [
@@ -2461,7 +2452,20 @@
       },
       "put": {
         "operationId": "replaceMyProfile",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-CSRF-Protection",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2542,7 +2546,7 @@
             }
           },
           "401": {
-            "description": "서비스 JWT 누락 또는 무효",
+            "description": "세션 쿠키 누락 또는 만료",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2563,6 +2567,35 @@
                       "error": {
                         "code": "USER_UNAUTHORIZED",
                         "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF 방어 헤더 누락 또는 불일치",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
                       }
                     }
                   }
@@ -2629,7 +2662,7 @@
             }
           },
           "503": {
-            "description": "서비스 토큰 또는 DB 미설정",
+            "description": "DB 연결 필요",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2653,15 +2686,6 @@
                       }
                     }
                   },
-                  "TOKEN_SERVICE_UNAVAILABLE": {
-                    "summary": "TOKEN_SERVICE_UNAVAILABLE · 서비스 토큰 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "TOKEN_SERVICE_UNAVAILABLE",
-                        "message": "서비스 토큰 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "STORAGE_UNAVAILABLE": {
                     "summary": "STORAGE_UNAVAILABLE · 사진 저장소를 사용할 수 없습니다.",
                     "value": {
@@ -2678,7 +2702,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "session": []
           }
         ],
         "tags": [
@@ -2724,7 +2748,7 @@
             }
           },
           "401": {
-            "description": "서비스 JWT 누락 또는 무효",
+            "description": "세션 쿠키 누락 또는 만료",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2782,7 +2806,7 @@
             }
           },
           "503": {
-            "description": "서비스 토큰 또는 DB 미설정",
+            "description": "DB 연결 필요",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2797,15 +2821,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "TOKEN_SERVICE_UNAVAILABLE": {
-                    "summary": "TOKEN_SERVICE_UNAVAILABLE · 서비스 토큰 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "TOKEN_SERVICE_UNAVAILABLE",
-                        "message": "서비스 토큰 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -2822,7 +2837,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "session": []
           }
         ],
         "tags": [
@@ -2833,7 +2848,20 @@
     "/api/storage/upload-urls": {
       "post": {
         "operationId": "issueStorageUploadUrl",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-CSRF-Protection",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2947,6 +2975,35 @@
               }
             }
           },
+          "403": {
+            "description": "CSRF 방어 헤더 누락 또는 불일치",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "서버 내부 오류",
             "headers": {
@@ -2977,7 +3034,7 @@
             }
           },
           "503": {
-            "description": "스토리지 서명 또는 인증 설정 오류",
+            "description": "스토리지 또는 DB 연결 오류",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2992,15 +3049,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "TOKEN_SERVICE_UNAVAILABLE": {
-                    "summary": "TOKEN_SERVICE_UNAVAILABLE · 서비스 토큰 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "TOKEN_SERVICE_UNAVAILABLE",
-                        "message": "서비스 토큰 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "STORAGE_UNAVAILABLE": {
                     "summary": "STORAGE_UNAVAILABLE · 업로드 URL을 발급할 수 없습니다.",
                     "value": {
@@ -3017,7 +3065,7 @@
         },
         "security": [
           {
-            "bearer": []
+            "session": []
           }
         ],
         "tags": [
@@ -3027,20 +3075,72 @@
     },
     "/api/users/social-login": {
       "post": {
+        "description": "동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다.",
         "operationId": "socialLogin",
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "X-CSRF-Protection",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/SocialLoginRequest"
+              },
+              "examples": {
+                "signup": {
+                  "summary": "최초 가입 · 마케팅 수신 거부",
+                  "value": {
+                    "provider": "kakao",
+                    "idToken": "example.id.token",
+                    "rawNonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "signupConsent": {
+                      "policyVersion": "v1",
+                      "termsAccepted": true,
+                      "privacyAccepted": true,
+                      "marketingOptIn": false
+                    }
+                  }
+                },
+                "returning": {
+                  "summary": "재로그인 · 동의 생략",
+                  "value": {
+                    "provider": "apple",
+                    "idToken": "example.id.token",
+                    "rawNonce": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  }
+                }
               }
             }
           }
         },
         "responses": {
           "200": {
+            "headers": {
+              "Set-Cookie": {
+                "description": "HttpOnly 세션 쿠키. 운영 환경은 Secure 적용",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
             "description": "",
             "content": {
               "application/json": {
@@ -3049,23 +3149,14 @@
                 },
                 "examples": {
                   "success": {
-                    "summary": "소셜 로그인 · 예시 토큰",
+                    "summary": "세션 쿠키 발급",
                     "value": {
                       "data": {
                         "userId": "22222222-2222-4222-8222-222222222222",
-                        "accessToken": "example.service.token",
                         "expiresIn": 3600
                       }
                     }
                   }
-                }
-              }
-            },
-            "headers": {
-              "X-Request-Id": {
-                "schema": {
-                  "type": "string",
-                  "format": "uuid"
                 }
               }
             }
@@ -3095,6 +3186,20 @@
                         "fields": {
                           "idToken": [
                             "idToken must be a jwt string"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "SIGNUP_CONSENT_REQUIRED": {
+                    "summary": "SIGNUP_CONSENT_REQUIRED · 최초 가입 동의를 확인하세요.",
+                    "value": {
+                      "error": {
+                        "code": "SIGNUP_CONSENT_REQUIRED",
+                        "message": "최초 가입 동의를 확인하세요.",
+                        "fields": {
+                          "signupConsent": [
+                            "최초 가입 시 동의 정보가 필요합니다."
                           ]
                         }
                       }
@@ -3140,6 +3245,35 @@
                       "error": {
                         "code": "SOCIAL_CREDENTIAL_INVALID",
                         "message": "소셜 인증에 실패했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF 방어 헤더 누락 또는 불일치",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
                       }
                     }
                   }
@@ -3215,6 +3349,169 @@
             }
           }
         },
+        "summary": "",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/api/users/logout": {
+      "post": {
+        "operationId": "logout",
+        "parameters": [
+          {
+            "name": "X-CSRF-Protection",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "현재 세션 폐기 및 쿠키 삭제 (응답 본문 없음)",
+            "headers": {
+              "Set-Cookie": {
+                "description": "HttpOnly 세션 쿠키. 운영 환경은 Secure 적용",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "세션이 없거나 만료됨",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF 방어 헤더 누락 또는 불일치",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 연결 필요",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
         "tags": [
           "user"
         ]
@@ -3231,10 +3528,10 @@
   "servers": [],
   "components": {
     "securitySchemes": {
-      "bearer": {
-        "scheme": "bearer",
-        "bearerFormat": "JWT",
-        "type": "http"
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "cosmetic_session"
       },
       "adminApiKey": {
         "type": "apiKey",
@@ -3725,6 +4022,36 @@
           "data"
         ]
       },
+      "SignupConsentRequest": {
+        "type": "object",
+        "properties": {
+          "policyVersion": {
+            "type": "string",
+            "example": "v1",
+            "description": "화면에 표시한 이용약관·개인정보 수집·이용·마케팅 동의 묶음 버전"
+          },
+          "termsAccepted": {
+            "type": "boolean",
+            "example": true,
+            "description": "최초 가입 시 true 필수"
+          },
+          "privacyAccepted": {
+            "type": "boolean",
+            "example": true,
+            "description": "최초 가입 시 true 필수"
+          },
+          "marketingOptIn": {
+            "type": "boolean",
+            "default": false,
+            "description": "마케팅 정보 수신 선택"
+          }
+        },
+        "required": [
+          "policyVersion",
+          "termsAccepted",
+          "privacyAccepted"
+        ]
+      },
       "SocialLoginRequest": {
         "type": "object",
         "properties": {
@@ -3752,6 +4079,14 @@
           "appleName": {
             "type": "string",
             "description": "Apple 최초 동의 시 받은 표시 이름"
+          },
+          "signupConsent": {
+            "description": "신규 회원에게 필수. 기존 회원은 생략하며 이 API로 기존 동의를 변경할 수 없습니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignupConsentRequest"
+              }
+            ]
           }
         },
         "required": [
@@ -3767,10 +4102,6 @@
             "type": "string",
             "format": "uuid"
           },
-          "accessToken": {
-            "type": "string",
-            "description": "서비스 Bearer JWT"
-          },
           "expiresIn": {
             "type": "number",
             "description": "유효 시간(초)",
@@ -3779,7 +4110,6 @@
         },
         "required": [
           "userId",
-          "accessToken",
           "expiresIn"
         ]
       },

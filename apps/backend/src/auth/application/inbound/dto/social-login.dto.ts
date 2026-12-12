@@ -1,3 +1,4 @@
+import type { SignupConsentInput } from '../../../domain/signup-consent';
 import type { SocialProvider } from '../../../domain/social-provider';
 import { InvalidLoginInput } from '../auth.errors';
 
@@ -10,6 +11,7 @@ export class SocialLoginCommand {
     readonly rawNonce: string,
     readonly kakaoAccessToken?: string,
     appleName?: string,
+    readonly signupConsent?: SignupConsentInput,
   ) {
     if (
       !['apple', 'kakao'].includes(provider) ||
@@ -44,7 +46,7 @@ export class SocialLoginCommand {
 }
 
 export type SocialLoginResult = {
-  accessToken: string;
+  sessionId: string;
   expiresIn: number;
   userId: string;
 };

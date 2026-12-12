@@ -11,8 +11,11 @@ import type {
   VerifiedIdentity,
 } from '../application/outbound/social-identity.port';
 
+const MAX_ID_TOKEN_AGE_SECONDS = 10 * 60;
+
 const providers = {
   kakao: {
+    issuedAtToleranceSeconds: 5,
     issuer: 'https://kauth.kakao.com',
     keys: createRemoteJWKSet(
       new URL('https://kauth.kakao.com/.well-known/jwks.json'),
@@ -20,6 +23,7 @@ const providers = {
     clientId: 'KAKAO_CLIENT_ID',
   },
   apple: {
+    issuedAtToleranceSeconds: 0,
     issuer: 'https://appleid.apple.com',
     keys: createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys')),
     clientId: 'APPLE_CLIENT_ID',
@@ -46,7 +50,6 @@ export class SocialIdentityAdapter implements SocialIdentityPort {
         audience,
         algorithms: ['RS256'],
         requiredClaims: ['sub', 'iat', 'exp', 'nonce'],
-        maxTokenAge: '10m',
       }));
     } catch (error: unknown) {
       if (
@@ -68,6 +71,17 @@ export class SocialIdentityAdapter implements SocialIdentityPort {
       )
         throw new LoginUnavailable();
       throw error;
+    }
+
+    // 발급 시각에만 공급자별 시차를 적용한다. 만료·사용 시작 시각은 jwtVerify가 검증한다.
+    const now = Math.floor(Date.now() / 1000);
+    if (
+      typeof payload.iat !== 'number' ||
+      !Number.isFinite(payload.iat) ||
+      payload.iat > now + provider.issuedAtToleranceSeconds ||
+      payload.iat < now - MAX_ID_TOKEN_AGE_SECONDS
+    ) {
+      throw new InvalidSocialCredential();
     }
 
     const nonceHash = createHash('sha256')

@@ -194,7 +194,6 @@ export const getSocialLoginResponseMock = (
 ): SocialLoginApiResponse => ({
   data: {
     userId: faker.string.uuid(),
-    accessToken: faker.string.alpha({ length: { min: 10, max: 20 } }),
     expiresIn: faker.number.float({ fractionDigits: 2 }),
   },
   ...overrideResponse,

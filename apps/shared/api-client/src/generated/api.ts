@@ -1768,6 +1768,9 @@ export const getSocialLoginUrl = () => {
   return `/api/users/social-login`;
 };
 
+/**
+ * 동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다.
+ */
 export const socialLogin = async (
   socialLoginRequest: SocialLoginRequest,
   options?: Parameters<typeof http>[1],
@@ -1830,6 +1833,7 @@ export type SocialLoginMutationBody = SocialLoginRequest;
 export type SocialLoginMutationError = ErrorType<ApiFailureBody>;
 export type SocialLoginMutationVariables = { data: SocialLoginRequest };
 
+/** 동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다. */
 export const useSocialLogin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -1851,4 +1855,84 @@ export const useSocialLogin = <
   TContext
 > => {
   return useMutation(getSocialLoginMutationOptions(options), queryClient);
+};
+
+export const getLogoutUrl = () => {
+  return `/api/users/logout`;
+};
+
+export const logout = async (
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getLogoutUrl(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getLogoutMutationKey = () => ['logout'] as const;
+
+export const getLogoutMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof logout>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof logout>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getLogoutMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof logout>>,
+    void
+  > = () => {
+    return logout(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LogoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof logout>>
+>;
+
+export type LogoutMutationError = ErrorType<ApiFailureBody>;
+
+export const useLogout = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof logout>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof logout>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getLogoutMutationOptions(options), queryClient);
 };

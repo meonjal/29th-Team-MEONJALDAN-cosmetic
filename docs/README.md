@@ -9,3 +9,4 @@
 ## ADR 목록
 
 - [0001. 레포 구조](adr/0001-repo-structure.md)
+- [0002. 사용자 웹과 WebView의 서비스 세션](adr/0002-user-sessions.md)

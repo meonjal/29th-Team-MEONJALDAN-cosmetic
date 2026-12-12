@@ -44,3 +44,12 @@ it('204 응답은 undefined로 처리한다', async () => {
   );
   await expect(http('/example')).resolves.toBeUndefined();
 });
+
+it('브라우저 쿠키와 변경 요청용 CSRF 헤더를 전달한다', async () => {
+  const send = vi.fn().mockResolvedValue(new Response(null, { status: 204 }));
+  vi.stubGlobal('fetch', send);
+  await http('/api/users/logout', { method: 'POST' });
+  const [, init] = send.mock.calls[0];
+  expect(init.credentials).toBe('include');
+  expect(init.headers.get('X-CSRF-Protection')).toBe('1');
+});

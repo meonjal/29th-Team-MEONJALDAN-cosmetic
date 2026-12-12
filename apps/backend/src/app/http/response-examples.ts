@@ -35,10 +35,6 @@ const invalidName = invalid('name', 'name must be a string');
 const invalidLimit = invalid('limit', 'limit must not be greater than 100');
 const database = failure('DATABASE_UNAVAILABLE', 'DB 연결이 필요합니다.');
 const userAuth = failure('USER_UNAUTHORIZED', '사용자 인증이 필요합니다.');
-const tokenConfig = failure(
-  'TOKEN_SERVICE_UNAVAILABLE',
-  '서비스 토큰 설정이 필요합니다.',
-);
 const profileMissing = failure(
   'PROFILE_NOT_FOUND',
   '사용자를 찾을 수 없습니다.',
@@ -51,7 +47,7 @@ const profileStorage = failure(
   'STORAGE_UNAVAILABLE',
   '사진 저장소를 사용할 수 없습니다.',
 );
-const profileDependencies = { ...database, ...tokenConfig, ...profileStorage };
+const profileDependencies = { ...database, ...profileStorage };
 const internal = failure(
   'INTERNAL_ERROR',
   '서버에서 요청을 처리하지 못했습니다.',
@@ -218,7 +214,7 @@ const operations: Record<string, Responses> = {
   listMyInterests: {
     200: success('선택한 관심사', [interest]),
     401: userAuth,
-    503: { ...tokenConfig, ...database },
+    503: { ...database },
   },
   issueStorageUploadUrl: {
     200: success('사진 업로드 URL 발급 · 예시 URL', {
@@ -238,18 +234,20 @@ const operations: Record<string, Responses> = {
     },
     401: userAuth,
     503: {
-      ...tokenConfig,
       ...failure('STORAGE_UNAVAILABLE', '업로드 URL을 발급할 수 없습니다.'),
     },
   },
+  logout: { 401: userAuth, 503: database },
   socialLogin: {
-    200: success('소셜 로그인 · 예시 토큰', {
+    200: success('세션 쿠키 발급', {
       userId,
-      accessToken: 'example.service.token',
       expiresIn: 3600,
     }),
     400: {
       ...invalid('idToken', 'idToken must be a jwt string'),
+      ...failure('SIGNUP_CONSENT_REQUIRED', '최초 가입 동의를 확인하세요.', {
+        signupConsent: ['최초 가입 시 동의 정보가 필요합니다.'],
+      }),
       ...failure('SOCIAL_LOGIN_INVALID', '로그인 입력을 확인하세요.', {
         appleName: ['제공자와 입력값을 확인하세요.'],
       }),
@@ -269,5 +267,7 @@ export function responseExamples(
   operationId: string,
   status: string,
 ): Examples | undefined {
+  if (status === '403')
+    return failure('CSRF_REJECTED', 'CSRF 방어 헤더가 필요합니다.');
   return status === '500' ? internal : operations[operationId]?.[status];
 }

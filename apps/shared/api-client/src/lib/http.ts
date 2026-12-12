@@ -20,7 +20,16 @@ export class ApiError<T = unknown> extends Error {
 }
 
 export async function http<T>(url: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(`${baseUrl}${url}`, init);
+  const headers = new Headers(init?.headers);
+  if (
+    !['GET', 'HEAD', 'OPTIONS'].includes((init?.method ?? 'GET').toUpperCase())
+  )
+    headers.set('X-CSRF-Protection', '1');
+  const response = await fetch(`${baseUrl}${url}`, {
+    ...init,
+    credentials: 'include',
+    headers,
+  });
   const text = await response.text();
   const body: unknown = text ? JSON.parse(text) : undefined;
 

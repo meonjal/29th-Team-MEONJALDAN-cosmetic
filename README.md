@@ -72,28 +72,59 @@ pnpm nx serve backend
 
 ### 카카오·Apple 소셜 로그인
 
-서버에 `KAKAO_CLIENT_ID`(카카오 OIDC를 활성화한 앱의 ID 토큰 aud), `APPLE_CLIENT_ID`(Apple 클라이언트의 Bundle ID 또는 Services ID), `ACCESS_TOKEN_SECRET`(32바이트 이상의 무작위 서명 키)을 설정한다. 각 제공자는 설정한 audience 하나를 허용한다.
+서버에 `KAKAO_CLIENT_ID`(카카오 OIDC를 활성화한 앱의 ID 토큰 aud), `APPLE_CLIENT_ID`(Apple 클라이언트의 Bundle ID 또는 Services ID)을 설정한다. 각 제공자는 설정한 audience 하나를 허용한다.
 
-로그인 API 경로는 `POST /api/users/social-login`이다. [auth](apps/backend/src/auth/auth.module.ts)가 외부 신원과 서비스 JWT를 검증하고, [user](apps/backend/src/user/user.module.ts)는 회원 프로필을 생성·조회·수정한다. 최초 가입에서 프로필 생성, 소셜 계정 연결, nonce 소비는 하나의 DB 트랜잭션에 참여한다. JWT 발급에 실패하면 모두 롤백된다.
+로그인 API 경로는 `POST /api/users/social-login`이다. [auth](apps/backend/src/auth/auth.module.ts)가 외부 신원과 PostgreSQL 세션을 관리하고, [user](apps/backend/src/user/user.module.ts)는 회원 프로필을 생성·조회·수정한다. 최초 가입에서 프로필 생성, 소셜 계정 연결, 최초 가입 동의 기록, nonce 소비는 하나의 DB 트랜잭션에 참여한다. 세션 저장에 실패하면 모두 롤백된다.
 
 기존 DB를 업그레이드할 때는 이전 API를 중지하고 DB를 백업한 뒤, 앞선 변경 SQL이 모두 적용된 상태에서 [소셜 계정 분리 SQL](apps/backend/db/changes/2026-12-12_04_social_accounts.sql)을 한 번 실행한다. 이 SQL은 기존 회원 ID를 유지한 채 제공자와 계정 ID를 `social_accounts`로 옮긴다. 빈 DB는 초기 스키마만 적용한다.
 
 1. 클라이언트는 로그인마다 안전한 난수 32바이트를 생성해 base64url 패딩 없이 또는 hex로 인코딩한다. 이 문자열이 `rawNonce`다. 문자열의 SHA-256 해시를 소문자 hex로 변환해 제공자의 로그인 요청에 `nonce`로 전달한다.
 2. 발급 후 10분 이내에 `POST /api/users/social-login`으로 `provider`(`kakao` 또는 `apple`), `idToken`, `rawNonce`를 JSON으로 보낸다. 카카오는 선택 필드 `kakaoAccessToken`을 함께 보내면 동의한 이름·전화번호·이메일·프로필 이미지를 UserInfo에서 읽는다. Apple 최초 동의 시 받은 표시 이름은 `appleName`으로 전달한다.
 3. 최초 가입 시 제공된 프로필을 저장하고 없는 항목은 `null`로 둔다. 같은 제공자와 계정 ID로 로그인하면 기존 프로필을 보존한다. Apple 표시 이름과 이메일은 계정 식별이나 본인 확인에 쓰지 않는다.
-4. 성공 시 HTTP 200과 `{ data: { userId, accessToken, expiresIn } }`을 반환한다. 서비스 Bearer JWT는 3,600초간 유효하다. 입력 오류는 400, 인증 실패·nonce 재사용은 401, 설정 누락·인증 서비스 장애는 503이다. 재로그인할 때 새 nonce로 시작한다.
+4. 성공 시 HTTP 200과 `{ data: { userId, expiresIn } }`을 반환한다. 서버는 3,600초간 유효한 `cosmetic_session` 쿠키를 Set-Cookie로 발급한다. 입력 오류는 400, 인증 실패·nonce 재사용은 401, 설정 누락·인증 서비스 장애는 503이다. 재로그인할 때 새 nonce로 시작한다. 카카오 ID 토큰의 발급 시각이 서버보다 최대 5초 앞서는 경우를 허용한다. 토큰 만료 시각과 발급 후 10분 제한은 그대로 적용한다.
+
+[서비스 세션 설계 결정](docs/adr/0002-user-sessions.md)에 따라 웹과 WebView는 쿠키 저장소를 쓰며 API 호출에 `credentials: 'include'`를 사용한다. 로그인·로그아웃·프로필 PUT·사진 업로드 URL 발급에는 `X-CSRF-Protection: 1` 헤더가 필요하다. 공용 API 클라이언트가 자동으로 설정한다. Swagger UI에서는 같은 브라우저로 로그인한 후 보호 API를 호출한다.
+
+운영 배포는 HTTPS의 동일 사이트(예: 웹과 API가 같은 도메인의 서브도메인)를 사용한다. 쿠키는 호스트 전용, HttpOnly, SameSite=Lax이며 운영 환경에서 Secure를 적용한다. 서로 다른 Origin이라면 `WEB_ORIGINS`에 신뢰하는 웹 Origin을 쉼표로 나열한다. WebView는 그 웹 URL을 로드한다. 개발 기본값은 localhost의 4200·4300 포트다.
+
+`POST /api/users/logout`은 현재 쿠키의 세션을 DB에서 삭제하고 쿠키를 만료시킨 뒤 204를 반환한다. 만료되거나 폐기된 세션으로 조회하면 401이다. 다른 기기의 세션은 유지된다. 기존 배포를 업그레이드할 때 [세션 마이그레이션](apps/backend/db/changes/2026-12-12_06_user_sessions.sql)을 먼저 적용한다. 기존 서비스 JWT 사용자는 소셜 로그인을 한 번 다시 진행한다.
+
+최초 가입 요청에는 아래 `signupConsent`를 포함한다. 클라이언트는 사용자가 확인한 약관 묶음의 버전을 보낸다. 초기 버전은 `v1`이며 이용약관, 개인정보 수집·이용 안내 또는 마케팅 동의 문구를 바꾸면 묶음 버전을 갱신한다.
+
+```json
+{
+  "signupConsent": {
+    "policyVersion": "v1",
+    "termsAccepted": true,
+    "privacyAccepted": true,
+    "marketingOptIn": false
+  }
+}
+```
+
+가입 여부를 모르면 동의 없이 먼저 로그인할 수 있다. 신규 계정에서 동의 객체가 없거나 필수 항목을 거절하거나 버전이 다르면 HTTP 400 `SIGNUP_CONSENT_REQUIRED`와 필드별 오류를 반환한다. 필수 입력의 타입·형식 오류는 `VALIDATION_FAILED`다. 가입이 롤백되므로 유효기간 안에서는 동의를 받아 같은 인증 정보로 재시도할 수 있다. 마케팅 수신을 생략하면 false로 저장한다. 회원별 최초 동의 시각은 DB에서 기록한다. 이후 로그인에서는 동의 객체를 생략하며 기존 선택과 동의 시각을 보존한다.
+
+기존 DB에는 새 서버를 배포하기 전에 [가입 동의 마이그레이션](apps/backend/db/changes/2026-12-12_05_signup_consents.sql)을 적용한다. 이전 회원은 동의 이력을 소급 생성하지 않고 계속 로그인할 수 있다.
 
 `pnpm nx e2e backend`는 Docker에서 별도 PostgreSQL을 띄우고 테스트용 RSA 키와 모의 제공자 응답으로 인증을 검증한다.
 
+### 사용자 웹과 앱의 카카오 로그인
+
+사용자 웹의 `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI`, `API_ORIGIN`을 [환경 변수 예시](apps/web/user/.env.example)에 맞게 설정한다. 카카오 개발자 콘솔에는 사용자 웹과 같은 Origin의 `/callback`을 정확히 등록한다. 사용자는 해당 Origin으로 접속한다. 운영 환경에서는 HTTPS를 사용한다.
+
+로그인 버튼에서 카카오 인증으로 이동한 뒤 콜백이 state와 유효 시간을 확인하고 서버에서 인가 코드를 교환한다. 서비스가 신규 계정으로 응답하면 필수·선택 동의를 표시하고 새 로그인 요청으로 가입을 완료한다. 브라우저와 WebView는 같은 Origin의 `/api`로 내 프로필을 조회하거나 로그아웃한다.
+
+로컬 Android 에뮬레이터가 호스트의 루프백 주소를 사용할 때는 실제 웹 포트를 `adb reverse tcp:4200 tcp:4200`처럼 연결한다. Expo Go에서 Metro도 루프백으로 접근한다면 8081 포트도 연결한다. iOS는 Metro 실행 후 `pnpm nx run mobile:open-ios`로 프로젝트를 연다. `EXPO_PUBLIC_WEB_URL`과 등록한 콜백은 같은 호스트·포트를 사용해야 한다.
+
 ### 마이페이지 프로필과 관심사·선호 브랜드
 
-마이페이지 진입 시 `GET /api/users/me/profile`에 서비스 Bearer JWT를 보내면 응답의 `data`에서 `{ nickname, profileImageUrl, profileImageUrls, profileImageObjectKeys, interests, preferredBrands }`를 한 번에 받는다. 미설정 별명과 이미지는 `null`이며, 가입 시 받은 대표 이미지가 있으면 그 URL을 반환한다. 선택한 관심사가 없으면 `interests`는 빈 배열이다. 항목 형식과 순서는 내 관심사 목록과 같다.
+마이페이지 진입 시 `GET /api/users/me/profile`에 세션 쿠키를 보내면 응답의 `data`에서 `{ nickname, profileImageUrl, profileImageUrls, profileImageObjectKeys, interests, preferredBrands }`를 한 번에 받는다. 미설정 별명과 이미지는 `null`이며, 가입 시 받은 대표 이미지가 있으면 그 URL을 반환한다. 선택한 관심사가 없으면 `interests`는 빈 배열이다. 항목 형식과 순서는 내 관심사 목록과 같다.
 
-| API                           | 인증              | 응답                                                                                                       |
-| ----------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- |
-| `GET /api/interests`          | 공개              | 관심사 마스터를 표시 순서, UUID 순으로 페이지 조회한다.                                                    |
-| `PUT /api/users/me/profile`   | 서비스 Bearer JWT | 별명, 프로필 사진 목록, 관심사와 선호 브랜드를 한 번에 교체하고 204를 반환한다.                            |
-| `GET /api/users/me/interests` | 서비스 Bearer JWT | 응답의 `data`에 본인이 선택한 관심사를 표시 순서, UUID 순의 배열로 반환한다. 최초 저장 전에는 빈 배열이다. |
+| API                           | 인증      | 응답                                                                                                       |
+| ----------------------------- | --------- | ---------------------------------------------------------------------------------------------------------- |
+| `GET /api/interests`          | 공개      | 관심사 마스터를 표시 순서, UUID 순으로 페이지 조회한다.                                                    |
+| `PUT /api/users/me/profile`   | 세션 쿠키 | 별명, 프로필 사진 목록, 관심사와 선호 브랜드를 한 번에 교체하고 204를 반환한다.                            |
+| `GET /api/users/me/interests` | 세션 쿠키 | 응답의 `data`에 본인이 선택한 관심사를 표시 순서, UUID 순의 배열로 반환한다. 최초 저장 전에는 빈 배열이다. |
 
 관심사 목록은 `GET /api/interests?offset=0&limit=20`으로 조회한다. 응답은 `{ data: [{ id, name, sortOrder }], pagination: { offset, limit, total } }`이다. offset의 기본값은 0이고, 다음 요청에서는 offset에 limit을 더한다. 마지막 항목을 지나면 data는 빈 배열이며 total은 전체 건수다.
 
@@ -128,9 +159,9 @@ R2 사진은 업로드 PUT 성공 후 발급받았던 `objectKey`를 `profileIma
 
 프로필 사진의 허용 형식·크기, 사용자별 키 생성·소유권 검증은 `user` 모듈에서 담당한다. `storage` 모듈은 업무별 경로를 해석하지 않고 공용 `ObjectStoragePort`로 PUT·GET 서명, 존재 확인, 삭제를 제공한다.
 
-로그인한 사용자는 `POST /api/storage/upload-urls`에 서비스 Bearer JWT와 `{"contentType":"image/png","contentLength":12345}`를 보낸다. 프로필 사진은 JPEG, PNG, WebP를 지원하며 파일당 최대 10 MiB다. 응답의 `data`에는 사용자별 무작위 `objectKey`, 5분간 유효한 `uploadUrl`, `expiresInSeconds`가 있다.
+로그인한 사용자는 `POST /api/storage/upload-urls`에 세션 쿠키와 `{"contentType":"image/png","contentLength":12345}`를 보낸다. 프로필 사진은 JPEG, PNG, WebP를 지원하며 파일당 최대 10 MiB다. 응답의 `data`에는 사용자별 무작위 `objectKey`, 5분간 유효한 `uploadUrl`, `expiresInSeconds`가 있다.
 
-브라우저에서는 실제 파일의 `type`과 `size`로 URL을 발급받고, 아래처럼 파일 본문을 그대로 PUT한다. 브라우저가 파일 크기로 Content-Length를 설정한다. 서명 URL에는 서비스 JWT를 보내지 않는다.
+브라우저에서는 실제 파일의 `type`과 `size`로 URL을 발급받고, 아래처럼 파일 본문을 그대로 PUT한다. 브라우저가 파일 크기로 Content-Length를 설정한다. 서명 URL에는 세션 쿠키를 보내지 않는다.
 
 ```ts
 const uploaded = await fetch(uploadUrl, {

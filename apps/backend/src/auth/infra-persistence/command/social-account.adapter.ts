@@ -3,6 +3,7 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { TransactionalAdapterTypeOrm } from '@nestjs-cls/transactional-adapter-typeorm';
 import { LessThan } from 'typeorm';
 import type { SocialAccountPort } from '../../application/outbound/social-account.port';
+import type { SignupConsent } from '../../domain/signup-consent';
 import type { SocialProvider } from '../../domain/social-provider';
 import { SocialLoginNonceEntity } from './social-login-nonce.entity';
 @Injectable()
@@ -37,6 +38,13 @@ export class SocialAccountAdapter implements SocialAccountPort {
     );
     return rows[0]?.user_id ?? null;
   }
+  async recordSignupConsent(userId: string, consent: SignupConsent) {
+    await this.host.tx.query(
+      'INSERT INTO signup_consents (user_id,policy_version,terms_accepted,privacy_accepted,marketing_opt_in) VALUES ($1,$2,true,true,$3)',
+      [userId, consent.policyVersion, consent.marketingOptIn],
+    );
+  }
+
   async link(provider: SocialProvider, subject: string, userId: string) {
     await this.host.tx.query(
       'INSERT INTO social_accounts(provider,subject,user_id) VALUES($1,$2,$3)',

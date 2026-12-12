@@ -14,6 +14,21 @@ describe('Swagger 응답 예시', () => {
     await app.close();
   });
 
+  it('브라우저 쓰기 요청의 preflight는 허용된 웹 Origin만 승인한다', async () => {
+    const preflight = (origin: string) =>
+      request(app.getHttpServer())
+        .options('/api/users/logout')
+        .set('Origin', origin)
+        .set('Access-Control-Request-Method', 'POST')
+        .set('Access-Control-Request-Headers', 'X-CSRF-Protection');
+    await preflight('http://localhost:4200')
+      .expect('Access-Control-Allow-Origin', 'http://localhost:4200')
+      .expect('Access-Control-Allow-Credentials', 'true')
+      .expect('Access-Control-Allow-Headers', /X-CSRF-Protection/i);
+    const denied = await preflight('https://untrusted.example');
+    expect(denied.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('Swagger UI에 제공하는 모든 JSON 응답에 선택 가능한 예시가 있다', async () => {
     const http = request(app.getHttpServer());
     await http
@@ -21,6 +36,20 @@ describe('Swagger 응답 예시', () => {
       .expect(200)
       .expect(/swagger-ui/);
     const { body } = await http.get('/docs-json').expect(200);
+    expect(body.components.securitySchemes.session).toMatchObject({
+      in: 'cookie',
+      name: 'cosmetic_session',
+    });
+    const logout = body.paths['/api/users/logout'].post;
+    expect(logout.security).toContainEqual({ session: [] });
+    expect(logout.parameters).toContainEqual(
+      expect.objectContaining({
+        in: 'header',
+        name: 'X-CSRF-Protection',
+        required: true,
+      }),
+    );
+    expect(logout.responses['204'].headers['Set-Cookie']).toBeDefined();
     const document: OpenAPIObject = body;
     for (const path of Object.values(document.paths)) {
       for (const method of ['get', 'post', 'patch', 'put', 'delete'] as const) {
@@ -57,6 +86,18 @@ describe('Swagger 응답 예시', () => {
       body.paths['/api/users/social-login'].post.responses['400'].content[
         'application/json'
       ].examples;
+    expect(login.SIGNUP_CONSENT_REQUIRED.value.error.fields).toHaveProperty(
+      'signupConsent',
+    );
+    const requests =
+      body.paths['/api/users/social-login'].post.requestBody.content[
+        'application/json'
+      ].examples;
+    expect(requests.signup.value.signupConsent).toMatchObject({
+      termsAccepted: true,
+      privacyAccepted: true,
+    });
+    expect(requests.returning.value).not.toHaveProperty('signupConsent');
     expect(login.invalid_idToken.value.error.fields).toHaveProperty('idToken');
     expect(login.SOCIAL_LOGIN_INVALID.value.error.code).toBe(
       'SOCIAL_LOGIN_INVALID',

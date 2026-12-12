@@ -26,7 +26,7 @@ src/
 
 - 서버 데이터는 `@cosmetic/api-client`가 생성한 React Query 훅을 그대로 쓴다. 예: `useGetHealth()`.
 - 여러 쿼리를 조합하거나 가공할 때만 `features/*/api/`에 래퍼를 만든다.
-- API 주소는 `NEXT_PUBLIC_API_URL`([.env.example](.env.example)).
+- 사용자 웹은 같은 Origin의 `/api` 경로를 호출하고, Next.js 서버가 `API_ORIGIN`으로 전달한다. 카카오 REST API 키와 클라이언트 시크릿은 서버 환경 변수로만 읽는다([.env.example](.env.example)).
 
 ## 테스트
 

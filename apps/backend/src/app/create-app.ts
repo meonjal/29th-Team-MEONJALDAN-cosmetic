@@ -16,6 +16,19 @@ export async function createApp(
   options: { logger?: false } = {},
 ): Promise<INestApplication> {
   const app = await NestFactory.create(AppModule, options);
+  const origins =
+    process.env.WEB_ORIGINS?.trim() ||
+    (process.env.NODE_ENV === 'production'
+      ? ''
+      : 'http://localhost:4200,http://localhost:4300');
+  app.enableCors({
+    origin: origins
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+    credentials: true,
+    allowedHeaders: ['Content-Type', 'X-CSRF-Protection', 'X-Admin-Api-Key'],
+  });
   app.use(requestLog);
   app.useGlobalPipes(requestValidationPipe());
   app.useGlobalFilters(new HttpErrorFilter());
@@ -26,7 +39,11 @@ export async function createApp(
 export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('Cosmetic API')
-    .addBearerAuth()
+    .addCookieAuth(
+      'cosmetic_session',
+      { type: 'apiKey', in: 'cookie' },
+      'session',
+    )
     .addApiKey(
       { type: 'apiKey', in: 'header', name: 'X-Admin-Api-Key' },
       'adminApiKey',

@@ -481,6 +481,25 @@ export const getSocialLoginMockHandler = (
     options,
   );
 };
+
+export const getLogoutMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    '*/api/users/logout',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
 export const getCosmeticAPIMock = () => [
   getGetHealthMockHandler(),
   getCreateAdminInterestMockHandler(),
@@ -498,4 +517,5 @@ export const getCosmeticAPIMock = () => [
   getListMyInterestsMockHandler(),
   getIssueStorageUploadUrlMockHandler(),
   getSocialLoginMockHandler(),
+  getLogoutMockHandler(),
 ];

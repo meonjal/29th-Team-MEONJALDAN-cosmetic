@@ -13,6 +13,7 @@ export type {
   HealthResponseDto,
   MyProfileResponse,
   ReplaceProfileRequest,
+  SignupConsentRequest,
   SocialLoginRequest,
   SocialLoginRequestProvider,
   SocialLoginResponse,

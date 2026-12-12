@@ -5,20 +5,18 @@ import { AuthService } from './application/auth.service';
 import { AuthTx } from './application/auth.tx';
 import { SocialLoginUseCase } from './application';
 import { SocialIdentityPort } from './application/outbound/social-identity.port';
-import { AccessTokenPort } from './application/outbound/access-token.port';
+import { SessionModule } from './session.module';
 import { SocialAccountPort } from './application/outbound/social-account.port';
-import { AccessTokenAdapter } from './infra-external/access-token.adapter';
 import { SocialIdentityAdapter } from './infra-external/social-identity.adapter';
 import { SocialAccountAdapter } from './infra-persistence/command/social-account.adapter';
 import { AuthController } from './web/auth.controller';
 @Module({
-  imports: [PersistenceModule, UserModule],
+  imports: [PersistenceModule, UserModule, SessionModule],
   controllers: [AuthController],
   providers: [
     AuthTx,
     { provide: SocialLoginUseCase, useClass: AuthService },
     { provide: SocialIdentityPort, useClass: SocialIdentityAdapter },
-    { provide: AccessTokenPort, useClass: AccessTokenAdapter },
     { provide: SocialAccountPort, useClass: SocialAccountAdapter },
   ],
 })

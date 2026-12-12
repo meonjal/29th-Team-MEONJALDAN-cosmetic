@@ -7,8 +7,6 @@
 
 export interface SocialLoginResponse {
   userId: string;
-  /** 서비스 Bearer JWT */
-  accessToken: string;
   /** 유효 시간(초) */
   expiresIn: number;
 }

@@ -116,3 +116,19 @@ CREATE TABLE retired_profile_photos (
 );
 CREATE INDEX retired_profile_photos_due ON retired_profile_photos (next_attempt_at)
   WHERE next_attempt_at IS NOT NULL;
+
+CREATE TABLE signup_consents (
+  user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  policy_version text NOT NULL CHECK (length(policy_version) > 0),
+  terms_accepted boolean NOT NULL CHECK (terms_accepted),
+  privacy_accepted boolean NOT NULL CHECK (privacy_accepted),
+  marketing_opt_in boolean NOT NULL,
+  accepted_at timestamptz NOT NULL DEFAULT statement_timestamp()
+);
+
+CREATE TABLE user_sessions (
+  token_hash char(64) PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at timestamptz NOT NULL
+);
+CREATE INDEX user_sessions_expiry ON user_sessions (expires_at);

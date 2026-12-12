@@ -1,5 +1,9 @@
+import { Type } from 'class-transformer';
+import { SignupConsentRequest } from './signup-consent.request';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
+  ValidateNested,
+  IsObject,
   IsIn,
   IsJWT,
   IsString,
@@ -39,4 +43,14 @@ export class SocialLoginRequest {
   @IsString()
   @MaxLength(100)
   appleName?: string;
+  @ApiPropertyOptional({
+    type: SignupConsentRequest,
+    description:
+      '신규 회원에게 필수. 기존 회원은 생략하며 이 API로 기존 동의를 변경할 수 없습니다.',
+  })
+  @ValidateIf((_, v) => v !== undefined)
+  @IsObject()
+  @ValidateNested()
+  @Type(() => SignupConsentRequest)
+  signupConsent?: SignupConsentRequest;
 }

@@ -1,6 +1,7 @@
 import { PhotoDeletionPort } from './application/outbound/photo-deletion.port';
 import { ProfilePhotoCleanup } from './application/profile-photo-cleanup';
 import { PhotoDeletionAdapter } from './infra-persistence/command/photo-deletion.adapter';
+import { SessionModule } from '../auth/session.module';
 import { StorageModule } from '../storage/storage.module';
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '../app/persistence.module';
@@ -20,7 +21,7 @@ import { UserQueryPort } from './application/outbound/user-query.port';
 import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
 
 @Module({
-  imports: [PersistenceModule, StorageModule],
+  imports: [PersistenceModule, StorageModule, SessionModule],
   controllers: [UserProfileController, ProfilePhotoUploadController],
   providers: [
     UserTx,

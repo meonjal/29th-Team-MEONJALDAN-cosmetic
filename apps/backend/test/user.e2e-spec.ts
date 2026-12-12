@@ -8,16 +8,20 @@ import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
-import { exportJWK, generateKeyPair, jwtVerify, SignJWT } from 'jose';
+import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import request from 'supertest';
 import { DataSource } from 'typeorm';
 import { createApp } from '../src/app/create-app';
 
 describe('POST /api/users/social-login', () => {
+  const consent = {
+    policyVersion: 'v1',
+    termsAccepted: true,
+    privacyAccepted: true,
+  };
   const existingUserId = randomUUID();
   const env = process.env;
   const originalFetch = globalThis.fetch;
-  const secret = randomBytes(32).toString('hex');
   let postgres: StartedPostgreSqlContainer;
   let app: INestApplication;
   let db: DataSource;
@@ -30,7 +34,6 @@ describe('POST /api/users/social-login', () => {
       DATABASE_URL: postgres.getConnectionUri(),
       KAKAO_CLIENT_ID: 'kakao-app',
       APPLE_CLIENT_ID: 'apple-app',
-      ACCESS_TOKEN_SECRET: secret,
     };
     app = await createApp({ logger: false });
     await app.init();
@@ -95,26 +98,34 @@ describe('POST /api/users/social-login', () => {
           ? 'https://kauth.kakao.com'
           : 'https://appleid.apple.com',
       exp: Math.floor(Date.now() / 1000) + 300,
+      iat: Math.floor(Date.now() / 1000),
       ...claims,
     })
       .setProtectedHeader({ alg: 'RS256', kid: 'test' })
-      .setIssuedAt()
       .sign(key);
-    return { provider, rawNonce, idToken };
+    return { provider, rawNonce, idToken, signupConsent: consent };
+  }
+
+  function sessionHeaders(headers: Record<string, unknown>) {
+    const cookie = headers['set-cookie'];
+    if (!Array.isArray(cookie) || typeof cookie[0] !== 'string')
+      throw Error('세션 쿠키가 필요합니다.');
+    return { Cookie: cookie[0].split(';')[0], 'X-CSRF-Protection': '1' };
   }
 
   function login(body: object) {
     return request(app.getHttpServer())
       .post('/api/users/social-login')
+      .set('X-CSRF-Protection', '1')
       .send(body);
   }
 
   it('프로필 사진 순서와 대표 사진을 유지하고 전체 교체와 삭제를 지원한다', async () => {
     const http = request(app.getHttpServer());
-    const {
-      body: { data: me },
-    } = await login(await loginBody('apple', 'gallery-owner')).expect(200);
-    const bearer = 'Bearer ' + me.accessToken,
+    const { headers: loginHeaders } = await login(
+      await loginBody('apple', 'gallery-owner'),
+    ).expect(200);
+    const authentication = sessionHeaders(loginHeaders),
       path = '/api/users/me/profile';
     const {
       body: { data: interests },
@@ -123,12 +134,12 @@ describe('POST /api/users/social-login', () => {
     const put = (fields: object) =>
       http
         .put(path)
-        .set('Authorization', bearer)
+        .set(authentication)
         .send({ ...form, ...fields });
     const check = async (urls: string[]) => {
       const {
         body: { data: body },
-      } = await http.get(path).set('Authorization', bearer).expect(200);
+      } = await http.get(path).set(authentication).expect(200);
       expect(body.profileImageUrls).toEqual(urls);
       expect(body.profileImageUrl).toBe(urls[0] ?? null);
     };
@@ -163,20 +174,21 @@ describe('POST /api/users/social-login', () => {
   it('본인이 올린 사진 키를 순서대로 저장하고 매 조회 시 읽기 URL을 발급한다', async () => {
     const http = request(app.getHttpServer()),
       {
+        headers: loginHeaders,
         body: { data: me },
       } = await login(await loginBody('apple', 'owned-photos')).expect(200);
     const {
       body: { data: interests },
     } = await http.get('/api/interests').expect(200);
-    const bearer = 'Bearer ' + me.accessToken,
+    const authentication = sessionHeaders(loginHeaders),
       path = '/api/users/me/profile',
       form = { nickname: '사진순서', interestIds: [interests[0].id] };
     const put = (fields: object) =>
       http
         .put(path)
-        .set('Authorization', bearer)
+        .set(authentication)
         .send({ ...form, ...fields });
-    const get = () => http.get(path).set('Authorization', bearer).expect(200);
+    const get = () => http.get(path).set(authentication).expect(200);
     const keys = Array.from(
       { length: 5 },
       () => `users/${me.userId}/profile/${randomUUID()}.jpg`,
@@ -275,16 +287,18 @@ describe('POST /api/users/social-login', () => {
       '쿨톤',
     ]);
     const {
+      headers: loginHeaders,
       body: { data: me },
     } = await login(await loginBody('apple', 'profile-owner')).expect(200);
     const {
+      headers: otherHeaders,
       body: { data: other },
     } = await login(await loginBody('apple', 'profile-other')).expect(200);
-    const bearer = 'Bearer ' + me.accessToken;
+    const authentication = sessionHeaders(loginHeaders);
     const mine = '/api/users/me/interests',
       profile = '/api/users/me/profile';
     const put = (body: object) =>
-      http.put(profile).set('Authorization', bearer).send(body);
+      http.put(profile).set(authentication).send(body);
     const form = {
       nickname: '오늘의립',
       profileImageUrl: 'https://example.org/me.jpg',
@@ -294,7 +308,7 @@ describe('POST /api/users/social-login', () => {
     await http.get(profile).expect(401);
     await http.put(profile).send(form).expect(401);
     await http.get(mine).set('Authorization', 'Bearer invalid').expect(401);
-    await http.get(mine).set('Authorization', bearer).expect(200, { data: [] });
+    await http.get(mine).set(authentication).expect(200, { data: [] });
     const {
       body: { data: brands },
     } = await http.get('/api/brands').expect(200);
@@ -304,7 +318,7 @@ describe('POST /api/users/social-login', () => {
     await put(form).expect(204);
     await http
       .get(profile)
-      .set('Authorization', bearer)
+      .set(authentication)
       .expect('Cache-Control', 'private, no-store')
       .expect(200, {
         data: {
@@ -318,7 +332,7 @@ describe('POST /api/users/social-login', () => {
       });
     await http
       .get(profile)
-      .set('Authorization', 'Bearer ' + other.accessToken)
+      .set(sessionHeaders(otherHeaders))
       .expect(200, {
         data: {
           nickname: null,
@@ -331,17 +345,14 @@ describe('POST /api/users/social-login', () => {
       });
     await http
       .get(mine)
-      .set('Authorization', bearer)
+      .set(authentication)
       .expect(200, { data: [lip, eye] });
     await http
       .get(mine)
-      .set('Authorization', 'Bearer ' + other.accessToken)
+      .set(sessionHeaders(otherHeaders))
       .expect(200, { data: [] });
     await db.query('DELETE FROM users WHERE id=$1', [other.userId]);
-    await http
-      .get(profile)
-      .set('Authorization', 'Bearer ' + other.accessToken)
-      .expect(404);
+    await http.get(profile).set(sessionHeaders(otherHeaders)).expect(401);
     const replacement = {
       nickname: '두번째',
       profileImageUrl: 'https://example.org/new.jpg',
@@ -370,7 +381,7 @@ describe('POST /api/users/social-login', () => {
     ]);
     await http
       .get(mine)
-      .set('Authorization', bearer)
+      .set(authentication)
       .expect(200, { data: [base] });
 
     const adminKey = randomBytes(32).toString('hex');
@@ -392,7 +403,7 @@ describe('POST /api/users/social-login', () => {
     ]) {
       await put({ ...form, preferredBrandIds: ids }).expect(400);
     }
-    const getProfile = () => http.get(profile).set('Authorization', bearer);
+    const getProfile = () => http.get(profile).set(authentication);
     expect((await getProfile().expect(200)).body.data).toEqual({
       nickname: replacement.nickname,
       profileImageUrl: replacement.profileImageUrl,
@@ -415,7 +426,7 @@ describe('POST /api/users/social-login', () => {
       .expect(409);
     await http
       .get(mine)
-      .set('Authorization', bearer)
+      .set(authentication)
       .expect(200, { data: [base] });
 
     await Promise.all([put(form).expect(204), put(replacement).expect(204)]);
@@ -424,7 +435,7 @@ describe('POST /api/users/social-login', () => {
     ]);
     await http
       .get(mine)
-      .set('Authorization', bearer)
+      .set(authentication)
       .expect(200, {
         data: row.nickname === form.nickname ? [lip, eye] : [base],
       });
@@ -432,33 +443,135 @@ describe('POST /api/users/social-login', () => {
 
   it('마이그레이션 이전 회원이 같은 ID와 기존 프로필로 로그인한다', async () => {
     const {
+      headers: loginHeaders,
       body: { data: body },
-    } = await login(await loginBody('apple', 'legacy')).expect(200);
+    } = await login({
+      ...(await loginBody('apple', 'legacy')),
+      signupConsent: undefined,
+    }).expect(200);
     expect(body.userId).toBe(existingUserId);
+    expect(
+      await db.query('SELECT 1 FROM signup_consents WHERE user_id=$1', [
+        existingUserId,
+      ]),
+    ).toEqual([]);
     const profile = await request(app.getHttpServer())
       .get('/api/users/me/profile')
-      .set('Authorization', 'Bearer ' + body.accessToken)
+      .set(sessionHeaders(loginHeaders))
       .expect(200);
     expect(profile.body.data.nickname).toBe('기존회원');
   });
 
-  it('최초 Apple 이름을 보존하고 재로그인 시 같은 계정에 서비스 JWT를 발급한다', async () => {
+  it.each(['kakao', 'apple'] as const)(
+    '%s 최초 가입에서만 현재 약관과 필수 동의를 검증하고 선택을 한 번 저장한다',
+    async (provider) => {
+      const subject = 'consent-' + provider;
+      const credentials = await loginBody(provider, subject);
+      const accepted = {
+        ...consent,
+        ...(provider === 'apple' ? { marketingOptIn: true } : {}),
+      };
+      for (const [signupConsent, field] of [
+        [undefined, 'signupConsent'],
+        [{ ...consent, termsAccepted: false }, 'signupConsent.termsAccepted'],
+        [
+          { ...consent, privacyAccepted: false },
+          'signupConsent.privacyAccepted',
+        ],
+        [{ ...consent, policyVersion: 'old' }, 'signupConsent.policyVersion'],
+      ] as const) {
+        const denied = await login({ ...credentials, signupConsent }).expect(
+          400,
+        );
+        expect(denied.body.error.code).toBe('SIGNUP_CONSENT_REQUIRED');
+        expect(Object.keys(denied.body.error.fields)).toContain(field);
+      }
+      for (const invalid of [
+        { ...consent, termsAccepted: 'true' },
+        { ...consent, marketingOptIn: null },
+        { ...consent, acceptedAt: '2000-01-01' },
+      ]) {
+        const rejected = await login({
+          ...credentials,
+          signupConsent: invalid,
+        }).expect(400);
+        expect(rejected.body.error.code).toBe('VALIDATION_FAILED');
+      }
+      const result = await login({
+        ...credentials,
+        signupConsent: accepted,
+      }).expect(200);
+      const id = result.body.data.userId;
+      const records = () =>
+        db.query(
+          'SELECT policy_version,terms_accepted,privacy_accepted,marketing_opt_in,accepted_at FROM signup_consents WHERE user_id=$1',
+          [id],
+        );
+      const initial = await records();
+      expect(initial).toEqual([
+        {
+          policy_version: 'v1',
+          terms_accepted: true,
+          privacy_accepted: true,
+          marketing_opt_in: provider === 'apple',
+          accepted_at: expect.any(Date),
+        },
+      ]);
+      for (const signupConsent of [
+        undefined,
+        { ...consent, marketingOptIn: provider !== 'apple' },
+      ]) {
+        const returning = await login({
+          ...(await loginBody(provider, subject)),
+          signupConsent,
+        }).expect(200);
+        expect(returning.body.data.userId).toBe(id);
+        expect(await records()).toEqual(initial);
+      }
+    },
+  );
+
+  it('최초 Apple 이름을 보존하고 재로그인 시 같은 계정에 새 세션을 발급한다', async () => {
     const body = await loginBody('apple', '123');
     const first = await login({ ...body, appleName: '사과' })
       .expect(200)
       .expect('Cache-Control', 'no-store');
     const second = await login(await loginBody('apple', '123')).expect(200);
     expect(second.body.data.userId).toEqual(first.body.data.userId);
-    const { payload } = await jwtVerify(
-      second.body.data.accessToken,
-      Buffer.from(secret),
-      {
-        issuer: 'cosmetic-api',
-        audience: 'cosmetic-user',
-        algorithms: ['HS256'],
-      },
+    expect(second.body.data).not.toHaveProperty('accessToken');
+    const auth = sessionHeaders(second.headers);
+    expect(second.headers['set-cookie'][0]).toMatch(
+      /; HttpOnly; SameSite=Lax; Max-Age=3600/,
     );
-    expect(payload.sub).toBe(first.body.data.userId);
+    const rawId = auth.Cookie.split('=')[1];
+    const saved = await db.query(
+      'SELECT token_hash FROM user_sessions WHERE user_id = $1',
+      [second.body.data.userId],
+    );
+    expect(saved).toContainEqual({
+      token_hash: createHash('sha256').update(rawId).digest('hex'),
+    });
+    expect(saved).not.toContainEqual({ token_hash: rawId });
+    expect(auth.Cookie).not.toEqual(sessionHeaders(first.headers).Cookie);
+    const http = request(app.getHttpServer());
+    const profile = '/api/users/me/profile';
+    const logout = '/api/users/logout';
+    await http.post('/api/users/social-login').send(body).expect(403);
+    await http.put(profile).set('Cookie', auth.Cookie).send({}).expect(403);
+    await http.post(logout).set('Cookie', auth.Cookie).expect(403);
+    await http.get(profile).set('Cookie', auth.Cookie).expect(200);
+    await http
+      .post(logout)
+      .set(auth)
+      .expect(204)
+      .expect('Set-Cookie', /Max-Age=0/);
+    await http.get(profile).set('Cookie', auth.Cookie).expect(401);
+    await http.get(profile).set(sessionHeaders(first.headers)).expect(200);
+    await db.query(
+      'UPDATE user_sessions SET expires_at = CURRENT_TIMESTAMP WHERE user_id = $1',
+      [first.body.data.userId],
+    );
+    await http.get(profile).set(sessionHeaders(first.headers)).expect(401);
     expect(second.body.data.expiresIn).toBe(3600);
     expect(
       await db.query(
@@ -480,6 +593,7 @@ describe('POST /api/users/social-login', () => {
     const body = await loginBody('kakao', '123');
     await login({ ...body, kakaoAccessToken: 'wrong' }).expect(401);
     const {
+      headers: loginHeaders,
       body: { data: result },
     } = await login({
       ...body,
@@ -487,7 +601,7 @@ describe('POST /api/users/social-login', () => {
     }).expect(200);
     await request(app.getHttpServer())
       .get('/api/users/me/profile')
-      .set('Authorization', 'Bearer ' + result.accessToken)
+      .set(sessionHeaders(loginHeaders))
       .expect(200, {
         data: {
           nickname: null,
@@ -530,6 +644,22 @@ describe('POST /api/users/social-login', () => {
     ).toBe(1);
   });
 
+  it('카카오의 작은 발급 시차를 허용하고 만료·최대 나이·nonce 재사용은 거절한다', async () => {
+    const now = Math.floor(Date.now() / 1000);
+    const subject = 'kakao-clock-skew';
+    const body = await loginBody('kakao', subject, { iat: now + 4 });
+    await login(body).expect(200);
+    await login(body).expect(401);
+    for (const claims of [
+      { iat: now + 30 },
+      { iat: now - 601 },
+      { exp: now - 1 },
+      { nbf: now + 30 },
+    ]) {
+      await login(await loginBody('kakao', subject, claims)).expect(401);
+    }
+  });
+
   it('서명, issuer, audience, 만료, nonce 오류를 거절하고 임의 프로필 입력을 차단한다', async () => {
     const forged = await generateKeyPair('RS256');
     await login(
@@ -554,16 +684,16 @@ describe('POST /api/users/social-login', () => {
     ).toEqual([]);
   });
 
-  it('서명 키가 없으면 가입을 롤백하고 설정 복구 후 재시도할 수 있다', async () => {
+  it('세션 저장에 실패하면 가입을 롤백하고 복구 후 재시도할 수 있다', async () => {
     const body = await loginBody('apple', 'retry');
     const counts = () =>
       db.query(
-        'SELECT (SELECT count(*) FROM users) AS profiles,(SELECT count(*) FROM social_accounts) AS accounts,(SELECT count(*) FROM social_login_nonces) AS nonces',
+        'SELECT (SELECT count(*) FROM users) AS profiles,(SELECT count(*) FROM social_accounts) AS accounts,(SELECT count(*) FROM social_login_nonces) AS nonces,(SELECT count(*) FROM signup_consents) AS consents',
       );
     const before = await counts();
-    delete process.env.ACCESS_TOKEN_SECRET;
+    await db.query('ALTER TABLE user_sessions RENAME TO unavailable_sessions');
     try {
-      await login(body).expect(503);
+      await login(body).expect(500);
       expect(await counts()).toEqual(before);
       expect(
         await db.query(
@@ -571,7 +701,9 @@ describe('POST /api/users/social-login', () => {
         ),
       ).toEqual([]);
     } finally {
-      process.env.ACCESS_TOKEN_SECRET = secret;
+      await db.query(
+        'ALTER TABLE unavailable_sessions RENAME TO user_sessions',
+      );
     }
     await login(body).expect(200);
   });
