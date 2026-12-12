@@ -8,11 +8,11 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 | 경로                     | 역할                                                | 태그                        |
 | ------------------------ | --------------------------------------------------- | --------------------------- |
-| `apps/user`              | 사용자 웹 (Next.js). mobile WebView 안에서도 열린다 | `scope:user`, `type:app`    |
-| `apps/admin`             | 운영자 웹 (Next.js)                                 | `scope:admin`, `type:app`   |
+| `apps/web/user`          | 사용자 웹 (Next.js). mobile WebView 안에서도 열린다 | `scope:user`, `type:app`    |
+| `apps/web/admin`         | 운영자 웹 (Next.js)                                 | `scope:admin`, `type:app`   |
 | `apps/mobile`            | Expo WebView 셸                                     | `scope:mobile`, `type:app`  |
 | `apps/backend`           | API 서버 (NestJS)                                   | `scope:backend`, `type:app` |
-| `apps/*-e2e`             | 웹 E2E (Playwright)                                 | `type:e2e`                  |
+| `apps/web/*-e2e`         | 웹 E2E (Playwright)                                 | `type:e2e`                  |
 | `packages/api-client`    | OpenAPI에서 생성한 타입·React Query 훅·MSW 목       | `type:api-client`           |
 | `packages/design-system` | user·admin 공용 UI                                  | `type:ui`                   |
 | `packages/native-bridge` | 웹 ↔ 앱 메시지 규격                                 | `type:bridge`               |

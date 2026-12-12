@@ -19,7 +19,7 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 ### 앱
 
 - 백엔드는 `apps/backend` 하나로 둔다.
-- 웹은 사용자(`apps/user`)와 운영자(`apps/admin`)를 별도 앱으로 나눈다.
+- 웹은 사용자(`apps/web/user`)와 운영자(`apps/web/admin`)를 별도 앱으로 나눈다.
 - cosmetic mobile은 WebView 셸이다. 네이티브로 구현할 기능 범위는 진행하면서 정한다.
 
 ### API 계약
@@ -95,7 +95,7 @@ src/
 | 프론트·패키지 단위              | 파일 옆 `*.test.ts(x)`            | Vitest (mobile은 jest-expo) | `test`  | O    |
 | 백엔드 단위                     | 파일 옆 `*.spec.ts`               | Jest                        | `test`  | O    |
 | 백엔드 E2E (HTTP + 실제 의존성) | `apps/backend/test/*.e2e-spec.ts` | Jest + Supertest            | `e2e`   | X    |
-| 웹 E2E                          | `apps/*-e2e`                      | Playwright                  | `e2e`   | X    |
+| 웹 E2E                          | `apps/web/*-e2e`                  | Playwright                  | `e2e`   | X    |
 | 모바일 E2E                      | 보류                              | —                           | —       | —    |
 
 클라이언트 최소 기준:

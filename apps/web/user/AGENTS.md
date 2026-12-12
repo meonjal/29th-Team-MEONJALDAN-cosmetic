@@ -1,6 +1,6 @@
 # user (Next.js)
 
-루트 [AGENTS.md](../../AGENTS.md)를 먼저 따른다.
+루트 [AGENTS.md](../../../AGENTS.md)를 먼저 따른다.
 
 ## 폴더 구조
 

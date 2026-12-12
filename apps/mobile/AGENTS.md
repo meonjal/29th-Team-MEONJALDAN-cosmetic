@@ -2,7 +2,7 @@
 
 루트 [AGENTS.md](../../AGENTS.md)를 먼저 따른다.
 
-화면은 `apps/user` 웹이 담당한다. 이 앱은 WebView와 네이티브 기능만 맡는다.
+화면은 `apps/web/user` 웹이 담당한다. 이 앱은 WebView와 네이티브 기능만 맡는다.
 그래서 features 구조를 쓰지 않는다.
 
 ## 폴더 구조
@@ -20,7 +20,7 @@ src/
 1. `packages/native-bridge/src/messages.ts`에 메시지 타입을 추가한다.
 2. `src/bridge-handlers/index.ts`의 `handlers`에 구현을 추가한다. 빠뜨리면 타입 에러가 난다.
 3. 핸들러 테스트를 `src/bridge-handlers/`에 추가한다.
-4. 웹(`apps/user`)에서 메시지를 보내는 쪽을 구현한다.
+4. 웹(`apps/web/user`)에서 메시지를 보내는 쪽을 구현한다.
 
 ## 실행·테스트
 

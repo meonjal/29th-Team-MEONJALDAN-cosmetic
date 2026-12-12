@@ -4,7 +4,7 @@
   "private": true,
   "nx": {
     "name": "admin",
-    "sourceRoot": "apps/admin/src",
+    "sourceRoot": "apps/web/admin/src",
     "tags": [
       "scope:admin",
       "type:app"
@@ -32,7 +32,7 @@
           "^default"
         ],
         "options": {
-          "cwd": "apps/admin",
+          "cwd": "apps/web/admin",
           "commands": [
             "tsc -p tsconfig.spec.json --noEmit"
           ],

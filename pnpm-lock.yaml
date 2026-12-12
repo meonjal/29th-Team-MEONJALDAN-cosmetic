@@ -355,26 +355,6 @@ importers:
         specifier: ^5.2.1
         version: 5.2.7(webpack-cli@7.3.3)(webpack@5.110.3)
 
-  apps/admin:
-    dependencies:
-      '@cosmetic/api-client':
-        specifier: workspace:*
-        version: link:../../packages/api-client
-      '@cosmetic/design-system':
-        specifier: workspace:*
-        version: link:../../packages/design-system
-      next:
-        specifier: ~16.4.1
-        version: 16.4.6(@babel/core@7.29.17)(@playwright/test@1.66.0)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
-      react:
-        specifier: ^19.0.0
-        version: 19.3.1
-      react-dom:
-        specifier: ^19.0.0
-        version: 19.3.1(react@19.3.1)
-
-  apps/admin-e2e: {}
-
   apps/backend:
     dependencies:
       '@nestjs/common':
@@ -463,14 +443,14 @@ importers:
         specifier: '*'
         version: 13.16.1(react-native@0.85.3(@babel/core@7.29.17)(@react-native/jest-preset@0.85.3(@babel/core@7.29.17)(react@19.3.1))(@react-native/metro-config@0.89.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.3.1))(react@19.3.1)
 
-  apps/user:
+  apps/web/admin:
     dependencies:
       '@cosmetic/api-client':
         specifier: workspace:*
-        version: link:../../packages/api-client
+        version: link:../../../packages/api-client
       '@cosmetic/design-system':
         specifier: workspace:*
-        version: link:../../packages/design-system
+        version: link:../../../packages/design-system
       next:
         specifier: ~16.4.1
         version: 16.4.6(@babel/core@7.29.17)(@playwright/test@1.66.0)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
@@ -481,7 +461,27 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
 
-  apps/user-e2e: {}
+  apps/web/admin-e2e: {}
+
+  apps/web/user:
+    dependencies:
+      '@cosmetic/api-client':
+        specifier: workspace:*
+        version: link:../../../packages/api-client
+      '@cosmetic/design-system':
+        specifier: workspace:*
+        version: link:../../../packages/design-system
+      next:
+        specifier: ~16.4.1
+        version: 16.4.6(@babel/core@7.29.17)(@playwright/test@1.66.0)(@types/node@24.19.5)(babel-plugin-macros@3.1.0)(babel-plugin-react-compiler@1.0.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.109.0)
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.1(react@19.3.1)
+
+  apps/web/user-e2e: {}
 
   packages/api-client: {}
 

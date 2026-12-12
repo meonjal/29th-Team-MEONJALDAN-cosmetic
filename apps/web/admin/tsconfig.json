@@ -1,5 +1,5 @@
 {
-  "extends": "../../tsconfig.base.json",
+  "extends": "../../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
     "noEmit": true,
@@ -37,8 +37,8 @@
     "src/**/*.tsx",
     "src/**/*.js",
     "src/**/*.jsx",
-    "../../apps/admin/.next/types/**/*.ts",
-    "../../dist/apps/admin/.next/types/**/*.ts",
+    ".next/types/**/*.ts",
+    "../../../dist/apps/web/admin/.next/types/**/*.ts",
     "index.d.ts",
     "next-env.d.ts"
   ],
@@ -68,10 +68,10 @@
   ],
   "references": [
     {
-      "path": "../../packages/design-system"
+      "path": "../../../packages/design-system"
     },
     {
-      "path": "../../packages/api-client"
+      "path": "../../../packages/api-client"
     }
   ]
 }
