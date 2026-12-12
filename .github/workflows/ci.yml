@@ -14,6 +14,8 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# checkout은 partial clone(filter: tree:0)을 쓰지 않는다. persist-credentials: false라서
+# 나중에 필요한 객체를 private 레포에서 받아 올 자격 증명이 없기 때문이다.
 # 외부 액션은 커밋 SHA로 고정하고 버전은 주석으로 남긴다. Dependabot이 갱신 PR을 연다.
 jobs:
   main:
@@ -22,7 +24,6 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
         with:
-          filter: tree:0
           fetch-depth: 0
           persist-credentials: false
 
