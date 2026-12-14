@@ -1,0 +1,61 @@
+name: Deploy Backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      backend:
+        description: Deploy Backend
+        type: boolean
+        default: true
+      ci_run_id:
+        description: Successful main Backend CI run ID from the run summary
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  resolve-image:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.resolve.outputs.images }}
+    steps:
+      - if: ${{ !inputs.backend }}
+        run: |
+          echo '::error::Select Backend to run the deployment.'
+          exit 1
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - id: resolve
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          TARGET: backend
+          SERVICES: '["backend"]'
+        run: bash tools/scripts/resolve-deployment-images.sh
+
+  deploy:
+    needs: resolve-image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: cosmetic-onprem-docker-desktop
+      cancel-in-progress: false
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Request deployment and wait for the Mac
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}
+          IMAGES: ${{ needs.resolve-image.outputs.images }}
+        run: bash tools/scripts/request-onprem-deployment.sh

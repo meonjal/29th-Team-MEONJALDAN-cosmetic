@@ -1,0 +1,13 @@
+.git
+.nx
+**/node_modules
+**/.next
+**/.expo
+**/dist
+**/coverage
+**/test-output
+**/.env
+**/.env.*
+!**/.env.example
+**/.npmrc
+**/.DS_Store

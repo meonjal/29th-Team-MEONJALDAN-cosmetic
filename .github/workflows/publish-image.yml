@@ -1,0 +1,91 @@
+name: Publish verified image
+
+on:
+  workflow_call:
+    inputs:
+      service:
+        type: string
+        required: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - id: image
+        env:
+          SERVICE: ${{ inputs.service }}
+        shell: bash
+        run: |
+          case "$SERVICE" in
+            user) port=4200 ;;
+            admin) port=4300 ;;
+            backend) port=3000 ;;
+            *) exit 1 ;;
+          esac
+          name="ghcr.io/${GITHUB_REPOSITORY,,}-$SERVICE"
+          printf 'name=%s\nport=%s\n' "$name" "$port" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-qemu-action@v3
+        with:
+          platforms: arm64
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ inputs.service }}
+          platforms: linux/arm64
+          push: true
+          tags: ${{ steps.image.outputs.name }}:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=cosmetic-${{ inputs.service }}
+          cache-to: type=gha,scope=cosmetic-${{ inputs.service }},mode=max
+
+      - name: Verify published container
+        shell: bash
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
+          PORT: ${{ steps.image.outputs.port }}
+          SERVICE: ${{ inputs.service }}
+        run: |
+          docker run -d --name cosmetic-smoke --platform linux/arm64 \
+            -p "127.0.0.1:8080:$PORT" "$IMAGE"
+          request=(curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 --max-time 10)
+          if [[ "$SERVICE" == backend ]]; then
+            "${request[@]}" http://127.0.0.1:8080/api/health | jq -e '.status == "ok"'
+          else
+            "${request[@]}" --output /dev/null http://127.0.0.1:8080/
+          fi
+
+      - name: Show container logs on failure
+        if: failure() && steps.build.outcome == 'success'
+        run: docker logs cosmetic-smoke
+
+      - name: Record exact image reference
+        env:
+          IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
+          SERVICE: ${{ inputs.service }}
+        run: |
+          jq -n --arg sha "$GITHUB_SHA" --arg service "$SERVICE" --arg image "$IMAGE" \
+            '{sha: $sha, images: {($service): $image}}' > images.json
+          printf 'CI run ID for `%s` deployment: `%s`\n' "$SERVICE" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployment-image-${{ inputs.service }}-${{ github.run_attempt }}
+          path: images.json
+          if-no-files-found: error

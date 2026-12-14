@@ -1,0 +1,15 @@
+services:
+  backend:
+    build: !reset null
+    image: ${COSMETIC_BACKEND_IMAGE:-cosmetic-onprem-backend:latest}
+    platform: linux/arm64
+
+  user:
+    build: !reset null
+    image: ${COSMETIC_USER_IMAGE:-cosmetic-onprem-user:latest}
+    platform: linux/arm64
+
+  admin:
+    build: !reset null
+    image: ${COSMETIC_ADMIN_IMAGE:-cosmetic-onprem-admin:latest}
+    platform: linux/arm64

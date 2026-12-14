@@ -1,0 +1,71 @@
+name: Deploy Frontend
+
+on:
+  workflow_dispatch:
+    inputs:
+      user:
+        description: Deploy User
+        type: boolean
+        default: true
+      admin:
+        description: Deploy Admin
+        type: boolean
+        default: false
+      ci_run_id:
+        description: Successful main Frontend CI run ID with images for all selected services
+        type: string
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  resolve-images:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      images: ${{ steps.resolve.outputs.images }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - id: resolve
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          DEPLOY_USER: ${{ inputs.user }}
+          DEPLOY_ADMIN: ${{ inputs.admin }}
+          TARGET: frontend
+        run: |
+          if [[ "$DEPLOY_USER" != true && "$DEPLOY_ADMIN" != true ]]; then
+            echo '::error::Select at least one frontend service to deploy.'
+            exit 1
+          fi
+          SERVICES=$(jq -cn --argjson user "$DEPLOY_USER" --argjson admin "$DEPLOY_ADMIN" \
+            '[(if $user then "user" else empty end), (if $admin then "admin" else empty end)]')
+          export SERVICES
+          bash tools/scripts/resolve-deployment-images.sh
+
+  deploy:
+    needs: resolve-images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: cosmetic-onprem-docker-desktop
+      cancel-in-progress: false
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Request deployment and wait for the Mac
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}
+          IMAGES: ${{ needs.resolve-images.outputs.images }}
+        run: bash tools/scripts/request-onprem-deployment.sh

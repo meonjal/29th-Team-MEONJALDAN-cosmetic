@@ -28,6 +28,8 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 - 새 앱·패키지는 Nx 생성기(`pnpm nx g ...`)로 만들고 `scope:*`, `type:*` 태그를 붙인다. 실제로 필요해지기 전에는 만들지 않는다.
 - 커밋·푸시할 때 git hook(lefthook)이 린트 자동 수정, 포맷, 문서 검사(커밋)와 affected 검사(푸시)를 실행한다. `--no-verify`로 건너뛰지 않는다.
 - 비밀 값은 커밋하지 않는다. 앱별 `.env.example`에 키 이름만 둔다.
+- Docker Desktop 배포와 터널 확인은 [README의 Docker 실행 절차](README.md#docker-desktop에서-실행)를 따른다.
+- Actions를 통한 서비스별 배포는 [README의 수동 배포 절차](README.md#github-actions에서-수동-배포)를 따른다.
 
 ## 문서
 
