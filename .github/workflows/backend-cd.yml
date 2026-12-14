@@ -44,6 +44,7 @@ jobs:
     permissions:
       contents: read
       deployments: write
+      id-token: write
     concurrency:
       group: cosmetic-onprem-docker-desktop
       cancel-in-progress: false

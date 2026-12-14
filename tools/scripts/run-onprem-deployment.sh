@@ -15,17 +15,22 @@ export GH_PROMPT_DISABLED=1
 
 namespace="ghcr.io/$(printf '%s' "$repo" | tr '[:upper:]' '[:lower:]')-"
 endpoint="repos/$repo/deployments"
-pending=$(gh api "$endpoint?environment=cosmetic-onprem&task=deploy%3Acosmetic-onprem&per_page=10" | jq -c '
-  reverse[] | select(.creator.login == "github-actions[bot]" and (.payload | type) == "object")
-  | select(.payload.version == 1)
-  | select((.created_at | fromdateiso8601) > (now - 1800))
-')
+id=${1:?Deployment ID required}
+run_id=${2:?Workflow run ID required}
+attempt_id=${3:?Workflow attempt required}
+workflow_file=${4:?Workflow file required}
+workflow_sha=${5:?Workflow SHA required}
+[[ "$id" =~ ^[0-9]+$ && "$run_id" =~ ^[0-9]+$ && "$attempt_id" =~ ^[0-9]+$ ]]
+[[ "$workflow_sha" =~ ^[a-f0-9]{40}$ ]]
+log_url="https://github.com/$repo/actions/runs/$run_id"
 
 validate_deployment() {
   local record=$1 run workflow workflow_id sha attempt
   run=$(jq -er '.payload.run | select(type == "number")' <<< "$record") || return 1
   attempt=$(jq -er '.payload.attempt | select(type == "number")' <<< "$record") || return 1
   sha=$(jq -er '.sha' <<< "$record") || return 1
+
+  [[ "$run" == "$run_id" && "$attempt" == "$attempt_id" && "$sha" == "$workflow_sha" ]] || return 1
 
   local services
   services=$(jq -ec '[.payload.images[].service]' <<< "$record") || return 1
@@ -34,6 +39,8 @@ validate_deployment() {
     '["backend"]') workflow=backend-cd.yml ;;
     *) return 1 ;;
   esac
+
+  [[ "$workflow" == "$workflow_file" ]] || return 1
 
   jq -e --arg namespace "$namespace" '
     all(.payload.images[]; .service as $service
@@ -57,37 +64,27 @@ report_status() {
     -f environment_url="$COSMETIC_PUBLIC_URL" -F auto_inactive=false > /dev/null
 }
 
-while IFS= read -r record; do
-  [[ -n "$record" ]] || continue
-  id=$(jq -er '.id | select(type == "number")' <<< "$record")
-  state=$(gh api "$endpoint/$id/statuses?per_page=1" --jq '.[0].state')
-  [[ "$state" == queued ]] || continue
-  if ! validate_deployment "$record"; then
-    printf 'Skipping unverified or inactive request %s\n' "$id" >&2
-    continue
-  fi
+record=$(gh api "$endpoint/$id")
+jq -e --arg sha "$workflow_sha" '
+  .creator.login == "github-actions[bot]" and .environment == "cosmetic-onprem"
+  and .task == "deploy:cosmetic-onprem" and .sha == $sha and .payload.version == 1
+  and ((.created_at | fromdateiso8601) > (now - 1800))
+' <<< "$record" > /dev/null
+state=$(gh api "$endpoint/$id/statuses?per_page=1" --jq '.[0].state')
+[[ "$state" == queued ]] || exit 0
+validate_deployment "$record"
+report_status in_progress 'Docker Desktop on the Mac is deploying the selected images'
 
-  docker --context desktop-linux info --format '{{.ServerVersion}}' > /dev/null
-  export GITHUB_STEP_SUMMARY="$state_dir/deployments.log"
-  GHCR_TOKEN=$(cat "$state_dir/ghcr-token")
-  export GHCR_TOKEN
-  run_id=$(jq -er '.payload.run' <<< "$record")
-  log_url="https://github.com/$repo/actions/runs/$run_id"
-  report_status in_progress 'Docker Desktop on the Mac is deploying the selected images'
+export GITHUB_STEP_SUMMARY="$state_dir/deployments.log"
+GHCR_TOKEN=$(cat "$state_dir/ghcr-token")
+export GHCR_TOKEN
+release=$(jq -er '.payload.images[] | [.service, .image] | @tsv' <<< "$record")
 
-  deployed=true
-  release=$(jq -er '.payload.images[] | [.service, .image] | @tsv' <<< "$record")
-  while IFS=$'\t' read -r service image; do
-    if ! SERVICE="$service" IMAGE="$image" bash "$state_dir/deploy-onprem.sh"; then
-      deployed=false
-      break
-    fi
-  done <<< "$release"
-
-  if [[ "$deployed" == true ]]; then
-    report_status success 'Selected services are running and health checks passed'
-  else
+while IFS=$'\t' read -r service image; do
+  if ! SERVICE="$service" IMAGE="$image" bash "$state_dir/deploy-onprem.sh"; then
     report_status failure 'Docker deployment or health verification failed on the Mac'
+    exit 1
   fi
-  break
-done <<< "$pending"
+done <<< "$release"
+
+report_status success 'Selected services are running and health checks passed'

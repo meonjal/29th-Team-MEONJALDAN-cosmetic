@@ -13,11 +13,18 @@ domain="gui/$(id -u)"
 plist="$HOME/Library/LaunchAgents/$label.plist"
 
 docker --context desktop-linux info --format '{{.ServerVersion}}' > /dev/null
-read -r -p 'GitHub username with GHCR read access: ' ghcr_username
-read -r -s -p 'Repository token (Actions read, Deployments write): ' deployments_token
-printf '\n'
-read -r -s -p 'GHCR classic token (read:packages): ' ghcr_token
-printf '\n'
+node_path=$(command -v node)
+if [[ -s "$state_dir/ghcr-username" && -s "$state_dir/deployments-token" && -s "$state_dir/ghcr-token" ]]; then
+  ghcr_username=$(cat "$state_dir/ghcr-username")
+  deployments_token=$(cat "$state_dir/deployments-token")
+  ghcr_token=$(cat "$state_dir/ghcr-token")
+else
+  read -r -p 'GitHub username with GHCR read access: ' ghcr_username
+  read -r -s -p 'Repository token (Actions read, Deployments write): ' deployments_token
+  printf '\n'
+  read -r -s -p 'GHCR classic token (read:packages): ' ghcr_token
+  printf '\n'
+fi
 [[ -n "$ghcr_username" && -n "$deployments_token" && -n "$ghcr_token" ]]
 GH_TOKEN="$deployments_token" gh api "repos/$repo/deployments?per_page=1" > /dev/null
 
@@ -36,12 +43,14 @@ printf '%s\n' "$ghcr_token" > "$state_dir/ghcr-token"
 chmod 600 "$state_dir/deployments-token" "$state_dir/ghcr-token"
 unset deployments_token ghcr_token
 
-cp "$project_dir/tools/scripts/poll-onprem-deployments.sh" \
+cp "$project_dir/tools/scripts/receive-onprem-deployment.mjs" \
+  "$project_dir/tools/scripts/authorize-onprem-deployment.mjs" \
+  "$project_dir/tools/scripts/run-onprem-deployment.sh" \
   "$project_dir/tools/scripts/deploy-onprem.sh" "$state_dir/"
 
-jq -n --arg label "$label" --arg path "$state_dir" '
-  {Label: $label, RunAtLoad: true, StartInterval: 20,
-   ProgramArguments: ["/bin/bash", ($path + "/poll-onprem-deployments.sh")],
+jq -n --arg label "$label" --arg path "$state_dir" --arg node "$node_path" '
+  {Label: $label, RunAtLoad: true, KeepAlive: true,
+   ProgramArguments: [$node, ($path + "/receive-onprem-deployment.mjs")],
    StandardOutPath: ($path + "/agent.log"), StandardErrorPath: ($path + "/agent.log")}
 ' > "$state_dir/agent.json"
 plutil -convert xml1 -o "$plist" "$state_dir/agent.json"
