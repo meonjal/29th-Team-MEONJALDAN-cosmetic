@@ -64,7 +64,7 @@ docker compose --env-file .env.tunnel logs managed-tunnel
 - **Frontend CI**는 `user`, `admin`, `mobile`을 체크박스로 선택한다. 레포 공통 검사와 선택한 앱의 검사가 병렬로 실행된다. `main`에서는 공통 검사와 해당 앱 검사가 성공한 사용자 웹과 운영자 웹의 `linux/arm64` 이미지를 각각 GHCR에 발행한다. 모바일은 Expo 번들을 검사한다.
 - **Backend CI**에서 `backend`를 선택하면 API 서버 검사와 OpenAPI 생성물 검사를 병렬로 실행한다. `main`에서 두 검사가 성공하면 `linux/arm64` 백엔드 이미지를 GHCR에 발행한다.
 
-**Deploy Frontend**에서 `user`, `admin` 중 하나 이상을 선택하고, 선택한 이미지를 모두 발행한 **Frontend CI** 실행 ID를 입력한다. 두 이미지를 먼저 검증한 뒤 사용자 웹, 운영자 웹 순서로 배포한다. **Deploy Backend**는 `backend`를 선택하고 **Backend CI** 실행 ID를 입력한다.
+**Frontend CD**에서 `user`, `admin` 중 하나 이상을 선택하고, 선택한 이미지를 모두 발행한 **Frontend CI** 실행 ID를 입력한다. 두 이미지를 먼저 검증한 뒤 사용자 웹, 운영자 웹 순서로 배포한다. **Backend CD**는 `backend`를 선택하고 **Backend CI** 실행 ID를 입력한다.
 
 CI와 CD 잡은 GitHub 호스팅 러너에서 실행된다. CD는 GitHub에 배포 요청을 등록하고 GitHub OIDC 토큰이 포함된 HTTPS 요청을 기존 Cloudflare Tunnel을 통해 맥으로 보낸다. Nginx의 `/_onprem/deployments/` 경로가 호스트의 루프백 배포 에이전트로 요청을 전달한다. 에이전트는 요청을 인증하고 이미지 다이제스트가 지정된 서비스를 Docker에서 교체한다. CD는 배포가 진행되는 동안 GitHub Deployments에서 결과를 확인한다. 배포 후 공개 웹과 `/api/health`를 검사하고, 운영자 웹 배포 때는 맥에서 운영자 웹과 API 응답도 확인한다. 검증에 실패한 서비스는 이전 이미지로 복구한다. 첫 운영자 웹 배포에 실패하면 해당 컨테이너를 중지한다. 성공 또는 실패는 GitHub Deployments와 CD 실행 결과에 표시된다.
 
