@@ -61,19 +61,7 @@ jobs:
           IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
           PORT: ${{ steps.image.outputs.port }}
           SERVICE: ${{ inputs.service }}
-        run: |
-          docker run -d --name cosmetic-smoke --platform linux/arm64 \
-            -p "127.0.0.1:8080:$PORT" "$IMAGE"
-          request=(curl --fail --silent --show-error --retry 15 --retry-connrefused --retry-delay 2 --max-time 10)
-          if [[ "$SERVICE" == backend ]]; then
-            "${request[@]}" http://127.0.0.1:8080/api/health | jq -e '.status == "ok"'
-          else
-            "${request[@]}" --output /dev/null http://127.0.0.1:8080/
-          fi
-
-      - name: Show container logs on failure
-        if: failure() && steps.build.outcome == 'success'
-        run: docker logs cosmetic-smoke
+        run: bash tools/scripts/smoke-published-image.sh
 
       - name: Record exact image reference
         env:
