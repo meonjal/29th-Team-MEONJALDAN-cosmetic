@@ -24,6 +24,25 @@ report_status() {
 report_status queued 'Waiting for Docker Desktop on the Mac'
 printf 'Deployment `%s` queued for the Mac.\n' "$id" >> "$GITHUB_STEP_SUMMARY"
 
+oidc_response=$(curl --fail --silent --show-error --max-time 15 \
+  -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+  "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=cosmetic-onprem-deployment")
+oidc_token=$(jq -er '.value' <<< "$oidc_response")
+printf '::add-mask::%s\n' "$oidc_token"
+unset oidc_response
+
+if ! curl --fail --silent --show-error --output /dev/null --max-time 10 \
+  --retry 5 --retry-all-errors --retry-delay 3 --retry-max-time 60 \
+  --request POST -H "Authorization: Bearer $oidc_token" \
+  "${COSMETIC_PUBLIC_URL%/}/_onprem/deployments/$id"; then
+  state=$(gh api "$endpoint/$id/statuses?per_page=1" --jq '.[0].state')
+  if [[ "$state" == queued ]]; then
+    report_status error 'The Cloudflare Tunnel could not deliver the request to the Mac'
+    exit 1
+  fi
+fi
+unset oidc_token
+
 for ((attempt = 0; attempt < 108; attempt++)); do
   state=$(gh api "$endpoint/$id/statuses?per_page=1" --jq '.[0].state')
   case "$state" in
