@@ -50,12 +50,10 @@ jobs:
 
   deploy:
     needs: resolve-images
-    runs-on:
-      group: cosmetic-onprem
-      labels: [self-hosted, macOS, ARM64]
+    runs-on: ubuntu-latest
     permissions:
       contents: read
-      packages: read
+      deployments: write
     concurrency:
       group: cosmetic-onprem-docker-desktop
       cancel-in-progress: false
@@ -64,15 +62,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Deploy selected frontend services in order
+      - name: Request deployment and wait for the Mac
         shell: bash
         env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          COSMETIC_DEPLOY_DIR: ${{ vars.COSMETIC_DEPLOY_DIR }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}
           IMAGES: ${{ needs.resolve-images.outputs.images }}
-        run: |
-          release=$(jq -er '.[] | [.service, .image] | @tsv' <<< "$IMAGES")
-          while IFS=$'\t' read -r service image; do
-            SERVICE="$service" IMAGE="$image" bash tools/scripts/deploy-onprem.sh
-          done <<< "$release"
+        run: bash tools/scripts/request-onprem-deployment.sh

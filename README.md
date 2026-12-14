@@ -64,18 +64,21 @@ docker compose --env-file .env.tunnel logs managed-tunnel
 - **Frontend CI**는 `user`, `admin`, `mobile`을 체크박스로 선택한다. 레포 공통 검사와 선택한 앱의 검사가 병렬로 실행된다. `main`에서는 공통 검사와 해당 앱 검사가 성공한 사용자 웹과 운영자 웹의 `linux/arm64` 이미지를 각각 GHCR에 발행한다. 모바일은 Expo 번들을 검사한다.
 - **Backend CI**에서 `backend`를 선택하면 API 서버 검사와 OpenAPI 생성물 검사를 병렬로 실행한다. `main`에서 두 검사가 성공하면 `linux/arm64` 백엔드 이미지를 GHCR에 발행한다.
 
-**Deploy Frontend**에서 `user`, `admin` 중 하나 이상을 선택하고, 선택한 이미지를 모두 발행한 **Frontend CI** 실행 ID를 입력한다. 두 이미지를 먼저 검증한 뒤 사용자 웹, 운영자 웹 순서로 배포한다. **Deploy Backend**는 `backend`를 선택하고 **Backend CI** 실행 ID를 입력한다. 맥의 러너가 CI의 이미지 다이제스트를 받아 같은 Compose 프로젝트의 해당 서비스만 업데이트한다. 운영자 웹은 첫 배포 때 컨테이너가 추가된다. 배포 후 공개 웹과 `/api/health`를 검사하고, 운영자 웹 배포 때는 맥에서 운영자 웹과 API 응답도 확인한다. 검증에 실패한 서비스는 이전 이미지로 복구한다. 첫 운영자 웹 배포에 실패하면 해당 컨테이너를 중지한다.
+**Deploy Frontend**에서 `user`, `admin` 중 하나 이상을 선택하고, 선택한 이미지를 모두 발행한 **Frontend CI** 실행 ID를 입력한다. 두 이미지를 먼저 검증한 뒤 사용자 웹, 운영자 웹 순서로 배포한다. **Deploy Backend**는 `backend`를 선택하고 **Backend CI** 실행 ID를 입력한다.
 
-맥에서 처음 설정할 때 필요한 값과 접근 범위는 다음과 같다.
+CI와 CD 잡은 GitHub 호스팅 러너에서 실행된다. CD는 GitHub에 배포 요청을 등록하고 결과를 기다린다. 맥에서 설치한 배포 에이전트는 요청을 읽고 이미지 다이제스트가 지정된 서비스를 Docker에서 교체한다. 배포 후 공개 웹과 `/api/health`를 검사하고, 운영자 웹 배포 때는 맥에서 운영자 웹과 API 응답도 확인한다. 검증에 실패한 서비스는 이전 이미지로 복구한다. 첫 운영자 웹 배포에 실패하면 해당 컨테이너를 중지한다. 성공 또는 실패는 GitHub Deployments와 CD 실행 결과에 표시된다.
 
-| 설정                  | 값 또는 범위                                                                                            |
-| --------------------- | ------------------------------------------------------------------------------------------------------- |
-| 조직 러너 그룹        | `cosmetic-onprem`. 이 레포의 `frontend-cd.yml@refs/heads/main`, `backend-cd.yml@refs/heads/main`만 허용 |
-| 그룹의 러너           | Docker Desktop을 실행하는 로그인 사용자로 설치한 macOS ARM64 러너. `docker`, `curl`, `jq` 필요          |
-| `COSMETIC_DEPLOY_DIR` | 현재 `compose.yaml`이 있는 맥의 절대 경로                                                               |
-| `COSMETIC_PUBLIC_URL` | `https://cosmetic-onprem.meonjaldan.workers.dev`                                                        |
+Docker Desktop을 사용하는 맥에서 초기 설정을 한 번 실행한다. `docker`, `gh`, `curl`, `jq`가 필요하다.
 
-두 값은 레포의 **Settings → Secrets and variables → Actions → Variables**에 등록한다. 조직에서 신뢰된 `main` 워크플로에만 그룹 접근을 제한할 수 있을 때 맥의 러너를 등록한다. CI와 CD의 GHCR 권한은 `GITHUB_TOKEN`을 사용하며, Cloudflare 토큰은 기존 맥의 `.env.tunnel`에 보관한다.
+```sh
+bash tools/scripts/install-onprem-deploy-agent.sh
+```
+
+- 저장소 토큰은 이 레포에 한정된 fine-grained PAT이며, `Actions: Read`, `Deployments: Read and write`가 필요하다.
+- GHCR 이미지를 내려받는 계정과 `read:packages` 범위의 classic PAT를 별도로 입력한다. 토큰 파일은 맥 사용자 전용 디렉터리에 저장된다.
+- GitHub 저장소 변수 `COSMETIC_PUBLIC_URL`은 `https://cosmetic-onprem.meonjaldan.workers.dev`로 설정한다. Cloudflare 토큰은 기존 맥의 `.env.tunnel`에 보관한다.
+
+맥 사용자가 로그인하고 Docker Desktop이 켜져 있으면 에이전트가 20초 간격으로 요청을 확인한다. 상태는 `launchctl print "gui/$(id -u)/com.cosmetic.onprem-deploy"`로, 로그는 `~/Library/Application Support/CosmeticDeploy/agent.log`에서 확인한다. 에이전트 스크립트를 갱신할 때는 설치 명령을 다시 실행한다.
 
 ## 검증
 
