@@ -17,7 +17,7 @@
     "api:generate": "nx run api-client:generate",
     "graph": "nx graph",
     "docs:check": "node tools/scripts/check-docs.mjs",
-    "prepare": "lefthook install"
+    "prepare": "[ -e .git ] && lefthook install || true"
   },
   "dependencies": {
     "@expo/metro": "~56.0.0",
