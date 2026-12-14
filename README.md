@@ -88,6 +88,12 @@ curl -s -o /dev/null -w '%{http_code}\n' -X POST \
 
 상태는 `launchctl print "gui/$(id -u)/com.cosmetic.onprem-deploy"`로, 로그는 `~/Library/Application Support/CosmeticDeploy/agent.log`에서 확인한다. 에이전트 스크립트를 갱신할 때는 설치 명령을 다시 실행한다.
 
+## Vercel 배포
+
+`user`와 `admin`은 Vercel 프로젝트를 하나씩 둔다. 각 프로젝트의 **Settings → Build and Deployment → Root Directory**를 `apps/user`, `apps/admin`으로 지정한다. 빌드 명령은 앱 폴더의 `vercel.json`이 정한다. `pnpm nx build <앱>`으로 빌드해야 `packages/api-client` 같은 의존 패키지가 먼저 빌드된다. 앱 폴더에서 `next build`만 실행하면 타입 검사에서 실패한다.
+
+환경 변수 `NEXT_PUBLIC_API_URL`은 Vercel 프로젝트 설정에 등록한다. Vercel 빌드 환경에는 `.git`이 없을 수 있어 `prepare` 스크립트는 `.git`이 있을 때만 git hook을 설치한다.
+
 ## 검증
 
 | 명령                | 내용                                  |
