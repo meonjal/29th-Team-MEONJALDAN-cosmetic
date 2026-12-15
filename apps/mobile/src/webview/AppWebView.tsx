@@ -6,7 +6,7 @@ import { WEB_URL } from '../core/config';
 
 export function AppWebView() {
   const onMessage = (event: WebViewMessageEvent) => {
-    void handleWebMessage(event.nativeEvent.data);
+    void handleWebMessage(event.nativeEvent.data, event.nativeEvent.url);
   };
 
   return (

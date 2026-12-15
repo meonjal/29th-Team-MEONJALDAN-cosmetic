@@ -38,5 +38,5 @@ while true; do
   esac
 done
 
-jq -e '.status == "ok"' <<< "$body" > /dev/null
+jq -e '(.data.status // .status) == "ok"' <<< "$body" > /dev/null
 printf 'Published backend container responded successfully on %s.\n' "$route"

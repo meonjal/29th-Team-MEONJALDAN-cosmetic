@@ -55,7 +55,7 @@ jobs:
           oauth-client-id: ${{ vars.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:cosmetic-ci
-      - name: Deploy verified image over SSH
+      - name: Migrate PostgreSQL and deploy verified backend over SSH
         shell: bash
         env:
           IMAGE: ${{ fromJSON(needs.resolve-image.outputs.images)[0].image }}
@@ -64,5 +64,4 @@ jobs:
           BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
           SSH_KEY: ${{ secrets.COSMETIC_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.COSMETIC_SSH_KNOWN_HOSTS }}
-          COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}
         run: bash tools/scripts/deploy-via-ssh.sh

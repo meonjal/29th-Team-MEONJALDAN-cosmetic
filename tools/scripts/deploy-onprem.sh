@@ -50,6 +50,11 @@ printf '%s' "$GHCR_TOKEN" | "${pull_docker[@]}" login ghcr.io --username "$GITHU
 unset GHCR_TOKEN
 "${pull_docker[@]}" pull "$IMAGE"
 
+if ! migrate_backend "$IMAGE" "$state_dir/postgres-password" "${docker_desktop[@]}"; then
+  echo 'Database migration failed. Existing backend was not replaced.' >&2
+  exit 1
+fi
+
 start_image() {
   COSMETIC_BACKEND_IMAGE="$1" "${compose[@]}" up -d --force-recreate --no-deps --no-build \
     --pull never --wait --wait-timeout 90 "$SERVICE"
@@ -66,12 +71,16 @@ verify_deployment() {
 }
 
 if start_image "$IMAGE" && verify_deployment ready && mv -f "$pending" "$active_env"; then
-  printf 'Deployed `%s` as `%s` and verified the public API health check.\n' "$SERVICE" "$IMAGE" \
-    >> "$GITHUB_STEP_SUMMARY"
+  printf -v summary 'Deployed `%s` as `%s` and verified the public API health check.' "$SERVICE" "$IMAGE"
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    printf '%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY"
+  else
+    printf '%s\n' "$summary"
+  fi
   exit 0
 fi
 
-printf 'Deployment failed verification. Restoring %s.\n' "$previous_image" >&2
+printf 'Database changes remain applied. Deployment failed verification. Restoring %s.\n' "$previous_image" >&2
 if [[ -s "$active_env" ]]; then
   prepare_backend_env "$active_env" "$GITHUB_WORKSPACE/app.env"
 else

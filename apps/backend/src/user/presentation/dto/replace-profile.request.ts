@@ -1,0 +1,73 @@
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import {
+  ArrayMinSize,
+  ArrayMaxSize,
+  IsArray,
+  ValidateIf,
+  IsString,
+  IsUUID,
+  Matches,
+} from 'class-validator';
+
+export class ReplaceProfileRequest {
+  @ApiProperty({ example: '오늘의립', minLength: 2, maxLength: 12 })
+  @Matches(/^[가-힣a-zA-Z0-9]{2,12}$/)
+  nickname!: string;
+  @ApiPropertyOptional({
+    deprecated: true,
+    description:
+      '기존 클라이언트용 대표 이미지. profileImageUrls와 함께 보낼 수 없습니다.',
+    format: 'uri',
+    example: 'https://cdn.example.com/profile/photo.jpg',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsString()
+  profileImageUrl?: string;
+
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { type: 'string', format: 'uri' },
+    maxItems: 5,
+    description:
+      '입력 순서대로 전체 교체. 첫 사진이 대표이며 빈 배열은 전체 삭제. 다른 사진 입력과 함께 보낼 수 없습니다.',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(5)
+  @IsString({ each: true })
+  profileImageUrls?: string[];
+
+  @ApiPropertyOptional({
+    type: [String],
+    maxItems: 5,
+    uniqueItems: true,
+    description:
+      '본인이 업로드한 비공개 사진 키. 첫 키가 대표 사진이며 빈 배열은 전체 해제한다. 다른 사진 입력과 함께 보낼 수 없다.',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @ArrayMaxSize(5)
+  @IsString({ each: true })
+  profileImageObjectKeys?: string[];
+  @ApiProperty({
+    type: 'array',
+    items: { type: 'string', format: 'uuid' },
+    minItems: 1,
+    uniqueItems: true,
+  })
+  @IsArray()
+  @ArrayMinSize(1)
+  @IsUUID('4', { each: true })
+  interestIds!: string[];
+  @ApiPropertyOptional({
+    type: 'array',
+    items: { type: 'string', format: 'uuid' },
+    uniqueItems: true,
+    description:
+      '전체 선호 브랜드 ID. 생략하면 기존 선택을 유지하고 빈 배열이면 모두 해제한다.',
+  })
+  @ValidateIf((_, value) => value !== undefined)
+  @IsArray()
+  @IsUUID('4', { each: true })
+  preferredBrandIds?: string[];
+}

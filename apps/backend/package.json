@@ -5,6 +5,34 @@
   "nx": {
     "name": "backend",
     "targets": {
+      "db-generate": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "drizzle-kit generate --config=apps/backend/drizzle.config.ts"
+        }
+      },
+      "db-check": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "drizzle-kit check --config=apps/backend/drizzle.config.ts"
+        }
+      },
+      "db-migrate": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "test -n \"$MIGRATION_DATABASE_URL\" && drizzle-kit migrate --config=apps/backend/drizzle.config.ts"
+        }
+      },
+      "lint-sql": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "squawk --assume-in-transaction --pg-version=17.0 apps/backend/db/migrations/*.sql"
+        }
+      },
       "prune-lockfile": {
         "dependsOn": [
           "build"

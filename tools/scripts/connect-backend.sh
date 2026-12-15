@@ -17,12 +17,8 @@ fi
 compose=(docker --context desktop-linux compose)
 revision=$(git rev-parse HEAD)
 "${compose[@]}" build --build-arg "BUILD_REVISION=$revision" backend
-"${compose[@]}" run --rm --no-deps -T backend node -e '
-  const postgres = require("postgres");
-  const sql = postgres({host:process.env.PGHOST || "postgres", port:Number(process.env.PGPORT || 5432), database:process.env.PGDATABASE || "cosmetic", username:process.env.PGUSER || "cosmetic_svc",
-    password:require("fs").readFileSync(process.env.PGPASSWORD_FILE,"utf8").trim(),connect_timeout:3});
-  sql`SELECT 1`.then(() => sql.end()).catch(() => process.exit(1));
-'
+image=$("${compose[@]}" config --images backend)
+migrate_backend "$image" "${COSMETIC_PG_PASSWORD_FILE:-$HOME/.config/cosmetic-onprem/postgres-password}" docker --context desktop-linux
 "${compose[@]}" up -d --force-recreate --no-deps --wait backend
 curl -fsS --retry 6 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:8080/api/ready
 curl -fsS --retry 6 --retry-all-errors --retry-delay 3 --max-time 10 https://cosmetic-onprem.meonjaldan.workers.dev/api/test |

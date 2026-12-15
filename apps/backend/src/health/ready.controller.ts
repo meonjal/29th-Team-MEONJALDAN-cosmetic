@@ -1,21 +1,17 @@
-import {
-  Controller,
-  Get,
-  Header,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { ApiHttpException } from '../app/http/error-response';
+import { Controller, Get, Header } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { DatabaseService } from '../database/database.service';
+import { Database } from '../app/persistence.module';
 import { DeploymentResponseDto, HealthResponseDto } from './health.dto';
 
 @ApiTags('health')
 @Controller()
 export class ReadyController {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(private readonly database: Database) {}
 
   @Get('test')
   @Header('Cache-Control', 'no-store')
@@ -36,7 +32,11 @@ export class ReadyController {
   @ApiServiceUnavailableResponse({ description: 'Database unavailable' })
   async getReadiness(): Promise<HealthResponseDto> {
     if (!(await this.database.isReady().catch(() => false))) {
-      throw new ServiceUnavailableException();
+      throw new ApiHttpException(
+        503,
+        'DATABASE_UNAVAILABLE',
+        'DB 연결이 필요합니다.',
+      );
     }
     return { status: 'ok' };
   }

@@ -10,6 +10,8 @@ pre-commit:
       run: pnpm exec eslint --fix --no-warn-ignored {staged_files}
       stage_fixed: true
     - name: format
+      # CLAUDE.md는 같은 폴더의 AGENTS.md를 가리키는 심볼릭 링크다.
+      exclude: '**/CLAUDE.md'
       glob: '*.{js,mjs,cjs,ts,tsx,jsx,json,css,yaml,yml,md}'
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
