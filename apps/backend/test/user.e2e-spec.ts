@@ -239,13 +239,13 @@ describe('POST /api/users/social-login', () => {
       expect((await get()).body.data.profileImageUrls).toEqual([]);
       const failed = del.mock.calls[1][0];
       await db.query(
-        'UPDATE retired_profile_photos SET next_attempt_at=now() WHERE object_key=$1',
+        'UPDATE storage_object_deletions SET next_attempt_at=now() WHERE object_key=$1',
         [failed],
       );
       await app.get(ProfilePhotoCleanup).process([failed]);
       expect(del.mock.calls.filter(([key]) => key === failed)).toHaveLength(2);
       await db.query(
-        "UPDATE retired_profile_photos SET retired_at=now()-interval '7 minutes', next_attempt_at=now() WHERE object_key=$1",
+        "UPDATE storage_object_deletions SET retired_at=now()-interval '7 minutes', next_attempt_at=now() WHERE object_key=$1",
         [failed],
       );
       await app.get(ProfilePhotoCleanup).process([failed]);
@@ -470,7 +470,7 @@ describe('POST /api/users/social-login', () => {
       const id = result.body.data.userId;
       const records = () =>
         db.query(
-          'SELECT policy_version,terms_accepted,privacy_accepted,marketing_opt_in,accepted_at FROM signup_consents WHERE user_id=$1',
+          'SELECT policy_version,terms_accepted,privacy_accepted,marketing_opt_in,accepted_at FROM user_consents WHERE user_id=$1',
           [id],
         );
       const initial = await records();
@@ -654,7 +654,7 @@ describe('POST /api/users/social-login', () => {
     const body = await loginBody('apple', 'retry');
     const counts = () =>
       db.query(
-        'SELECT (SELECT count(*) FROM users) AS profiles,(SELECT count(*) FROM social_accounts) AS accounts,(SELECT count(*) FROM social_login_nonces) AS nonces,(SELECT count(*) FROM signup_consents) AS consents',
+        'SELECT (SELECT count(*) FROM users) AS profiles,(SELECT count(*) FROM social_accounts) AS accounts,(SELECT count(*) FROM social_login_nonces) AS nonces,(SELECT count(*) FROM user_consents) AS consents',
       );
     const before = await counts();
     await db.query('ALTER TABLE user_sessions RENAME TO unavailable_sessions');

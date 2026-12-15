@@ -10,7 +10,6 @@ import type {
   BrandApiResponse,
   BrandPageResponse,
   DeploymentResponseDto,
-  GetSampleApiResponse,
   HealthApiResponse,
   HealthResponseDto,
   InterestApiResponse,
@@ -18,7 +17,6 @@ import type {
   IssueUploadApiResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
-  RegisterSampleApiResponse,
   SocialLoginApiResponse,
 } from './model';
 
@@ -123,23 +121,6 @@ export const getSearchBrandsResponseMock = (
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
     ]),
-  },
-  ...overrideResponse,
-});
-
-export const getRegisterSampleResponseMock = (
-  overrideResponse: Partial<Extract<RegisterSampleApiResponse, object>> = {},
-): RegisterSampleApiResponse => ({
-  data: { id: faker.string.uuid() },
-  ...overrideResponse,
-});
-
-export const getGetSampleResponseMock = (
-  overrideResponse: Partial<Extract<GetSampleApiResponse, object>> = {},
-): GetSampleApiResponse => ({
-  data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
   },
   ...overrideResponse,
 });

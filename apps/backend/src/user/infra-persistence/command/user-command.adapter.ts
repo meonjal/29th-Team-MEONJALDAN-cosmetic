@@ -12,7 +12,7 @@ import type { UserCommandPort } from '../../application/outbound/user-command.po
 import type { User } from '../../domain/user';
 import {
   users,
-  retiredPhotos,
+  storageObjectDeletions,
   userInterests,
   userPreferredBrands,
 } from '../../../app/schema';
@@ -50,9 +50,9 @@ export class UserCommandAdapter implements UserCommandPort {
       next.length &&
       (
         await manager
-          .select({ key: retiredPhotos.key })
-          .from(retiredPhotos)
-          .where(inArray(retiredPhotos.key, [...next]))
+          .select({ key: storageObjectDeletions.key })
+          .from(storageObjectDeletions)
+          .where(inArray(storageObjectDeletions.key, [...next]))
           .limit(1)
       ).length
     )
@@ -73,7 +73,7 @@ export class UserCommandAdapter implements UserCommandPort {
 
     if (removed.length)
       await manager
-        .insert(retiredPhotos)
+        .insert(storageObjectDeletions)
         .values(removed.map((key) => ({ userId, key })));
     await manager.delete(userInterests).where(eq(userInterests.userId, userId));
     try {

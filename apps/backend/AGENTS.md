@@ -23,7 +23,7 @@ src/
 └── health/                  # 헬스 체크 (도메인이 아니라 단순 구조)
 ```
 
-[sample](src/sample/sample.module.ts)을 기준으로 업무 개념마다 모듈을 만든다. 필요한 행위와 어댑터만 추가한다.
+[brand](src/brand/brand.module.ts)을 기준으로 업무 개념마다 모듈을 만든다. 필요한 행위와 어댑터만 추가한다.
 
 - 의존 방향은 `presentation → application → domain`, `infra-persistence → application, domain`이다. 외부 연동은 `infra-external/`에 둔다.
 - UseCase와 Port는 데코레이터 없는 추상 클래스로 정의한다. 모듈에서 `useClass`로 구현체를 연결하고 다른 업무에는 UseCase만 export한다. Controller는 application 공개 진입점에서 계약을 가져온다.
@@ -39,10 +39,10 @@ src/
 - 조회 풀은 별도 연결이므로 Tx에서 QueryPort를 호출하지 않는다. 기본은 같은 PostgreSQL이다. 복제본을 쓸 때 복제 지연을 허용할 수 없는 처리는 주 DB에서 처리한다.
 - `pnpm nx run backend:lint-sql`은 Squawk로 `db/migrations/*.sql`을 검사한다. Drizzle 쿼리와 실제 스키마의 호환성은 `pnpm nx e2e backend`로 확인한다.
 - [auth](src/auth/auth.module.ts)가 카카오·Apple 신원 검증, 소셜 계정 연결, nonce 소비, PostgreSQL 세션 발급·검증·폐기을 담당한다. 계정 키는 제공자와 검증된 `sub`의 조합이다. 이메일·이름·전화번호로 계정을 연결하지 않는다.
-- 최초 가입은 auth의 로그인 Tx에서 조율한다. 같은 계정의 동시 로그인을 직렬화하고 [user](src/user/user.module.ts)의 공개 `UserUseCase.createProfile`을 호출한다. 프로필 생성, 소셜 계정 연결, 최초 가입 동의 기록, nonce 소비와 세션 저장이 모두 성공해야 커밋한다. 신규 회원은 현재 약관 묶음 버전과 두 필수 동의를 검증한다. 동의 시각은 DB에서 기록하며 마케팅 선택의 기본값은 false다. 재로그인에서는 기존 회원 ID를 사용하며 프로필과 최초 동의 기록을 유지한다.
+- 최초 가입은 auth의 로그인 Tx에서 조율한다. 같은 계정의 동시 로그인을 직렬화하고 [user](src/user/user.module.ts)의 공개 `UserUseCase.createProfile`을 호출한다. 프로필 생성, 소셜 계정 연결, 최초 가입 동의 기록, nonce 소비와 세션 저장이 모두 성공해야 커밋한다. 신규 회원은 현재 약관 묶음 버전과 두 필수 동의를 검증한다. 동의 시각은 DB에서 기록하며 마케팅 선택의 기본값은 false다. 재로그인에서는 기존 회원 ID를 사용하며 프로필과 `user_consents`의 최초 동의 기록을 유지한다.
 - 마이페이지 주체는 유효한 세션의 `user_id`에서 얻는다. 별명·순서가 있는 프로필 사진(최대 5장, 첫 사진이 대표)·관심사·선호 브랜드 저장은 같은 사용자 행을 기준으로 하나의 Tx에서 수행한다. 전체 관심사와 내 관심사는 각각의 QueryPort로 조회한다. 브랜드 검색은 brand 모듈이 담당한다. 프로필 조회는 관심사와 선호 브랜드를 단일 SQL로 읽는다.
 
-- [storage](src/storage/storage.module.ts)는 공용 `ObjectStoragePort`와 R2·S3 어댑터를 제공한다. 입력은 객체 키, 콘텐츠 형식·크기이며 사용자 ID, 프로필 경로, 파일 종류 정책에 의존하지 않는다. 각 업무에서 키를 생성하고 권한을 검증한 뒤 Port를 호출한다. [user](src/user/user.module.ts)가 프로필 사진 업로드 규칙과 키 소유권 검증, 기존 `POST /api/storage/upload-urls` 경로를 담당한다. 사진 키 저장 전 본인 경로와 업로드 존재 여부를 Tx 밖에서 확인한다. 프로필 조회 시에만 GET URL을 서명하고 DB에는 키를 저장한다. 사진 삭제는 사용자 행 잠금 안에서 이전·다음 키의 차집합을 기록하고 커밋 후 수행한다. 실패한 삭제는 재시도하며 삭제 대상으로 기록한 키는 재사용하지 않는다. 공급자별 설정과 SDK는 infra-external에 둔다. 서명 URL과 스토리지 자격 증명을 로그에 남기지 않는다.
+- [storage](src/storage/storage.module.ts)는 공용 `ObjectStoragePort`와 R2·S3 어댑터를 제공한다. 입력은 객체 키, 콘텐츠 형식·크기이며 사용자 ID, 프로필 경로, 파일 종류 정책에 의존하지 않는다. 각 업무에서 키를 생성하고 권한을 검증한 뒤 Port를 호출한다. [user](src/user/user.module.ts)가 프로필 사진 업로드 규칙과 키 소유권 검증, 기존 `POST /api/storage/upload-urls` 경로를 담당한다. 사진 키 저장 전 본인 경로와 업로드 존재 여부를 Tx 밖에서 확인한다. 프로필 조회 시에만 GET URL을 서명하고 DB에는 키를 저장한다. 사진 삭제는 사용자 행 잠금 안에서 기존 키 중 새 목록에서 빠진 키를 `storage_object_deletions`에 기록하고 커밋 후 수행한다. 실패한 삭제는 재시도하며 삭제 대상으로 기록한 키는 재사용하지 않는다. 공급자별 설정과 SDK는 infra-external에 둔다. 서명 URL과 스토리지 자격 증명을 로그에 남기지 않는다.
 
 ## API 계약
 

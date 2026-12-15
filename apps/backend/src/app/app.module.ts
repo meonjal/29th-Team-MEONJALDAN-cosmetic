@@ -7,7 +7,6 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { HealthModule } from '../health/health.module';
 import { InterestModule } from '../interest/interest.module';
 import { BrandModule } from '../brand/brand.module';
-import { SampleModule } from '../sample/sample.module';
 import { UserModule } from '../user/user.module';
 import { PersistenceModule } from './persistence.module';
 
@@ -28,7 +27,6 @@ import { PersistenceModule } from './persistence.module';
     HealthModule,
     InterestModule,
     BrandModule,
-    SampleModule,
     UserModule,
     AuthModule,
   ],

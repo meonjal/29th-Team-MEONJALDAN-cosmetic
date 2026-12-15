@@ -18,11 +18,9 @@ import {
   getGetHealthResponseMock,
   getGetMyProfileResponseMock,
   getGetReadinessResponseMock,
-  getGetSampleResponseMock,
   getIssueStorageUploadUrlResponseMock,
   getListInterestsResponseMock,
   getListMyInterestsResponseMock,
-  getRegisterSampleResponseMock,
   getSearchBrandsResponseMock,
   getSocialLoginResponseMock,
   getUpdateAdminBrandResponseMock,
@@ -35,7 +33,6 @@ import type {
   CreateBrandRequest,
   CreateInterestRequest,
   DeploymentResponseDto,
-  GetSampleApiResponse,
   HealthApiResponse,
   HealthResponseDto,
   InterestApiResponse,
@@ -44,8 +41,6 @@ import type {
   IssueUploadRequest,
   MyInterestsApiResponse,
   MyProfileApiResponse,
-  RegisterSampleApiResponse,
-  RegisterSampleRequest,
   ReplaceProfileRequest,
   SocialLoginApiResponse,
   SocialLoginRequest,
@@ -63,8 +58,6 @@ export {
   getCreateAdminBrandResponseMock,
   getUpdateAdminBrandResponseMock,
   getSearchBrandsResponseMock,
-  getRegisterSampleResponseMock,
-  getGetSampleResponseMock,
   getGetMyProfileResponseMock,
   getListMyInterestsResponseMock,
   getIssueStorageUploadUrlResponseMock,
@@ -351,60 +344,6 @@ export const getSearchBrandsMockHandler = (
   );
 };
 
-export const getRegisterSampleMockHandler = (
-  overrideResponse?:
-    | RegisterSampleApiResponse
-    | ((
-        info: Parameters<
-          HttpResponseResolver<PathParams, RegisterSampleRequest>
-        >[0],
-      ) => Promise<RegisterSampleApiResponse> | RegisterSampleApiResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.post<PathParams, RegisterSampleRequest>(
-    '*/api/samples',
-    async (
-      info: Parameters<
-        HttpResponseResolver<PathParams, RegisterSampleRequest>
-      >[0],
-    ) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getRegisterSampleResponseMock(),
-        { status: 201 },
-      );
-    },
-    options,
-  );
-};
-
-export const getGetSampleMockHandler = (
-  overrideResponse?:
-    | GetSampleApiResponse
-    | ((
-        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
-      ) => Promise<GetSampleApiResponse> | GetSampleApiResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get<{ id: string }>(
-    '*/api/samples/:id',
-    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getGetSampleResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
 export const getGetMyProfileMockHandler = (
   overrideResponse?:
     | MyProfileApiResponse
@@ -566,8 +505,6 @@ export const getCosmeticAPIMock = () => [
   getUpdateAdminBrandMockHandler(),
   getDeleteAdminBrandMockHandler(),
   getSearchBrandsMockHandler(),
-  getRegisterSampleMockHandler(),
-  getGetSampleMockHandler(),
   getGetMyProfileMockHandler(),
   getReplaceMyProfileMockHandler(),
   getListMyInterestsMockHandler(),

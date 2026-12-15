@@ -61,7 +61,7 @@ src/<domain>/
 └── <domain>.module.ts
 ```
 
-쓰기 트랜잭션과 화면 조회의 변경 이유가 다르므로 CommandPort와 QueryPort를 분리한다. Nest 모듈에서 추상 계약과 구현을 연결한다. [백엔드 규칙](../../apps/backend/AGENTS.md)과 [sample 모듈](../../apps/backend/src/sample/sample.module.ts)을 따른다.
+쓰기 트랜잭션과 화면 조회의 변경 이유가 다르므로 CommandPort와 QueryPort를 분리한다. Nest 모듈에서 추상 계약과 구현을 연결한다. [백엔드 규칙](../../apps/backend/AGENTS.md)과 [brand 모듈](../../apps/backend/src/brand/brand.module.ts)을 따른다.
 
 논리적 CQRS의 두 포트가 Drizzle의 TypeScript 테이블 정의를 공유한다. 변경에 필요한 조회와 행 잠금은 쓰기 트랜잭션에서 처리하고, 화면 조회는 별도 연결에서 필요한 열과 조인을 선택한다. 두 어댑터가 같은 컬럼 타입을 사용하므로 별도 조회 코드 생성 단계가 필요 없다.
 

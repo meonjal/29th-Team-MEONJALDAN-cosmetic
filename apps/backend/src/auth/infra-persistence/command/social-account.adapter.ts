@@ -5,7 +5,7 @@ import { lt, and, eq, sql } from 'drizzle-orm';
 import type { SocialAccountPort } from '../../application/outbound/social-account.port';
 import type { SignupConsent } from '../../domain/signup-consent';
 import type { SocialProvider } from '../../domain/social-provider';
-import { nonces, socialAccounts, signupConsents } from '../../../app/schema';
+import { nonces, socialAccounts, userConsents } from '../../../app/schema';
 @Injectable()
 export class SocialAccountAdapter implements SocialAccountPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
@@ -40,7 +40,7 @@ export class SocialAccountAdapter implements SocialAccountPort {
     return account?.userId ?? null;
   }
   async recordSignupConsent(userId: string, consent: SignupConsent) {
-    await this.host.tx.insert(signupConsents).values({
+    await this.host.tx.insert(userConsents).values({
       userId,
       policyVersion: consent.policyVersion,
       termsAccepted: true,
