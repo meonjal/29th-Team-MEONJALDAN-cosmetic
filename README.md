@@ -22,7 +22,8 @@ pnpm install
 ## Docker Desktop에서 실행
 
 ```sh
-docker compose up --build --wait
+bash tools/scripts/start-postgres.sh
+bash tools/scripts/connect-backend.sh
 curl -fsS http://127.0.0.1:8080/api/health
 ```
 

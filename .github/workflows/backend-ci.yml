@@ -32,7 +32,15 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm nx run-many -t lint typecheck test build -p backend
-      - run: pnpm nx e2e backend
+      - name: Test NestJS against PostgreSQL 17
+        env:
+          COSMETIC_DOCKER_CONTEXT: default
+          PGHOST: 127.0.0.1
+          PGPASSWORD_FILE: ${{ runner.temp }}/service-password
+          COSMETIC_PG_SERVICE_PASSWORD_FILE: ${{ runner.temp }}/service-password
+        run: |
+          bash tools/scripts/start-postgres.sh
+          pnpm nx e2e backend
 
   contract:
     if: inputs.backend

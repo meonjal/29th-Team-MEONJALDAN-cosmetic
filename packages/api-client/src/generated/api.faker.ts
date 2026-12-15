@@ -14,3 +14,10 @@ export const getGetHealthResponseMock = (
   status: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse,
 });
+
+export const getGetReadinessResponseMock = (
+  overrideResponse: Partial<Extract<HealthResponseDto, object>> = {},
+): HealthResponseDto => ({
+  status: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  ...overrideResponse,
+});

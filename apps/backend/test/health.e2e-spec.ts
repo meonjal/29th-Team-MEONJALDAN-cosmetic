@@ -14,6 +14,15 @@ describe('GET /api/health', () => {
     await app.close();
   });
 
+  it('checks a live database when configured and fails closed otherwise', async () => {
+    const response = await request(app.getHttpServer()).get('/api/ready');
+    const configured = Boolean(
+      process.env.PGPASSWORD_FILE || process.env.PGPASSWORD,
+    );
+    expect(response.status).toBe(configured ? 200 : 503);
+    if (configured) expect(response.body).toEqual({ status: 'ok' });
+  });
+
   it('200과 상태 ok를 돌려준다', async () => {
     const response = await request(app.getHttpServer()).get('/api/health');
 

@@ -5,6 +5,11 @@ services:
     build:
       context: .
       target: backend
+    environment:
+      PGHOST: postgres
+      PGPASSWORD_FILE: /run/secrets/backend_db_password
+    secrets:
+      - backend_db_password
     restart: unless-stopped
     ports:
       - '127.0.0.1:${COSMETIC_HTTP_PORT:-8080}:3000'
@@ -40,5 +45,7 @@ services:
         condition: service_healthy
 
 secrets:
+  backend_db_password:
+    environment: COSMETIC_DB_PASSWORD
   cloudflare_tunnel_token:
     environment: TUNNEL_TOKEN
