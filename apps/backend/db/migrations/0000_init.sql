@@ -1,11 +1,13 @@
-BEGIN;
 SET LOCAL lock_timeout = '5s';
+--> statement-breakpoint
 SET LOCAL statement_timeout = '30s';
+--> statement-breakpoint
 -- 빈 PostgreSQL 데이터베이스에 한 번 적용한다.
 CREATE TABLE samples (
   id uuid PRIMARY KEY,
   name text NOT NULL CHECK (length(name) <= 100) CHECK (length(trim(name)) > 0)
 );
+--> statement-breakpoint
 
 CREATE TABLE users (
   id uuid PRIMARY KEY,
@@ -31,6 +33,7 @@ CREATE TABLE users (
     AND array_position(profile_image_object_keys, NULL) IS NULL
   )
 );
+--> statement-breakpoint
 
 CREATE TABLE social_accounts (
   provider text NOT NULL CHECK (provider IN ('kakao', 'apple')),
@@ -38,12 +41,15 @@ CREATE TABLE social_accounts (
   user_id uuid NOT NULL UNIQUE REFERENCES users(id) ON DELETE CASCADE,
   PRIMARY KEY (provider, subject)
 );
+--> statement-breakpoint
 
 CREATE TABLE social_login_nonces (
   hash text CHECK (length(hash) = 64) PRIMARY KEY,
   expires_at timestamptz NOT NULL
 );
+--> statement-breakpoint
 CREATE INDEX social_login_nonces_expiry ON social_login_nonces (expires_at);
+--> statement-breakpoint
 
 CREATE TABLE interests (
   id uuid PRIMARY KEY,
@@ -53,6 +59,7 @@ CREATE TABLE interests (
   sort_order integer NOT NULL CHECK (sort_order >= 0),
   CONSTRAINT interests_name_unique UNIQUE (name)
 );
+--> statement-breakpoint
 
 INSERT INTO interests (id, name, sort_order) VALUES
   ('8344d1e2-4716-4ee1-a371-000000000001', '립', 10),
@@ -65,6 +72,7 @@ INSERT INTO interests (id, name, sort_order) VALUES
   ('8344d1e2-4716-4ee1-a371-000000000008', '데일리', 80),
   ('8344d1e2-4716-4ee1-a371-000000000009', '웜톤', 90),
   ('8344d1e2-4716-4ee1-a371-000000000010', '쿨톤', 100);
+--> statement-breakpoint
 
 CREATE TABLE user_interests (
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -73,7 +81,9 @@ CREATE TABLE user_interests (
   CONSTRAINT user_interests_interest_fk FOREIGN KEY (interest_id)
     REFERENCES interests(id) ON DELETE RESTRICT
 );
+--> statement-breakpoint
 CREATE INDEX user_interests_interest_id ON user_interests (interest_id);
+--> statement-breakpoint
 
 CREATE TABLE brands (
   id uuid PRIMARY KEY,
@@ -83,6 +93,7 @@ CREATE TABLE brands (
   sort_order integer NOT NULL CHECK (sort_order >= 0),
   CONSTRAINT brands_name_unique UNIQUE (name)
 );
+--> statement-breakpoint
 
 INSERT INTO brands (id, name, sort_order) VALUES
   ('4d40a9fa-8833-4f30-ba31-000000000001', '피치룸', 10),
@@ -101,6 +112,7 @@ INSERT INTO brands (id, name, sort_order) VALUES
   ('4d40a9fa-8833-4f30-ba31-000000000014', '톡톡랩', 140),
   ('4d40a9fa-8833-4f30-ba31-000000000015', '바람결', 150),
   ('4d40a9fa-8833-4f30-ba31-000000000016', '손끝온', 160);
+--> statement-breakpoint
 
 CREATE TABLE user_preferred_brands (
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -109,7 +121,9 @@ CREATE TABLE user_preferred_brands (
   CONSTRAINT user_preferred_brands_brand_fk FOREIGN KEY (brand_id)
     REFERENCES brands(id) ON DELETE RESTRICT
 );
+--> statement-breakpoint
 CREATE INDEX user_preferred_brands_brand_id ON user_preferred_brands (brand_id);
+--> statement-breakpoint
 
 CREATE TABLE retired_profile_photos (
   object_key text PRIMARY KEY,
@@ -117,8 +131,10 @@ CREATE TABLE retired_profile_photos (
   retired_at timestamptz NOT NULL DEFAULT now(),
   next_attempt_at timestamptz DEFAULT now()
 );
+--> statement-breakpoint
 CREATE INDEX retired_profile_photos_due ON retired_profile_photos (next_attempt_at)
   WHERE next_attempt_at IS NOT NULL;
+--> statement-breakpoint
 
 CREATE TABLE signup_consents (
   user_id uuid PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
@@ -128,12 +144,12 @@ CREATE TABLE signup_consents (
   marketing_opt_in boolean NOT NULL,
   accepted_at timestamptz NOT NULL DEFAULT statement_timestamp()
 );
+--> statement-breakpoint
 
 CREATE TABLE user_sessions (
   token_hash text CHECK (length(token_hash) = 64) PRIMARY KEY,
   user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   expires_at timestamptz NOT NULL
 );
+--> statement-breakpoint
 CREATE INDEX user_sessions_expiry ON user_sessions (expires_at);
-
-COMMIT;

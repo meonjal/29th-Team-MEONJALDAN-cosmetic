@@ -1,8 +1,6 @@
 import { ProfilePhotoCleanup } from '../src/user/application/profile-photo-cleanup';
 import { ObjectStoragePort } from '../src/storage/application';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import {
   PostgreSqlContainer,
@@ -28,7 +26,7 @@ describe('POST /api/users/social-login', () => {
   let keys: Awaited<ReturnType<typeof generateKeyPair>>;
 
   beforeAll(async () => {
-    postgres = await new PostgreSqlContainer('postgres:16-alpine').start();
+    postgres = await new PostgreSqlContainer('postgres:17-alpine').start();
     process.env = {
       ...env,
       DATABASE_URL: postgres.getConnectionUri(),
@@ -38,7 +36,7 @@ describe('POST /api/users/social-login', () => {
     app = await createApp({ logger: false });
     await app.init();
     db = testDatabase(app.get(Database));
-    await db.query(readFileSync(join(__dirname, '../db/init.sql'), 'utf8'));
+    await db.migrate();
     keys = await generateKeyPair('RS256');
     const jwk = await exportJWK(keys.publicKey);
     globalThis.fetch = async (url, options) => {

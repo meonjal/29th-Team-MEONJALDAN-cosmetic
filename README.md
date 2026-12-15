@@ -23,12 +23,23 @@ pnpm install
 
 ## 백엔드 실행
 
-[환경 변수 예시](apps/backend/.env.example)를 참고해 빈 PostgreSQL DB의 접속 URL을 `DATABASE_URL`로 내보낸 뒤 최초 한 번 [초기 스키마](apps/backend/db/init.sql)를 적용한다. 운영 환경에서는 DATABASE_URL을 생략하면 기존 PGHOST, PGPORT, PGDATABASE, PGUSER 및 앱 비밀번호 설정을 사용한다. 연결 설정이 없으면 DB가 필요한 API는 503을 반환한다. 헬스 체크와 명세 생성은 DB 없이 실행할 수 있다.
+[환경 변수 예시](apps/backend/.env.example)를 참고해 앱 계정의 `DATABASE_URL`을 설정한다. 생략하면 기존 PGHOST, PGPORT, PGDATABASE, PGUSER 및 앱 비밀번호 설정을 사용한다. `/api/ready`와 `/api/test`는 업무 API와 같은 Drizzle 읽기·쓰기 풀을 모두 확인한다.
+
+### PostgreSQL 17 마이그레이션
+
+빈 DB에서는 [첫 마이그레이션](apps/backend/db/migrations/0000_init.sql)이 테이블과 시드를 만든다. 이후에는 Drizzle의 적용 이력에 따라 미적용 SQL만 실행한다. 기존 수동 초기화 DB는 스키마와 이력을 먼저 대조한다. 이력이 없는 기존 테이블에 초기 SQL을 재실행하지 않는다.
+
+저장소 루트에서 마이그레이션 전용 환경에만 스키마 소유자(맥북은 `cosmetic_adm`)의 `MIGRATION_DATABASE_URL`을 설정한다. 앱 계정 `cosmetic_svc`에는 DDL 권한을 부여하지 않는다. 서버 시작이나 CD에서는 자동 적용하지 않는다.
 
 ```sh
-psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f apps/backend/db/init.sql
+pnpm nx run backend:db-check
+pnpm nx run backend:lint-sql
+pnpm nx run backend:db-migrate
+unset MIGRATION_DATABASE_URL
 pnpm nx serve backend
 ```
+
+스키마를 변경할 때는 `apps/backend/src/app/schema.ts`를 수정하고 `pnpm nx run backend:db-generate --name=add_column`으로 다음 SQL을 생성한다. 잠금 시간 제한과 시드 변경을 검토한 뒤 SQL과 meta를 함께 커밋한다. Drizzle이 트랜잭션을 관리하므로 SQL에 별도 BEGIN/COMMIT을 추가하지 않는다.
 
 ### 공통 API 응답
 
@@ -68,7 +79,7 @@ pnpm nx serve backend
 
 ### CQRS 예제
 
-`POST /api/samples`에 `{"name":"토너"}`를 보내고 응답의 `data.id`로 `GET /api/samples/{id}`를 호출한다. 쓰기와 조회 모두 Drizzle을 사용한다. `READ_DATABASE_URL`을 생략하면 두 풀이 같은 DB에 연결된다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 초기 스키마를 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
+`POST /api/samples`에 `{"name":"토너"}`를 보내고 응답의 `data.id`로 `GET /api/samples/{id}`를 호출한다. 쓰기와 조회 모두 Drizzle을 사용한다. `READ_DATABASE_URL`을 생략하면 두 풀이 같은 DB에 연결된다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
 
 ### 카카오·Apple 소셜 로그인
 

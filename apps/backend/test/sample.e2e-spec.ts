@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import {
@@ -43,14 +41,13 @@ describe('/api/samples', () => {
   const originalReadUrl = process.env.READ_DATABASE_URL;
 
   beforeAll(async () => {
-    postgres = await new PostgreSqlContainer('postgres:16-alpine').start();
+    postgres = await new PostgreSqlContainer('postgres:17-alpine').start();
     process.env.DATABASE_URL = postgres.getConnectionUri();
     process.env.READ_DATABASE_URL = postgres.getConnectionUri();
     app = await createApp({ logger: false });
     await app.init();
-    await testDatabase(app.get(Database)).query(
-      readFileSync(join(__dirname, '../db/init.sql'), 'utf8'),
-    );
+    const db = testDatabase(app.get(Database));
+    await db.migrate();
   }, 120000);
 
   afterAll(async () => {
@@ -61,6 +58,15 @@ describe('/api/samples', () => {
     await app?.close();
     await postgres?.stop();
   }, 30000);
+
+  it('URL 기반 연결과 마이그레이션 재실행을 검증한다', async () => {
+    const db = testDatabase(app.get(Database));
+    await db.migrate();
+    expect(await db.query('SELECT id FROM interests')).toHaveLength(10);
+    await request(app.getHttpServer())
+      .get('/api/ready')
+      .expect(200, { status: 'ok' });
+  });
 
   it('등록한 샘플을 ID로 조회한다', async () => {
     const http = request(app.getHttpServer());

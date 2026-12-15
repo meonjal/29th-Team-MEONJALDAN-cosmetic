@@ -1,11 +1,11 @@
 import { ApiHttpException } from '../app/http/error-response';
 
-import { DatabaseService } from '../database/database.service';
+import { Database } from '../app/persistence.module';
 import { ReadyController } from './ready.controller';
 
 describe('ReadyController', () => {
   it('returns 503 without disclosing database errors', async () => {
-    const database = new DatabaseService();
+    const database = new Database();
     jest
       .spyOn(database, 'isReady')
       .mockRejectedValue(new Error('private connection details'));

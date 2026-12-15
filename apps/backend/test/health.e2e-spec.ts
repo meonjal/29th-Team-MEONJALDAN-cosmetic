@@ -23,7 +23,9 @@ describe('GET /api/health', () => {
   it('checks a live database when configured and fails closed otherwise', async () => {
     const response = await request(app.getHttpServer()).get('/api/ready');
     const configured = Boolean(
-      process.env.PGPASSWORD_FILE || process.env.PGPASSWORD,
+      process.env.DATABASE_URL ||
+      process.env.PGPASSWORD_FILE ||
+      process.env.PGPASSWORD,
     );
     expect(response.status).toBe(configured ? 200 : 503);
     if (configured) expect(response.body).toEqual({ status: 'ok' });
@@ -31,7 +33,11 @@ describe('GET /api/health', () => {
 
   it('reports the revision only after a successful database query', async () => {
     const response = await request(app.getHttpServer()).get('/api/test');
-    if (process.env.PGPASSWORD_FILE || process.env.PGPASSWORD) {
+    if (
+      process.env.DATABASE_URL ||
+      process.env.PGPASSWORD_FILE ||
+      process.env.PGPASSWORD
+    ) {
       expect(response.status).toBe(200);
       expect(response.headers['cache-control']).toBe('no-store');
       expect(response.body).toEqual({ status: 'ok', revision: 'local' });

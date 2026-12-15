@@ -69,7 +69,7 @@ src/<domain>/
 
 ### PostgreSQL 스키마 검증
 
-`apps/backend/db/init.sql`이 초기 스키마와 시드를 정의하고 `apps/backend/src/app/schema.ts`가 애플리케이션에서 사용할 테이블과 타입을 선언한다. 두 파일은 함께 관리한다. SQL은 트랜잭션 안에서 적용하며 잠금 대기와 문장 실행 시간을 제한한다. Squawk가 CI에서 DDL을 정적 검사하고 Testcontainers E2E가 빈 DB에 스키마를 적용해 Drizzle 쿼리를 실행한다. 표시 순서는 API가 32비트 정수로 제한하므로 해당 두 열에서만 bigint 권고를 제외한다.
+`apps/backend/db/migrations/0000_init.sql`이 초기 스키마와 시드를 정의한다. `apps/backend/src/app/schema.ts` 변경은 Drizzle Kit로 새 마이그레이션을 생성하고 검토한다. PostgreSQL 17에서 Drizzle이 적용 이력을 관리하며 앱 시작 시 자동으로 실행하지 않는다. SQL은 트랜잭션 안에서 적용하며 잠금 대기와 문장 실행 시간을 제한한다. Squawk가 CI에서 DDL을 정적 검사하고 Testcontainers E2E가 빈 DB에 스키마를 적용해 Drizzle 쿼리를 실행한다. 표시 순서는 API가 32비트 정수로 제한하므로 해당 두 열에서만 bigint 권고를 제외한다.
 
 ### 프론트 내부 구조 (Next, RN 공통)
 

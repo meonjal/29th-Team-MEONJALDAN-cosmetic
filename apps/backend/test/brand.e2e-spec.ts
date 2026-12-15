@@ -1,6 +1,4 @@
 import { randomBytes, randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import type { INestApplication } from '@nestjs/common';
 import {
   PostgreSqlContainer,
@@ -21,7 +19,7 @@ describe('관리자 브랜드 마스터', () => {
   const http = () => request(app.getHttpServer());
 
   beforeAll(async () => {
-    postgres = await new PostgreSqlContainer('postgres:16-alpine').start();
+    postgres = await new PostgreSqlContainer('postgres:17-alpine').start();
     process.env = {
       ...env,
       DATABASE_URL: postgres.getConnectionUri(),
@@ -30,7 +28,7 @@ describe('관리자 브랜드 마스터', () => {
     app = await createApp({ logger: false });
     await app.init();
     db = testDatabase(app.get(Database));
-    await db.query(readFileSync(join(__dirname, '../db/init.sql'), 'utf8'));
+    await db.migrate();
   }, 120000);
   afterAll(async () => {
     process.env = env;

@@ -5,13 +5,13 @@ import {
   ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
-import { DatabaseService } from '../database/database.service';
+import { Database } from '../app/persistence.module';
 import { DeploymentResponseDto, HealthResponseDto } from './health.dto';
 
 @ApiTags('health')
 @Controller()
 export class ReadyController {
-  constructor(private readonly database: DatabaseService) {}
+  constructor(private readonly database: Database) {}
 
   @Get('test')
   @Header('Cache-Control', 'no-store')

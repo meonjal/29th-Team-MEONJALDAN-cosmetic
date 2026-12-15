@@ -7,6 +7,7 @@ import {
   type OnApplicationShutdown,
 } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
+import { sql } from 'drizzle-orm';
 import { Pool, DatabaseError } from 'pg';
 import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TransactionalAdapterDrizzleOrm } from '@nestjs-cls/transactional-adapter-drizzle-orm';
@@ -37,6 +38,8 @@ function connect(connectionString?: string) {
         : process.env.PGPASSWORD,
     }),
     max: 5,
+    application_name: 'cosmetic-backend',
+    statement_timeout: 5000,
     connectionTimeoutMillis: 5000,
   });
   pool.on('error', () =>
@@ -56,6 +59,27 @@ export class Database implements OnApplicationShutdown {
   );
   readonly write = connect(this.url);
   readonly read = connect(process.env.READ_DATABASE_URL || this.url);
+
+  async isReady() {
+    if (!this.configured) return false;
+    const results = await Promise.all(
+      [this.write, this.read].map(async (db, index) => {
+        const {
+          rows: [row],
+        } = await db.execute<{ role: string; db: string }>(
+          sql`select current_user as role, current_database() as db`,
+        );
+        if (this.url || (index === 1 && process.env.READ_DATABASE_URL)) {
+          return Boolean(row?.role && row.db);
+        }
+        return (
+          row?.role === (process.env.PGUSER || 'cosmetic_svc') &&
+          row.db === (process.env.PGDATABASE || 'cosmetic')
+        );
+      }),
+    );
+    return results.every(Boolean);
+  }
 
   async onApplicationShutdown() {
     await Promise.all([this.read.$client.end(), this.write.$client.end()]);
