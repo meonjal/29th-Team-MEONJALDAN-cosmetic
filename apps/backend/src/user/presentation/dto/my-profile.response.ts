@@ -1,7 +1,7 @@
 import { ApiResponse } from '../../../app/http/success-response';
 import { ApiProperty } from '@nestjs/swagger';
-import { InterestResponse } from '../../../interest/web/dto/interest.response';
-import { BrandResponse } from '../../../brand/web/dto/brand.response';
+import { InterestResponse } from '../../../interest/presentation/dto/interest.response';
+import { BrandResponse } from '../../../brand/presentation/dto/brand.response';
 
 export class MyProfileResponse {
   @ApiProperty({ type: String, nullable: true, example: '오늘의립' })

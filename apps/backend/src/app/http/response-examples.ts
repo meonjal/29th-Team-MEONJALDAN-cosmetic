@@ -1,4 +1,4 @@
-import { encodeBrandCursor } from '../../brand/web/brand-cursor';
+import { encodeBrandCursor } from '../../brand/presentation/brand-cursor';
 import type { ApiErrorDetail } from './error-response';
 
 type Examples = Record<string, { summary: string; value: unknown }>;

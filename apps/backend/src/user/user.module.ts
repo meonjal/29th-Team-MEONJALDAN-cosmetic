@@ -6,7 +6,7 @@ import { StorageModule } from '../storage/storage.module';
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '../app/persistence.module';
 import { ProfilePhotoService } from './application/profile-photo.service';
-import { ProfilePhotoUploadController } from './web/profile-photo-upload.controller';
+import { ProfilePhotoUploadController } from './presentation/profile-photo-upload.controller';
 import {
   UserUseCase,
   IssueProfilePhotoUploadUrlUseCase,
@@ -16,7 +16,7 @@ import { UserCommandPort } from './application/outbound/user-command.port';
 import { UserService } from './application/user.service';
 import { UserTx } from './application/user.tx';
 import { UserCommandAdapter } from './infra-persistence/command/user-command.adapter';
-import { UserProfileController } from './web/user-profile.controller';
+import { UserProfileController } from './presentation/user-profile.controller';
 import { UserQueryPort } from './application/outbound/user-query.port';
 import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
 

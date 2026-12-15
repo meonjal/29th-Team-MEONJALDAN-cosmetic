@@ -1,4 +1,4 @@
-import { ProtectMutation } from '../../auth/web/csrf.guard';
+import { ProtectMutation } from '../../auth/presentation/csrf.guard';
 import { ApiHttpException } from '../../app/http/error-response';
 import {
   Body,
@@ -18,7 +18,10 @@ import {
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { StorageUnavailable } from '../../storage/application';
-import { SessionGuard, type UserRequest } from '../../auth/web/session.guard';
+import {
+  SessionGuard,
+  type UserRequest,
+} from '../../auth/presentation/session.guard';
 import {
   IssueProfilePhotoUploadCommand,
   IssueProfilePhotoUploadUrlUseCase,

@@ -53,7 +53,7 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 src/<domain>/
 ├── domain/                  # 엔티티, 도메인 규칙 (프레임워크 의존 없음)
 ├── application/             # inbound(UseCase), outbound(Port), Service, Tx
-├── web/                     # HTTP 컨트롤러, 요청·응답 DTO
+├── presentation/            # HTTP 컨트롤러, 요청·응답 DTO
 ├── infra-persistence/
 │   ├── command/             # Drizzle 쓰기 어댑터, Mapper
 │   └── query/               # Drizzle 조회 어댑터

@@ -1,4 +1,4 @@
-import { ProtectMutation } from '../../auth/web/csrf.guard';
+import { ProtectMutation } from '../../auth/presentation/csrf.guard';
 import { ApiHttpException } from '../../app/http/error-response';
 import {
   Body,
@@ -23,7 +23,7 @@ import {
 import { InvalidPhotoKey } from '../application';
 import { StorageUnavailable } from '../../storage/application';
 import { DatabaseGuard } from '../../app/persistence.module';
-import { MyInterestsApiResponse } from '../../interest/web/dto/interest.response';
+import { MyInterestsApiResponse } from '../../interest/presentation/dto/interest.response';
 import {
   InvalidProfile,
   ProfileUserNotFound,
@@ -32,7 +32,10 @@ import {
 } from '../application';
 import { ReplaceProfileRequest } from './dto/replace-profile.request';
 import { MyProfileApiResponse } from './dto/my-profile.response';
-import { SessionGuard, type UserRequest } from '../../auth/web/session.guard';
+import {
+  SessionGuard,
+  type UserRequest,
+} from '../../auth/presentation/session.guard';
 
 @ApiTags('user')
 @ApiCookieAuth('session')

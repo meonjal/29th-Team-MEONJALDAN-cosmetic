@@ -9,7 +9,7 @@ import { SessionModule } from './session.module';
 import { SocialAccountPort } from './application/outbound/social-account.port';
 import { SocialIdentityAdapter } from './infra-external/social-identity.adapter';
 import { SocialAccountAdapter } from './infra-persistence/command/social-account.adapter';
-import { AuthController } from './web/auth.controller';
+import { AuthController } from './presentation/auth.controller';
 @Module({
   imports: [PersistenceModule, UserModule, SessionModule],
   controllers: [AuthController],

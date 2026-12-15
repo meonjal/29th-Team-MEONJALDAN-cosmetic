@@ -14,7 +14,7 @@ src/
 │   ├── application/         # Service, Tx, 공개 계약(index.ts)
 │   │   ├── inbound/         # UseCase, dto/{행위}.dto.ts의 Command·Result
 │   │   └── outbound/        # CommandPort, QueryPort
-│   ├── web/                 # Controller, dto/의 Request·Response, 오류 변환
+│   ├── presentation/        # Controller, dto/의 Request·Response, 오류 변환
 │   ├── infra-persistence/
 │   │   ├── command/         # Drizzle CommandAdapter, Mapper
 │   │   └── query/           # Drizzle QueryAdapter
@@ -25,7 +25,7 @@ src/
 
 [sample](src/sample/sample.module.ts)을 기준으로 업무 개념마다 모듈을 만든다. 필요한 행위와 어댑터만 추가한다.
 
-- 의존 방향은 `web → application → domain`, `infra-persistence → application, domain`이다. 외부 연동은 `infra-external/`에 둔다.
+- 의존 방향은 `presentation → application → domain`, `infra-persistence → application, domain`이다. 외부 연동은 `infra-external/`에 둔다.
 - UseCase와 Port는 데코레이터 없는 추상 클래스로 정의한다. 모듈에서 `useClass`로 구현체를 연결하고 다른 업무에는 UseCase만 export한다. Controller는 application 공개 진입점에서 계약을 가져온다.
 - Request와 Pipe는 전송 형식을, Command 생성자는 정규화·범위·입력 간 조건을 검증한다. HTTP 외 호출도 같은 Command를 만든다. 업무 오류만 HTTP 경계에서 변환한다.
 - Service는 흐름과 외부 호출을 조율한다. 카카오·애플 공개 키 검증과 원격 프로필 조회는 Tx 진입 전에 마친다. 인증 정보와 개인정보를 로그에 남기지 않는다.

@@ -3,12 +3,12 @@ import { PersistenceModule } from '../app/persistence.module';
 import { AdminInterestUseCase, InterestUseCase } from './application';
 import { InterestQueryPort } from './application/outbound/interest-query.port';
 import { InterestQueryAdapter } from './infra-persistence/query/interest-query.adapter';
-import { InterestController } from './web/interest.controller';
+import { InterestController } from './presentation/interest.controller';
 import { InterestService } from './application/interest.service';
 import { InterestTx } from './application/interest.tx';
 import { InterestCommandPort } from './application/outbound/interest-command.port';
 import { InterestCommandAdapter } from './infra-persistence/command/interest-command.adapter';
-import { AdminInterestController } from './web/admin-interest.controller';
+import { AdminInterestController } from './presentation/admin-interest.controller';
 
 @Module({
   imports: [PersistenceModule],

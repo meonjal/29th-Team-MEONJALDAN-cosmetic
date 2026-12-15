@@ -7,7 +7,7 @@ import { SampleService } from './application/sample.service';
 import { SampleTx } from './application/sample.tx';
 import { SampleCommandAdapter } from './infra-persistence/command/sample-command.adapter';
 import { SampleQueryAdapter } from './infra-persistence/query/sample-query.adapter';
-import { SampleController } from './web/sample.controller';
+import { SampleController } from './presentation/sample.controller';
 
 @Module({
   imports: [PersistenceModule],
