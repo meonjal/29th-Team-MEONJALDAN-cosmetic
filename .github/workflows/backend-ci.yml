@@ -40,6 +40,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: bash tools/scripts/test-select-backend-target.sh
+      - run: bash tools/scripts/test-deployment-env.sh
       - run: bash tools/scripts/test-deploy-migration.sh
       - run: bash tools/scripts/test-cosmetic-ssh.sh
       - run: pnpm nx run backend:db-check

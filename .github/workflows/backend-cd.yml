@@ -65,7 +65,9 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: tools/scripts/deploy-via-ssh.sh
+          sparse-checkout: |
+            tools/scripts/deploy-via-ssh.sh
+            tools/scripts/deployment-env.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
@@ -78,6 +80,7 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           SERVICE: ${{ matrix.service }}
+          PRODUCT_STORAGE_ENV: ${{ matrix.service == 'admin-api' && secrets.PRODUCT_STORAGE_ENV || '' }}
           ADMIN_API_KEY: ${{ matrix.service == 'admin-api' && secrets.ADMIN_API_KEY || '' }}
           GHCR_TOKEN: ${{ github.token }}
           DEPLOY_HOST: ${{ vars.COSMETIC_SSH_HOST }}
