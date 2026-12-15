@@ -24,7 +24,8 @@ export class BrandErrorFilter implements ExceptionFilter {
     if (error instanceof BrandInUse) {
       code = 'BRAND_IN_USE';
       statusCode = HttpStatus.CONFLICT;
-      message = '사용자가 선택한 브랜드는 삭제할 수 없습니다.';
+      message =
+        '사용자가 선택했거나 상품이 등록된 브랜드는 삭제할 수 없습니다.';
     }
     if (error instanceof BrandNameConflict) {
       code = 'BRAND_NAME_CONFLICT';

@@ -17,6 +17,10 @@ import type {
   IssueUploadApiResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  ProductApiResponse,
+  ProductCategoryApiResponse,
+  ProductCategoryListResponse,
+  ProductUploadApiResponse,
   SocialLoginApiResponse,
 } from './model';
 
@@ -121,6 +125,87 @@ export const getSearchBrandsResponseMock = (
       faker.string.alpha({ length: { min: 10, max: 20 } }),
       null,
     ]),
+  },
+  ...overrideResponse,
+});
+
+export const getListAdminProductCategoriesResponseMock = (
+  overrideResponse: Partial<Extract<ProductCategoryListResponse, object>> = {},
+): ProductCategoryListResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    sortOrder: faker.number.float({ fractionDigits: 2 }),
+    isActive: faker.datatype.boolean(),
+    isLeaf: faker.datatype.boolean(),
+    depth: faker.number.float({ fractionDigits: 2 }),
+  })),
+  ...overrideResponse,
+});
+
+export const getCreateAdminProductCategoryResponseMock = (
+  overrideResponse: Partial<Extract<ProductCategoryApiResponse, object>> = {},
+): ProductCategoryApiResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    sortOrder: faker.number.float({ fractionDigits: 2 }),
+    isActive: faker.datatype.boolean(),
+    isLeaf: faker.datatype.boolean(),
+    depth: faker.number.float({ fractionDigits: 2 }),
+  },
+  ...overrideResponse,
+});
+
+export const getIssueAdminProductImageUploadResponseMock = (
+  overrideResponse: Partial<Extract<ProductUploadApiResponse, object>> = {},
+): ProductUploadApiResponse => ({
+  data: {
+    objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    uploadUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+  },
+  ...overrideResponse,
+});
+
+export const getCreateAdminProductResponseMock = (
+  overrideResponse: Partial<Extract<ProductApiResponse, object>> = {},
+): ProductApiResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    brandId: faker.string.uuid(),
+    categoryId: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    description: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    variants: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      price: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        null,
+      ]),
+      isDefault: faker.datatype.boolean(),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
+    })),
+    images: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      id: faker.string.uuid(),
+      objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
+    })),
   },
   ...overrideResponse,
 });

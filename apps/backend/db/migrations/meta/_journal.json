@@ -15,6 +15,13 @@
       "when": 1797329753263,
       "tag": "0001_rename_consents_storage_deletions_remove_samples",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797342640795,
+      "tag": "0002_product_catalog",
+      "breakpoints": true
     }
   ]
 }

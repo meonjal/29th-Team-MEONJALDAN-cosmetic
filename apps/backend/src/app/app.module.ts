@@ -1,3 +1,5 @@
+import { ProductModule } from '../product/product.module';
+import { ProductCategoryModule } from '../product-category/product-category.module';
 import { Module } from '@nestjs/common';
 import { ApiCoreModule } from './api-core.module';
 import { PersistenceModule } from './persistence.module';
@@ -12,7 +14,13 @@ import { InterestController } from '../interest/presentation/interest.controller
 
 // Keep the shared client's operation order stable for local development and OpenAPI.
 @Module({
-  imports: [PersistenceModule, InterestModule, BrandModule],
+  imports: [
+    PersistenceModule,
+    InterestModule,
+    BrandModule,
+    ProductCategoryModule,
+    ProductModule,
+  ],
   controllers: [
     AdminInterestController,
     InterestController,

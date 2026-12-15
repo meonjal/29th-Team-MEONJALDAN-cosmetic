@@ -9,7 +9,10 @@ import type { BrandCommandPort } from '../../application/outbound/brand-command.
 import { brands } from '../../../app/schema';
 
 function translateWriteError(error: unknown): never {
-  if (constraintName(error, '23503') === 'user_preferred_brands_brand_fk')
+  if (
+    constraintName(error, '23503') === 'user_preferred_brands_brand_fk' ||
+    constraintName(error, '23503') === 'products_brand_fk'
+  )
     throw new BrandInUse();
   if (constraintName(error, '23505') === 'brands_name_unique')
     throw new BrandNameConflict();

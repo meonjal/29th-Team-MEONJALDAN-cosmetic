@@ -110,7 +110,9 @@ function adminExamples(
       404: missing,
       409: failure(
         kind + '_IN_USE',
-        '사용자가 선택한 ' + noun + '는 삭제할 수 없습니다.',
+        kind === 'BRAND'
+          ? '사용자가 선택했거나 상품이 등록된 브랜드는 삭제할 수 없습니다.'
+          : '사용자가 선택한 ' + noun + '는 삭제할 수 없습니다.',
       ),
     },
   };
@@ -118,6 +120,27 @@ function adminExamples(
 
 const brands = adminExamples('BRAND', '브랜드', brand);
 const interests = adminExamples('INTEREST', '관심사', interest);
+const category = {
+  id: 'a180a1ac-7554-4e0f-ae3a-000000000005',
+  parentId: 'a180a1ac-7554-4e0f-ae3a-000000000001',
+  name: '크림',
+  depth: 2,
+  isActive: true,
+  isLeaf: true,
+  sortOrder: 40,
+};
+const catalogAuth = { 401: brands.create[401], 503: brands.create[503] };
+const imageKey = 'products/33333333-3333-4333-8333-333333333333.webp';
+const productAuth = {
+  ...catalogAuth,
+  503: {
+    ...catalogAuth[503],
+    ...failure(
+      'STORAGE_UNAVAILABLE',
+      '상품 이미지 저장소를 사용할 수 없습니다.',
+    ),
+  },
+};
 const operations: Record<string, Responses> = {
   getReadiness: {
     200: { success: { summary: 'DB 연결 정상', value: { status: 'ok' } } },
@@ -133,6 +156,85 @@ const operations: Record<string, Responses> = {
     503: database,
   },
   getHealth: { 200: success('서버 정상', { status: 'ok' }) },
+  listAdminProductCategories: {
+    ...catalogAuth,
+    200: success('카테고리 목록', [category]),
+  },
+  createAdminProductCategory: {
+    ...catalogAuth,
+    201: success('카테고리 생성', category),
+    400: invalidName,
+    404: failure(
+      'CATEGORY_PARENT_NOT_FOUND',
+      '상위 카테고리를 찾을 수 없습니다.',
+    ),
+    409: {
+      ...failure(
+        'CATEGORY_NAME_CONFLICT',
+        '같은 상위 분류에 동일한 이름이 있습니다.',
+      ),
+      ...failure(
+        'CATEGORY_PARENT_UNAVAILABLE',
+        '비활성, 3단계 또는 상품이 있는 카테고리에는 하위 분류를 추가할 수 없습니다.',
+      ),
+    },
+  },
+  issueAdminProductImageUpload: {
+    ...productAuth,
+    201: success('업로드 URL 발급', {
+      objectKey: imageKey,
+      uploadUrl: 'https://images.example.com/' + imageKey,
+      expiresInSeconds: 300,
+    }),
+    400: invalid('contentType', '이미지 형식 오류'),
+  },
+  createAdminProduct: {
+    ...productAuth,
+    201: success('상품 생성', {
+      id: userId,
+      brandId: brand.id,
+      categoryId: category.id,
+      name: '수분 크림',
+      description: null,
+      variants: [
+        {
+          id: '44444444-4444-4444-8444-444444444444',
+          name: '기본',
+          isDefault: true,
+          price: 25000,
+          sortOrder: 0,
+        },
+      ],
+      images: [
+        {
+          id: '55555555-5555-4555-8555-555555555555',
+          objectKey: imageKey,
+          sortOrder: 0,
+        },
+      ],
+    }),
+    400: {
+      ...invalidName,
+      ...failure('PRODUCT_INVALID', '업로드되지 않은 상품 이미지입니다.'),
+    },
+    404: {
+      ...failure('BRAND_NOT_FOUND', '브랜드를 찾을 수 없습니다.'),
+      ...failure(
+        'PRODUCT_CATEGORY_NOT_FOUND',
+        '상품 카테고리를 찾을 수 없습니다.',
+      ),
+    },
+    409: {
+      ...failure(
+        'PRODUCT_NAME_CONFLICT',
+        '동일 브랜드에 같은 상품명이 있습니다.',
+      ),
+      ...failure(
+        'PRODUCT_CATEGORY_UNAVAILABLE',
+        '활성 최하위 카테고리만 선택할 수 있습니다.',
+      ),
+    },
+  },
   createAdminBrand: brands.create,
   updateAdminBrand: brands.update,
   deleteAdminBrand: brands.remove,
