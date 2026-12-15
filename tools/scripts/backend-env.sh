@@ -18,7 +18,7 @@ prepare_backend_env() {
       PGDATABASE) database=$value ;;
       PGUSER) username=$value ;;
       PGPASSWORD) COSMETIC_DB_PASSWORD=$value; continue ;;
-      PGPASSWORD_FILE|POSTGRES_PASSWORD|POSTGRES_PASSWORD_FILE|NODE_OPTIONS|LD_PRELOAD) return 1 ;;
+      BUILD_REVISION|PGPASSWORD_FILE|POSTGRES_PASSWORD|POSTGRES_PASSWORD_FILE|NODE_OPTIONS|LD_PRELOAD) return 1 ;;
     esac
     printf '%s\n' "$line" >> "$output"
   done < "$input"

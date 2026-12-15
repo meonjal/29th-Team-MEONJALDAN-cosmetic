@@ -10,14 +10,27 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { DatabaseService } from '../database/database.service';
-import { HealthResponseDto } from './health.dto';
+import { DeploymentResponseDto, HealthResponseDto } from './health.dto';
 
 @ApiTags('health')
-@Controller('ready')
+@Controller()
 export class ReadyController {
   constructor(private readonly database: DatabaseService) {}
 
-  @Get()
+  @Get('test')
+  @Header('Cache-Control', 'no-store')
+  @ApiOkResponse({ type: DeploymentResponseDto })
+  @ApiServiceUnavailableResponse({ description: 'Database unavailable' })
+  async getDeploymentStatus(): Promise<DeploymentResponseDto> {
+    const health = await this.getReadiness();
+    const revision = process.env.BUILD_REVISION ?? '';
+    return {
+      ...health,
+      revision: /^[0-9a-f]{40}$/.test(revision) ? revision : 'local',
+    };
+  }
+
+  @Get('ready')
   @Header('Cache-Control', 'no-store')
   @ApiOkResponse({ type: HealthResponseDto })
   @ApiServiceUnavailableResponse({ description: 'Database unavailable' })

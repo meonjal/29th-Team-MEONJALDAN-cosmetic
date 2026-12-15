@@ -41,6 +41,14 @@ jobs:
         run: |
           bash tools/scripts/start-postgres.sh
           pnpm nx e2e backend
+      - name: Check the deployed Docker image against the CI database
+        run: |
+          set -euo pipefail
+          export COSMETIC_DB_PASSWORD="$(cat "$RUNNER_TEMP/service-password")"
+          docker compose build --build-arg "BUILD_REVISION=$GITHUB_SHA" backend
+          docker compose up -d --no-deps --wait backend
+          curl -fsS --max-time 10 http://127.0.0.1:8080/api/test |
+            jq -e --arg revision "$GITHUB_SHA" 'select(.status == "ok" and .revision == $revision)'
 
   contract:
     if: inputs.backend

@@ -35,6 +35,7 @@ jobs:
           context: .
           target: backend
           platforms: linux/arm64
+          build-args: BUILD_REVISION=${{ github.sha }}
           push: true
           tags: ${{ steps.image.outputs.name }}:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}

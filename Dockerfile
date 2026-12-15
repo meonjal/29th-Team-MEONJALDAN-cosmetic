@@ -14,6 +14,7 @@ RUN corepack enable \
 
 FROM workspace AS backend
 RUN pnpm nx build backend --configuration=production
-ENV NODE_ENV=production
+ARG BUILD_REVISION=local
+ENV NODE_ENV=production BUILD_REVISION=$BUILD_REVISION
 USER node
 CMD ["node", "apps/backend/dist/main.js"]
