@@ -32,6 +32,11 @@ src/
 - Domain은 Nest·ORM에 의존하지 않는다. private 생성자, 업무별 정적 팩토리, readonly 필드를 사용한다. 변경은 업무 메서드에서 불변식을 확인한 뒤 private apply로 반영한다. 복원은 reconstitute로 분리한다. DB 입력값 변환은 Mapper가 담당한다.
 - DB 연결과 트랜잭션 문맥은 app에서 조립한다. [Drizzle 테이블](src/app/schema.ts)과 [마이그레이션](db/migrations/0000_init.sql)을 함께 관리한다. 변경 시 `pnpm nx run backend:db-generate`로 새 SQL을 생성하고 메타데이터와 함께 커밋한다. 적용된 SQL은 수정하지 않는다. 자동 동기화는 끈다.
 
+## 배포 이미지
+
+- 서버와 마이그레이션 실행기가 사용하는 외부 패키지는 루트와 이 앱의 `dependencies`에 같은 버전 범위로 선언한다. [Dockerfile](../../Dockerfile)은 운영 의존성 설치 시 루트 패키지를 제외한다.
+- CI에서 검증한 `dist`는 ARM64 이미지에도 그대로 들어간다. 네이티브 의존성은 대상 플랫폼에서 설치하고 빌드 결과에 호스트용 바이너리를 포함하지 않는다.
+
 ## CQRS
 
 - 업무 목적에 따라 포트를 나눈다. 변경에 필요한 조회, 잠금, 중복 확인과 저장은 CommandPort가 담당한다. Tx 쓰기 메서드에만 `@Transactional()`을 붙이고 Drizzle CommandAdapter에서 `TransactionHost.tx`를 사용한다. 외부 네트워크 호출은 Tx 밖에서 수행한다.

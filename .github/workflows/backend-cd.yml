@@ -29,6 +29,8 @@ jobs:
           exit 1
       - uses: actions/checkout@v5
         with:
+          sparse-checkout: tools/scripts/resolve-deployment-images.sh
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - id: resolve
         env:
@@ -49,6 +51,8 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          sparse-checkout: tools/scripts/deploy-via-ssh.sh
+          sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
         with:
