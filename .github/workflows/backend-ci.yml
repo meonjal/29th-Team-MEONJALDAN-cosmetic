@@ -3,23 +3,33 @@ name: Backend CI
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: 실행 모듈
-        type: choice
-        required: true
-        default: user-api
-        options: [user-api, admin-api, all]
+      user_api:
+        description: user-api
+        type: boolean
+        default: true
+      admin_api:
+        description: admin-api
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   verify:
+    outputs:
+      target: ${{ steps.modules.outputs.target }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Select backend modules
+        id: modules
+        env:
+          USER_API: ${{ inputs.user_api }}
+          ADMIN_API: ${{ inputs.admin_api }}
+        run: bash tools/scripts/select-backend-target.sh
 
       - uses: pnpm/action-setup@v4
 
@@ -29,6 +39,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: bash tools/scripts/test-select-backend-target.sh
       - run: bash tools/scripts/test-deploy-migration.sh
       - run: bash tools/scripts/test-cosmetic-ssh.sh
       - run: pnpm nx run backend:db-check
@@ -45,7 +56,7 @@ jobs:
           pnpm nx e2e backend
       - name: Build and verify selected APIs
         env:
-          TARGET: ${{ inputs.target }}
+          TARGET: ${{ steps.modules.outputs.target }}
         run: bash tools/scripts/verify-api-images.sh
 
       - name: Upload verified backend bundle
@@ -58,6 +69,7 @@ jobs:
           overwrite: true
 
   contract:
+    if: inputs.user_api || inputs.admin_api
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -80,4 +92,4 @@ jobs:
       packages: write
     uses: ./.github/workflows/publish-image.yml
     with:
-      target: ${{ inputs.target }}
+      target: ${{ needs.verify.outputs.target }}
