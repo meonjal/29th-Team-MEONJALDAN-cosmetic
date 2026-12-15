@@ -67,6 +67,10 @@ src/<domain>/
 
 기본 구성은 PostgreSQL 한 대와 쓰기·읽기 연결 풀 두 개다. 조회 연결은 진행 중인 쓰기 트랜잭션에 참여하지 않는다. 인스턴스별 두 풀의 연결 수를 합산해 관리한다. 조회 전용 DB를 지정하면 커밋 이후에도 복제 지연이 생길 수 있다.
 
+### 백엔드 배포 권한
+
+배포 키는 프로젝트별로 분리한다. 맥에서 SSH 강제 명령으로 설치한 수신기가 Cosmetic 이미지와 고정된 Compose 설정만 사용한다. GitHub 러너에는 맥의 임의 셸과 Docker 소켓을 제공하지 않는다. 마이그레이션 코드는 관리자 자격으로 실행되므로 배포 이미지와 워크플로 변경을 함께 검토한다.
+
 ### PostgreSQL 스키마 검증
 
 `apps/backend/db/migrations/0000_init.sql`이 초기 스키마와 시드를 정의한다. `apps/backend/src/app/schema.ts` 변경은 Drizzle Kit로 새 마이그레이션을 생성하고 검토한다. PostgreSQL 17에서 Drizzle이 적용 이력을 관리하며 앱 시작 시 자동으로 실행하지 않는다. SQL은 트랜잭션 안에서 적용하며 잠금 대기와 문장 실행 시간을 제한한다. Squawk가 CI에서 DDL을 정적 검사하고 Testcontainers E2E가 빈 DB에 스키마를 적용해 Drizzle 쿼리를 실행한다. 표시 순서는 API가 32비트 정수로 제한하므로 해당 두 열에서만 bigint 권고를 제외한다.

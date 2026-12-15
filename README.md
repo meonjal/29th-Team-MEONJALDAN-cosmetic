@@ -256,7 +256,9 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 
 `BACKEND_ENV`의 쓰기 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 다른 DB로 연결되는 것을 방지하기 위해 `DATABASE_URL`과 `MIGRATION_DATABASE_URL`은 비워 둔다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 
-- 맥에서 원격 로그인과 Docker Desktop을 켜고 배포 전용 SSH 공개 키를 Docker 사용자의 authorized_keys에 등록한다.
+- 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
+- `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/receive-cosmetic-ssh.sh"`를 지정한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.
+- 러너는 `cosmetic-check-v1` 응답을 확인한 뒤 `cosmetic-deploy-v1`으로 이미지 다이제스트와 인증·환경 데이터를 전달한다. 수신기는 고정된 Cosmetic GHCR 경로만 허용하고 임의 명령과 원격 Compose 파일을 받지 않는다. 공개 검증 URL은 수신기에 고정한다.
 - Tailscale OAuth 클라이언트에 tag:cosmetic-ci로 임시 기기를 등록할 권한을 주고 이 태그에서 배포 맥의 TCP 22번으로 접근을 허용한다.
 - Actions Variables에 TS_OAUTH_CLIENT_ID, COSMETIC_SSH_HOST (사용자@MagicDNS이름), COSMETIC_SSH_KNOWN_HOSTS (맥에서 지문을 확인한 호스트 키), COSMETIC_PUBLIC_URL을 등록한다. Secrets에 TS_OAUTH_SECRET과 COSMETIC_SSH_KEY를 넣는다.
 - 전환 시 기존 백엔드가 실행 중인 상태에서 VPC Service를 backend:3000으로 변경한다. 공개 /api/health가 성공하면 기존 gateway 컨테이너를 제거하고 새 Compose 설정을 적용한다.
