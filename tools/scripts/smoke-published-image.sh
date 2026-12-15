@@ -39,4 +39,5 @@ while true; do
 done
 
 jq -e '(.data.status // .status) == "ok"' <<< "$body" > /dev/null
+curl -fsS -D - -o /dev/null "http://$address$route" | grep -i "^X-Cosmetic-Service: $SERVICE"
 printf 'Published backend container responded successfully on %s.\n' "$route"

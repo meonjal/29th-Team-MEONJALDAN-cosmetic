@@ -207,11 +207,12 @@ if (!uploaded.ok) throw new Error('사진 업로드 실패');
 
 ```sh
 bash tools/scripts/start-postgres.sh
-bash tools/scripts/connect-backend.sh
-curl -fsS http://127.0.0.1:8080/api/health
+bash tools/scripts/connect-backend.sh user-api
+bash tools/scripts/connect-backend.sh admin-api
+curl -fsS http://127.0.0.1:8081/api/health
 ```
 
-Docker Desktop은 백엔드를 실행한다. 호스트에서는 `127.0.0.1:8080/api/health`로 상태를 확인한다. 다른 로컬 포트가 필요하면 `COSMETIC_HTTP_PORT`를 지정한다.
+Docker Desktop은 백엔드를 실행한다. 호스트에서는 `127.0.0.1:8081/api/health`로 상태를 확인한다. 관리자 API는 `127.0.0.1:8082/api/health`에서 확인한다. Quick Tunnel은 사용자 API만 연결한다.
 
 외부 접속을 시험할 때는 Quick Tunnel을 실행하고 로그에 표시된 `https://….trycloudflare.com`의 `/api/health`를 확인한다. 터널을 다시 만들면 주소가 바뀐다.
 
@@ -224,7 +225,7 @@ docker compose logs -f quick-tunnel
 
 ### 고정 도메인 연결
 
-Cloudflare에 등록된 도메인에서 사용할 호스트 이름을 정한다. Cloudflare 대시보드의 **Networking → Tunnels**에서 관리형 터널을 만든 뒤, **Routes → Add route → Published application**에서 호스트 이름과 서비스 URL `http://backend:3000`을 연결한다.
+Cloudflare에 등록된 도메인에서 사용할 호스트 이름을 정한다. Cloudflare 대시보드의 **Networking → Tunnels**에서 관리형 터널을 만든 뒤, **Routes → Add route → Published application**에서 호스트 이름과 서비스 URL `http://user-api:3000` (관리자 경로는 `http://admin-api:3000`)을 연결한다.
 
 터널 토큰은 레포 루트의 `.env.tunnel`에 `TUNNEL_TOKEN=값`으로 저장한다. 이 파일은 Git과 Docker 빌드 컨텍스트에서 제외된다.
 
@@ -237,7 +238,7 @@ docker compose --env-file .env.tunnel logs managed-tunnel
 
 고정 HTTPS 주소에서 `/api/health`를 확인한 뒤 임시 터널이 더 이상 필요 없으면 `docker compose stop quick-tunnel`을 실행한다.
 
-보유한 도메인이 없다면 Cloudflare Workers의 `workers.dev` 주소를 사용할 수 있다. **Compute → VPC**에서 관리형 터널을 사용해 호스트 `backend`, HTTP 포트 `3000`인 VPC Service를 만든다. Worker에 `COSMETIC_GATEWAY` 이름으로 이 VPC Service를 바인딩하고 [프록시 코드](infra/cloudflare-worker.mjs)를 배포한다. Workers VPC는 베타 기간에 무료이며 Workers 무료 플랜의 한도가 적용된다.
+현재 workers.dev에서는 관리형 터널 하나에 VPC 서비스 두 개를 연결한다. Worker의 `COSMETIC_USER_API`는 `user-api:3000`, `COSMETIC_ADMIN_API`는 `admin-api:3000`에 바인딩한다. [Worker](infra/cloudflare-worker.mjs)는 /api/admin 및 그 하위 경로만 관리자 API에 전달한다.
 
 ## GitHub Actions에서 수동 배포
 
@@ -250,9 +251,13 @@ GitHub의 **Actions → Run workflow**에서 각 워크플로를 직접 실행�
 | **Backend CI**  | 백엔드와 OpenAPI 계약을 검증한다. `main`에서 성공하면 ARM64 이미지를 GHCR에 발행한다.                                                 |
 | **Backend CD**  | 이미지를 발행한 **Backend CI** 실행 ID를 입력하면 맥 Docker Desktop에 배포한다.                                                       |
 
+두 워크플로의 `target`은 `user-api`, `admin-api`, `all` 중 선택한다. 공통 테스트와 통합 OpenAPI 검사는 항상 실행한다. CD에서 선택한 모듈의 이미지가 해당 CI 실행에 없으면 교체 전에 실패한다. `all`은 관리자, 사용자 순서로 배포하며 복구도 모듈 단위로 진행한다. 두 서비스는 PostgreSQL을 공유하므로 이전 버전과 호환되는 마이그레이션을 작성한다.
+
+관리자 배포 전에 별도 Actions Secret `ADMIN_API_KEY`에 32바이트 난수의 소문자 16진수 문자열을 등록한다. 관리자 컨테이너에는 이 키와 DB 설정, WEB_ORIGINS만 전달한다. 사용자 컨테이너는 관리자 키를 받지 않는다.
+
 ### 백엔드 이미지 빌드
 
-로컬에서 `docker compose build backend`를 실행하면 Docker가 소스에서 Nx 빌드를 수행한다. CI에서는 `verify`가 만든 `apps/backend/dist`를 BuildKit의 `backend-dist` 컨텍스트로 전달해 같은 코드를 다시 컴파일하지 않는다. PostgreSQL 마이그레이션과 API 검증을 통과하면 `main`에서만 같은 실행의 빌드 결과를 ARM64 러너로 전달한다. 발행한 이미지는 다이제스트로 다시 받아 헬스 체크를 통과해야 CD에서 사용할 수 있다.
+로컬에서 `docker compose build user-api admin-api`를 실행하면 Docker가 소스에서 Nx 빌드를 수행한다. CI에서는 `verify`가 만든 `apps/backend/dist/<target>`를 BuildKit의 `backend-dist` 컨텍스트로 전달해 같은 코드를 다시 컴파일하지 않는다. PostgreSQL 마이그레이션과 API 검증을 통과하면 `main`에서만 같은 실행의 빌드 결과를 ARM64 러너로 전달한다. 발행한 이미지는 다이제스트로 다시 받아 헬스 체크를 통과해야 CD에서 사용할 수 있다.
 
 실행 이미지는 Node.js 24 Slim에 백엔드 운영 의존성, 빌드 결과, 마이그레이션 SQL·메타데이터와 실행기를 담는다. 새 런타임 패키지는 루트와 `apps/backend/package.json`에 함께 선언하고 잠금 파일을 갱신한다. CI와 CD 실행 방법은 위 표와 같다.
 
@@ -262,16 +267,15 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 
 1. 일회성 컨테이너가 같은 이미지의 `apps/backend/db/migrations`와 DB 이력을 대조한다. 맥의 `~/.config/cosmetic-onprem/postgres-password`를 표준 입력으로 전달하며 GitHub Secrets나 WAS에 관리자 비밀번호를 넣지 않는다.
 2. `cosmetic_adm`으로 미적용 SQL을 트랜잭션 안에서 실행한다. 적용 이력 불일치, 동시 실행 잠금 실패 또는 SQL 오류가 발생하면 기존 WAS를 교체하지 않는다.
-3. 성공하면 `cosmetic_svc`로 새 WAS를 시작하고 공개 `/api/ready`를 확인한다. 검증 실패 시 이전 WAS로 복구하지만 이미 커밋한 DB 변경은 유지된다. 기존 WAS와 호환되는 변경부터 배포하고 열 삭제 같은 작업은 이후 릴리스로 분리한다.
+3. 성공하면 `cosmetic_svc`로 새 WAS를 시작하고 해당 컨테이너의 `/api/ready`와 `/api/test`를 확인한다. 검증 실패 시 이전 WAS로 복구하지만 이미 커밋한 DB 변경은 유지된다. 기존 WAS와 호환되는 변경부터 배포하고 열 삭제 같은 작업은 이후 릴리스로 분리한다.
 
 `BACKEND_ENV`의 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 앱 계정의 `PGPASSWORD`는 배포 시 Docker Secret으로 전달한다. DB 연결 URL과 마이그레이션 계정은 포함하지 않는다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 
 - 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
 - `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/receive-cosmetic-ssh.sh"`를 지정한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.
-- 러너는 `cosmetic-check-v1` 응답을 확인한 뒤 `cosmetic-deploy-v1`으로 이미지 다이제스트와 인증·환경 데이터를 전달한다. 수신기는 고정된 Cosmetic GHCR 경로만 허용하고 임의 명령과 원격 Compose 파일을 받지 않는다. 공개 검증 URL은 수신기에 고정한다.
+- 러너는 `cosmetic-check-v1` 응답을 확인한 뒤 `cosmetic-deploy-v1`으로 이미지 다이제스트와 인증·환경 데이터를 전달한다. 수신기는 고정된 Cosmetic GHCR 경로만 허용하고 임의 명령과 원격 Compose 파일을 받지 않는다. 검증 포트는 서비스별로 고정한다.
 - Tailscale OAuth 클라이언트에 tag:cosmetic-ci로 임시 기기를 등록할 권한을 주고 이 태그에서 배포 맥의 TCP 22번으로 접근을 허용한다.
 - Actions Variables에 TS_OAUTH_CLIENT_ID, COSMETIC_SSH_HOST (사용자@MagicDNS이름), COSMETIC_SSH_KNOWN_HOSTS (맥에서 지문을 확인한 호스트 키), COSMETIC_PUBLIC_URL을 등록한다. Secrets에 TS_OAUTH_SECRET과 COSMETIC_SSH_KEY를 넣는다.
-- 전환 시 기존 백엔드가 실행 중인 상태에서 VPC Service를 backend:3000으로 변경한다. 공개 /api/health가 성공하면 기존 gateway 컨테이너를 제거하고 새 Compose 설정을 적용한다.
 
 ### 백엔드 환경변수
 
@@ -281,7 +285,7 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 base64 < .env.backend | tr -d '\n' | gh secret set BACKEND_ENV -R meonjal/29th-Team-MEONJALDAN-cosmetic
 ```
 
-Backend CD에 배포할 이미지의 성공한 CI 실행 ID를 입력한다. SSH로 전송한 값을 맥에서 디코딩한다. 앱 비밀번호는 Compose secret으로, 나머지 값은 env_file의 raw 형식으로 전달한다. 준비 상태 검사를 통과하면 맥의 ~/.config/cosmetic-onprem/backend.env에 권한 600으로 저장한다. 실패하면 직전 설정과 이미지 복구를 시도한다. 환경 파일은 별도로 보관한다. 비밀번호 변경 시 PostgreSQL 계정과 맥의 postgres-service-password도 동기화해야 한다.
+Backend CD에 배포할 이미지의 성공한 CI 실행 ID를 입력한다. SSH로 전송한 값을 맥에서 디코딩한다. 앱 비밀번호는 Compose secret으로, 나머지 값은 env_file의 raw 형식으로 전달한다. 준비 상태 검사를 통과하면 맥의 ~/.config/cosmetic-onprem/<target>.env에 권한 600으로 저장한다. 실패하면 직전 설정과 이미지 복구를 시도한다. 환경 파일은 별도로 보관한다. 비밀번호 변경 시 PostgreSQL 계정과 맥의 postgres-service-password도 동기화해야 한다.
 
 ## Vercel 배포
 

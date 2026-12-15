@@ -20,10 +20,12 @@ RUN --mount=type=cache,id=backend-pnpm,target=/pnpm/store \
     PNPM_MAX_WORKERS=2 pnpm install --frozen-lockfile --store-dir=/pnpm/store
 COPY nx.json tsconfig*.json ./
 COPY apps/backend/ apps/backend/
-RUN pnpm nx build backend --configuration=production
+ARG API_TARGET=user-api
+RUN pnpm nx run "backend:build-${API_TARGET}"
 
 FROM scratch AS backend-dist
-COPY --from=builder /workspace/apps/backend/dist/ /
+ARG API_TARGET=user-api
+COPY --from=builder /workspace/apps/backend/dist/${API_TARGET}/ /
 
 FROM node:24-bookworm-slim AS backend
 WORKDIR /workspace

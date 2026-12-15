@@ -1,34 +1,26 @@
-import { AuthModule } from '../auth/auth.module';
 import { Module } from '@nestjs/common';
-import { ClsPluginTransactional } from '@nestjs-cls/transactional';
-import { TransactionalAdapterDrizzleOrm } from '@nestjs-cls/transactional-adapter-drizzle-orm';
-import { ClsModule } from 'nestjs-cls';
-import { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { HealthModule } from '../health/health.module';
-import { InterestModule } from '../interest/interest.module';
-import { BrandModule } from '../brand/brand.module';
-import { UserModule } from '../user/user.module';
+import { ApiCoreModule } from './api-core.module';
 import { PersistenceModule } from './persistence.module';
+import { UserModule } from '../user/user.module';
+import { AuthModule } from '../auth/auth.module';
+import { BrandModule } from '../brand/brand.module';
+import { InterestModule } from '../interest/interest.module';
+import { AdminBrandController } from '../brand/presentation/admin-brand.controller';
+import { BrandController } from '../brand/presentation/brand.controller';
+import { AdminInterestController } from '../interest/presentation/admin-interest.controller';
+import { InterestController } from '../interest/presentation/interest.controller';
 
+// Keep the shared client's operation order stable for local development and OpenAPI.
 @Module({
-  imports: [
-    ClsModule.forRoot({
-      global: true,
-      middleware: { mount: true },
-      plugins: [
-        new ClsPluginTransactional({
-          imports: [PersistenceModule],
-          adapter: new TransactionalAdapterDrizzleOrm({
-            drizzleInstanceToken: NodePgDatabase,
-          }),
-        }),
-      ],
-    }),
-    HealthModule,
-    InterestModule,
-    BrandModule,
-    UserModule,
-    AuthModule,
+  imports: [PersistenceModule, InterestModule, BrandModule],
+  controllers: [
+    AdminInterestController,
+    InterestController,
+    AdminBrandController,
+    BrandController,
   ],
 })
+class CatalogHttpModule {}
+
+@Module({ imports: [ApiCoreModule, CatalogHttpModule, UserModule, AuthModule] })
 export class AppModule {}

@@ -130,3 +130,7 @@ src/
 - 구조 위반은 `pnpm lint`에서 실패한다. AI가 규칙을 어겨도 CI에서 걸린다.
 - Nx 설정과 플러그인 버전 업그레이드(`nx migrate`)를 관리해야 한다.
 - 백엔드 API를 바꾸면 생성 명령을 실행해야 프론트 타입이 갱신된다.
+
+## 백엔드 실행 모듈
+
+운영에서는 `backend:build-user-api`와 `backend:build-admin-api`를 독립적으로 빌드하고 배포한다. 관리자 경로는 `/api/admin` 아래에만 등록한다. 공통 상태 확인 경로와 PostgreSQL 스키마를 공유한다. 로컬 통합 실행과 OpenAPI 생성에는 기존 AppModule을 사용한다. 경로 변경 시 두 실행 모듈과 통합 계약의 일치 여부를 `api-boundaries.e2e-spec.ts`에서 검증한다.

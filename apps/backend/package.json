@@ -140,6 +140,46 @@
             "OPENAPI_OUTPUT": "apps/backend/openapi.json"
           }
         }
+      },
+      "build-user-api": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": [
+          "production",
+          "^production",
+          "{workspaceRoot}/pnpm-lock.yaml"
+        ],
+        "outputs": [
+          "{projectRoot}/dist/user-api"
+        ],
+        "options": {
+          "cwd": "apps/backend",
+          "env": {
+            "NODE_ENV": "production",
+            "COSMETIC_BUILD_TARGET": "user-api"
+          },
+          "command": "webpack-cli build"
+        }
+      },
+      "build-admin-api": {
+        "executor": "nx:run-commands",
+        "cache": true,
+        "inputs": [
+          "production",
+          "^production",
+          "{workspaceRoot}/pnpm-lock.yaml"
+        ],
+        "outputs": [
+          "{projectRoot}/dist/admin-api"
+        ],
+        "options": {
+          "cwd": "apps/backend",
+          "env": {
+            "NODE_ENV": "production",
+            "COSMETIC_BUILD_TARGET": "admin-api"
+          },
+          "command": "webpack-cli build"
+        }
       }
     },
     "tags": [
