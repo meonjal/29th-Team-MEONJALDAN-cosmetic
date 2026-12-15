@@ -5,7 +5,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:$PATH"
 
 [[ "$(uname -s)" == Darwin ]]
 project_dir=$(cd -- "$(dirname -- "$0")/../.." && pwd -P)
-repo=YAPP-Github/29th-Team-MEONJALDAN-cosmetic
+repo=meonjal/29th-Team-MEONJALDAN-cosmetic
 public_url=https://cosmetic-onprem.meonjaldan.workers.dev
 state_dir="$HOME/Library/Application Support/CosmeticDeploy"
 label=com.cosmetic.onprem-deploy
@@ -14,15 +14,18 @@ plist="$HOME/Library/LaunchAgents/$label.plist"
 
 docker --context desktop-linux info --format '{{.ServerVersion}}' > /dev/null
 node_path=$(command -v node)
-if [[ -s "$state_dir/ghcr-username" && -s "$state_dir/deployments-token" && -s "$state_dir/ghcr-token" ]]; then
+if [[ -s "$state_dir/ghcr-username" && -s "$state_dir/ghcr-token" ]]; then
   ghcr_username=$(cat "$state_dir/ghcr-username")
-  deployments_token=$(cat "$state_dir/deployments-token")
   ghcr_token=$(cat "$state_dir/ghcr-token")
 else
   read -r -p 'GitHub username with GHCR read access: ' ghcr_username
-  read -r -s -p 'Repository token (Actions read, Deployments write): ' deployments_token
-  printf '\n'
   read -r -s -p 'GHCR classic token (read:packages): ' ghcr_token
+  printf '\n'
+fi
+if [[ -s "$state_dir/repository" && -s "$state_dir/deployments-token" && "$(cat "$state_dir/repository")" == "$repo" ]]; then
+  deployments_token=$(cat "$state_dir/deployments-token")
+else
+  read -r -s -p "Repository token for $repo (Actions read, Deployments write): " deployments_token
   printf '\n'
 fi
 [[ -n "$ghcr_username" && -n "$deployments_token" && -n "$ghcr_token" ]]
