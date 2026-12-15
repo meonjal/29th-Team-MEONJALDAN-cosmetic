@@ -7,3 +7,4 @@ export {
   type SignupConsentInput,
 } from '../domain/signup-consent';
 export type { SocialProvider } from '../domain/social-provider';
+export * from './inbound/kakao-login.usecase';

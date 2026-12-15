@@ -23,7 +23,7 @@ pnpm install
 
 ## 백엔드 실행
 
-[환경 변수 예시](apps/backend/.env.example)를 참고해 앱 계정의 `DATABASE_URL`을 설정한다. 생략하면 기존 PGHOST, PGPORT, PGDATABASE, PGUSER 및 앱 비밀번호 설정을 사용한다. `/api/ready`와 `/api/test`는 업무 API와 같은 Drizzle 읽기·쓰기 풀을 모두 확인한다.
+로컬은 [환경 변수 예시](apps/backend/.env.example)를 참고해 `apps/backend/.env.local`에, 운영은 `BACKEND_ENV`에 앱 계정의 `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`를 설정한다. 로컬에서 Docker의 PostgreSQL에 접속할 때는 `PGHOST=127.0.0.1`과 호스트에 공개된 포트를 사용한다. `/api/ready`와 `/api/test`는 업무 API와 같은 Drizzle 연결 풀에서 DB 상태를 확인한다.
 
 ### PostgreSQL 17 마이그레이션
 
@@ -81,7 +81,7 @@ pnpm nx serve backend
 
 ### CQRS 예제
 
-브랜드 등록과 검색은 [brand 모듈](apps/backend/src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회 모두 Drizzle을 사용한다. `READ_DATABASE_URL`을 생략하면 두 풀이 같은 DB에 연결된다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
+브랜드 등록과 검색은 [brand 모듈](apps/backend/src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회는 하나의 PostgreSQL 연결 풀과 Drizzle 인스턴스를 공유한다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
 
 ### 카카오·Apple 소셜 로그인
 
@@ -119,9 +119,11 @@ pnpm nx serve backend
 
 ### 사용자 웹과 앱의 카카오 로그인
 
-사용자 웹의 `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI`, `API_ORIGIN`을 [환경 변수 예시](apps/web/user/.env.example)에 맞게 설정한다. 카카오 개발자 콘솔에는 사용자 웹과 같은 Origin의 `/callback`을 정확히 등록한다. 사용자는 해당 Origin으로 접속한다. 운영 환경에서는 HTTPS를 사용한다.
+[백엔드 환경 변수](apps/backend/.env.example)에 `KAKAO_CLIENT_ID`(REST API 키), `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI`를 설정한다. 카카오 개발자 콘솔에서 OIDC를 활성화하고 사용자 웹의 `/callback` 주소를 리다이렉트 URI로 똑같이 등록한다. 로컬 예시는 `http://localhost:4200/callback`이며 운영에서는 HTTPS를 사용한다. [사용자 웹 환경 변수](apps/web/user/.env.example)에는 `API_ORIGIN`만 설정한다.
 
-로그인 버튼에서 카카오 인증으로 이동한 뒤 콜백이 state와 유효 시간을 확인하고 서버에서 인가 코드를 교환한다. 서비스가 신규 계정으로 응답하면 필수·선택 동의를 표시하고 새 로그인 요청으로 가입을 완료한다. 브라우저와 WebView는 같은 Origin의 `/api`로 내 프로필을 조회하거나 로그아웃한다.
+기존 배포를 전환할 때는 현재 카카오 설정 세 값을 그대로 백엔드의 `BACKEND_ENV`에 반영하고 백엔드부터 배포한다. 웹 배포와 로그인 확인 후 이전 웹 배포로 롤백할 필요가 없어지면 웹의 카카오 설정을 정리한다.
+
+Next.js가 로그인 폼의 `POST /auth/kakao`와 `GET /callback`을 각각 NestJS의 `/api/auth/kakao`와 `/api/auth/kakao/callback`으로 프록시한다. 두 경로는 브라우저 리다이렉트 전용으로 JSON API 명세에서 제외한다. 백엔드가 폼의 Origin과 가입 동의를 확인하고, 콜백에서 state와 유효 시간을 검증한 뒤 인가 코드를 교환해 기존 로그인 유스케이스를 호출한다. 서비스가 신규 계정으로 응답하면 필수·선택 동의를 표시하고 새 로그인 요청으로 가입을 완료한다. 브라우저와 WebView는 같은 Origin의 `/api`로 내 프로필을 조회하거나 로그아웃한다.
 
 로컬 Android 에뮬레이터가 호스트의 루프백 주소를 사용할 때는 실제 웹 포트를 `adb reverse tcp:4200 tcp:4200`처럼 연결한다. Expo Go에서 Metro도 루프백으로 접근한다면 8081 포트도 연결한다. iOS는 Metro 실행 후 `pnpm nx run mobile:open-ios`로 프로젝트를 연다. `EXPO_PUBLIC_WEB_URL`과 등록한 콜백은 같은 호스트·포트를 사용해야 한다.
 
@@ -262,7 +264,7 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 2. `cosmetic_adm`으로 미적용 SQL을 트랜잭션 안에서 실행한다. 적용 이력 불일치, 동시 실행 잠금 실패 또는 SQL 오류가 발생하면 기존 WAS를 교체하지 않는다.
 3. 성공하면 `cosmetic_svc`로 새 WAS를 시작하고 공개 `/api/ready`를 확인한다. 검증 실패 시 이전 WAS로 복구하지만 이미 커밋한 DB 변경은 유지된다. 기존 WAS와 호환되는 변경부터 배포하고 열 삭제 같은 작업은 이후 릴리스로 분리한다.
 
-`BACKEND_ENV`의 쓰기 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 다른 DB로 연결되는 것을 방지하기 위해 `DATABASE_URL`과 `MIGRATION_DATABASE_URL`은 비워 둔다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
+`BACKEND_ENV`의 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 앱 계정의 `PGPASSWORD`는 배포 시 Docker Secret으로 전달한다. DB 연결 URL과 마이그레이션 계정은 포함하지 않는다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 
 - 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
 - `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/receive-cosmetic-ssh.sh"`를 지정한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.

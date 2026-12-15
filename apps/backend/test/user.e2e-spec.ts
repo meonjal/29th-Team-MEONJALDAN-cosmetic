@@ -9,7 +9,7 @@ import {
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import request from 'supertest';
 import { Database } from '../src/app/persistence.module';
-import { testDatabase } from './test-database';
+import { postgresEnv, testDatabase } from './test-database';
 import { createApp } from '../src/app/create-app';
 
 describe('POST /api/users/social-login', () => {
@@ -19,6 +19,15 @@ describe('POST /api/users/social-login', () => {
     privacyAccepted: true,
   };
   const env = process.env;
+  const origin = 'https://cosmetic.example';
+  const exchange = jest.fn(async (body: URLSearchParams) => {
+    const code = body.get('code');
+    if (!code || code === 'denied') return new Response(null, { status: 400 });
+    const { idToken } = await loginBody('kakao', 'web-account', {
+      nonce: code,
+    });
+    return Response.json({ id_token: idToken, access_token: 'web-access' });
+  });
   const originalFetch = globalThis.fetch;
   let postgres: StartedPostgreSqlContainer;
   let app: INestApplication;
@@ -29,8 +38,10 @@ describe('POST /api/users/social-login', () => {
     postgres = await new PostgreSqlContainer('postgres:17-alpine').start();
     process.env = {
       ...env,
-      DATABASE_URL: postgres.getConnectionUri(),
+      ...postgresEnv(postgres),
       KAKAO_CLIENT_ID: 'kakao-app',
+      KAKAO_CLIENT_SECRET: 'test-secret',
+      KAKAO_REDIRECT_URI: origin + '/callback',
       APPLE_CLIENT_ID: 'apple-app',
     };
     app = await createApp({ logger: false });
@@ -48,10 +59,20 @@ describe('POST /api/users/social-login', () => {
       ) {
         return Response.json({ keys: [{ ...jwk, kid: 'test', alg: 'RS256' }] });
       }
+      if (
+        String(url) === 'https://kauth.kakao.com/oauth/token' &&
+        options?.body instanceof URLSearchParams
+      )
+        return exchange(options.body);
       if (String(url) === 'https://kapi.kakao.com/v1/oidc/userinfo') {
         const token = new Headers(options?.headers).get('authorization');
         return Response.json({
-          sub: token === 'Bearer valid' ? '123' : 'other',
+          sub:
+            token === 'Bearer web-access'
+              ? 'web-account'
+              : token === 'Bearer valid'
+                ? '123'
+                : 'other',
           name: '카카오',
           phone_number: '+821012345678',
           picture: 'https://example.org/profile.png',
@@ -106,6 +127,120 @@ describe('POST /api/users/social-login', () => {
       .set('X-CSRF-Protection', '1')
       .send(body);
   }
+
+  describe('카카오 웹 로그인', () => {
+    function start(form = {}, from = origin) {
+      return request(app.getHttpServer())
+        .post('/api/auth/kakao')
+        .set('Origin', from)
+        .type('form')
+        .send(form);
+    }
+
+    async function begin(form = {}) {
+      const { headers } = await start(form)
+        .expect(303)
+        .expect('Cache-Control', 'no-store');
+      const auth = new URL(headers.location);
+      expect(auth.origin + auth.pathname).toBe(
+        'https://kauth.kakao.com/oauth/authorize',
+      );
+      expect(auth.searchParams.get('redirect_uri')).toBe(origin + '/callback');
+      expect(auth.searchParams.has('client_secret')).toBe(false);
+      const flow = headers['set-cookie'][0];
+      expect(flow).toContain(
+        'Path=/callback; HttpOnly; SameSite=Lax; Max-Age=600; Secure',
+      );
+      const cookie = flow.split(';')[0];
+      const code = auth.searchParams.get('nonce');
+      const state = auth.searchParams.get('state');
+      return (params = {}, value = cookie) =>
+        request(app.getHttpServer())
+          .get('/api/auth/kakao/callback')
+          .set('Cookie', value)
+          .query({ code, state, ...params })
+          .expect(303)
+          .expect('Referrer-Policy', 'no-referrer');
+    }
+
+    it('카카오 시크릿 누락 시 웹 로그인만 사용할 수 없다', async () => {
+      const configured = process.env;
+      process.env = { ...configured, KAKAO_CLIENT_SECRET: '' };
+      try {
+        await start().expect(503);
+        await login(await loginBody('kakao', 'direct-login')).expect(200);
+      } finally {
+        process.env = configured;
+      }
+    });
+
+    it('다른 출처 및 필수 동의 누락을 거절한다', async () => {
+      await start({}, 'https://untrusted.example').expect(403);
+      await start({ signup: 'v1', terms: 'on' }).expect(400);
+    });
+
+    it('state 오류, 쿠키 누락, 만료, 취소 시 코드 교환 없이 쿠키를 지운다', async () => {
+      const callback = await begin();
+      exchange.mockClear();
+      const failed = origin + '/?login=failed';
+      await callback({ state: '0'.repeat(64) }).expect('Location', failed);
+      await callback({}, '').expect('Location', failed);
+      await callback({ error: 'access_denied' }).expect('Location', failed);
+      const now = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 601000);
+      try {
+        const { headers } = await callback().expect('Location', failed);
+        expect(headers['set-cookie']).toHaveLength(1);
+        expect(headers['set-cookie'][0]).toContain('Max-Age=0');
+      } finally {
+        now.mockRestore();
+      }
+      expect(exchange).not.toHaveBeenCalled();
+    });
+
+    it('교환 실패와 nonce 불일치 시 세션을 발급하지 않는다', async () => {
+      for (const code of ['denied', 'wrong-nonce']) {
+        const callback = await begin();
+        const { headers } = await callback({ code }).expect(
+          'Location',
+          origin + '/?login=failed',
+        );
+        expect(headers['set-cookie']).toHaveLength(1);
+      }
+    });
+
+    it('신규 동의, 가입, 재로그인에 기존 세션과 동의 정책을 적용한다', async () => {
+      const first = await begin();
+      await first().expect('Location', origin + '/?login=signup');
+      const signup = await begin({ signup: 'v1', terms: 'on', privacy: 'on' });
+      const { headers } = await signup().expect('Location', origin + '/');
+      const body = exchange.mock.calls.at(-1)?.[0];
+      if (!body) throw Error('인가 코드 교환 요청이 필요합니다.');
+      expect(Object.fromEntries(body)).toMatchObject({
+        client_id: 'kakao-app',
+        client_secret: 'test-secret',
+        grant_type: 'authorization_code',
+        redirect_uri: origin + '/callback',
+      });
+      if (!Array.isArray(headers['set-cookie']))
+        throw Error('쿠키 배열이 필요합니다.');
+      expect(headers['set-cookie']).toHaveLength(2);
+      expect(headers['set-cookie'].join(';')).not.toContain('web-access');
+      const session = headers['set-cookie'][1];
+      expect(session).toMatch(/^cosmetic_session=[a-f0-9]{64};/);
+      await request(app.getHttpServer())
+        .get('/api/users/me/profile')
+        .set('Cookie', session.split(';')[0])
+        .expect(200);
+      expect(
+        await db.query(
+          "SELECT marketing_opt_in FROM user_consents JOIN social_accounts USING (user_id) WHERE subject='web-account'",
+        ),
+      ).toEqual([{ marketing_opt_in: false }]);
+      await signup().expect('Location', origin + '/?login=failed');
+      const returning = await begin();
+      await returning().expect('Location', origin + '/');
+    });
+  });
 
   it('프로필 사진 순서와 대표 사진을 유지하고 전체 교체와 삭제를 지원한다', async () => {
     const http = request(app.getHttpServer());

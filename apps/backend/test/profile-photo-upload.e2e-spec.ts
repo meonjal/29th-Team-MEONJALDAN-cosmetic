@@ -19,7 +19,8 @@ describe.each(['r2', 's3'])('%s 업로드 URL', (provider) => {
     };
     if (provider === 's3') process.env.STORAGE_PROVIDER = 's3';
     else delete process.env.STORAGE_PROVIDER;
-    delete process.env.DATABASE_URL;
+    delete process.env.PGPASSWORD;
+    delete process.env.PGPASSWORD_FILE;
     const app = await createApp({ logger: false });
     try {
       await app.init();

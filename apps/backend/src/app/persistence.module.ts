@@ -21,22 +21,24 @@ export function constraintName(error: unknown, code: string) {
     : undefined;
 }
 
-function connect(connectionString?: string) {
+function connect() {
   const file = process.env.PGPASSWORD_FILE;
-  const serviceAccount =
-    !connectionString &&
-    !process.env.OPENAPI_OUTPUT &&
-    (file || process.env.PGPASSWORD);
+  const password = process.env.OPENAPI_OUTPUT
+    ? undefined
+    : file
+      ? readFileSync(file, 'utf8').trim()
+      : process.env.PGPASSWORD;
+  const port = Number(process.env.PGPORT || '5432');
+  if (!Number.isInteger(port) || port < 1 || port > 65535)
+    throw new Error('PGPORT는 1부터 65535 사이의 정수여야 합니다.');
+  const user = process.env.PGUSER || 'cosmetic_svc';
+  const database = process.env.PGDATABASE || 'cosmetic';
   const pool = new Pool({
-    connectionString,
-    ...(serviceAccount && {
-      host: process.env.PGHOST || 'postgres',
-      database: process.env.PGDATABASE || 'cosmetic',
-      user: process.env.PGUSER || 'cosmetic_svc',
-      password: file
-        ? readFileSync(file, 'utf8').trim()
-        : process.env.PGPASSWORD,
-    }),
+    host: process.env.PGHOST || 'postgres',
+    port,
+    database,
+    user,
+    password,
     max: 5,
     application_name: 'cosmetic-backend',
     statement_timeout: 5000,
@@ -45,44 +47,34 @@ function connect(connectionString?: string) {
   pool.on('error', () =>
     Logger.error('DB 유휴 연결이 종료됐습니다.', '데이터베이스 연결'),
   );
-  return drizzle(pool);
+  return {
+    client: drizzle(pool),
+    user,
+    database,
+    configured: Boolean(password),
+  };
 }
 
 @Injectable()
 export class Database implements OnApplicationShutdown {
-  private readonly url = process.env.OPENAPI_OUTPUT
-    ? undefined
-    : process.env.DATABASE_URL;
-  readonly configured = Boolean(
-    !process.env.OPENAPI_OUTPUT &&
-    (this.url || process.env.PGPASSWORD_FILE || process.env.PGPASSWORD),
-  );
-  readonly write = connect(this.url);
-  readonly read = connect(process.env.READ_DATABASE_URL || this.url);
+  private readonly connection = connect();
+  readonly configured = this.connection.configured;
+  readonly client = this.connection.client;
 
   async isReady() {
     if (!this.configured) return false;
-    const results = await Promise.all(
-      [this.write, this.read].map(async (db, index) => {
-        const {
-          rows: [row],
-        } = await db.execute<{ role: string; db: string }>(
-          sql`select current_user as role, current_database() as db`,
-        );
-        if (this.url || (index === 1 && process.env.READ_DATABASE_URL)) {
-          return Boolean(row?.role && row.db);
-        }
-        return (
-          row?.role === (process.env.PGUSER || 'cosmetic_svc') &&
-          row.db === (process.env.PGDATABASE || 'cosmetic')
-        );
-      }),
+    const {
+      rows: [row],
+    } = await this.client.execute<{ role: string; db: string }>(
+      sql`select current_user as role, current_database() as db`,
     );
-    return results.every(Boolean);
+    return (
+      row?.role === this.connection.user && row.db === this.connection.database
+    );
   }
 
   async onApplicationShutdown() {
-    await Promise.all([this.read.$client.end(), this.write.$client.end()]);
+    await this.client.$client.end();
   }
 }
 
@@ -107,7 +99,7 @@ export class DatabaseGuard implements CanActivate {
     {
       provide: NodePgDatabase,
       inject: [Database],
-      useFactory: (db: Database) => db.write,
+      useFactory: (db: Database) => db.client,
     },
   ],
   exports: [Database, NodePgDatabase],

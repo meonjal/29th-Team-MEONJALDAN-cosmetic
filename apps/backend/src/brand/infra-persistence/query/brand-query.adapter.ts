@@ -10,7 +10,7 @@ export class BrandQueryAdapter implements BrandQueryPort {
   constructor(private readonly db: Database) {}
   search(search: BrandSearch) {
     const after = search.after;
-    return this.db.read
+    return this.db.client
       .select()
       .from(brands)
       .where(
