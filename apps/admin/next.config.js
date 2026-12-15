@@ -1,6 +1,6 @@
 //@ts-check
 
-const backendUrl = process.env.COSMETIC_ADMIN_BACKEND_URL;
+const backendUrl = process.env.COSMETIC_BACKEND_URL?.replace(/\/$/, '');
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

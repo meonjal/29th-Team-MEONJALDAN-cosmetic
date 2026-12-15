@@ -1,9 +1,6 @@
 name: Backend CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
     inputs:
       backend:
@@ -18,7 +15,7 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - if: github.event_name == 'workflow_dispatch' && !inputs.backend
+      - if: ${{ !inputs.backend }}
         run: |
           echo '::error::Select Backend to run the workflow.'
           exit 1
@@ -38,7 +35,7 @@ jobs:
       - run: pnpm nx e2e backend
 
   contract:
-    if: github.event_name != 'workflow_dispatch' || inputs.backend
+    if: inputs.backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -55,10 +52,8 @@ jobs:
 
   publish-backend:
     needs: [verify, contract]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
     uses: ./.github/workflows/publish-image.yml
-    with:
-      service: backend

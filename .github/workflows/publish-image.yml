@@ -2,15 +2,11 @@ name: Publish verified image
 
 on:
   workflow_call:
-    inputs:
-      service:
-        type: string
-        required: true
 
 jobs:
   publish:
     runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
@@ -20,18 +16,8 @@ jobs:
           persist-credentials: false
 
       - id: image
-        env:
-          SERVICE: ${{ inputs.service }}
         shell: bash
-        run: |
-          case "$SERVICE" in
-            user) port=4200 ;;
-            admin) port=4300 ;;
-            backend) port=3000 ;;
-            *) exit 1 ;;
-          esac
-          name="ghcr.io/${GITHUB_REPOSITORY,,}-$SERVICE"
-          printf 'name=%s\nport=%s\n' "$name" "$port" >> "$GITHUB_OUTPUT"
+        run: printf 'name=ghcr.io/%s-backend\n' "${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-qemu-action@v3
         with:
@@ -47,33 +33,30 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
-          target: ${{ inputs.service }}
+          target: backend
           platforms: linux/arm64
           push: true
           tags: ${{ steps.image.outputs.name }}:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-          cache-from: type=gha,scope=cosmetic-${{ inputs.service }}
-          cache-to: type=gha,scope=cosmetic-${{ inputs.service }},mode=max
+          cache-from: type=gha,scope=cosmetic-backend
+          cache-to: type=gha,scope=cosmetic-backend,mode=max
 
       - name: Verify published container
         shell: bash
         env:
           IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
-          PORT: ${{ steps.image.outputs.port }}
-          SERVICE: ${{ inputs.service }}
         run: bash tools/scripts/smoke-published-image.sh
 
       - name: Record exact image reference
         env:
           IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
-          SERVICE: ${{ inputs.service }}
         run: |
-          jq -n --arg sha "$GITHUB_SHA" --arg service "$SERVICE" --arg image "$IMAGE" \
-            '{sha: $sha, images: {($service): $image}}' > images.json
-          printf 'CI run ID for `%s` deployment: `%s`\n' "$SERVICE" "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
+          jq -n --arg sha "$GITHUB_SHA" --arg image "$IMAGE" \
+            '{sha: $sha, images: {backend: $image}}' > images.json
+          printf 'CI run ID for backend deployment: `%s`\n' "$GITHUB_RUN_ID" >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: deployment-image-${{ inputs.service }}-${{ github.run_attempt }}
+          name: deployment-image-backend-${{ github.run_attempt }}
           path: images.json
           if-no-files-found: error

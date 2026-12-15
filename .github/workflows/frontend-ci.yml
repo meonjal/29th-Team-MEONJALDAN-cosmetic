@@ -1,9 +1,6 @@
 name: Frontend CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
     inputs:
       user:
@@ -26,7 +23,7 @@ jobs:
   workspace:
     runs-on: ubuntu-latest
     steps:
-      - if: github.event_name == 'workflow_dispatch' && !inputs.user && !inputs.admin && !inputs.mobile
+      - if: ${{ !inputs.user && !inputs.admin && !inputs.mobile }}
         run: |
           echo '::error::Select at least one frontend project.'
           exit 1
@@ -47,39 +44,19 @@ jobs:
       - run: pnpm nx run-many -t lint typecheck test build -p 'packages/*'
 
   user:
-    if: github.event_name != 'workflow_dispatch' || inputs.user
+    if: inputs.user
     uses: ./.github/workflows/verify-frontend.yml
     with:
       project: user
 
   admin:
-    if: github.event_name != 'workflow_dispatch' || inputs.admin
+    if: inputs.admin
     uses: ./.github/workflows/verify-frontend.yml
     with:
       project: admin
 
   mobile:
-    if: github.event_name != 'workflow_dispatch' || inputs.mobile
+    if: inputs.mobile
     uses: ./.github/workflows/verify-frontend.yml
     with:
       project: mobile
-
-  publish-user:
-    needs: [workspace, user]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/publish-image.yml
-    with:
-      service: user
-
-  publish-admin:
-    needs: [workspace, admin]
-    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    permissions:
-      contents: read
-      packages: write
-    uses: ./.github/workflows/publish-image.yml
-    with:
-      service: admin

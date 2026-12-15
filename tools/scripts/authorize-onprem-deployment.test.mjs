@@ -15,7 +15,7 @@ const claims = {
   iss: 'https://token.actions.githubusercontent.com',
   aud: 'cosmetic-onprem-deployment',
   repository,
-  workflow_ref: `${repository}/.github/workflows/frontend-cd.yml@refs/heads/main`,
+  workflow_ref: `${repository}/.github/workflows/backend-cd.yml@refs/heads/main`,
   ref: 'refs/heads/main',
   event_name: 'workflow_dispatch',
   runner_environment: 'github-hosted',
@@ -35,7 +35,7 @@ function token(overrides = {}) {
 
 test('authenticates the approved hosted deployment workflow', async () => {
   assert.deepEqual(await authorizeDeployment(token(), repository, getKeys), {
-    workflow: 'frontend-cd.yml',
+    workflow: 'backend-cd.yml',
     run: '123',
     attempt: '1',
     sha: claims.sha,
@@ -46,7 +46,7 @@ test('rejects untrusted claims and invalid signatures', async () => {
   for (const [field, value] of Object.entries({
     aud: 'another-origin',
     repository: 'Other/Project',
-    workflow_ref: `${repository}/.github/workflows/frontend-ci.yml@refs/heads/main`,
+    workflow_ref: `${repository}/.github/workflows/frontend-cd.yml@refs/heads/main`,
     ref: 'refs/heads/preview',
     event_name: 'pull_request',
     runner_environment: 'self-hosted',

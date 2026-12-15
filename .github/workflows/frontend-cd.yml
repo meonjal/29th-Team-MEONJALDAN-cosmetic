@@ -4,15 +4,15 @@ on:
   workflow_dispatch:
     inputs:
       user:
-        description: Deploy User
+        description: Deploy User to Vercel
         type: boolean
         default: true
       admin:
-        description: Deploy Admin
+        description: Deploy Admin to Vercel
         type: boolean
         default: false
       ci_run_id:
-        description: Successful main Frontend CI run ID with images for all selected services
+        description: Successful main Frontend CI run ID for the selected apps
         type: string
         required: true
 
@@ -21,52 +21,91 @@ permissions:
   contents: read
 
 jobs:
-  resolve-images:
+  verify-ci:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
-      images: ${{ steps.resolve.outputs.images }}
+      projects: ${{ steps.verify.outputs.projects }}
     steps:
-      - uses: actions/checkout@v5
-        with:
-          persist-credentials: false
-      - id: resolve
-        shell: bash
+      - id: verify
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
           CI_RUN_ID: ${{ inputs.ci_run_id }}
           DEPLOY_USER: ${{ inputs.user }}
           DEPLOY_ADMIN: ${{ inputs.admin }}
-          TARGET: frontend
         run: |
-          if [[ "$DEPLOY_USER" != true && "$DEPLOY_ADMIN" != true ]]; then
-            echo '::error::Select at least one frontend service to deploy.'
+          set -euo pipefail
+          [[ "$CI_RUN_ID" =~ ^[0-9]+$ ]]
+          projects=$(jq -cn --argjson user "$DEPLOY_USER" --argjson admin "$DEPLOY_ADMIN" \
+            '[(if $user then "user" else empty end), (if $admin then "admin" else empty end)]')
+          if [[ "$projects" == '[]' ]]; then
+            echo '::error::Select at least one web app.'
             exit 1
           fi
-          SERVICES=$(jq -cn --argjson user "$DEPLOY_USER" --argjson admin "$DEPLOY_ADMIN" \
-            '[(if $user then "user" else empty end), (if $admin then "admin" else empty end)]')
-          export SERVICES
-          bash tools/scripts/resolve-deployment-images.sh
+
+          api="repos/$GITHUB_REPOSITORY/actions"
+          workflow_id=$(gh api "$api/workflows/frontend-ci.yml" --jq '.id')
+          run=$(gh api "$api/runs/$CI_RUN_ID")
+          if ! jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" --argjson workflow "$workflow_id" '
+            .workflow_id == $workflow and .head_repository.full_name == $repo
+            and .event == "workflow_dispatch" and .head_branch == "main"
+            and .head_sha == $sha and .conclusion == "success"
+          ' <<< "$run" > /dev/null; then
+            echo '::error::Use a successful manual Frontend CI run for this main commit.'
+            exit 1
+          fi
+
+          attempt=$(jq -er '.run_attempt' <<< "$run")
+          if ! gh api --paginate "$api/runs/$CI_RUN_ID/attempts/$attempt/jobs" --jq '.jobs[]' |
+            jq -se --argjson projects "$projects" '
+              [.[] | select(.conclusion == "success") | .name] as $passed
+              | all($projects[]; . as $project | $passed | index($project + " / verify") != null)
+            ' > /dev/null; then
+            echo '::error::Frontend CI must pass for every selected web app.'
+            exit 1
+          fi
+          printf 'projects=%s\n' "$projects" >> "$GITHUB_OUTPUT"
 
   deploy:
-    needs: resolve-images
+    name: Deploy ${{ matrix.project }} to Vercel
+    needs: verify-ci
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     permissions:
       contents: read
-      deployments: write
-      id-token: write
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.verify-ci.outputs.projects) }}
     concurrency:
-      group: cosmetic-onprem-docker-desktop
+      group: cosmetic-vercel-production-${{ matrix.project }}
       cancel-in-progress: false
-    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - name: Request deployment and wait for the Mac
-        shell: bash
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global vercel@69.2.0
+      - name: Deploy to Vercel and wait for the build
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ matrix.project == 'user' && vars.VERCEL_USER_PROJECT_ID || matrix.project == 'admin' && vars.VERCEL_ADMIN_PROJECT_ID || '' }}
           COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}
-          IMAGES: ${{ needs.resolve-images.outputs.images }}
-        run: bash tools/scripts/request-onprem-deployment.sh
+          PROJECT: ${{ matrix.project }}
+        run: |
+          set -euo pipefail
+          : "${VERCEL_TOKEN:?Configure the VERCEL_TOKEN secret}"
+          : "${VERCEL_ORG_ID:?Configure the VERCEL_ORG_ID variable}"
+          : "${VERCEL_PROJECT_ID:?Configure the Vercel project ID for the selected app}"
+          [[ "$COSMETIC_PUBLIC_URL" == https://* ]] || {
+            echo '::error::Configure COSMETIC_PUBLIC_URL with the public API origin.'
+            exit 1
+          }
+
+          url=$(vercel deploy --yes --prod --archive=tgz --token "$VERCEL_TOKEN" \
+            --build-env "COSMETIC_BACKEND_URL=$COSMETIC_PUBLIC_URL" \
+            --build-env "NEXT_PUBLIC_API_URL=/")
+          printf 'Deployed `%s` to %s\n' "$PROJECT" "$url" >> "$GITHUB_STEP_SUMMARY"

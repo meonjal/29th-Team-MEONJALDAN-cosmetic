@@ -2,15 +2,10 @@
 set -euo pipefail
 
 : "${IMAGE:?Set the published image reference}"
-: "${PORT:?Set the service port}"
-: "${SERVICE:?Set the service name}"
+port=3000
+route=/api/health
 
-route=/
-if [[ "$SERVICE" == backend ]]; then
-  route=/api/health
-fi
-
-container=$(docker run -d --platform linux/arm64 -p "127.0.0.1::$PORT" "$IMAGE")
+container=$(docker run -d --platform linux/arm64 -p "127.0.0.1::$port" "$IMAGE")
 cleanup() {
   local status=$?
   if ((status != 0)); then
@@ -21,7 +16,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-address=$(docker port "$container" "$PORT/tcp")
+address=$(docker port "$container" "$port/tcp")
 [[ "$address" =~ ^127\.0\.0\.1:[0-9]+$ ]]
 deadline=$((SECONDS + 90))
 while true; do
@@ -43,7 +38,5 @@ while true; do
   esac
 done
 
-if [[ "$SERVICE" == backend ]]; then
-  jq -e '.status == "ok"' <<< "$body" > /dev/null
-fi
-printf 'Published %s container responded successfully on %s.\n' "$SERVICE" "$route"
+jq -e '.status == "ok"' <<< "$body" > /dev/null
+printf 'Published backend container responded successfully on %s.\n' "$route"

@@ -18,52 +18,11 @@ services:
       timeout: 5s
       retries: 6
 
-  user:
-    build:
-      context: .
-      target: user
-    restart: unless-stopped
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'node',
-          '-e',
-          "fetch('http://127.0.0.1:4200/').then(r => process.exit(r.ok ? 0 : 1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-
-  admin:
-    build:
-      context: .
-      target: admin
-    restart: unless-stopped
-    depends_on:
-      backend:
-        condition: service_healthy
-    ports:
-      - '127.0.0.1:4300:4300'
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'node',
-          '-e',
-          "fetch('http://127.0.0.1:4300/').then(r => process.exit(r.ok ? 0 : 1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-
   gateway:
     image: nginx:stable-alpine
     restart: unless-stopped
     depends_on:
       backend:
-        condition: service_healthy
-      user:
         condition: service_healthy
     ports:
       - '127.0.0.1:${COSMETIC_HTTP_PORT:-8080}:8080'

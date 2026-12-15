@@ -19,16 +19,13 @@ export async function authorizeDeployment(authorization, repository, getKeys) {
     return null;
   }
 
-  const workflow = ['frontend-cd.yml', 'backend-cd.yml'].find(
-    (file) =>
-      claims?.workflow_ref ===
-      `${repository}/.github/workflows/${file}@refs/heads/main`,
-  );
+  const workflow = 'backend-cd.yml';
   const now = Math.floor(Date.now() / 1000);
   if (
     header?.alg !== 'RS256' ||
     typeof header.kid !== 'string' ||
-    !workflow ||
+    claims?.workflow_ref !==
+      `${repository}/.github/workflows/${workflow}@refs/heads/main` ||
     claims.iss !== issuer ||
     claims.aud !== audience ||
     claims.repository !== repository ||

@@ -27,7 +27,7 @@ src/
 - 서버 데이터는 `@cosmetic/api-client`가 생성한 React Query 훅을 그대로 쓴다. 예: `useGetHealth()`.
 - 여러 쿼리를 조합하거나 가공할 때만 `features/*/api/`에 래퍼를 만든다.
 - API 주소는 `NEXT_PUBLIC_API_URL`([.env.example](.env.example)).
-- Docker 이미지는 브라우저의 `/api` 요청을 `COSMETIC_ADMIN_BACKEND_URL`로 전달한다. 맥에서는 `http://127.0.0.1:4300`으로 접속한다.
+- Vercel에서 브라우저는 같은 도메인의 `/api`를 호출한다. Next.js가 `COSMETIC_BACKEND_URL`로 전달한다.
 
 ## 테스트
 
