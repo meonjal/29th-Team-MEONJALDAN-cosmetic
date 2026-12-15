@@ -8,12 +8,7 @@ export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 : "${GHCR_TOKEN:?GHCR authentication is required}"
 : "${IMAGE:?An image digest is required}"
 
-case "$SERVICE" in
-  user) image_variable=COSMETIC_USER_IMAGE ;;
-  admin) image_variable=COSMETIC_ADMIN_IMAGE ;;
-  backend) image_variable=COSMETIC_BACKEND_IMAGE ;;
-  *) printf 'Unsupported service: %s\n' "$SERVICE" >&2; exit 1 ;;
-esac
+[[ "$SERVICE" == backend ]]
 
 [[ "$COSMETIC_DEPLOY_DIR" == /* ]]
 [[ "$COSMETIC_PUBLIC_URL" == https://* ]]
@@ -26,11 +21,10 @@ compose=("${docker_desktop[@]}" compose
   --file "$GITHUB_WORKSPACE/infra/compose.deploy.yaml")
 
 previous_container=$("${compose[@]}" ps --all --quiet "$SERVICE")
-previous_image=''
 if [[ -n "$previous_container" ]]; then
   previous_image=$("${docker_desktop[@]}" inspect --format '{{.Config.Image}}' "$previous_container")
   "${docker_desktop[@]}" image inspect "$previous_image" > /dev/null
-elif [[ "$SERVICE" != admin ]]; then
+else
   printf 'Start the existing Compose service before deploying: %s\n' "$SERVICE" >&2
   exit 1
 fi
@@ -45,38 +39,24 @@ unset GHCR_TOKEN
 "${pull_docker[@]}" pull "$IMAGE"
 
 start_image() {
-  env "$image_variable=$1" "${compose[@]}" up -d --no-deps --no-build \
+  COSMETIC_BACKEND_IMAGE="$1" "${compose[@]}" up -d --no-deps --no-build \
     --pull never --wait --wait-timeout 90 "$SERVICE"
 }
 
-verify_routes() {
-  local base_url=${1%/}
+verify_deployment() {
+  local base_url=${COSMETIC_PUBLIC_URL%/}
   local request=(curl --fail --silent --show-error --max-time 10
     --retry 5 --retry-all-errors --retry-delay 3)
   local health
 
-  "${request[@]}" --output /dev/null "$base_url/" || return 1
   health=$("${request[@]}" "$base_url/api/health") || return 1
   jq -e '.status == "ok"' <<< "$health" > /dev/null
 }
 
-verify_deployment() {
-  if [[ "$SERVICE" == admin ]]; then
-    verify_routes http://127.0.0.1:4300 || return 1
-  fi
-  verify_routes "$COSMETIC_PUBLIC_URL"
-}
-
 if start_image "$IMAGE" && verify_deployment; then
-  printf 'Deployed `%s` as `%s` and verified its routes and the public site.\n' "$SERVICE" "$IMAGE" \
+  printf 'Deployed `%s` as `%s` and verified the public API health check.\n' "$SERVICE" "$IMAGE" \
     >> "$GITHUB_STEP_SUMMARY"
   exit 0
-fi
-
-if [[ -z "$previous_image" ]]; then
-  printf 'First deployment failed verification. Stopping %s.\n' "$SERVICE" >&2
-  "${compose[@]}" stop "$SERVICE"
-  exit 1
 fi
 
 printf 'Deployment failed verification. Restoring %s.\n' "$previous_image" >&2

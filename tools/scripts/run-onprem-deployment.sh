@@ -34,11 +34,8 @@ validate_deployment() {
 
   local services
   services=$(jq -ec '[.payload.images[].service]' <<< "$record") || return 1
-  case "$services" in
-    '["user"]'|'["admin"]'|'["user","admin"]') workflow=frontend-cd.yml ;;
-    '["backend"]') workflow=backend-cd.yml ;;
-    *) return 1 ;;
-  esac
+  [[ "$services" == '["backend"]' ]] || return 1
+  workflow=backend-cd.yml
 
   [[ "$workflow" == "$workflow_file" ]] || return 1
 
