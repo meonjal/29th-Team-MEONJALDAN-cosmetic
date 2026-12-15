@@ -13,6 +13,7 @@ prepare_backend_env() {
     [[ "$seen" != *" $key "* ]] || return 1
     seen+="$key "
     case "$key" in
+      ADMIN_API_KEY) [[ "$SERVICE" == admin-api ]] || continue ;;
       PGHOST) host=$value ;;
       PGPORT) port=$value ;;
       PGDATABASE) database=$value ;;
@@ -26,7 +27,11 @@ prepare_backend_env() {
   [[ "$host" == postgres && "$database" == cosmetic && "$username" == cosmetic_svc && -n "$COSMETIC_DB_PASSWORD" ]] || return 1
   [[ "$port" == 5432 ]] || return 1
   export COSMETIC_DB_PASSWORD
-  export BACKEND_ENV_FILE="$output"
+  case "$SERVICE" in
+    user-api) export USER_API_ENV_FILE="$output" ;;
+    admin-api) export ADMIN_API_ENV_FILE="$output" ;;
+    *) return 1 ;;
+  esac
 }
 
 # The image and SQL come from the same verified release. Do not inherit the WAS env.

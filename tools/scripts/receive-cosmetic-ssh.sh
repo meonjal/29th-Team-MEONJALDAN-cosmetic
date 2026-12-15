@@ -14,7 +14,8 @@ IFS= read -r IMAGE
 IFS= read -r GITHUB_ACTOR
 IFS= read -r GHCR_TOKEN
 IFS= read -r encoded
-[[ "$IMAGE" =~ ^ghcr\.io/meonjal/29th-team-meonjaldan-cosmetic-backend@sha256:[a-f0-9]{64}$ ]] || exit 65
+[[ "$IMAGE" =~ ^ghcr\.io/meonjal/29th-team-meonjaldan-cosmetic-(user-api|admin-api)@sha256:[a-f0-9]{64}$ ]] || exit 65
+SERVICE=${BASH_REMATCH[1]}
 [[ "$GITHUB_ACTOR" =~ ^[a-zA-Z0-9_-]+$ && -n "$GHCR_TOKEN" ]] || exit 65
 [[ "$encoded" =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || exit 65
 exec </dev/null
@@ -31,7 +32,5 @@ else
 fi
 unset encoded
 COSMETIC_DEPLOY_DIR=$GITHUB_WORKSPACE
-COSMETIC_PUBLIC_URL=https://cosmetic-onprem.meonjaldan.workers.dev
-SERVICE=backend
 source "$root/tools/scripts/backend-env.sh"
 ( source "$root/tools/scripts/deploy-onprem.sh" )

@@ -6,10 +6,10 @@ scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 export HOME="$scratch" RUNNER_TEMP="$scratch" GITHUB_WORKSPACE="$scratch"
 export COSMETIC_DEPLOY_DIR="$scratch" COSMETIC_PUBLIC_URL=https://example.invalid
-export GHCR_TOKEN=test GITHUB_ACTOR=test SERVICE=backend IMAGE=test-image
+export GHCR_TOKEN=test GITHUB_ACTOR=test SERVICE=user-api IMAGE=test-image
 state="$HOME/.config/cosmetic-onprem"
 mkdir -p "$state"
-echo old > "$state/backend.env"
+echo old > "$state/user-api.env"
 echo fake-admin-password > "$state/postgres-password"
 printf '%s\n' PGHOST=postgres PGPORT=5432 PGDATABASE=cosmetic PGUSER=cosmetic_svc PGPASSWORD=fake-app-password > "$scratch/backend.env"
 
@@ -34,5 +34,5 @@ set +e
 result=$?
 set -e
 [[ $result == 1 && -f "$scratch/migration-attempt" && ! -e "$scratch/unexpected-operation" ]]
-[[ "$(cat "$state/backend.env")" == old ]]
+[[ "$(cat "$state/user-api.env")" == old ]]
 echo 'Migration failure preserved the active backend and environment.'

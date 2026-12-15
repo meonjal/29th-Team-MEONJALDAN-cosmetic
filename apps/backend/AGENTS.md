@@ -73,3 +73,7 @@ src/
 공개 브랜드 검색은 `BrandPageResponse`와 커서 방식을, 공개 관심사 마스터 목록은 `InterestPageResponse`와 오프셋 방식을 사용한다. 두 Read Adapter 모두 PostgreSQL에서 표시 순서와 UUID 순으로 페이지를 조회한다. 관심사는 빈 페이지에서도 같은 SQL 스냅샷의 전체 건수를 반환한다.
 
 업무 오류 코드는 메시지와 독립된 고정 식별자다. HTTP 경계에서 오류가 발생한 원인별로 code를 정하고 message는 문자열로 반환한다. 요청 검증은 전역 ValidationPipe에서 수행하며 error.fields는 필드 경로별 메시지 배열이다.
+
+## 백엔드 실행 모듈
+
+운영에서는 `backend:build-user-api`와 `backend:build-admin-api`를 독립적으로 빌드하고 배포한다. 관리자 경로는 `/api/admin` 아래에만 등록한다. 공통 상태 확인 경로와 PostgreSQL 스키마를 공유한다. 로컬 통합 실행과 OpenAPI 생성에는 기존 AppModule을 사용한다. 경로 변경 시 두 실행 모듈과 통합 계약의 일치 여부를 `api-boundaries.e2e-spec.ts`에서 검증한다.

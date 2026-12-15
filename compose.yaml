@@ -1,39 +1,58 @@
 name: cosmetic-onprem
 
+x-api: &api
+  environment:
+    PGPASSWORD_FILE: /run/secrets/backend_db_password
+  secrets:
+    - backend_db_password
+  restart: unless-stopped
+  healthcheck:
+    test:
+      [
+        'CMD',
+        'node',
+        '-e',
+        "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1))",
+      ]
+    interval: 10s
+    timeout: 5s
+    retries: 6
+
 services:
-  backend:
+  user-api:
+    <<: *api
     build:
       context: .
       target: backend
+      args:
+        API_TARGET: user-api
     env_file:
-      - path: ${BACKEND_ENV_FILE:-.env.backend}
+      - path: ${USER_API_ENV_FILE:-.env.user-api}
         required: false
         format: raw
-    environment:
-      PGPASSWORD_FILE: /run/secrets/backend_db_password
-    secrets:
-      - backend_db_password
-    restart: unless-stopped
     ports:
-      - '127.0.0.1:${COSMETIC_HTTP_PORT:-8080}:3000'
-    healthcheck:
-      test:
-        [
-          'CMD',
-          'node',
-          '-e',
-          "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1))",
-        ]
-      interval: 10s
-      timeout: 5s
-      retries: 6
+      - '127.0.0.1:8081:3000'
+
+  admin-api:
+    <<: *api
+    build:
+      context: .
+      target: backend
+      args:
+        API_TARGET: admin-api
+    env_file:
+      - path: ${ADMIN_API_ENV_FILE:-.env.admin-api}
+        required: false
+        format: raw
+    ports:
+      - '127.0.0.1:8082:3000'
 
   quick-tunnel:
     image: cloudflare/cloudflared:latest
     profiles: [quick-tunnel]
-    command: tunnel --no-autoupdate --url http://backend:3000
+    command: tunnel --no-autoupdate --url http://user-api:3000
     depends_on:
-      backend:
+      user-api:
         condition: service_healthy
 
   managed-tunnel:
@@ -43,9 +62,6 @@ services:
     restart: unless-stopped
     secrets:
       - cloudflare_tunnel_token
-    depends_on:
-      backend:
-        condition: service_healthy
 
 secrets:
   backend_db_password:

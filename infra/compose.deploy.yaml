@@ -1,5 +1,9 @@
 services:
-  backend:
+  user-api:
     build: !reset null
-    image: ${COSMETIC_BACKEND_IMAGE:-cosmetic-onprem-backend:latest}
+    image: ${USER_API_IMAGE:-cosmetic-onprem-user-api:latest}
+    platform: linux/arm64
+  admin-api:
+    build: !reset null
+    image: ${ADMIN_API_IMAGE:-cosmetic-onprem-admin-api:latest}
     platform: linux/arm64

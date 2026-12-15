@@ -3,10 +3,12 @@ name: Backend CI
 on:
   workflow_dispatch:
     inputs:
-      backend:
-        description: Build and verify Backend
-        type: boolean
-        default: true
+      target:
+        description: 실행 모듈
+        type: choice
+        required: true
+        default: user-api
+        options: [user-api, admin-api, all]
 
 permissions:
   contents: read
@@ -15,10 +17,6 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - if: ${{ !inputs.backend }}
-        run: |
-          echo '::error::Select Backend to run the workflow.'
-          exit 1
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
@@ -45,45 +43,21 @@ jobs:
         run: |
           bash tools/scripts/start-postgres.sh
           pnpm nx e2e backend
-      - name: Check the deployed Docker image against the CI database
-        run: |
-          set -euo pipefail
-          COSMETIC_DB_PASSWORD=$(cat "$RUNNER_TEMP/service-password")
-          export COSMETIC_DB_PASSWORD
-          source tools/scripts/backend-env.sh
-          image=$(docker compose config --images backend)
-          docker buildx build --load --target backend --tag "$image" \
-            --build-context backend-dist=./apps/backend/dist \
-            --build-arg "BUILD_REVISION=$GITHUB_SHA" .
-          docker run --rm "$image" node -e "
-            const packages = require('node:fs').readdirSync('node_modules/.pnpm')
-            const unexpected = packages.filter(name => /^(nx|expo|next|react-native|@playwright\+test)@/.test(name))
-            if (unexpected.length) throw Error('Unexpected runtime packages: ' + unexpected)
-          "
-          migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker
-          migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker | grep -Fx 'Database migrations applied: 0'
-          admin_key=$(openssl rand -hex 32)
-          export BACKEND_ENV_FILE="$RUNNER_TEMP/backend-ci.env"
-          printf 'ADMIN_API_KEY=%s\n' "$admin_key" > "$BACKEND_ENV_FILE"
-          docker compose up -d --no-build --no-deps --wait backend
-          curl -fsS --max-time 10 http://127.0.0.1:8080/api/test |
-            jq -e --arg revision "$GITHUB_SHA" 'select(.status == "ok" and .revision == $revision)'
-          id=$(curl -fsS --max-time 10 -H "X-Admin-Api-Key: $admin_key" \
-            --json '{"name":"CI Brand"}' http://127.0.0.1:8080/api/admin/brands | jq -er '.data.id')
-          curl -fsS --max-time 10 'http://127.0.0.1:8080/api/brands?query=CI%20Brand' |
-            jq -e --arg id "$id" 'any(.data[]; .id == $id and .name == "CI Brand")'
+      - name: Build and verify selected APIs
+        env:
+          TARGET: ${{ inputs.target }}
+        run: bash tools/scripts/verify-api-images.sh
 
       - name: Upload verified backend bundle
         if: github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: backend-dist-${{ github.sha }}
-          path: apps/backend/dist/
+          path: verified-dist/
           if-no-files-found: error
           overwrite: true
 
   contract:
-    if: inputs.backend
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
@@ -105,3 +79,5 @@ jobs:
       contents: read
       packages: write
     uses: ./.github/workflows/publish-image.yml
+    with:
+      target: ${{ inputs.target }}
