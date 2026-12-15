@@ -1,19 +1,36 @@
-FROM node:24-bookworm AS workspace
-
+# syntax=docker/dockerfile:1
+FROM node:24-bookworm-slim AS manifests
 WORKDIR /workspace
-ENV CI=true \
-    COREPACK_HOME=/opt/corepack \
-    NX_DAEMON=false \
-    NEXT_TELEMETRY_DISABLED=1
+ENV CI=true NX_DAEMON=false
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY apps/backend/package.json apps/backend/
+RUN corepack enable && corepack install --global "$(node -p "require('./package.json').packageManager")"
 
-COPY . .
-RUN corepack enable \
-    && git init --quiet \
-    && pnpm install --frozen-lockfile \
-    && chown -R node:node "$COREPACK_HOME"
+# Keep pnpm's symlink targets inside the node_modules copied to the runtime.
+FROM manifests AS production-deps
+# pnpm also installs the workspace root when its manifest is present.
+RUN rm package.json
+RUN --mount=type=cache,id=backend-pnpm,target=/pnpm/store \
+    pnpm --filter @cosmetic/backend install --prod --frozen-lockfile \
+      --store-dir=/pnpm/store --virtual-store-dir=apps/backend/node_modules/.pnpm
 
-FROM workspace AS backend
+# Local Compose builds compile from source. CI supplies the tested bundle instead.
+FROM manifests AS builder
+RUN --mount=type=cache,id=backend-pnpm,target=/pnpm/store \
+    PNPM_MAX_WORKERS=2 pnpm install --frozen-lockfile --store-dir=/pnpm/store
+COPY nx.json tsconfig*.json ./
+COPY apps/backend/ apps/backend/
 RUN pnpm nx build backend --configuration=production
+
+FROM scratch AS backend-dist
+COPY --from=builder /workspace/apps/backend/dist/ /
+
+FROM node:24-bookworm-slim AS backend
+WORKDIR /workspace
+COPY --from=production-deps /workspace/apps/backend/node_modules/ ./node_modules/
+COPY apps/backend/db/migrations/ apps/backend/db/migrations/
+COPY tools/scripts/migrate-backend.mjs tools/scripts/
+COPY --from=backend-dist / apps/backend/dist/
 ARG BUILD_REVISION=local
 ENV NODE_ENV=production BUILD_REVISION=$BUILD_REVISION
 USER node
