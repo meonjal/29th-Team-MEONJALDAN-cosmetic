@@ -87,6 +87,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc
+          package-manager-cache: false
       - run: npm install --global vercel@69.2.0
       - name: Deploy to Vercel and wait for the build
         env:
