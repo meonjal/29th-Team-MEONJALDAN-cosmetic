@@ -29,6 +29,8 @@ pnpm install
 
 빈 DB에서는 [첫 마이그레이션](apps/backend/db/migrations/0000_init.sql)이 테이블과 시드를 만든다. 이후에는 Drizzle의 적용 이력에 따라 미적용 SQL만 실행한다. 기존 수동 초기화 DB는 스키마와 이력을 먼저 대조한다. 이력이 없는 기존 테이블에 초기 SQL을 재실행하지 않는다.
 
+[두 번째 마이그레이션](apps/backend/db/migrations/0001_rename_consents_storage_deletions_remove_samples.sql)은 `signup_consents`를 `user_consents`로, `retired_profile_photos`를 `storage_object_deletions`로 변경하고 빈 `samples` 테이블을 제거한다. 샘플 행이 남아 있으면 마이그레이션이 중단된다. 배포 전에 보관이 필요한 데이터를 백업하고 샘플 행을 정리한다. 서버 교체 및 롤백 중에도 이전 버전이 동의와 삭제 기록을 읽고 쓸 수 있도록 기존 이름의 뷰를 유지한다. 샘플 API는 마이그레이션부터 사용할 수 없다.
+
 로컬 수동 실행 시 저장소 루트에서 마이그레이션 전용 환경에만 스키마 소유자(맥북은 `cosmetic_adm`)의 `MIGRATION_DATABASE_URL`을 설정한다. 앱 계정 `cosmetic_svc`에는 DDL 권한을 부여하지 않는다. Backend CD와 `connect-backend.sh`는 이미지 교체 전에 자동 적용한다. WAS 자체를 재시작할 때는 실행하지 않는다.
 
 ```sh
@@ -79,7 +81,7 @@ pnpm nx serve backend
 
 ### CQRS 예제
 
-`POST /api/samples`에 `{"name":"토너"}`를 보내고 응답의 `data.id`로 `GET /api/samples/{id}`를 호출한다. 쓰기와 조회 모두 Drizzle을 사용한다. `READ_DATABASE_URL`을 생략하면 두 풀이 같은 DB에 연결된다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
+브랜드 등록과 검색은 [brand 모듈](apps/backend/src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회 모두 Drizzle을 사용한다. `READ_DATABASE_URL`을 생략하면 두 풀이 같은 DB에 연결된다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
 
 ### 카카오·Apple 소셜 로그인
 

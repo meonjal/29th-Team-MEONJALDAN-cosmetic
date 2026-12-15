@@ -12,17 +12,6 @@ import {
   boolean,
 } from 'drizzle-orm/pg-core';
 
-export const samples = pgTable(
-  'samples',
-  {
-    id: uuid().primaryKey(),
-    name: text().notNull(),
-  },
-  (t) => [
-    check('samples_name_check', sql`length(${t.name}) <= 100`),
-    check('samples_name_check1', sql`length(trim(${t.name})) > 0`),
-  ],
-);
 export const users = pgTable(
   'users',
   {
@@ -163,8 +152,8 @@ export const socialAccounts = pgTable(
     check('social_accounts_subject_check', sql`length(${t.subject}) > 0`),
   ],
 );
-export const signupConsents = pgTable(
-  'signup_consents',
+export const userConsents = pgTable(
+  'user_consents',
   {
     userId: uuid('user_id').primaryKey(),
     policyVersion: text('policy_version').notNull(),
@@ -177,16 +166,16 @@ export const signupConsents = pgTable(
   },
   (t) => [
     foreignKey({
-      name: 'signup_consents_user_id_fkey',
+      name: 'user_consents_user_id_fkey',
       columns: [t.userId],
       foreignColumns: [users.id],
     }).onDelete('cascade'),
     check(
-      'signup_consents_policy_version_check',
+      'user_consents_policy_version_check',
       sql`length(${t.policyVersion}) > 0`,
     ),
-    check('signup_consents_terms_accepted_check', sql`${t.termsAccepted}`),
-    check('signup_consents_privacy_accepted_check', sql`${t.privacyAccepted}`),
+    check('user_consents_terms_accepted_check', sql`${t.termsAccepted}`),
+    check('user_consents_privacy_accepted_check', sql`${t.privacyAccepted}`),
   ],
 );
 export const sessions = pgTable(
@@ -206,8 +195,8 @@ export const sessions = pgTable(
     index('user_sessions_expiry').on(t.expiresAt),
   ],
 );
-export const retiredPhotos = pgTable(
-  'retired_profile_photos',
+export const storageObjectDeletions = pgTable(
+  'storage_object_deletions',
   {
     key: text('object_key').primaryKey(),
     userId: uuid('user_id').notNull(),
@@ -219,7 +208,7 @@ export const retiredPhotos = pgTable(
     }).defaultNow(),
   },
   (t) => [
-    index('retired_profile_photos_due')
+    index('storage_object_deletions_due')
       .on(t.nextAttemptAt)
       .where(sql`${t.nextAttemptAt} IS NOT NULL`),
   ],

@@ -63,7 +63,6 @@ const brand = {
   name: '피치룸',
   sortOrder: 10,
 };
-const sample = { id: '11111111-1111-4111-8111-111111111111', name: '토너' };
 const userId = '22222222-2222-4222-8222-222222222222';
 const objectKey =
   'users/' + userId + '/profile/33333333-3333-4333-8333-333333333333.jpg';
@@ -179,22 +178,6 @@ const operations: Record<string, Responses> = {
       },
     },
     400: invalidLimit,
-    503: database,
-  },
-  registerSample: {
-    201: success('샘플 등록', { id: sample.id }),
-    400: {
-      ...invalidName,
-      ...failure('SAMPLE_INVALID', '샘플 이름은 1~100자로 입력하세요.', {
-        name: ['샘플 이름은 1~100자로 입력하세요.'],
-      }),
-    },
-    503: database,
-  },
-  getSample: {
-    200: success('샘플 조회', sample),
-    400: invalidId,
-    404: failure('SAMPLE_NOT_FOUND', '샘플을 찾을 수 없습니다.'),
     503: database,
   },
   getMyProfile: {

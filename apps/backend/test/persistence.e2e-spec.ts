@@ -9,23 +9,19 @@ import { Database } from '../src/app/persistence.module';
 import { testDatabase } from './test-database';
 import { createApp } from '../src/app/create-app';
 import {
-  RegisterSampleCommand,
-  GetSampleCommand,
-  SampleNotFound,
-  SampleUseCase,
-} from '../src/sample/application';
+  AdminBrandUseCase,
+  CreateBrandCommand,
+  BrandUseCase,
+} from '../src/brand/application';
 
-it('DB가 설정되지 않으면 샘플 요청에 503을 반환한다', async () => {
+it('DB가 설정되지 않으면 브랜드 조회 요청에 503을 반환한다', async () => {
   const url = process.env.DATABASE_URL;
   delete process.env.DATABASE_URL;
   try {
     const app = await createApp({ logger: false });
     try {
       await app.init();
-      await request(app.getHttpServer())
-        .post('/api/samples')
-        .send({ name: '토너' })
-        .expect(503);
+      await request(app.getHttpServer()).get('/api/brands').expect(503);
     } finally {
       await app.close();
     }
@@ -34,7 +30,7 @@ it('DB가 설정되지 않으면 샘플 요청에 503을 반환한다', async ()
   }
 });
 
-describe('/api/samples', () => {
+describe('PostgreSQL 연결과 트랜잭션', () => {
   let app: INestApplication;
   let postgres: StartedPostgreSqlContainer;
   const originalUrl = process.env.DATABASE_URL;
@@ -62,80 +58,77 @@ describe('/api/samples', () => {
   it('URL 기반 연결과 마이그레이션 재실행을 검증한다', async () => {
     const db = testDatabase(app.get(Database));
     await db.migrate();
+    const tables = await db.query(
+      "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename",
+    );
+    expect(tables.map(({ tablename }) => tablename)).toEqual([
+      'brands',
+      'interests',
+      'social_accounts',
+      'social_login_nonces',
+      'storage_object_deletions',
+      'user_consents',
+      'user_interests',
+      'user_preferred_brands',
+      'user_sessions',
+      'users',
+    ]);
     expect(await db.query('SELECT id FROM interests')).toHaveLength(10);
     await request(app.getHttpServer())
       .get('/api/ready')
       .expect(200, { status: 'ok' });
   });
 
-  it('등록한 샘플을 ID로 조회한다', async () => {
-    const http = request(app.getHttpServer());
-    const { body } = await http
-      .post('/api/samples')
-      .send({ name: ' 토너 ' })
-      .expect(201);
-    await http
-      .get('/api/samples/' + body.data.id)
-      .expect(200, { data: { id: body.data.id, name: '토너' } });
+  it('서버 교체 중 이전 버전이 저장한 동의와 삭제 예약을 새 테이블에서 읽는다', async () => {
+    const db = testDatabase(app.get(Database));
+    const [{ id }] = await db.query(
+      'INSERT INTO users (id) VALUES (gen_random_uuid()) RETURNING id',
+    );
+    await db.query(
+      "INSERT INTO signup_consents (user_id, policy_version, terms_accepted, privacy_accepted, marketing_opt_in) VALUES ($1, 'v1', true, true, false)",
+      [id],
+    );
+    await db.query(
+      "INSERT INTO retired_profile_photos (object_key, user_id) VALUES ('old-key', $1)",
+      [id],
+    );
+    await db.query(
+      'UPDATE retired_profile_photos SET next_attempt_at = NULL WHERE user_id = $1',
+      [id],
+    );
+    expect(
+      await db.query(
+        'SELECT policy_version, object_key, next_attempt_at FROM user_consents JOIN storage_object_deletions USING (user_id) WHERE user_id = $1',
+        [id],
+      ),
+    ).toEqual([
+      { policy_version: 'v1', object_key: 'old-key', next_attempt_at: null },
+    ]);
   });
 
   it('별도 조회 연결은 커밋 전 변경을 읽지 않는다', async () => {
-    const samples = app.get(SampleUseCase);
+    const admin = app.get(AdminBrandUseCase);
     await app.get(TransactionHost).withTransaction(async () => {
-      const { id } = await samples.register(
-        new RegisterSampleCommand('미커밋'),
-      );
-      await expect(samples.get(new GetSampleCommand(id))).rejects.toThrow(
-        SampleNotFound,
-      );
-    });
-  });
-
-  it('입력 오류와 조회 결과 없음을 구분한다', async () => {
-    const http = request(app.getHttpServer());
-    for (const name of [42, '  ', '가'.repeat(101)]) {
-      await http.post('/api/samples').send({ name }).expect(400);
-    }
-    await http.get('/api/samples/invalid').expect(400, {
-      error: {
-        code: 'VALIDATION_FAILED',
-        message: '입력값을 확인하세요.',
-        fields: { id: ['올바른 UUID가 필요합니다.'] },
-      },
-    });
-    const invalid = await http
-      .post('/api/samples')
-      .send({ extra: true })
-      .expect(400);
-    expect(invalid.body.error).toEqual({
-      code: 'VALIDATION_FAILED',
-      message: expect.any(String),
-      fields: { extra: expect.any(Array), name: expect.any(Array) },
-    });
-    const missing = await http
-      .get('/api/samples/00000000-0000-4000-8000-000000000000')
-      .expect(404);
-    expect(missing.body).toEqual({
-      error: {
-        code: 'SAMPLE_NOT_FOUND',
-        message: '샘플을 찾을 수 없습니다.',
-      },
+      await admin.create(new CreateBrandCommand('미커밋'));
+      await expect(
+        app.get(BrandUseCase).search({ query: '미커밋', fetchLimit: 1 }),
+      ).resolves.toEqual([]);
     });
   });
 
   it('바깥 트랜잭션을 롤백해도 동시에 등록한 별도 요청은 유지된다', async () => {
-    const samples = app.get(SampleUseCase);
+    const admin = app.get(AdminBrandUseCase);
     const host = app.get(TransactionHost);
     const rollback = host.withTransaction(async () => {
-      await samples.register(new RegisterSampleCommand('롤백'));
+      await admin.create(new CreateBrandCommand('롤백'));
       throw new Error('취소');
     });
     await Promise.all([
       expect(rollback).rejects.toThrow('취소'),
-      samples.register(new RegisterSampleCommand('유지')),
+      admin.create(new CreateBrandCommand('유지')),
     ]);
     const rows = await testDatabase(app.get(Database)).query(
-      "SELECT name FROM samples WHERE name IN ('롤백', '유지')",
+      "SELECT name FROM brands WHERE name IN ('롤백', '유지')",
     );
     expect(rows).toEqual([{ name: '유지' }]);
   });
