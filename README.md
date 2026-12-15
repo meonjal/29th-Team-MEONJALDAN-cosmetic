@@ -119,9 +119,11 @@ pnpm nx serve backend
 
 ### 사용자 웹과 앱의 카카오 로그인
 
-사용자 웹의 `KAKAO_CLIENT_ID`, `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI`, `API_ORIGIN`을 [환경 변수 예시](apps/web/user/.env.example)에 맞게 설정한다. 카카오 개발자 콘솔에는 사용자 웹과 같은 Origin의 `/callback`을 정확히 등록한다. 사용자는 해당 Origin으로 접속한다. 운영 환경에서는 HTTPS를 사용한다.
+[백엔드 환경 변수](apps/backend/.env.example)에 `KAKAO_CLIENT_ID`(REST API 키), `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI`를 설정한다. 카카오 개발자 콘솔에서 OIDC를 활성화하고 사용자 웹의 `/callback` 주소를 리다이렉트 URI로 똑같이 등록한다. 로컬 예시는 `http://localhost:4200/callback`이며 운영에서는 HTTPS를 사용한다. [사용자 웹 환경 변수](apps/web/user/.env.example)에는 `API_ORIGIN`만 설정한다.
 
-로그인 버튼에서 카카오 인증으로 이동한 뒤 콜백이 state와 유효 시간을 확인하고 서버에서 인가 코드를 교환한다. 서비스가 신규 계정으로 응답하면 필수·선택 동의를 표시하고 새 로그인 요청으로 가입을 완료한다. 브라우저와 WebView는 같은 Origin의 `/api`로 내 프로필을 조회하거나 로그아웃한다.
+기존 배포를 전환할 때는 현재 카카오 설정 세 값을 그대로 백엔드의 `BACKEND_ENV`에 반영하고 백엔드부터 배포한다. 웹 배포와 로그인 확인 후 이전 웹 배포로 롤백할 필요가 없어지면 웹의 카카오 설정을 정리한다.
+
+Next.js가 로그인 폼의 `POST /auth/kakao`와 `GET /callback`을 각각 NestJS의 `/api/auth/kakao`와 `/api/auth/kakao/callback`으로 프록시한다. 두 경로는 브라우저 리다이렉트 전용으로 JSON API 명세에서 제외한다. 백엔드가 폼의 Origin과 가입 동의를 확인하고, 콜백에서 state와 유효 시간을 검증한 뒤 인가 코드를 교환해 기존 로그인 유스케이스를 호출한다. 서비스가 신규 계정으로 응답하면 필수·선택 동의를 표시하고 새 로그인 요청으로 가입을 완료한다. 브라우저와 WebView는 같은 Origin의 `/api`로 내 프로필을 조회하거나 로그아웃한다.
 
 로컬 Android 에뮬레이터가 호스트의 루프백 주소를 사용할 때는 실제 웹 포트를 `adb reverse tcp:4200 tcp:4200`처럼 연결한다. Expo Go에서 Metro도 루프백으로 접근한다면 8081 포트도 연결한다. iOS는 Metro 실행 후 `pnpm nx run mobile:open-ios`로 프로젝트를 연다. `EXPO_PUBLIC_WEB_URL`과 등록한 콜백은 같은 호스트·포트를 사용해야 한다.
 
