@@ -34,6 +34,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm nx run backend:lint-sql
       - run: pnpm nx run-many -t lint typecheck test build -p backend
       - run: pnpm nx e2e backend
 
@@ -51,7 +52,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm api:generate
-      - run: git diff --exit-code -- apps/backend/openapi.json packages/api-client/src/generated
+      - run: git diff --exit-code -- apps/backend/openapi.json apps/shared/api-client/src/generated
 
   publish-backend:
     needs: [verify, contract]

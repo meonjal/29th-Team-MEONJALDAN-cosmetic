@@ -4,7 +4,7 @@
 
 ## 영향 범위
 
-<!-- 바뀐 프로젝트 (user, admin, mobile, backend, packages/*) -->
+<!-- 바뀐 프로젝트 (user, admin, mobile, backend, apps/shared/*) -->
 
 ## 확인
 

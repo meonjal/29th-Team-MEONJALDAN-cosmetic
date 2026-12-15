@@ -41,7 +41,7 @@
   ],
   "references": [
     {
-      "path": "../../packages/native-bridge/tsconfig.lib.json"
+      "path": "../shared/native-bridge/tsconfig.lib.json"
     }
   ]
 }

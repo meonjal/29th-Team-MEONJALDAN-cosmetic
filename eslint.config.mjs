@@ -60,7 +60,7 @@ const eslintConfig = [
       '**/out-tsc',
       '**/test-output',
       '**/vitest.config.*.timestamp*',
-      'packages/api-client/src/generated/**',
+      'apps/shared/api-client/src/generated/**',
     ],
   },
   {

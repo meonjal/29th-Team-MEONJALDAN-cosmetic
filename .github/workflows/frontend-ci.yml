@@ -44,7 +44,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm docs:check
-      - run: pnpm nx run-many -t lint typecheck test build -p 'packages/*'
+      - run: pnpm nx run-many -t lint typecheck test build -p 'apps/shared/*'
 
   user:
     if: github.event_name != 'workflow_dispatch' || inputs.user

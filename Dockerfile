@@ -20,19 +20,19 @@ CMD ["node", "apps/backend/dist/main.js"]
 
 FROM workspace AS user
 ENV NEXT_PUBLIC_API_URL=""
-RUN pnpm nx build user && chown -R node:node apps/user/.next
+RUN pnpm nx build user && chown -R node:node apps/web/user/.next
 ENV NODE_ENV=production \
     PORT=4200
-WORKDIR /workspace/apps/user
+WORKDIR /workspace/apps/web/user
 USER node
 CMD ["node", "node_modules/next/dist/bin/next", "start"]
 
 FROM workspace AS admin
 ENV NEXT_PUBLIC_API_URL="" \
     COSMETIC_ADMIN_BACKEND_URL=http://backend:3000
-RUN pnpm nx build admin && chown -R node:node apps/admin/.next
+RUN pnpm nx build admin && chown -R node:node apps/web/admin/.next
 ENV NODE_ENV=production \
     PORT=4300
-WORKDIR /workspace/apps/admin
+WORKDIR /workspace/apps/web/admin
 USER node
 CMD ["node", "node_modules/next/dist/bin/next", "start"]

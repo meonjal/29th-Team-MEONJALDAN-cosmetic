@@ -11,25 +11,60 @@ src/
 ├── app/                     # 루트 모듈, 앱 생성(create-app.ts)
 ├── <domain>/
 │   ├── domain/              # 엔티티, 도메인 규칙. Nest·DB에 의존하지 않는다
-│   ├── application/         # 유스케이스, 포트(인터페이스)
-│   ├── adapters/
-│   │   ├── in/http/         # 컨트롤러, 요청·응답 DTO
-│   │   └── out/persistence/ # 리포지토리 구현
+│   ├── application/         # Service, Tx, 공개 계약(index.ts)
+│   │   ├── inbound/         # UseCase, dto/{행위}.dto.ts의 Command·Result
+│   │   └── outbound/        # CommandPort, QueryPort
+│   ├── web/                 # Controller, dto/의 Request·Response, 오류 변환
+│   ├── infra-persistence/
+│   │   ├── command/         # Drizzle CommandAdapter, Mapper
+│   │   └── query/           # Drizzle QueryAdapter
+│   ├── infra-external/      # 소셜 인증 등 외부 연동
 │   └── <domain>.module.ts
 └── health/                  # 헬스 체크 (도메인이 아니라 단순 구조)
 ```
 
-- 의존 방향: `adapters → application → domain`. domain은 아무것도 import하지 않는다.
-- 다른 도메인 모듈은 그 모듈이 export한 유스케이스로만 쓴다.
+[sample](src/sample/sample.module.ts)을 기준으로 업무 개념마다 모듈을 만든다. 필요한 행위와 어댑터만 추가한다.
+
+- 의존 방향은 `web → application → domain`, `infra-persistence → application, domain`이다. 외부 연동은 `infra-external/`에 둔다.
+- UseCase와 Port는 데코레이터 없는 추상 클래스로 정의한다. 모듈에서 `useClass`로 구현체를 연결하고 다른 업무에는 UseCase만 export한다. Controller는 application 공개 진입점에서 계약을 가져온다.
+- Request와 Pipe는 전송 형식을, Command 생성자는 정규화·범위·입력 간 조건을 검증한다. HTTP 외 호출도 같은 Command를 만든다. 업무 오류만 HTTP 경계에서 변환한다.
+- Service는 흐름과 외부 호출을 조율한다. 카카오·애플 공개 키 검증과 원격 프로필 조회는 Tx 진입 전에 마친다. 인증 정보와 개인정보를 로그에 남기지 않는다.
+- Domain은 Nest·ORM에 의존하지 않는다. private 생성자, 업무별 정적 팩토리, readonly 필드를 사용한다. 변경은 업무 메서드에서 불변식을 확인한 뒤 private apply로 반영한다. 복원은 reconstitute로 분리한다. DB 입력값 변환은 Mapper가 담당한다.
+- DB 연결과 트랜잭션 문맥은 app에서 조립한다. [Drizzle 테이블](src/app/schema.ts)과 [초기 스키마](db/init.sql)를 갱신한다. 최초 배포 전에는 이 파일을 초기 스키마와 시드의 단일 기준으로 사용한다. 자동 동기화는 끈다.
+
+## CQRS
+
+- 업무 목적에 따라 포트를 나눈다. 변경에 필요한 조회, 잠금, 중복 확인과 저장은 CommandPort가 담당한다. Tx 쓰기 메서드에만 `@Transactional()`을 붙이고 Drizzle CommandAdapter에서 `TransactionHost.tx`를 사용한다. 외부 네트워크 호출은 Tx 밖에서 수행한다.
+- 화면 조회는 QueryPort를 통해 필요한 필드만 읽기 모델로 반환한다. QueryAdapter는 `Database.read`의 Drizzle 쿼리 빌더를 사용한다. PostgreSQL 전용 표현식은 `sql` 템플릿에 값을 바인딩한다.
+- 조회 풀은 별도 연결이므로 Tx에서 QueryPort를 호출하지 않는다. 기본은 같은 PostgreSQL이다. 복제본을 쓸 때 복제 지연을 허용할 수 없는 처리는 주 DB에서 처리한다.
+- `pnpm nx run backend:lint-sql`은 Squawk로 `db/*.sql`을 검사한다. Drizzle 쿼리와 실제 스키마의 호환성은 `pnpm nx e2e backend`로 확인한다.
+- [auth](src/auth/auth.module.ts)가 카카오·Apple 신원 검증, 소셜 계정 연결, nonce 소비, PostgreSQL 세션 발급·검증·폐기을 담당한다. 계정 키는 제공자와 검증된 `sub`의 조합이다. 이메일·이름·전화번호로 계정을 연결하지 않는다.
+- 최초 가입은 auth의 로그인 Tx에서 조율한다. 같은 계정의 동시 로그인을 직렬화하고 [user](src/user/user.module.ts)의 공개 `UserUseCase.createProfile`을 호출한다. 프로필 생성, 소셜 계정 연결, 최초 가입 동의 기록, nonce 소비와 세션 저장이 모두 성공해야 커밋한다. 신규 회원은 현재 약관 묶음 버전과 두 필수 동의를 검증한다. 동의 시각은 DB에서 기록하며 마케팅 선택의 기본값은 false다. 재로그인에서는 기존 회원 ID를 사용하며 프로필과 최초 동의 기록을 유지한다.
+- 마이페이지 주체는 유효한 세션의 `user_id`에서 얻는다. 별명·순서가 있는 프로필 사진(최대 5장, 첫 사진이 대표)·관심사·선호 브랜드 저장은 같은 사용자 행을 기준으로 하나의 Tx에서 수행한다. 전체 관심사와 내 관심사는 각각의 QueryPort로 조회한다. 브랜드 검색은 brand 모듈이 담당한다. 프로필 조회는 관심사와 선호 브랜드를 단일 SQL로 읽는다.
+
+- [storage](src/storage/storage.module.ts)는 공용 `ObjectStoragePort`와 R2·S3 어댑터를 제공한다. 입력은 객체 키, 콘텐츠 형식·크기이며 사용자 ID, 프로필 경로, 파일 종류 정책에 의존하지 않는다. 각 업무에서 키를 생성하고 권한을 검증한 뒤 Port를 호출한다. [user](src/user/user.module.ts)가 프로필 사진 업로드 규칙과 키 소유권 검증, 기존 `POST /api/storage/upload-urls` 경로를 담당한다. 사진 키 저장 전 본인 경로와 업로드 존재 여부를 Tx 밖에서 확인한다. 프로필 조회 시에만 GET URL을 서명하고 DB에는 키를 저장한다. 사진 삭제는 사용자 행 잠금 안에서 이전·다음 키의 차집합을 기록하고 커밋 후 수행한다. 실패한 삭제는 재시도하며 삭제 대상으로 기록한 키는 재사용하지 않는다. 공급자별 설정과 SDK는 infra-external에 둔다. 서명 URL과 스토리지 자격 증명을 로그에 남기지 않는다.
 
 ## API 계약
 
 - 요청·응답 DTO에 `@ApiProperty`, 컨트롤러에 `@ApiOkResponse` 등을 빠짐없이 붙인다. 이것이 프론트 타입의 원본이다.
 - operationId는 메서드 이름이 된다 (`getHealth` → `useGetHealth`). 메서드 이름은 레포 전체에서 겹치지 않게 짓는다.
 - API를 바꾸면 `pnpm api:generate`를 실행하고 `openapi.json`과 생성물을 같이 커밋한다.
+- API 응답이나 오류 코드를 변경하면 [Swagger 응답 예시](src/app/http/response-examples.ts)의 해당 operationId와 HTTP 상태도 갱신한다. 토큰·서명 URL은 예시 값만 사용한다.
 - 로컬 Swagger: `pnpm nx serve backend` 후 `http://localhost:3000/docs`.
 
 ## 테스트
 
 - 단위: 파일 옆 `*.spec.ts`. domain·application은 DB 없이, 포트를 가짜로 바꿔 테스트한다. `pnpm nx test backend`
 - E2E: `test/*.e2e-spec.ts`. `createApp()`으로 실제 앱을 띄워 HTTP로 검증한다. DB가 생기면 Testcontainers로 띄운다. `pnpm nx e2e backend` (캐시 안 함)
+
+## 공통 HTTP 규칙
+
+- 서버가 직접 출력하는 로그는 메시지·분류명·항목명을 한글로 작성한다. HTTP 메서드, 경로, 요청 ID 등 식별 값은 원문을 기록한다.
+- 요청마다 서버가 UUID를 발급한다. 응답의 `X-Request-Id`로 HTTP 로그를 찾는다. 요청 로그에는 메서드, 라우트 템플릿, 상태, 완료 여부, 소요 시간만 함께 기록한다.
+- 전역 예외 필터는 HTTP 예외 상태와 필드별 검증 메시지를 보존하고 예상 밖 오류는 500으로 처리한다. 업무별 필터도 공용 `replyError`로 `{ error: { code, message, fields? } }`를 반환한다.
+- JSON 성공 응답은 [공통 성공 DTO](src/app/http/success-response.ts)를 상속한 고유 이름의 응답 클래스를 Swagger와 반환 타입에 사용한다. 단건은 `class ItemResponse extends ApiResponse(ItemDto) {}`, 목록은 `class ItemsResponse extends OffsetPageResponse(ItemDto) {}` 형태다. 커서 목록은 `CursorPageResponse(ItemDto)`를 사용한다. 페이지 없는 배열은 `ApiResponse([ItemDto])`를 사용한다. 성공 시 error를 생략하고, 204는 빈 본문으로 반환한다.
+- [페이지 요청 DTO](src/app/http/pagination.dto.ts)는 변환을 켠 ValidationPipe에서 사용한다. limit은 기본 20, 최대 100이다. 오프셋은 0부터 시작하고 응답에 offset, limit, 전체 건수 total을 담는다. 커서 방식은 첫 요청에서 cursor를 생략하고 응답의 nextCursor를 다음 요청에 전달한다. 조회 구현은 고유 키를 포함한 정렬로 limit + 1개를 읽고, 공용 함수 `cursorPage(rows, limit, cursorFor)`에 전달한다. 다음 행이 있으면 마지막 반환 행의 커서를 내려준다. 마지막 페이지의 nextCursor는 null이다.
+
+공개 브랜드 검색은 `BrandPageResponse`와 커서 방식을, 공개 관심사 마스터 목록은 `InterestPageResponse`와 오프셋 방식을 사용한다. 두 Read Adapter 모두 PostgreSQL에서 표시 순서와 UUID 순으로 페이지를 조회한다. 관심사는 빈 페이지에서도 같은 SQL 스냅샷의 전체 건수를 반환한다.
+
+업무 오류 코드는 메시지와 독립된 고정 식별자다. HTTP 경계에서 오류가 발생한 원인별로 code를 정하고 message는 문자열로 반환한다. 요청 검증은 전역 ValidationPipe에서 수행하며 error.fields는 필드 경로별 메시지 배열이다.

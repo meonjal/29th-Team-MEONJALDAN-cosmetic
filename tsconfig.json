@@ -4,16 +4,16 @@
   "files": [],
   "references": [
     {
-      "path": "./apps/user-e2e"
+      "path": "./apps/web/user-e2e"
     },
     {
-      "path": "./apps/user"
+      "path": "./apps/web/user"
     },
     {
-      "path": "./apps/admin-e2e"
+      "path": "./apps/web/admin-e2e"
     },
     {
-      "path": "./apps/admin"
+      "path": "./apps/web/admin"
     },
     {
       "path": "./apps/backend"
@@ -22,13 +22,10 @@
       "path": "./apps/mobile"
     },
     {
-      "path": "./packages/design-system"
+      "path": "./apps/shared/api-client"
     },
     {
-      "path": "./packages/api-client"
-    },
-    {
-      "path": "./packages/native-bridge"
+      "path": "./apps/shared/native-bridge"
     }
   ],
   "compilerOptions": {}

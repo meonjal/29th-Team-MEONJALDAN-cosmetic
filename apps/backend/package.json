@@ -5,6 +5,13 @@
   "nx": {
     "name": "backend",
     "targets": {
+      "lint-sql": {
+        "executor": "nx:run-commands",
+        "cache": false,
+        "options": {
+          "command": "squawk --pg-version=16.0 apps/backend/db/*.sql"
+        }
+      },
       "prune-lockfile": {
         "dependsOn": [
           "build"

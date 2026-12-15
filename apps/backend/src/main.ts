@@ -16,7 +16,7 @@ async function writeOpenApi(outputPath: string) {
   const document = createOpenApiDocument(app);
   writeFileSync(outputPath, `${JSON.stringify(document, null, 2)}\n`);
   await app.close();
-  Logger.log(`OpenAPI written to ${outputPath}`);
+  Logger.log(`OpenAPI 명세를 ${outputPath}에 저장했습니다.`);
 }
 
 async function bootstrap() {
@@ -36,8 +36,10 @@ async function bootstrap() {
       // @nx/js가 없으면 무시한다.
     }
   }
-  Logger.log(`🚀 API: http://localhost:${port}/${GLOBAL_PREFIX}`);
-  Logger.log(`📄 Swagger: http://localhost:${port}/docs`);
+  Logger.log(
+    `API 서버를 시작했습니다. http://localhost:${port}/${GLOBAL_PREFIX}`,
+  );
+  Logger.log(`Swagger 문서를 열 수 있습니다. http://localhost:${port}/docs`);
 }
 
 const openApiOutput = process.env.OPENAPI_OUTPUT;
