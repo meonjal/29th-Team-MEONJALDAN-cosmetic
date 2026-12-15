@@ -1,9 +1,5 @@
-import {
-  Controller,
-  Get,
-  Header,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { ApiHttpException } from '../app/http/error-response';
+import { Controller, Get, Header } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiServiceUnavailableResponse,
@@ -36,7 +32,11 @@ export class ReadyController {
   @ApiServiceUnavailableResponse({ description: 'Database unavailable' })
   async getReadiness(): Promise<HealthResponseDto> {
     if (!(await this.database.isReady().catch(() => false))) {
-      throw new ServiceUnavailableException();
+      throw new ApiHttpException(
+        503,
+        'DATABASE_UNAVAILABLE',
+        'DB 연결이 필요합니다.',
+      );
     }
     return { status: 'ok' };
   }

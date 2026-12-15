@@ -14,18 +14,18 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 
 - 모노레포: **Nx + pnpm**. 태그 기반 경계 규칙, `nx affected`, 생성기, `nx graph`를 쓰기 위해 선택했다. Turborepo는 경계 강제가 약해 제외했다.
 - 린트·포맷: **ESLint + Prettier**. Nx 경계 규칙이 ESLint 플러그인이라 oxlint 단독 구성은 제외했다.
-- 공유 코드 폴더 이름: `packages/`.
+- 공유 코드 폴더 이름: `apps/shared/`.
 
 ### 앱
 
 - 백엔드는 `apps/backend` 하나로 둔다.
-- 웹은 사용자(`apps/user`)와 운영자(`apps/admin`)를 별도 앱으로 나눈다.
+- 웹은 사용자(`apps/web/user`)와 운영자(`apps/web/admin`)를 별도 앱으로 나눈다.
 - cosmetic mobile은 WebView 셸이다. 네이티브로 구현할 기능 범위는 진행하면서 정한다.
 
 ### API 계약
 
 - 원본은 **백엔드 코드**(Nest DTO + `@nestjs/swagger`)다.
-- `nx run backend:openapi` → `apps/backend/openapi.json` → `nx run api-client:generate`(orval) → `packages/api-client/src/generated`.
+- `nx run backend:openapi` → `apps/backend/openapi.json` → `nx run api-client:generate`(orval) → `apps/shared/api-client/src/generated`.
 - 생성물은 커밋한다. PR에서 API 변경이 diff로 보이게 하기 위해서다.
 - orval은 타입, React Query 훅, MSW 핸들러를 함께 만든다. MSW 핸들러는 `@cosmetic/api-client/mocks`로만 노출한다.
 
@@ -36,7 +36,7 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 | `scope:user` / `admin` / `mobile` / `backend` | 앱 소속                    | 자기 scope + `scope:shared`  |
 | `scope:shared`                                | 공용 패키지                | `scope:shared`               |
 | `type:app`                                    | 실행 앱                    | ui, api-client, bridge, util |
-| `type:ui`                                     | design-system              | util                         |
+| `type:ui`                                     | 공용 UI (필요할 때 생성)   | util                         |
 | `type:api-client`                             | 생성된 API 클라이언트      | util                         |
 | `type:bridge`                                 | native-bridge              | util                         |
 | `type:util`                                   | 범용 유틸 (필요할 때 생성) | util                         |
@@ -52,12 +52,24 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 ```
 src/<domain>/
 ├── domain/                  # 엔티티, 도메인 규칙 (프레임워크 의존 없음)
-├── application/             # 유스케이스, 포트(인터페이스)
-├── adapters/
-│   ├── in/http/             # 컨트롤러, 요청·응답 DTO
-│   └── out/persistence/     # 리포지토리 구현
+├── application/             # inbound(UseCase), outbound(Port), Service, Tx
+├── web/                     # HTTP 컨트롤러, 요청·응답 DTO
+├── infra-persistence/
+│   ├── command/             # Drizzle 쓰기 어댑터, Mapper
+│   └── query/               # Drizzle 조회 어댑터
+├── infra-external/          # 외부 연동이 있는 경우에만 추가
 └── <domain>.module.ts
 ```
+
+쓰기 트랜잭션과 화면 조회의 변경 이유가 다르므로 CommandPort와 QueryPort를 분리한다. Nest 모듈에서 추상 계약과 구현을 연결한다. [백엔드 규칙](../../apps/backend/AGENTS.md)과 [sample 모듈](../../apps/backend/src/sample/sample.module.ts)을 따른다.
+
+논리적 CQRS의 두 포트가 Drizzle의 TypeScript 테이블 정의를 공유한다. 변경에 필요한 조회와 행 잠금은 쓰기 트랜잭션에서 처리하고, 화면 조회는 별도 연결에서 필요한 열과 조인을 선택한다. 두 어댑터가 같은 컬럼 타입을 사용하므로 별도 조회 코드 생성 단계가 필요 없다.
+
+기본 구성은 PostgreSQL 한 대와 쓰기·읽기 연결 풀 두 개다. 조회 연결은 진행 중인 쓰기 트랜잭션에 참여하지 않는다. 인스턴스별 두 풀의 연결 수를 합산해 관리한다. 조회 전용 DB를 지정하면 커밋 이후에도 복제 지연이 생길 수 있다.
+
+### PostgreSQL 스키마 검증
+
+`apps/backend/db/init.sql`이 초기 스키마와 시드를 정의하고 `apps/backend/src/app/schema.ts`가 애플리케이션에서 사용할 테이블과 타입을 선언한다. 두 파일은 함께 관리한다. SQL은 트랜잭션 안에서 적용하며 잠금 대기와 문장 실행 시간을 제한한다. Squawk가 CI에서 DDL을 정적 검사하고 Testcontainers E2E가 빈 DB에 스키마를 적용해 Drizzle 쿼리를 실행한다. 표시 순서는 API가 32비트 정수로 제한하므로 해당 두 열에서만 bigint 권고를 제외한다.
 
 ### 프론트 내부 구조 (Next, RN 공통)
 
@@ -87,7 +99,7 @@ src/
 | 프론트·패키지 단위              | 파일 옆 `*.test.ts(x)`            | Vitest (mobile은 jest-expo) | `test`  | O    |
 | 백엔드 단위                     | 파일 옆 `*.spec.ts`               | Jest                        | `test`  | O    |
 | 백엔드 E2E (HTTP + 실제 의존성) | `apps/backend/test/*.e2e-spec.ts` | Jest + Supertest            | `e2e`   | X    |
-| 웹 E2E                          | `apps/*-e2e`                      | Playwright                  | `e2e`   | X    |
+| 웹 E2E                          | `apps/web/*-e2e`                  | Playwright                  | `e2e`   | X    |
 | 모바일 E2E                      | 보류                              | —                           | —       | —    |
 
 클라이언트 최소 기준:

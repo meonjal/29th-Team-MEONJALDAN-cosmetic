@@ -1,3 +1,4 @@
+import { ApiResponse } from '../app/http/success-response';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class HealthResponseDto {
@@ -11,3 +12,4 @@ export class DeploymentResponseDto extends HealthResponseDto {
   })
   revision!: string;
 }
+export class HealthApiResponse extends ApiResponse(HealthResponseDto) {}

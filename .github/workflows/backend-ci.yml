@@ -31,12 +31,12 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: pnpm nx run backend:lint-sql
       - run: pnpm nx run-many -t lint typecheck test build -p backend
       - name: Test NestJS against PostgreSQL 17
         env:
           COSMETIC_DOCKER_CONTEXT: default
           PGHOST: 127.0.0.1
-          PGPASSWORD_FILE: ${{ runner.temp }}/service-password
           COSMETIC_PG_SERVICE_PASSWORD_FILE: ${{ runner.temp }}/service-password
         run: |
           bash tools/scripts/start-postgres.sh
@@ -64,7 +64,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm api:generate
-      - run: git diff --exit-code -- apps/backend/openapi.json packages/api-client/src/generated
+      - run: git diff --exit-code -- apps/backend/openapi.json apps/shared/api-client/src/generated
 
   publish-backend:
     needs: [verify, contract]
