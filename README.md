@@ -68,14 +68,14 @@ docker compose --env-file .env.tunnel logs managed-tunnel
 
 CI와 CD 잡은 GitHub 호스팅 러너에서 실행된다. CD는 GitHub에 배포 요청을 등록하고 GitHub OIDC 토큰이 포함된 HTTPS 요청을 기존 Cloudflare Tunnel을 통해 맥으로 보낸다. Nginx의 `/_onprem/deployments/` 경로가 호스트의 루프백 배포 에이전트로 요청을 전달한다. 에이전트는 요청을 인증하고 이미지 다이제스트가 지정된 서비스를 Docker에서 교체한다. CD는 배포가 진행되는 동안 GitHub Deployments에서 결과를 확인한다. 배포 후 공개 웹과 `/api/health`를 검사하고, 운영자 웹 배포 때는 맥에서 운영자 웹과 API 응답도 확인한다. 검증에 실패한 서비스는 이전 이미지로 복구한다. 첫 운영자 웹 배포에 실패하면 해당 컨테이너를 중지한다. 성공 또는 실패는 GitHub Deployments와 CD 실행 결과에 표시된다.
 
-Docker Desktop을 사용하는 맥에서 초기 설정을 한 번 실행한다. Node.js 22 이상과 `docker`, `gh`, `curl`, `jq`가 필요하다. 기존 설치에 저장된 토큰은 재사용한다.
+Docker Desktop을 사용하는 맥에서 초기 설정을 한 번 실행한다. Node.js 22 이상과 `docker`, `gh`, `curl`, `jq`가 필요하다. 이전 조직에서 설치했던 경우 아래 명령을 다시 실행해 새 저장소의 배포 토큰을 등록한다.
 
 ```sh
 bash tools/scripts/install-onprem-deploy-agent.sh
 ```
 
-- 저장소 토큰은 이 레포에 한정된 fine-grained PAT이며, `Actions: Read`, `Deployments: Read and write`가 필요하다.
-- GHCR 이미지를 내려받는 계정과 `read:packages` 범위의 classic PAT를 별도로 입력한다. 토큰 파일은 맥 사용자 전용 디렉터리에 저장된다.
+- 저장소 토큰은 리소스 소유자를 `meonjal`로 지정하고 `29th-Team-MEONJALDAN-cosmetic`에 한정한 fine-grained PAT를 사용한다. `Actions: Read`, `Deployments: Read and write`가 필요하다.
+- GHCR 이미지를 내려받는 계정은 `meonjal` 조직의 해당 패키지에 읽기 권한이 있어야 한다. 기존 GHCR 계정과 `read:packages` 범위의 classic PAT가 있으면 재사용한다. 토큰 파일은 맥 사용자 전용 디렉터리에 저장된다.
 - GitHub 저장소 변수 `COSMETIC_PUBLIC_URL`은 `https://cosmetic-onprem.meonjaldan.workers.dev`로 설정한다. Cloudflare 토큰은 기존 맥의 `.env.tunnel`에 보관한다.
 
 맥 사용자가 로그인하고 Docker Desktop과 관리형 터널이 켜져 있어야 한다. 게이트웨이 설정을 적용한 뒤 공개 주소에서 인증 없는 배포 요청이 HTTP 401을 반환하는지 확인한다.
