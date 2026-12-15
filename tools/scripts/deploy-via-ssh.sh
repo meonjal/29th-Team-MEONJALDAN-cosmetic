@@ -17,7 +17,7 @@ options=(-i "$scratch/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTime
   echo 'export GITHUB_WORKSPACE=$(mktemp -d)'
   echo 'trap '\''rm -rf -- "$GITHUB_WORKSPACE"'\'' EXIT'
   echo 'cd "$GITHUB_WORKSPACE"; mkdir infra'
-  echo 'export COSMETIC_DEPLOY_DIR="$GITHUB_WORKSPACE" GITHUB_STEP_SUMMARY=/dev/stdout SERVICE=backend'
+  echo 'export COSMETIC_DEPLOY_DIR="$GITHUB_WORKSPACE" SERVICE=backend'
   for name in IMAGE COSMETIC_PUBLIC_URL GHCR_TOKEN GITHUB_ACTOR; do
     printf 'export %s=%q\n' "$name" "${!name}"
   done

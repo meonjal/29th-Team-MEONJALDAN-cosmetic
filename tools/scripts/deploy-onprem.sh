@@ -71,8 +71,12 @@ verify_deployment() {
 }
 
 if start_image "$IMAGE" && verify_deployment ready && mv -f "$pending" "$active_env"; then
-  printf 'Deployed `%s` as `%s` and verified the public API health check.\n' "$SERVICE" "$IMAGE" \
-    >> "$GITHUB_STEP_SUMMARY"
+  printf -v summary 'Deployed `%s` as `%s` and verified the public API health check.' "$SERVICE" "$IMAGE"
+  if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    printf '%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY"
+  else
+    printf '%s\n' "$summary"
+  fi
   exit 0
 fi
 
