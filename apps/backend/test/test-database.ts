@@ -1,11 +1,24 @@
+import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { join } from 'node:path';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import type { Database } from '../src/app/persistence.module';
+
+export function postgresEnv(postgres: StartedPostgreSqlContainer) {
+  return {
+    PGHOST: postgres.getHost(),
+    PGPORT: String(postgres.getPort()),
+    PGDATABASE: postgres.getDatabase(),
+    PGUSER: postgres.getUsername(),
+    PGPASSWORD: postgres.getPassword(),
+    PGPASSWORD_FILE: undefined,
+  };
+}
+
 export function testDatabase(database: Database) {
-  const pool = database.write.$client;
+  const pool = database.client.$client;
   return {
     migrate: () =>
-      migrate(database.write, {
+      migrate(database.client, {
         migrationsFolder: join(__dirname, '../db/migrations'),
       }),
     async query(statement: string, params?: unknown[]) {

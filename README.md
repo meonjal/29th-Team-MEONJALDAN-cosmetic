@@ -23,7 +23,7 @@ pnpm install
 
 ## 백엔드 실행
 
-[환경 변수 예시](apps/backend/.env.example)를 참고해 앱 계정의 `DATABASE_URL`을 설정한다. 생략하면 기존 PGHOST, PGPORT, PGDATABASE, PGUSER 및 앱 비밀번호 설정을 사용한다. `/api/ready`와 `/api/test`는 업무 API와 같은 Drizzle 읽기·쓰기 풀을 모두 확인한다.
+로컬은 [환경 변수 예시](apps/backend/.env.example)를 참고해 `apps/backend/.env.local`에, 운영은 `BACKEND_ENV`에 앱 계정의 `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`를 설정한다. 로컬에서 Docker의 PostgreSQL에 접속할 때는 `PGHOST=127.0.0.1`과 호스트에 공개된 포트를 사용한다. `/api/ready`와 `/api/test`는 업무 API와 같은 Drizzle 연결 풀에서 DB 상태를 확인한다.
 
 ### PostgreSQL 17 마이그레이션
 
@@ -81,7 +81,7 @@ pnpm nx serve backend
 
 ### CQRS 예제
 
-브랜드 등록과 검색은 [brand 모듈](apps/backend/src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회 모두 Drizzle을 사용한다. `READ_DATABASE_URL`을 생략하면 두 풀이 같은 DB에 연결된다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
+브랜드 등록과 검색은 [brand 모듈](apps/backend/src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회는 하나의 PostgreSQL 연결 풀과 Drizzle 인스턴스를 공유한다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](apps/backend/AGENTS.md)
 
 ### 카카오·Apple 소셜 로그인
 
@@ -264,7 +264,7 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 2. `cosmetic_adm`으로 미적용 SQL을 트랜잭션 안에서 실행한다. 적용 이력 불일치, 동시 실행 잠금 실패 또는 SQL 오류가 발생하면 기존 WAS를 교체하지 않는다.
 3. 성공하면 `cosmetic_svc`로 새 WAS를 시작하고 공개 `/api/ready`를 확인한다. 검증 실패 시 이전 WAS로 복구하지만 이미 커밋한 DB 변경은 유지된다. 기존 WAS와 호환되는 변경부터 배포하고 열 삭제 같은 작업은 이후 릴리스로 분리한다.
 
-`BACKEND_ENV`의 쓰기 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 다른 DB로 연결되는 것을 방지하기 위해 `DATABASE_URL`과 `MIGRATION_DATABASE_URL`은 비워 둔다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
+`BACKEND_ENV`의 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 앱 계정의 `PGPASSWORD`는 배포 시 Docker Secret으로 전달한다. DB 연결 URL과 마이그레이션 계정은 포함하지 않는다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 
 - 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
 - `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/receive-cosmetic-ssh.sh"`를 지정한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.

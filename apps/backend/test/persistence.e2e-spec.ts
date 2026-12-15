@@ -6,7 +6,7 @@ import {
 } from '@testcontainers/postgresql';
 import request from 'supertest';
 import { Database } from '../src/app/persistence.module';
-import { testDatabase } from './test-database';
+import { postgresEnv, testDatabase } from './test-database';
 import { createApp } from '../src/app/create-app';
 import {
   AdminBrandUseCase,
@@ -15,8 +15,8 @@ import {
 } from '../src/brand/application';
 
 it('DB가 설정되지 않으면 브랜드 조회 요청에 503을 반환한다', async () => {
-  const url = process.env.DATABASE_URL;
-  delete process.env.DATABASE_URL;
+  const env = process.env;
+  process.env = { ...env, PGPASSWORD: undefined, PGPASSWORD_FILE: undefined };
   try {
     const app = await createApp({ logger: false });
     try {
@@ -26,20 +26,18 @@ it('DB가 설정되지 않으면 브랜드 조회 요청에 503을 반환한다'
       await app.close();
     }
   } finally {
-    if (url !== undefined) process.env.DATABASE_URL = url;
+    process.env = env;
   }
 });
 
 describe('PostgreSQL 연결과 트랜잭션', () => {
   let app: INestApplication;
   let postgres: StartedPostgreSqlContainer;
-  const originalUrl = process.env.DATABASE_URL;
-  const originalReadUrl = process.env.READ_DATABASE_URL;
+  const env = process.env;
 
   beforeAll(async () => {
     postgres = await new PostgreSqlContainer('postgres:17-alpine').start();
-    process.env.DATABASE_URL = postgres.getConnectionUri();
-    process.env.READ_DATABASE_URL = postgres.getConnectionUri();
+    process.env = { ...env, ...postgresEnv(postgres) };
     app = await createApp({ logger: false });
     await app.init();
     const db = testDatabase(app.get(Database));
@@ -47,15 +45,12 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
   }, 120000);
 
   afterAll(async () => {
-    if (originalUrl === undefined) delete process.env.DATABASE_URL;
-    else process.env.DATABASE_URL = originalUrl;
-    if (originalReadUrl === undefined) delete process.env.READ_DATABASE_URL;
-    else process.env.READ_DATABASE_URL = originalReadUrl;
+    process.env = env;
     await app?.close();
     await postgres?.stop();
   }, 30000);
 
-  it('URL 기반 연결과 마이그레이션 재실행을 검증한다', async () => {
+  it('PG 환경 변수 기반 연결과 마이그레이션 재실행을 검증한다', async () => {
     const db = testDatabase(app.get(Database));
     await db.migrate();
     const tables = await db.query(
@@ -106,7 +101,17 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
     ]);
   });
 
-  it('별도 조회 연결은 커밋 전 변경을 읽지 않는다', async () => {
+  it('준비 상태는 공용 풀에서 한 번만 조회한다', async () => {
+    const query = jest.spyOn(app.get(Database).client.$client, 'query');
+    try {
+      await request(app.getHttpServer()).get('/api/ready').expect(200);
+      expect(query).toHaveBeenCalledTimes(1);
+    } finally {
+      query.mockRestore();
+    }
+  });
+
+  it('같은 풀을 쓰는 화면 조회는 커밋 후에만 변경을 읽는다', async () => {
     const admin = app.get(AdminBrandUseCase);
     await app.get(TransactionHost).withTransaction(async () => {
       await admin.create(new CreateBrandCommand('미커밋'));
@@ -114,6 +119,9 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
         app.get(BrandUseCase).search({ query: '미커밋', fetchLimit: 1 }),
       ).resolves.toEqual([]);
     });
+    await expect(
+      app.get(BrandUseCase).search({ query: '미커밋', fetchLimit: 1 }),
+    ).resolves.toMatchObject([{ name: '미커밋' }]);
   });
 
   it('바깥 트랜잭션을 롤백해도 동시에 등록한 별도 요청은 유지된다', async () => {

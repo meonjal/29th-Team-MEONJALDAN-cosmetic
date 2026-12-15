@@ -9,7 +9,7 @@ import {
 import { exportJWK, generateKeyPair, SignJWT } from 'jose';
 import request from 'supertest';
 import { Database } from '../src/app/persistence.module';
-import { testDatabase } from './test-database';
+import { postgresEnv, testDatabase } from './test-database';
 import { createApp } from '../src/app/create-app';
 
 describe('POST /api/users/social-login', () => {
@@ -38,7 +38,7 @@ describe('POST /api/users/social-login', () => {
     postgres = await new PostgreSqlContainer('postgres:17-alpine').start();
     process.env = {
       ...env,
-      DATABASE_URL: postgres.getConnectionUri(),
+      ...postgresEnv(postgres),
       KAKAO_CLIENT_ID: 'kakao-app',
       KAKAO_CLIENT_SECRET: 'test-secret',
       KAKAO_REDIRECT_URI: origin + '/callback',

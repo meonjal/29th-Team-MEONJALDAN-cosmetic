@@ -6,7 +6,7 @@ import {
 } from '@testcontainers/postgresql';
 import request from 'supertest';
 import { Database } from '../src/app/persistence.module';
-import { testDatabase } from './test-database';
+import { postgresEnv, testDatabase } from './test-database';
 import { createApp } from '../src/app/create-app';
 
 describe('관리자 브랜드 마스터', () => {
@@ -22,7 +22,7 @@ describe('관리자 브랜드 마스터', () => {
     postgres = await new PostgreSqlContainer('postgres:17-alpine').start();
     process.env = {
       ...env,
-      DATABASE_URL: postgres.getConnectionUri(),
+      ...postgresEnv(postgres),
       ADMIN_API_KEY: key,
     };
     app = await createApp({ logger: false });

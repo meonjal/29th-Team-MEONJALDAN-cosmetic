@@ -40,8 +40,8 @@ src/
 ## CQRS
 
 - 업무 목적에 따라 포트를 나눈다. 변경에 필요한 조회, 잠금, 중복 확인과 저장은 CommandPort가 담당한다. Tx 쓰기 메서드에만 `@Transactional()`을 붙이고 Drizzle CommandAdapter에서 `TransactionHost.tx`를 사용한다. 외부 네트워크 호출은 Tx 밖에서 수행한다.
-- 화면 조회는 QueryPort를 통해 필요한 필드만 읽기 모델로 반환한다. QueryAdapter는 `Database.read`의 Drizzle 쿼리 빌더를 사용한다. PostgreSQL 전용 표현식은 `sql` 템플릿에 값을 바인딩한다.
-- 조회 풀은 별도 연결이므로 Tx에서 QueryPort를 호출하지 않는다. 기본은 같은 PostgreSQL이다. 복제본을 쓸 때 복제 지연을 허용할 수 없는 처리는 주 DB에서 처리한다.
+- 화면 조회는 QueryPort를 통해 필요한 필드만 읽기 모델로 반환한다. QueryAdapter는 `Database.client`의 Drizzle 쿼리 빌더를 사용한다. PostgreSQL 전용 표현식은 `sql` 템플릿에 값을 바인딩한다.
+- 로컬과 운영은 `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`로 앱 DB를 설정한다. 운영 컨테이너는 비밀번호를 `PGPASSWORD_FILE`에서 읽는다. 쓰기와 조회는 같은 PostgreSQL 연결 풀을 사용한다. QueryPort는 진행 중인 트랜잭션에 참여하지 않으므로 Tx에서 호출하지 않는다.
 - `pnpm nx run backend:lint-sql`은 Squawk로 `db/migrations/*.sql`을 검사한다. Drizzle 쿼리와 실제 스키마의 호환성은 `pnpm nx e2e backend`로 확인한다.
 - [auth](src/auth/auth.module.ts)가 카카오·Apple 신원 검증, 소셜 계정 연결, nonce 소비, PostgreSQL 세션 발급·검증·폐기을 담당한다. 계정 키는 제공자와 검증된 `sub`의 조합이다. 이메일·이름·전화번호로 계정을 연결하지 않는다.
 - 최초 가입은 auth의 로그인 Tx에서 조율한다. 같은 계정의 동시 로그인을 직렬화하고 [user](src/user/user.module.ts)의 공개 `UserUseCase.createProfile`을 호출한다. 프로필 생성, 소셜 계정 연결, 최초 가입 동의 기록, nonce 소비와 세션 저장이 모두 성공해야 커밋한다. 신규 회원은 현재 약관 묶음 버전과 두 필수 동의를 검증한다. 동의 시각은 DB에서 기록하며 마케팅 선택의 기본값은 false다. 재로그인에서는 기존 회원 ID를 사용하며 프로필과 `user_consents`의 최초 동의 기록을 유지한다.

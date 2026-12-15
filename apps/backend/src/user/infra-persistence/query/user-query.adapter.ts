@@ -14,7 +14,7 @@ import type { UserQueryPort } from '../../application/outbound/user-query.port';
 export class UserQueryAdapter implements UserQueryPort {
   constructor(private readonly db: Database) {}
   async findProfile(userId: string) {
-    const db = this.db.read;
+    const db = this.db.client;
     const selectedInterests = db
       .select({
         kind: sql<string>`'interest'`.as('kind'),
@@ -79,7 +79,7 @@ export class UserQueryAdapter implements UserQueryPort {
     };
   }
   listInterests(userId: string) {
-    return this.db.read
+    return this.db.client
       .select({
         id: interests.id,
         name: interests.name,

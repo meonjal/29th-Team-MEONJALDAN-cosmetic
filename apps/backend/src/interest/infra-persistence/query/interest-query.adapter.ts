@@ -8,7 +8,7 @@ import type { InterestQueryPort } from '../../application/outbound/interest-quer
 export class InterestQueryAdapter implements InterestQueryPort {
   constructor(private readonly db: Database) {}
   async list(offset: number, limit: number) {
-    const db = this.db.read;
+    const db = this.db.client;
     const totals = db
       .select({ total: count().as('total') })
       .from(interests)
