@@ -54,12 +54,16 @@ jobs:
           image=$(docker compose config --images backend)
           migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker
           migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker | grep -Fx 'Database migrations applied: 0'
+          admin_key=$(openssl rand -hex 32)
+          export BACKEND_ENV_FILE="$RUNNER_TEMP/backend-ci.env"
+          printf 'ADMIN_API_KEY=%s\n' "$admin_key" > "$BACKEND_ENV_FILE"
           docker compose up -d --no-deps --wait backend
           curl -fsS --max-time 10 http://127.0.0.1:8080/api/test |
             jq -e --arg revision "$GITHUB_SHA" 'select(.status == "ok" and .revision == $revision)'
-          id=$(curl -fsS --max-time 10 --json '{"name":"CI sample"}' http://127.0.0.1:8080/api/samples | jq -er '.data.id')
-          curl -fsS --max-time 10 "http://127.0.0.1:8080/api/samples/$id" |
-            jq -e --arg id "$id" '.data.id == $id and .data.name == "CI sample"'
+          id=$(curl -fsS --max-time 10 -H "X-Admin-Api-Key: $admin_key" \
+            --json '{"name":"CI Brand"}' http://127.0.0.1:8080/api/admin/brands | jq -er '.data.id')
+          curl -fsS --max-time 10 'http://127.0.0.1:8080/api/brands?query=CI%20Brand' |
+            jq -e --arg id "$id" 'any(.data[]; .id == $id and .name == "CI Brand")'
 
   contract:
     if: inputs.backend

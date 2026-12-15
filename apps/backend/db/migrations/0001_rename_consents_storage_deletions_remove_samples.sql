@@ -16,7 +16,7 @@ END $$;
 -- squawk-ignore ban-drop-table
 DROP TABLE samples;
 --> statement-breakpoint
--- 구버전 API를 중지한 상태에서 테이블, 제약조건, 인덱스 이름만 변경한다.
+-- 이전 서버의 읽기와 쓰기는 아래 호환 뷰로 유지한다.
 -- squawk-ignore renaming-table
 ALTER TABLE retired_profile_photos RENAME TO storage_object_deletions;
 --> statement-breakpoint
@@ -43,3 +43,12 @@ ALTER TABLE user_consents RENAME CONSTRAINT signup_consents_privacy_accepted_che
 --> statement-breakpoint
 -- squawk-ignore renaming-object
 ALTER INDEX retired_profile_photos_due RENAME TO storage_object_deletions_due;
+--> statement-breakpoint
+-- 배포 중인 이전 서버와 롤백을 지원한다. 이전 버전 지원 종료 후 제거한다.
+CREATE VIEW signup_consents WITH (security_invoker = true) AS
+  SELECT user_id, policy_version, terms_accepted, privacy_accepted, marketing_opt_in, accepted_at
+  FROM user_consents;
+--> statement-breakpoint
+CREATE VIEW retired_profile_photos WITH (security_invoker = true) AS
+  SELECT object_key, user_id, retired_at, next_attempt_at
+  FROM storage_object_deletions;

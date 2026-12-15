@@ -79,6 +79,33 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
       .expect(200, { status: 'ok' });
   });
 
+  it('서버 교체 중 이전 버전이 저장한 동의와 삭제 예약을 새 테이블에서 읽는다', async () => {
+    const db = testDatabase(app.get(Database));
+    const [{ id }] = await db.query(
+      'INSERT INTO users (id) VALUES (gen_random_uuid()) RETURNING id',
+    );
+    await db.query(
+      "INSERT INTO signup_consents (user_id, policy_version, terms_accepted, privacy_accepted, marketing_opt_in) VALUES ($1, 'v1', true, true, false)",
+      [id],
+    );
+    await db.query(
+      "INSERT INTO retired_profile_photos (object_key, user_id) VALUES ('old-key', $1)",
+      [id],
+    );
+    await db.query(
+      'UPDATE retired_profile_photos SET next_attempt_at = NULL WHERE user_id = $1',
+      [id],
+    );
+    expect(
+      await db.query(
+        'SELECT policy_version, object_key, next_attempt_at FROM user_consents JOIN storage_object_deletions USING (user_id) WHERE user_id = $1',
+        [id],
+      ),
+    ).toEqual([
+      { policy_version: 'v1', object_key: 'old-key', next_attempt_at: null },
+    ]);
+  });
+
   it('별도 조회 연결은 커밋 전 변경을 읽지 않는다', async () => {
     const admin = app.get(AdminBrandUseCase);
     await app.get(TransactionHost).withTransaction(async () => {
