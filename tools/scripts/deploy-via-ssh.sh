@@ -3,6 +3,7 @@ set -euo pipefail
 umask 077
 [[ "$DEPLOY_HOST" =~ ^[a-zA-Z0-9_][a-zA-Z0-9._-]*@[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]]
 : "${SSH_KEY:?}" "${KNOWN_HOSTS:?}" "${GHCR_TOKEN:?}"
+[[ "${BACKEND_ENV:-}" =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || { echo 'Invalid or missing BACKEND_ENV' >&2; exit 1; }
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 printf '%s\n' "$SSH_KEY" > "$scratch/key"
@@ -25,5 +26,9 @@ options=(-i "$scratch/key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTime
     cat "$file"
     echo COMPOSE_EOF
   done
+  printf "printf '%%s' '%s' | /usr/bin/base64 -D > backend.env\n" "$BACKEND_ENV"
+  cat tools/scripts/backend-env.sh
+  echo '('
   cat tools/scripts/deploy-onprem.sh
+  echo ')'
 } | ssh "${options[@]}" "$DEPLOY_HOST" 'bash -s'

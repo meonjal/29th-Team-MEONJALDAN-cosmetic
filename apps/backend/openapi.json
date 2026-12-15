@@ -21,6 +21,54 @@
           "health"
         ]
       }
+    },
+    "/api/test": {
+      "get": {
+        "operationId": "getDeploymentStatus",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeploymentResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/api/ready": {
+      "get": {
+        "operationId": "getReadiness",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponseDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Database unavailable"
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
     }
   },
   "info": {
@@ -43,6 +91,23 @@
         },
         "required": [
           "status"
+        ]
+      },
+      "DeploymentResponseDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "revision": {
+            "type": "string",
+            "description": "Git commit of the deployed backend image or local"
+          }
+        },
+        "required": [
+          "status",
+          "revision"
         ]
       }
     }

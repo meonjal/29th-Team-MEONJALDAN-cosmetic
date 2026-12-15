@@ -32,7 +32,23 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm nx run-many -t lint typecheck test build -p backend
-      - run: pnpm nx e2e backend
+      - name: Test NestJS against PostgreSQL 17
+        env:
+          COSMETIC_DOCKER_CONTEXT: default
+          PGHOST: 127.0.0.1
+          PGPASSWORD_FILE: ${{ runner.temp }}/service-password
+          COSMETIC_PG_SERVICE_PASSWORD_FILE: ${{ runner.temp }}/service-password
+        run: |
+          bash tools/scripts/start-postgres.sh
+          pnpm nx e2e backend
+      - name: Check the deployed Docker image against the CI database
+        run: |
+          set -euo pipefail
+          export COSMETIC_DB_PASSWORD="$(cat "$RUNNER_TEMP/service-password")"
+          docker compose build --build-arg "BUILD_REVISION=$GITHUB_SHA" backend
+          docker compose up -d --no-deps --wait backend
+          curl -fsS --max-time 10 http://127.0.0.1:8080/api/test |
+            jq -e --arg revision "$GITHUB_SHA" 'select(.status == "ok" and .revision == $revision)'
 
   contract:
     if: inputs.backend

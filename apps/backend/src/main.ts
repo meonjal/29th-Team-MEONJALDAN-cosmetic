@@ -21,6 +21,7 @@ async function writeOpenApi(outputPath: string) {
 
 async function bootstrap() {
   const app = await createApp();
+  app.enableShutdownHooks();
   SwaggerModule.setup('docs', app, createOpenApiDocument(app));
 
   const port = process.env.PORT || 3000;

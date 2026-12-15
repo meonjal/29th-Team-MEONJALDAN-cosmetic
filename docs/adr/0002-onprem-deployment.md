@@ -13,3 +13,7 @@
 ## 운영
 
 [GitHub Actions에서 수동 배포](../../README.md#github-actions에서-수동-배포)에 설정과 실행 절차를 정리한다.
+
+## PostgreSQL 연결
+
+백엔드는 같은 Compose 네트워크의 postgres:5432에 cosmetic_svc로 접속한다. Backend CD는 GitHub Secret BACKEND_ENV를 SSH로 전달하고 맥에서 Base64를 디코딩한다. 앱 비밀번호는 Compose secret으로, 나머지 설정은 env_file로 주입한다. /api/health는 프로세스 상태를 확인하고 /api/ready는 SQL 실행과 계정 및 DB 이름을 확인한다. 배포 후 준비 상태 검사 실패 시 직전 이미지로 돌아간다.

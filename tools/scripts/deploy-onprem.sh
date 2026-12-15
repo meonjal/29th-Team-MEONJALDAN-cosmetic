@@ -13,6 +13,14 @@ export PATH="$PATH:/opt/homebrew/bin:/usr/local/bin"
 [[ "$COSMETIC_DEPLOY_DIR" == /* ]]
 [[ "$COSMETIC_PUBLIC_URL" == https://* ]]
 
+state_dir="$HOME/.config/cosmetic-onprem"
+mkdir -p "$state_dir"
+active_env="$state_dir/backend.env"
+candidate="$GITHUB_WORKSPACE/backend.env"
+prepare_backend_env "$candidate" "$GITHUB_WORKSPACE/app.env" || {
+  echo 'Invalid BACKEND_ENV. Check the PostgreSQL settings.' >&2
+  exit 1
+}
 unset DOCKER_HOST DOCKER_CONTEXT
 docker_desktop=(docker --context desktop-linux)
 compose=("${docker_desktop[@]}" compose
@@ -32,7 +40,10 @@ fi
 
 docker_host=$("${docker_desktop[@]}" context inspect desktop-linux --format '{{.Endpoints.docker.Host}}')
 auth_directory=$(mktemp -d "${RUNNER_TEMP:-/tmp}/cosmetic-ghcr.XXXXXX")
-trap 'rm -rf -- "$auth_directory"' EXIT
+pending=$(mktemp "$state_dir/backend.env.XXXXXX")
+trap 'rm -rf -- "$auth_directory" "$pending"' EXIT
+cp "$candidate" "$pending"
+chmod 600 "$pending"
 printf '{"auths":{"ghcr.io":{}}}\n' > "$auth_directory/config.json"
 pull_docker=(docker --config "$auth_directory" --host "$docker_host")
 printf '%s' "$GHCR_TOKEN" | "${pull_docker[@]}" login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
@@ -40,7 +51,7 @@ unset GHCR_TOKEN
 "${pull_docker[@]}" pull "$IMAGE"
 
 start_image() {
-  COSMETIC_BACKEND_IMAGE="$1" "${compose[@]}" up -d --no-deps --no-build \
+  COSMETIC_BACKEND_IMAGE="$1" "${compose[@]}" up -d --force-recreate --no-deps --no-build \
     --pull never --wait --wait-timeout 90 "$SERVICE"
 }
 
@@ -50,18 +61,25 @@ verify_deployment() {
     --retry 5 --retry-all-errors --retry-delay 3)
   local health
 
-  health=$("${request[@]}" "$base_url/api/health") || return 1
+  health=$("${request[@]}" "$base_url/api/$1") || return 1
   jq -e '.status == "ok"' <<< "$health" > /dev/null
 }
 
-if start_image "$IMAGE" && verify_deployment; then
+if start_image "$IMAGE" && verify_deployment ready && mv -f "$pending" "$active_env"; then
   printf 'Deployed `%s` as `%s` and verified the public API health check.\n' "$SERVICE" "$IMAGE" \
     >> "$GITHUB_STEP_SUMMARY"
   exit 0
 fi
 
 printf 'Deployment failed verification. Restoring %s.\n' "$previous_image" >&2
-if start_image "$previous_image" && verify_deployment; then
+if [[ -s "$active_env" ]]; then
+  prepare_backend_env "$active_env" "$GITHUB_WORKSPACE/app.env"
+else
+  # First migration from the local-password deployment.
+  COSMETIC_DB_PASSWORD=$(cat "$state_dir/postgres-service-password")
+  : > "$BACKEND_ENV_FILE"
+fi
+if start_image "$previous_image" && verify_deployment ready; then
   printf 'Previous image restored and routes verified.\n' >&2
 else
   printf 'Could not verify the previous image after rollback. Check Docker Desktop.\n' >&2

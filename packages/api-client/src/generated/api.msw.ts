@@ -7,11 +7,19 @@
 import { HttpResponse, http } from 'msw';
 import type { HttpResponseResolver, RequestHandlerOptions } from 'msw';
 
-import { getGetHealthResponseMock } from './api.faker';
+import {
+  getGetDeploymentStatusResponseMock,
+  getGetHealthResponseMock,
+  getGetReadinessResponseMock,
+} from './api.faker';
 
-import type { HealthResponseDto } from './model';
+import type { DeploymentResponseDto, HealthResponseDto } from './model';
 
-export { getGetHealthResponseMock } from './api.faker';
+export {
+  getGetHealthResponseMock,
+  getGetDeploymentStatusResponseMock,
+  getGetReadinessResponseMock,
+} from './api.faker';
 
 export const getGetHealthMockHandler = (
   overrideResponse?:
@@ -36,4 +44,56 @@ export const getGetHealthMockHandler = (
     options,
   );
 };
-export const getCosmeticAPIMock = () => [getGetHealthMockHandler()];
+
+export const getGetDeploymentStatusMockHandler = (
+  overrideResponse?:
+    | DeploymentResponseDto
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<DeploymentResponseDto> | DeploymentResponseDto),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/test',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetDeploymentStatusResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetReadinessMockHandler = (
+  overrideResponse?:
+    | HealthResponseDto
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<HealthResponseDto> | HealthResponseDto),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/ready',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetReadinessResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+export const getCosmeticAPIMock = () => [
+  getGetHealthMockHandler(),
+  getGetDeploymentStatusMockHandler(),
+  getGetReadinessMockHandler(),
+];
