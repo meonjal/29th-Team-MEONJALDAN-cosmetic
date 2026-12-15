@@ -251,7 +251,7 @@ GitHub의 **Actions → Run workflow**에서 각 워크플로를 직접 실행�
 | **Backend CI**  | 백엔드와 OpenAPI 계약을 검증한다. `main`에서 성공하면 ARM64 이미지를 GHCR에 발행한다.                                                 |
 | **Backend CD**  | 이미지를 발행한 **Backend CI** 실행 ID를 입력하면 맥 Docker Desktop에 배포한다.                                                       |
 
-두 워크플로의 `target`은 `user-api`, `admin-api`, `all` 중 선택한다. 공통 테스트와 통합 OpenAPI 검사는 항상 실행한다. CD에서 선택한 모듈의 이미지가 해당 CI 실행에 없으면 교체 전에 실패한다. `all`은 관리자, 사용자 순서로 배포하며 복구도 모듈 단위로 진행한다. 두 서비스는 PostgreSQL을 공유하므로 이전 버전과 호환되는 마이그레이션을 작성한다.
+Backend CI와 Backend CD에서 `user-api`와 `admin-api` 체크박스로 실행할 모듈을 하나 이상 선택한다. 기본값은 `user-api`만 선택된 상태다. 공통 테스트와 통합 OpenAPI 검사는 항상 실행한다. CD에서 선택한 모듈의 이미지가 해당 CI 실행에 없으면 교체 전에 실패한다. 두 모듈을 모두 선택하면 관리자, 사용자 순서로 배포하며 복구도 모듈 단위로 진행한다. 두 서비스는 PostgreSQL을 공유하므로 이전 버전과 호환되는 마이그레이션을 작성한다.
 
 관리자 배포 전에 별도 Actions Secret `ADMIN_API_KEY`에 32바이트 난수의 소문자 16진수 문자열을 등록한다. 관리자 컨테이너에는 이 키와 DB 설정, WEB_ORIGINS만 전달한다. 사용자 컨테이너는 관리자 키를 받지 않는다.
 

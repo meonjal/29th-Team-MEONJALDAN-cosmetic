@@ -3,12 +3,14 @@ name: Backend CD
 on:
   workflow_dispatch:
     inputs:
-      target:
-        description: 실행 모듈
-        type: choice
-        required: true
-        default: user-api
-        options: [user-api, admin-api, all]
+      user_api:
+        description: user-api
+        type: boolean
+        default: true
+      admin_api:
+        description: admin-api
+        type: boolean
+        default: false
       ci_run_id:
         description: Successful main Backend CI run ID from the run summary
         type: string
@@ -27,13 +29,21 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
-          sparse-checkout: tools/scripts/resolve-deployment-images.sh
+          sparse-checkout: |
+            tools/scripts/resolve-deployment-images.sh
+            tools/scripts/select-backend-target.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
+      - name: Select backend modules
+        id: modules
+        env:
+          USER_API: ${{ inputs.user_api }}
+          ADMIN_API: ${{ inputs.admin_api }}
+        run: bash tools/scripts/select-backend-target.sh
       - id: resolve
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TARGET: ${{ inputs.target }}
+          TARGET: ${{ steps.modules.outputs.target }}
           CI_RUN_ID: ${{ inputs.ci_run_id }}
         run: bash tools/scripts/resolve-deployment-images.sh
 
