@@ -163,6 +163,17 @@ describe('POST /api/users/social-login', () => {
           .expect('Referrer-Policy', 'no-referrer');
     }
 
+    it('카카오 시크릿 누락 시 웹 로그인만 사용할 수 없다', async () => {
+      const configured = process.env;
+      process.env = { ...configured, KAKAO_CLIENT_SECRET: '' };
+      try {
+        await start().expect(503);
+        await login(await loginBody('kakao', 'direct-login')).expect(200);
+      } finally {
+        process.env = configured;
+      }
+    });
+
     it('다른 출처 및 필수 동의 누락을 거절한다', async () => {
       await start({}, 'https://untrusted.example').expect(403);
       await start({ signup: 'v1', terms: 'on' }).expect(400);
@@ -203,7 +214,8 @@ describe('POST /api/users/social-login', () => {
       const signup = await begin({ signup: 'v1', terms: 'on', privacy: 'on' });
       const { headers } = await signup().expect('Location', origin + '/');
       const body = exchange.mock.calls.at(-1)?.[0];
-      expect(Object.fromEntries(body!)).toMatchObject({
+      if (!body) throw Error('인가 코드 교환 요청이 필요합니다.');
+      expect(Object.fromEntries(body)).toMatchObject({
         client_id: 'kakao-app',
         client_secret: 'test-secret',
         grant_type: 'authorization_code',
