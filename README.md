@@ -75,6 +75,16 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 검�
 - Actions Variables에 TS_OAUTH_CLIENT_ID, COSMETIC_SSH_HOST (사용자@MagicDNS이름), COSMETIC_SSH_KNOWN_HOSTS (맥에서 지문을 확인한 호스트 키), COSMETIC_PUBLIC_URL을 등록한다. Secrets에 TS_OAUTH_SECRET과 COSMETIC_SSH_KEY를 넣는다.
 - 전환 시 기존 백엔드가 실행 중인 상태에서 VPC Service를 backend:3000으로 변경한다. 공개 /api/health가 성공하면 기존 gateway 컨테이너를 제거하고 새 Compose 설정을 적용한다.
 
+### 백엔드 환경변수
+
+운영 맥의 인증 정보는 최초 설치 시 생성한다. 앱 전용 파일은 한 줄에 하나씩 따옴표 없이 KEY=value 형식으로 작성한다. PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD가 필수이며 PGUSER는 cosmetic_svc를 사용한다. 관리자 계정은 맥에서만 관리한다.
+
+```sh
+base64 < .env.backend | tr -d '\n' | gh secret set BACKEND_ENV -R meonjal/29th-Team-MEONJALDAN-cosmetic
+```
+
+Backend CD에 배포할 이미지의 성공한 CI 실행 ID를 입력한다. SSH로 전송한 값을 맥에서 디코딩한다. 앱 비밀번호는 Compose secret으로, 나머지 값은 env_file의 raw 형식으로 전달한다. 준비 상태 검사를 통과하면 맥의 ~/.config/cosmetic-onprem/backend.env에 권한 600으로 저장한다. 실패하면 직전 설정과 이미지 복구를 시도한다. 환경 파일은 별도로 보관한다. 비밀번호 변경 시 PostgreSQL 계정과 맥의 postgres-service-password도 동기화해야 한다.
+
 ## Vercel 배포
 
 `user`와 `admin`은 Vercel 프로젝트를 하나씩 둔다. 각 프로젝트의 **Settings → Build and Deployment → Root Directory**를 `apps/user`, `apps/admin`으로 지정한다. 빌드 명령은 앱 폴더의 `vercel.json`이 정한다. `pnpm nx build <앱>`으로 빌드해야 `packages/api-client` 같은 의존 패키지가 먼저 빌드된다. 앱 폴더에서 `next build`만 실행하면 타입 검사에서 실패한다.

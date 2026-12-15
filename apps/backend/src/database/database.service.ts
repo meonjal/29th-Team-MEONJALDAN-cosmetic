@@ -16,8 +16,8 @@ export class DatabaseService implements OnModuleDestroy {
       this.pool = postgres({
         host: process.env.PGHOST || 'postgres',
         port: Number(process.env.PGPORT || 5432),
-        database: 'cosmetic',
-        username: 'cosmetic_svc',
+        database: process.env.PGDATABASE || 'cosmetic',
+        username: process.env.PGUSER || 'cosmetic_svc',
         password,
         max: 5,
         connect_timeout: 3,
@@ -35,7 +35,9 @@ export class DatabaseService implements OnModuleDestroy {
     const [row] = await this
       .sql`SELECT 1 AS probe, current_user AS role, current_database() AS db`;
     return (
-      row?.probe === 1 && row.role === 'cosmetic_svc' && row.db === 'cosmetic'
+      row?.probe === 1 &&
+      row.role === (process.env.PGUSER || 'cosmetic_svc') &&
+      row.db === (process.env.PGDATABASE || 'cosmetic')
     );
   }
 

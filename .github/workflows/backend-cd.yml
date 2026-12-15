@@ -61,6 +61,7 @@ jobs:
           IMAGE: ${{ fromJSON(needs.resolve-image.outputs.images)[0].image }}
           GHCR_TOKEN: ${{ github.token }}
           DEPLOY_HOST: ${{ vars.COSMETIC_SSH_HOST }}
+          BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
           SSH_KEY: ${{ secrets.COSMETIC_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.COSMETIC_SSH_KNOWN_HOSTS }}
           COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}

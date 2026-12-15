@@ -5,8 +5,11 @@ services:
     build:
       context: .
       target: backend
+    env_file:
+      - path: ${BACKEND_ENV_FILE:-.env.backend}
+        required: false
+        format: raw
     environment:
-      PGHOST: postgres
       PGPASSWORD_FILE: /run/secrets/backend_db_password
     secrets:
       - backend_db_password
