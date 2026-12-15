@@ -31,6 +31,7 @@ jobs:
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      - run: bash tools/scripts/test-deploy-migration.sh
       - run: pnpm nx run backend:db-check
       - run: pnpm nx run backend:lint-sql
       - run: pnpm nx run-many -t lint typecheck test build -p backend
@@ -42,16 +43,16 @@ jobs:
           COSMETIC_PG_SERVICE_PASSWORD_FILE: ${{ runner.temp }}/service-password
         run: |
           bash tools/scripts/start-postgres.sh
-          password=$(cat "$COSMETIC_PG_PASSWORD_FILE")
-          echo "::add-mask::$password"
-          MIGRATION_DATABASE_URL="postgresql://cosmetic_adm:$password@127.0.0.1:5432/cosmetic" \
-            pnpm nx run backend:db-migrate
           pnpm nx e2e backend
       - name: Check the deployed Docker image against the CI database
         run: |
           set -euo pipefail
           export COSMETIC_DB_PASSWORD="$(cat "$RUNNER_TEMP/service-password")"
           docker compose build --build-arg "BUILD_REVISION=$GITHUB_SHA" backend
+          source tools/scripts/backend-env.sh
+          image=$(docker compose config --images backend)
+          migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker
+          migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker | grep -Fx 'Database migrations applied: 0'
           docker compose up -d --no-deps --wait backend
           curl -fsS --max-time 10 http://127.0.0.1:8080/api/test |
             jq -e --arg revision "$GITHUB_SHA" 'select(.status == "ok" and .revision == $revision)'

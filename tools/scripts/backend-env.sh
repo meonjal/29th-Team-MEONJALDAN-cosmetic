@@ -18,12 +18,22 @@ prepare_backend_env() {
       PGDATABASE) database=$value ;;
       PGUSER) username=$value ;;
       PGPASSWORD) COSMETIC_DB_PASSWORD=$value; continue ;;
+      DATABASE_URL|MIGRATION_DATABASE_URL) [[ -z "$value" ]] || return 1; continue ;;
       BUILD_REVISION|PGPASSWORD_FILE|POSTGRES_PASSWORD|POSTGRES_PASSWORD_FILE|NODE_OPTIONS|LD_PRELOAD) return 1 ;;
     esac
     printf '%s\n' "$line" >> "$output"
   done < "$input"
-  [[ -n "$host" && -n "$database" && "$username" == cosmetic_svc && -n "$COSMETIC_DB_PASSWORD" ]] || return 1
-  [[ "$port" =~ ^[1-9][0-9]{0,4}$ ]] && ((port <= 65535)) || return 1
+  [[ "$host" == postgres && "$database" == cosmetic && "$username" == cosmetic_svc && -n "$COSMETIC_DB_PASSWORD" ]] || return 1
+  [[ "$port" == 5432 ]] || return 1
   export COSMETIC_DB_PASSWORD
   export BACKEND_ENV_FILE="$output"
+}
+
+# The image and SQL come from the same verified release. Do not inherit the WAS env.
+migrate_backend() {
+  local image=$1 password_file=$2
+  shift 2
+  [[ -s "$password_file" ]] || { echo 'Missing PostgreSQL migration password.' >&2; return 1; }
+  "$@" run --rm --pull never -i --network cosmetic-onprem_default \
+    "$image" node tools/scripts/migrate-backend.mjs < "$password_file"
 }

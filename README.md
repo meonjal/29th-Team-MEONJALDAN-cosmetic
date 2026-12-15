@@ -29,7 +29,7 @@ pnpm install
 
 빈 DB에서는 [첫 마이그레이션](apps/backend/db/migrations/0000_init.sql)이 테이블과 시드를 만든다. 이후에는 Drizzle의 적용 이력에 따라 미적용 SQL만 실행한다. 기존 수동 초기화 DB는 스키마와 이력을 먼저 대조한다. 이력이 없는 기존 테이블에 초기 SQL을 재실행하지 않는다.
 
-저장소 루트에서 마이그레이션 전용 환경에만 스키마 소유자(맥북은 `cosmetic_adm`)의 `MIGRATION_DATABASE_URL`을 설정한다. 앱 계정 `cosmetic_svc`에는 DDL 권한을 부여하지 않는다. 서버 시작이나 CD에서는 자동 적용하지 않는다.
+로컬 수동 실행 시 저장소 루트에서 마이그레이션 전용 환경에만 스키마 소유자(맥북은 `cosmetic_adm`)의 `MIGRATION_DATABASE_URL`을 설정한다. 앱 계정 `cosmetic_svc`에는 DDL 권한을 부여하지 않는다. Backend CD와 `connect-backend.sh`는 이미지 교체 전에 자동 적용한다. WAS 자체를 재시작할 때는 실행하지 않는다.
 
 ```sh
 pnpm nx run backend:db-check
@@ -248,7 +248,13 @@ GitHub의 **Actions → Run workflow**에서 각 워크플로를 직접 실행�
 
 ### 맥 백엔드 배포
 
-GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 검증된 이미지와 Compose 설정을 적용한 뒤 공개 헬스 체크에 실패하면 이전 이미지로 돌아간다.
+GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선택한 CI의 이미지 다이제스트를 내려받아 다음 순서로 배포한다.
+
+1. 일회성 컨테이너가 같은 이미지의 `apps/backend/db/migrations`와 DB 이력을 대조한다. 맥의 `~/.config/cosmetic-onprem/postgres-password`를 표준 입력으로 전달하며 GitHub Secrets나 WAS에 관리자 비밀번호를 넣지 않는다.
+2. `cosmetic_adm`으로 미적용 SQL을 트랜잭션 안에서 실행한다. 적용 이력 불일치, 동시 실행 잠금 실패 또는 SQL 오류가 발생하면 기존 WAS를 교체하지 않는다.
+3. 성공하면 `cosmetic_svc`로 새 WAS를 시작하고 공개 `/api/ready`를 확인한다. 검증 실패 시 이전 WAS로 복구하지만 이미 커밋한 DB 변경은 유지된다. 기존 WAS와 호환되는 변경부터 배포하고 열 삭제 같은 작업은 이후 릴리스로 분리한다.
+
+`BACKEND_ENV`의 쓰기 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 다른 DB로 연결되는 것을 방지하기 위해 `DATABASE_URL`과 `MIGRATION_DATABASE_URL`은 비워 둔다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 
 - 맥에서 원격 로그인과 Docker Desktop을 켜고 배포 전용 SSH 공개 키를 Docker 사용자의 authorized_keys에 등록한다.
 - Tailscale OAuth 클라이언트에 tag:cosmetic-ci로 임시 기기를 등록할 권한을 주고 이 태그에서 배포 맥의 TCP 22번으로 접근을 허용한다.
