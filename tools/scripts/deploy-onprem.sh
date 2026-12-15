@@ -22,8 +22,9 @@ compose=("${docker_desktop[@]}" compose
 
 previous_container=$("${compose[@]}" ps --all --quiet "$SERVICE")
 if [[ -n "$previous_container" ]]; then
-  previous_image=$("${docker_desktop[@]}" inspect --format '{{.Config.Image}}' "$previous_container")
-  "${docker_desktop[@]}" image inspect "$previous_image" > /dev/null
+  previous_id=$("${docker_desktop[@]}" inspect --format '{{.Image}}' "$previous_container")
+  previous_image=cosmetic-onprem-backend-rollback:previous
+  "${docker_desktop[@]}" image tag "$previous_id" "$previous_image"
 else
   printf 'Start the existing Compose service before deploying: %s\n' "$SERVICE" >&2
   exit 1
