@@ -514,7 +514,8 @@ describe('POST /api/users/social-login', () => {
       .expect(409, {
         error: {
           code: 'BRAND_IN_USE',
-          message: '사용자가 선택한 브랜드는 삭제할 수 없습니다.',
+          message:
+            '사용자가 선택했거나 상품이 등록된 브랜드는 삭제할 수 없습니다.',
         },
       });
     for (const ids of [

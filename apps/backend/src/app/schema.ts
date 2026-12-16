@@ -5,6 +5,8 @@ import {
   primaryKey,
   foreignKey,
   index,
+  uniqueIndex,
+  unique,
   text,
   uuid,
   integer,
@@ -211,5 +213,119 @@ export const storageObjectDeletions = pgTable(
     index('storage_object_deletions_due')
       .on(t.nextAttemptAt)
       .where(sql`${t.nextAttemptAt} IS NOT NULL`),
+  ],
+);
+
+const auditColumns = () => ({
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+export const productCategories = pgTable(
+  'product_categories',
+  {
+    id: uuid().primaryKey(),
+    parentId: uuid('parent_id'),
+    name: text().notNull(),
+    sortOrder: integer('sort_order').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    ...auditColumns(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'product_categories_parent_fk',
+      columns: [t.parentId],
+      foreignColumns: [t.id],
+    }),
+    unique('product_categories_sibling_name')
+      .on(t.parentId, t.name)
+      .nullsNotDistinct(),
+    check('product_categories_parent_check', sql`${t.parentId} <> ${t.id}`),
+    check(
+      'product_categories_name_check',
+      sql`length(btrim(${t.name})) between 1 and 100`,
+    ),
+    check('product_categories_order_check', sql`${t.sortOrder} >= 0`),
+  ],
+);
+
+export const products = pgTable(
+  'products',
+  {
+    id: uuid().primaryKey(),
+    brandId: uuid('brand_id').notNull(),
+    categoryId: uuid('category_id')
+      .notNull()
+      .references(() => productCategories.id),
+    name: text().notNull(),
+    description: text(),
+    status: text().notNull().default('ACTIVE'),
+    ...auditColumns(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'products_brand_fk',
+      columns: [t.brandId],
+      foreignColumns: [brands.id],
+    }),
+    unique('products_brand_name').on(t.brandId, t.name),
+    index('products_category_idx').on(t.categoryId),
+    check(
+      'products_name_check',
+      sql`length(btrim(${t.name})) between 1 and 200`,
+    ),
+    check(
+      'products_status_check',
+      sql`${t.status} in ('ACTIVE','INACTIVE','DISCONTINUED','DRAFT')`,
+    ),
+  ],
+);
+
+export const productVariants = pgTable(
+  'product_variants',
+  {
+    id: uuid().primaryKey(),
+    productId: uuid('product_id')
+      .notNull()
+      .references(() => products.id),
+    name: text().notNull(),
+    price: integer(),
+    isDefault: boolean('is_default').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    sortOrder: integer('sort_order').notNull(),
+    ...auditColumns(),
+  },
+  (t) => [
+    unique('product_variants_name').on(t.productId, t.name),
+    uniqueIndex('product_variants_one_default')
+      .on(t.productId)
+      .where(sql`${t.isDefault}`),
+    check('product_variants_price_check', sql`${t.price} >= 0`),
+    check(
+      'product_variants_name_check',
+      sql`length(btrim(${t.name})) between 1 and 100`,
+    ),
+    check('product_variants_order_check', sql`${t.sortOrder} >= 0`),
+  ],
+);
+
+export const productImages = pgTable(
+  'product_images',
+  {
+    id: uuid().primaryKey(),
+    productId: uuid('product_id')
+      .notNull()
+      .references(() => products.id),
+    objectKey: text('object_key').notNull(),
+    sortOrder: integer('sort_order').notNull(),
+  },
+  (t) => [
+    unique('product_images_key').on(t.productId, t.objectKey),
+    unique('product_images_order').on(t.productId, t.sortOrder),
+    check('product_images_order_check', sql`${t.sortOrder} >= 0`),
   ],
 );

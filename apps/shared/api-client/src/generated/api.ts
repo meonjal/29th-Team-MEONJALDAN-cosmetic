@@ -26,6 +26,8 @@ import type {
   BrandPageResponse,
   CreateBrandRequest,
   CreateInterestRequest,
+  CreateProductCategoryRequest,
+  CreateProductRequest,
   DeploymentResponseDto,
   HealthApiResponse,
   HealthResponseDto,
@@ -36,6 +38,11 @@ import type {
   ListInterestsParams,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  ProductApiResponse,
+  ProductCategoryApiResponse,
+  ProductCategoryListResponse,
+  ProductUploadApiResponse,
+  ProductUploadRequest,
   ReplaceProfileRequest,
   SearchBrandsParams,
   SocialLoginApiResponse,
@@ -1353,6 +1360,442 @@ export function useSearchBrands<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getListAdminProductCategoriesUrl = () => {
+  return `/api/admin/product-categories`;
+};
+
+export const listAdminProductCategories = async (
+  options?: Parameters<typeof http>[1],
+): Promise<ProductCategoryListResponse> => {
+  return http<ProductCategoryListResponse>(getListAdminProductCategoriesUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListAdminProductCategoriesQueryKey = () => {
+  return [`/api/admin/product-categories`] as const;
+};
+
+export const getListAdminProductCategoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof listAdminProductCategories>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListAdminProductCategoriesQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAdminProductCategories>>
+  > = ({ signal }) => listAdminProductCategories({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminProductCategories>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListAdminProductCategoriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAdminProductCategories>>
+>;
+export type ListAdminProductCategoriesQueryError = ErrorType<ApiFailureBody>;
+
+export function useListAdminProductCategories<
+  TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProductCategories>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminProductCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminProductCategories>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAdminProductCategories<
+  TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProductCategories>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminProductCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminProductCategories>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAdminProductCategories<
+  TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProductCategories>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAdminProductCategories<
+  TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProductCategories>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListAdminProductCategoriesQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreateAdminProductCategoryUrl = () => {
+  return `/api/admin/product-categories`;
+};
+
+export const createAdminProductCategory = async (
+  createProductCategoryRequest: CreateProductCategoryRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<ProductCategoryApiResponse> => {
+  return http<ProductCategoryApiResponse>(getCreateAdminProductCategoryUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createProductCategoryRequest),
+  });
+};
+
+export const getCreateAdminProductCategoryMutationKey = () =>
+  ['createAdminProductCategory'] as const;
+
+export const getCreateAdminProductCategoryMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminProductCategory>>,
+    TError,
+    CreateAdminProductCategoryMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminProductCategory>>,
+  TError,
+  CreateAdminProductCategoryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAdminProductCategoryMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminProductCategory>>,
+    CreateAdminProductCategoryMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminProductCategory(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminProductCategoryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminProductCategory>>
+>;
+export type CreateAdminProductCategoryMutationBody =
+  CreateProductCategoryRequest;
+export type CreateAdminProductCategoryMutationError = ErrorType<ApiFailureBody>;
+export type CreateAdminProductCategoryMutationVariables = {
+  data: CreateProductCategoryRequest;
+};
+
+export const useCreateAdminProductCategory = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdminProductCategory>>,
+      TError,
+      CreateAdminProductCategoryMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminProductCategory>>,
+  TError,
+  CreateAdminProductCategoryMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCreateAdminProductCategoryMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getIssueAdminProductImageUploadUrl = () => {
+  return `/api/admin/products/image-upload-urls`;
+};
+
+export const issueAdminProductImageUpload = async (
+  productUploadRequest: ProductUploadRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<ProductUploadApiResponse> => {
+  return http<ProductUploadApiResponse>(getIssueAdminProductImageUploadUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(productUploadRequest),
+  });
+};
+
+export const getIssueAdminProductImageUploadMutationKey = () =>
+  ['issueAdminProductImageUpload'] as const;
+
+export const getIssueAdminProductImageUploadMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof issueAdminProductImageUpload>>,
+    TError,
+    IssueAdminProductImageUploadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof issueAdminProductImageUpload>>,
+  TError,
+  IssueAdminProductImageUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getIssueAdminProductImageUploadMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof issueAdminProductImageUpload>>,
+    IssueAdminProductImageUploadMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return issueAdminProductImageUpload(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type IssueAdminProductImageUploadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof issueAdminProductImageUpload>>
+>;
+export type IssueAdminProductImageUploadMutationBody = ProductUploadRequest;
+export type IssueAdminProductImageUploadMutationError =
+  ErrorType<ApiFailureBody>;
+export type IssueAdminProductImageUploadMutationVariables = {
+  data: ProductUploadRequest;
+};
+
+export const useIssueAdminProductImageUpload = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof issueAdminProductImageUpload>>,
+      TError,
+      IssueAdminProductImageUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof issueAdminProductImageUpload>>,
+  TError,
+  IssueAdminProductImageUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getIssueAdminProductImageUploadMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getCreateAdminProductUrl = () => {
+  return `/api/admin/products`;
+};
+
+export const createAdminProduct = async (
+  createProductRequest: CreateProductRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<ProductApiResponse> => {
+  return http<ProductApiResponse>(getCreateAdminProductUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createProductRequest),
+  });
+};
+
+export const getCreateAdminProductMutationKey = () =>
+  ['createAdminProduct'] as const;
+
+export const getCreateAdminProductMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdminProduct>>,
+    TError,
+    CreateAdminProductMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdminProduct>>,
+  TError,
+  CreateAdminProductMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAdminProductMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdminProduct>>,
+    CreateAdminProductMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdminProduct(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminProductMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdminProduct>>
+>;
+export type CreateAdminProductMutationBody = CreateProductRequest;
+export type CreateAdminProductMutationError = ErrorType<ApiFailureBody>;
+export type CreateAdminProductMutationVariables = {
+  data: CreateProductRequest;
+};
+
+export const useCreateAdminProduct = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdminProduct>>,
+      TError,
+      CreateAdminProductMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdminProduct>>,
+  TError,
+  CreateAdminProductMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCreateAdminProductMutationOptions(options),
+    queryClient,
+  );
+};
 
 export const getGetMyProfileUrl = () => {
   return `/api/users/me/profile`;

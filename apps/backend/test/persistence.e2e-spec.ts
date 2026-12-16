@@ -59,6 +59,10 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
     expect(tables.map(({ tablename }) => tablename)).toEqual([
       'brands',
       'interests',
+      'product_categories',
+      'product_images',
+      'product_variants',
+      'products',
       'social_accounts',
       'social_login_nonces',
       'storage_object_deletions',

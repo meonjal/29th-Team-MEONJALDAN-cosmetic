@@ -164,7 +164,7 @@ R2 사진은 업로드 PUT 성공 후 발급받았던 `objectKey`를 `profileIma
 
 프로필 PUT에서 `preferredBrandIds`를 보내면 본인의 선호 브랜드 전체를 교체한다. 생략하면 기존 선택을 유지하며, 빈 배열을 보내면 모두 해제한다. 중복되거나 존재하지 않는 ID가 있으면 프로필 변경 전체를 취소한다. 프로필 GET의 `preferredBrands`는 같은 형식과 정렬 순서를 따르며 미선택 시 빈 배열이다.
 
-관리자는 관심사와 같은 관리자 키로 `POST /api/admin/brands`에서 생성하고 `PATCH /api/admin/brands/{id}`에서 이름이나 표시 순서를 수정한다. `DELETE /api/admin/brands/{id}`는 성공하면 204, 사용자가 선택 중이면 409를 반환한다. 시안의 브랜드 16개가 초기 등록된다.
+관리자는 관심사와 같은 관리자 키로 `POST /api/admin/brands`에서 생성하고 `PATCH /api/admin/brands/{id}`에서 이름이나 표시 순서를 수정한다. `DELETE /api/admin/brands/{id}`는 성공하면 204, 사용자가 선택 중이거나 상품이 등록되어 있으면 409를 반환한다. 시안의 브랜드 16개가 초기 등록된다.
 
 ### 프로필 사진의 비공개 업로드
 
@@ -202,6 +202,30 @@ if (!uploaded.ok) throw new Error('사진 업로드 실패');
 | `DELETE /api/admin/interests/{id}` | 항목을 삭제하고 204를 반환한다.                                  |
 
 이름은 공백을 정리한 후 1~40자이며 중복이면 409를 반환한다. 표시 순서는 0 이상의 정수로 낮을수록 먼저 표시한다. 없는 ID를 수정하거나 삭제하면 404를 반환한다.
+
+## 관리자 상품 등록
+
+모든 요청은 `admin-api` 전용이며 서버에서 `X-Admin-Api-Key`를 전송한다.
+
+1. `GET /api/admin/product-categories`에서 `isActive`와 `isLeaf`가 모두 true인 ID를 고른다. 11개 대분류를 포함한 83개 분류가 최초 설치된다. `POST /api/admin/product-categories`에 `name`, 선택값 `parentId`와 `sortOrder`를 주면 새 분류를 만든다. 부모 생략 시 최상위다. 최대 3단계이며 같은 부모 아래 이름 중복 및 이미 상품이 있는 분류에 하위 추가는 409다.
+2. `POST /api/admin/products/image-upload-urls`에 `contentType`(image/jpeg, image/png, image/webp)과 `contentLength`(1~10485760바이트)를 보낸다. 반환된 `uploadUrl`에 300초 이내에 같은 형식과 크기로 PUT한 후 `objectKey`를 사용한다.
+3. `POST /api/admin/products`에 아래 형식으로 등록한다. 예시 이미지 키는 발급받은 값으로 바꾼다. 같은 브랜드 내 상품명은 유일하다. 이미지 1~20장과 옵션 1~500개는 배열 순서대로 저장하며 첫 이미지가 대표다.
+
+```json
+{
+  "brandId": "4d40a9fa-8833-4f30-ba31-000000000001",
+  "categoryId": "a180a1ac-7554-4e0f-ae3a-000000000005",
+  "name": "수분 크림",
+  "variants": [{ "price": 25000 }],
+  "images": [
+    { "objectKey": "products/33333333-3333-4333-8333-333333333333.webp" }
+  ]
+}
+```
+
+옵션이 없는 상품은 `variants: [{}]` 또는 예시처럼 이름 없는 단일 항목을 보낸다. 서버가 '기본' 옵션을 생성한다. 여러 옵션은 각 항목에 서로 다른 `name`이 필요하다. 가격은 옵션별 원 단위 정수이며 생략하면 null이다. 저장소에서 파일 존재 여부를 확인한 뒤 상품, 옵션, 이미지 DB 행을 한 트랜잭션으로 등록한다. 업로드된 파일은 DB 롤백에 포함되지 않는다.
+
+두 API는 비공개 R2 버킷 `cosmetic`을 공유한다. 프로필은 `users/{userId}/profile/`, 상품 이미지는 `products/`에 저장한다. 경로 검증은 애플리케이션에서 수행하며 공용 키는 버킷 전체에 접근할 수 있다. GitHub Actions Secret `R2_ENV`에 `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`를 한 줄에 하나씩 `KEY=value` 원문으로 지정한다. CD가 두 API에 `STORAGE_PROVIDER=r2`를 설정한다. `R2_ENV`가 없으면 Base64 `BACKEND_ENV`의 R2 설정을 사용한다. 저장소 설정이 없으면 업로드와 상품 등록은 503을 반환한다.
 
 ## Docker Desktop에서 실행
 
@@ -253,7 +277,7 @@ GitHub의 **Actions → Run workflow**에서 각 워크플로를 직접 실행�
 
 Backend CI와 Backend CD에서 `user-api`와 `admin-api` 체크박스로 실행할 모듈을 하나 이상 선택한다. 기본값은 `user-api`만 선택된 상태다. 공통 테스트와 통합 OpenAPI 검사는 항상 실행한다. CD에서 선택한 모듈의 이미지가 해당 CI 실행에 없으면 교체 전에 실패한다. 두 모듈을 모두 선택하면 관리자, 사용자 순서로 배포하며 복구도 모듈 단위로 진행한다. 두 서비스는 PostgreSQL을 공유하므로 이전 버전과 호환되는 마이그레이션을 작성한다.
 
-관리자 배포 전에 별도 Actions Secret `ADMIN_API_KEY`에 32바이트 난수의 소문자 16진수 문자열을 등록한다. 관리자 컨테이너에는 이 키와 DB 설정, WEB_ORIGINS만 전달한다. 사용자 컨테이너는 관리자 키를 받지 않는다.
+관리자 배포 전에 별도 Actions Secret `ADMIN_API_KEY`에 32바이트 난수의 소문자 16진수 문자열을 등록한다. 관리자 컨테이너에는 이 키와 DB 설정, WEB_ORIGINS 및 상품 전용 저장소 설정을 전달한다. 사용자 컨테이너는 관리자 키를 받지 않는다.
 
 ### 백엔드 이미지 빌드
 
