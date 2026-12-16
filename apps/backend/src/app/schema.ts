@@ -10,6 +10,7 @@ import {
   text,
   uuid,
   integer,
+  bigint,
   timestamp,
   boolean,
 } from 'drizzle-orm/pg-core';
@@ -409,5 +410,54 @@ export const adminLoginHistories = pgTable(
   (t) => [
     index('admin_history_admin_idx').on(t.adminId, t.createdAt),
     index('admin_history_created_idx').on(t.createdAt),
+  ],
+);
+
+export const mediaUploads = pgTable(
+  'media_uploads',
+  {
+    id: uuid().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    mediaType: text('media_type', { enum: ['IMAGE', 'VIDEO'] }).notNull(),
+    contentType: text('content_type').notNull(),
+    fileSize: bigint('file_size', { mode: 'number' }).notNull(),
+    tempKey: text('temp_key').notNull().unique(),
+    stagedKeys: text('staged_keys').array().notNull().default([]),
+    objectKey: text('object_key').unique(),
+    thumbnailObjectKey: text('thumbnail_object_key'),
+    width: integer(),
+    height: integer(),
+    durationMs: integer('duration_ms'),
+    status: text({
+      enum: ['PENDING', 'READY', 'ATTACHED', 'FAILED', 'EXPIRED'],
+    })
+      .notNull()
+      .default('PENDING'),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    cleanedAt: timestamp('cleaned_at', { withTimezone: true }),
+    ...auditColumns(),
+  },
+  (t) => [
+    index('media_upload_owner_idx').on(t.userId, t.createdAt),
+    index('media_upload_expiry_idx')
+      .on(t.expiresAt)
+      .where(sql`${t.cleanedAt} is null`),
+    check(
+      'media_upload_status_check',
+      sql`${t.status} in ('PENDING','READY','ATTACHED','FAILED','EXPIRED')`,
+    ),
+    check(
+      'media_upload_format_check',
+      sql`(${t.mediaType} = 'IMAGE' and ${t.contentType} in ('image/png','image/jpeg','image/webp') and ${t.fileSize} between 1 and 10485760) or (${t.mediaType} = 'VIDEO' and ${t.contentType} in ('video/mp4','video/quicktime') and ${t.fileSize} between 1 and 52428800)`,
+    ),
+    check(
+      'media_upload_ready_check',
+      sql`${t.status} not in ('READY','ATTACHED') or
+ (${t.objectKey} is not null and ${t.objectKey} <> ${t.tempKey} and ${t.width} is not null and ${t.width} > 0 and ${t.height} is not null and ${t.height} > 0 and
+ ((${t.mediaType} = 'IMAGE' and ${t.durationMs} is null and ${t.thumbnailObjectKey} is null) or
+ (${t.mediaType} = 'VIDEO' and ${t.durationMs} is not null and ${t.durationMs} between 1 and 10000 and ${t.thumbnailObjectKey} is not null)))`,
+    ),
   ],
 );

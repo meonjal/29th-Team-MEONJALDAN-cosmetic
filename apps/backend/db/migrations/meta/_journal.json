@@ -43,6 +43,13 @@
       "when": 1797399450712,
       "tag": "0005_category_product_type",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797401484753,
+      "tag": "0006_post_media_upload",
+      "breakpoints": true
     }
   ]
 }

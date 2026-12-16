@@ -28,6 +28,8 @@ ARG API_TARGET=user-api
 COPY --from=builder /workspace/apps/backend/dist/${API_TARGET}/ /
 
 FROM node:24-bookworm-slim AS backend
+ARG API_TARGET=user-api
+RUN if [ "$API_TARGET" = user-api ]; then apt-get update && apt-get install -y --no-install-recommends ffmpeg && rm -rf /var/lib/apt/lists/*; fi
 WORKDIR /workspace
 COPY --from=production-deps /workspace/apps/backend/node_modules/ ./node_modules/
 COPY apps/backend/db/migrations/ apps/backend/db/migrations/

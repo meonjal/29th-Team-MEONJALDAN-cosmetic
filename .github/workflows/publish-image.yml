@@ -46,7 +46,9 @@ jobs:
           target: backend
           build-contexts: backend-dist=./apps/backend/dist/${{ matrix.service }}
           platforms: linux/arm64
-          build-args: BUILD_REVISION=${{ github.sha }}
+          build-args: |
+            API_TARGET=${{ matrix.service }}
+            BUILD_REVISION=${{ github.sha }}
           push: true
           tags: ${{ steps.image.outputs.name }}:${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}

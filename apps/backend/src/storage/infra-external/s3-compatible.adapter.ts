@@ -11,6 +11,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import {
   type PutObjectInput,
   ObjectStoragePort,
+  ObjectMismatch,
   StorageUnavailable,
 } from '../application/outbound/object-storage.port';
 
@@ -55,6 +56,50 @@ export abstract class S3CompatibleAdapter implements ObjectStoragePort {
       };
     }
     return this.target;
+  }
+  async readUpload(object: PutObjectInput) {
+    try {
+      const { client, bucket } = this.connection();
+      const { Body, ContentLength, ContentType } = await client.send(
+        new GetObjectCommand({ Bucket: bucket, Key: object.key }),
+        { abortSignal: AbortSignal.timeout(30000) },
+      );
+      if (!Body) throw new StorageUnavailable();
+      if (
+        ContentLength !== object.contentLength ||
+        ContentType !== object.contentType
+      ) {
+        if ('destroy' in Body) Body.destroy();
+        throw new ObjectMismatch();
+      }
+      const data = await Body.transformToByteArray();
+      if (data.byteLength !== object.contentLength) throw new ObjectMismatch();
+      return Buffer.from(data.buffer, data.byteOffset, data.byteLength);
+    } catch (error) {
+      if (error instanceof ObjectMismatch) throw error;
+      if (
+        error instanceof S3ServiceException &&
+        error.$metadata.httpStatusCode === 404
+      )
+        return null;
+      throw new StorageUnavailable();
+    }
+  }
+  async writeObject(key: string, contentType: string, data: Buffer) {
+    try {
+      const { client, bucket } = this.connection();
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          ContentType: contentType,
+          Body: data,
+        }),
+        { abortSignal: AbortSignal.timeout(30000) },
+      );
+    } catch {
+      throw new StorageUnavailable();
+    }
   }
   async deleteObject(key: string) {
     try {

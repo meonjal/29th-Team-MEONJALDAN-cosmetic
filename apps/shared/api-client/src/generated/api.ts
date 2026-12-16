@@ -43,11 +43,14 @@ import type {
   HealthResponseDto,
   InterestApiResponse,
   InterestPageResponse,
+  IssuePostMediaRequest,
   IssueUploadApiResponse,
   IssueUploadRequest,
   ListInterestsParams,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  PostMediaGrantResponse,
+  PostMediaReadyResponse,
   ProductApiResponse,
   ProductCategoryApiResponse,
   ProductCategoryListResponse,
@@ -3905,4 +3908,187 @@ export const useLogout = <
   TContext
 > => {
   return useMutation(getLogoutMutationOptions(options), queryClient);
+};
+
+export const getIssuePostMediaUploadUrl = () => {
+  return `/api/posts/media/upload-urls`;
+};
+
+export const issuePostMediaUpload = async (
+  issuePostMediaRequest: IssuePostMediaRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<PostMediaGrantResponse> => {
+  return http<PostMediaGrantResponse>(getIssuePostMediaUploadUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(issuePostMediaRequest),
+  });
+};
+
+export const getIssuePostMediaUploadMutationKey = () =>
+  ['issuePostMediaUpload'] as const;
+
+export const getIssuePostMediaUploadMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof issuePostMediaUpload>>,
+    TError,
+    IssuePostMediaUploadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof issuePostMediaUpload>>,
+  TError,
+  IssuePostMediaUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getIssuePostMediaUploadMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof issuePostMediaUpload>>,
+    IssuePostMediaUploadMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return issuePostMediaUpload(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type IssuePostMediaUploadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof issuePostMediaUpload>>
+>;
+export type IssuePostMediaUploadMutationBody = IssuePostMediaRequest;
+export type IssuePostMediaUploadMutationError = ErrorType<ApiFailureBody>;
+export type IssuePostMediaUploadMutationVariables = {
+  data: IssuePostMediaRequest;
+};
+
+export const useIssuePostMediaUpload = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof issuePostMediaUpload>>,
+      TError,
+      IssuePostMediaUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof issuePostMediaUpload>>,
+  TError,
+  IssuePostMediaUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getIssuePostMediaUploadMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getCompletePostMediaUploadUrl = (uploadId: string) => {
+  return `/api/posts/media/${uploadId}/complete`;
+};
+
+export const completePostMediaUpload = async (
+  uploadId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<PostMediaReadyResponse> => {
+  return http<PostMediaReadyResponse>(getCompletePostMediaUploadUrl(uploadId), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getCompletePostMediaUploadMutationKey = () =>
+  ['completePostMediaUpload'] as const;
+
+export const getCompletePostMediaUploadMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof completePostMediaUpload>>,
+    TError,
+    CompletePostMediaUploadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof completePostMediaUpload>>,
+  TError,
+  CompletePostMediaUploadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCompletePostMediaUploadMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof completePostMediaUpload>>,
+    CompletePostMediaUploadMutationVariables
+  > = (props) => {
+    const { uploadId } = props ?? {};
+
+    return completePostMediaUpload(uploadId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CompletePostMediaUploadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof completePostMediaUpload>>
+>;
+
+export type CompletePostMediaUploadMutationError = ErrorType<ApiFailureBody>;
+export type CompletePostMediaUploadMutationVariables = { uploadId: string };
+
+export const useCompletePostMediaUpload = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof completePostMediaUpload>>,
+      TError,
+      CompletePostMediaUploadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof completePostMediaUpload>>,
+  TError,
+  CompletePostMediaUploadMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getCompletePostMediaUploadMutationOptions(options),
+    queryClient,
+  );
 };

@@ -8,6 +8,8 @@ import { ProfilePhotoService } from './profile-photo.service';
 
 it('다른 사용자의 키로는 조회·확인·삭제를 저장소에 요청하지 않는다', async () => {
   const storage = {
+    readUpload: jest.fn(),
+    writeObject: jest.fn(),
     exists: jest.fn(),
     presignGet: jest.fn(),
     deleteObject: jest.fn(),
