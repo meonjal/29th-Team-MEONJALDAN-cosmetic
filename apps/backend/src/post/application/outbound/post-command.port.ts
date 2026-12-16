@@ -1,0 +1,10 @@
+import type { Post, Snapshot } from '../../domain/post';
+export abstract class PostCommandPort {
+  abstract lockMedia(
+    userId: string,
+    ids: readonly string[],
+  ): Promise<{ status: string; expired: boolean }[]>;
+  abstract snapshots(ids: readonly string[]): Promise<Snapshot[]>;
+  abstract save(post: Post): Promise<{ id: string; createdAt: Date }>;
+  abstract attach(userId: string, ids: readonly string[]): Promise<number>;
+}

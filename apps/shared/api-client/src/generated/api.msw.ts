@@ -18,6 +18,7 @@ import {
   getCreateAdminProductCategoryResponseMock,
   getCreateAdminProductResponseMock,
   getCreateAdminResponseMock,
+  getCreatePostResponseMock,
   getDisableAdminResponseMock,
   getEnableAdminResponseMock,
   getGetAdminHistoryResponseMock,
@@ -58,6 +59,8 @@ import type {
   CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
+  CreatePostRequest,
+  CreatePostResponse,
   CreateProductCategoryRequest,
   CreateProductRequest,
   DeploymentResponseDto,
@@ -115,6 +118,7 @@ export {
   getSocialLoginResponseMock,
   getIssuePostMediaUploadResponseMock,
   getCompletePostMediaUploadResponseMock,
+  getCreatePostResponseMock,
 } from './api.faker';
 
 export const getLoginAdminMockHandler = (
@@ -1057,6 +1061,34 @@ export const getCompletePostMediaUploadMockHandler = (
     options,
   );
 };
+
+export const getCreatePostMockHandler = (
+  overrideResponse?:
+    | CreatePostResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, CreatePostRequest>
+        >[0],
+      ) => Promise<CreatePostResponse> | CreatePostResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, CreatePostRequest>(
+    '*/api/posts',
+    async (
+      info: Parameters<HttpResponseResolver<PathParams, CreatePostRequest>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCreatePostResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
 export const getCosmeticAPIMock = () => [
   getLoginAdminMockHandler(),
   getGetCurrentAdminMockHandler(),
@@ -1095,4 +1127,5 @@ export const getCosmeticAPIMock = () => [
   getLogoutMockHandler(),
   getIssuePostMediaUploadMockHandler(),
   getCompletePostMediaUploadMockHandler(),
+  getCreatePostMockHandler(),
 ];

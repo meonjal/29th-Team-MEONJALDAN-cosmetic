@@ -35,6 +35,8 @@ import type {
   CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
+  CreatePostRequest,
+  CreatePostResponse,
   CreateProductCategoryRequest,
   CreateProductRequest,
   DeploymentResponseDto,
@@ -4091,4 +4093,93 @@ export const useCompletePostMediaUpload = <
     getCompletePostMediaUploadMutationOptions(options),
     queryClient,
   );
+};
+
+export const getCreatePostUrl = () => {
+  return `/api/posts`;
+};
+
+export const createPost = async (
+  createPostRequest: CreatePostRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<CreatePostResponse> => {
+  return http<CreatePostResponse>(getCreatePostUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createPostRequest),
+  });
+};
+
+export const getCreatePostMutationKey = () => ['createPost'] as const;
+
+export const getCreatePostMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPost>>,
+    TError,
+    CreatePostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPost>>,
+  TError,
+  CreatePostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreatePostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPost>>,
+    CreatePostMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPost(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPost>>
+>;
+export type CreatePostMutationBody = CreatePostRequest;
+export type CreatePostMutationError = ErrorType<ApiFailureBody>;
+export type CreatePostMutationVariables = { data: CreatePostRequest };
+
+export const useCreatePost = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPost>>,
+      TError,
+      CreatePostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createPost>>,
+  TError,
+  CreatePostMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreatePostMutationOptions(options), queryClient);
 };

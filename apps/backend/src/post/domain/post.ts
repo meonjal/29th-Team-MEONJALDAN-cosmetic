@@ -1,0 +1,159 @@
+import { randomUUID } from 'node:crypto';
+
+export class PostError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+export type TagInput = {
+  productVariantId?: string;
+  brandName?: string;
+  productName?: string;
+  variantName?: string;
+};
+export type Snapshot = {
+  productVariantId: string | null;
+  brandName: string;
+  productName: string;
+  variantName: string | null;
+};
+type Tag = { productVariantId: string } | Snapshot;
+const invalidTag = () =>
+  new PostError(
+    'POST_INVALID_PRODUCT_TAG',
+    '상품 옵션 ID 또는 직접 입력한 상품 정보를 확인하세요.',
+  );
+function label(value: unknown, max: number) {
+  if (typeof value !== 'string') throw invalidTag();
+  const name = value.trim();
+  if (!name || name.includes('\0') || Array.from(name).length > max)
+    throw invalidTag();
+  return name;
+}
+function uuid(value: string) {
+  return (
+    typeof value === 'string' &&
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      value,
+    )
+  );
+}
+function normalizeTags(tags: readonly TagInput[]): Tag[] {
+  if (!Array.isArray(tags) || tags.length > 20)
+    throw new PostError(
+      'POST_INVALID_PRODUCT_TAG_COUNT',
+      '상품은 최대 20개까지 태그할 수 있습니다.',
+    );
+  const seen = new Set<string>();
+  return tags.map((tag: TagInput) => {
+    if (!tag || typeof tag !== 'object' || Array.isArray(tag))
+      throw invalidTag();
+    const { productVariantId, brandName, productName, variantName } = tag;
+    let normalized: Tag;
+    if (productVariantId !== undefined) {
+      if (
+        !uuid(productVariantId) ||
+        brandName !== undefined ||
+        productName !== undefined ||
+        variantName !== undefined
+      )
+        throw invalidTag();
+      normalized = { productVariantId: productVariantId.toLowerCase() };
+    } else {
+      normalized = {
+        productVariantId: null,
+        brandName: label(brandName, 40),
+        productName: label(productName, 200),
+        variantName: variantName === undefined ? null : label(variantName, 100),
+      };
+    }
+    const key = normalized.productVariantId ?? JSON.stringify(normalized);
+    if (seen.has(key))
+      throw new PostError(
+        'POST_DUPLICATE_PRODUCT_TAG',
+        '같은 상품 옵션을 중복 태그할 수 없습니다.',
+      );
+    seen.add(key);
+    return normalized;
+  });
+}
+export class PostDraft {
+  readonly content: string | null;
+  readonly mediaUploadIds: readonly string[];
+  readonly tags: readonly Tag[];
+  constructor(
+    content: string | undefined,
+    ids: readonly string[],
+    tags: readonly TagInput[] = [],
+  ) {
+    this.content = content?.trim() || null;
+    if (
+      this.content &&
+      (this.content.includes('\0') || Array.from(this.content).length > 2000)
+    )
+      throw new PostError(
+        'POST_INVALID_CONTENT',
+        '본문은 최대 2,000자까지 작성할 수 있습니다.',
+      );
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 10)
+      throw new PostError(
+        'POST_INVALID_MEDIA_COUNT',
+        '미디어는 1~10개가 필요합니다.',
+      );
+    if (!ids.every(uuid))
+      throw new PostError('POST_INVALID_MEDIA', '미디어 ID를 확인하세요.');
+    this.mediaUploadIds = ids.map((id) => id.toLowerCase());
+    if (new Set(this.mediaUploadIds).size !== ids.length)
+      throw new PostError(
+        'POST_DUPLICATE_MEDIA',
+        '같은 미디어를 중복 첨부할 수 없습니다.',
+      );
+    this.tags = normalizeTags(tags);
+  }
+  get variantIds() {
+    return this.tags.flatMap((t) =>
+      t.productVariantId ? [t.productVariantId] : [],
+    );
+  }
+}
+export class Post {
+  readonly id = randomUUID();
+  private constructor(
+    readonly userId: string,
+    readonly content: string | null,
+    readonly media: readonly PostMedia[],
+    readonly productTags: readonly PostProductTag[],
+  ) {}
+  static publish(
+    userId: string,
+    draft: PostDraft,
+    snapshots: readonly Snapshot[],
+  ) {
+    const catalog = new Map(snapshots.map((s) => [s.productVariantId, s]));
+    const tags = draft.tags.map((tag, sortOrder) => {
+      const snapshot =
+        'brandName' in tag ? tag : catalog.get(tag.productVariantId);
+      if (!snapshot)
+        throw new PostError(
+          'POST_PRODUCT_VARIANT_NOT_FOUND',
+          '선택 가능한 상품 옵션을 찾을 수 없습니다.',
+        );
+      return { id: randomUUID(), sortOrder, ...snapshot };
+    });
+    return new Post(
+      userId,
+      draft.content,
+      draft.mediaUploadIds.map((mediaUploadId, sortOrder) => ({
+        id: randomUUID(),
+        mediaUploadId,
+        sortOrder,
+      })),
+      tags,
+    );
+  }
+}
+type PostMedia = { id: string; mediaUploadId: string; sortOrder: number };
+type PostProductTag = Snapshot & { id: string; sortOrder: number };

@@ -365,6 +365,33 @@ const operations: Record<string, Responses> = {
     401: userAuth,
     503: { ...database },
   },
+  createPost: {
+    201: success('게시글 작성 완료', {
+      id: userId,
+      createdAt: '2026-12-16T06:30:00.000Z',
+    }),
+    400: {
+      ...failure('POST_INVALID_MEDIA_COUNT', '미디어는 1~10개가 필요합니다.'),
+      ...failure(
+        'POST_DUPLICATE_PRODUCT_TAG',
+        '같은 상품 옵션을 중복 태그할 수 없습니다.',
+      ),
+    },
+    401: userAuth,
+    404: {
+      ...failure('POST_MEDIA_NOT_FOUND', '미디어를 찾을 수 없습니다.'),
+      ...failure(
+        'POST_PRODUCT_VARIANT_NOT_FOUND',
+        '선택 가능한 상품 옵션을 찾을 수 없습니다.',
+      ),
+    },
+    409: {
+      ...failure('POST_MEDIA_ALREADY_ATTACHED', '이미 첨부한 미디어입니다.'),
+      ...failure('POST_MEDIA_EXPIRED', '미디어가 만료됐습니다.'),
+      ...failure('POST_MEDIA_NOT_READY', '첨부할 수 없는 미디어입니다.'),
+    },
+    503: database,
+  },
   issuePostMediaUpload: {
     200: success('게시글 미디어 업로드 URL', {
       uploadId: userId,
