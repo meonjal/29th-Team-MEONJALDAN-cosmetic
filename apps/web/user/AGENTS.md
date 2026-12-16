@@ -22,6 +22,12 @@ src/
 - import 별칭은 `@/` (= `src/`).
 - mobile WebView 안에서도 열린다. 네이티브 기능은 `@cosmetic/native-bridge` 메시지로 요청한다 (아직 미사용, 필요할 때 package.json에 추가).
 
+## 카카오 로그인과 세션
+
+[백엔드 리다이렉트 설정](../../backend/docs/authentication.md#카카오-리다이렉트-설정)을 먼저 확인한다. [사용자 웹 환경 변수](.env.example)의 `API_ORIGIN`은 백엔드 주소다. 카카오 클라이언트 시크릿은 백엔드에서만 관리한다.
+
+사용자 웹과 WebView는 같은 로그인 폼을 사용한다. [Next.js 프록시](next.config.js)가 `POST /auth/kakao`와 `GET /callback`을 백엔드에 전달한다. 두 경로는 브라우저 리다이렉트 전용이라 JSON API 명세에 포함되지 않는다. 신규 계정이면 가입 동의를 받은 뒤 새 로그인 요청으로 가입을 완료한다. 프로필 조회와 로그아웃은 같은 출처의 `/api`를 사용한다.
+
 ## 데이터
 
 - 서버 데이터는 `@cosmetic/api-client`가 생성한 React Query 훅을 그대로 쓴다. 예: `useGetHealth()`.

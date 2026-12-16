@@ -1,6 +1,6 @@
 # 인증 설정과 관리자 복구
 
-[백엔드 실행](setup.md) · [회원 인증 정책](../../../docs/requirements/user/authentication.md) · [관리자 계정 정책](../../../docs/requirements/admin/admin-management.md) · [세션 설계](../../../docs/adr/0003-user-sessions.md) · [웹·모바일 로그인 연동](../../../docs/social-login.md)
+[백엔드 실행](setup.md) · [회원 인증 정책](../../../docs/requirements/user/authentication.md) · [관리자 계정 정책](../../../docs/requirements/admin/admin-management.md) · [세션 설계](../../../docs/adr/0003-user-sessions.md) · [사용자 웹 로그인](../../web/user/AGENTS.md#카카오-로그인과-세션)
 
 ## 카카오·Apple 인증
 
@@ -12,13 +12,23 @@
 
 [백엔드 환경 변수](../.env.example)에 `KAKAO_CLIENT_ID`(REST API 키), `KAKAO_CLIENT_SECRET`, `KAKAO_REDIRECT_URI`를 설정한다. 카카오 개발자 콘솔에서 OIDC를 활성화하고 사용자 웹의 `/callback` 주소를 리다이렉트 URI로 똑같이 등록한다. 로컬 예시는 `http://localhost:4200/callback`이며 운영에서는 HTTPS를 사용한다.
 
+로그인 폼의 Origin과 동의 내용을 확인한다. 콜백에서는 state와 유효 시간을 검증하고 인가 코드를 교환한 뒤 기존 로그인 유스케이스를 호출한다.
+
 기존 배포를 전환할 때는 현재 카카오 설정 세 값을 그대로 백엔드의 `BACKEND_ENV`에 반영하고 백엔드부터 배포한다. 웹 배포와 로그인 확인 후 이전 웹 배포로 롤백할 필요가 없어지면 웹의 카카오 설정을 정리한다.
 
 ### 인증 검증과 가입 처리
 
+클라이언트가 제공자 ID 토큰을 직접 받은 경우에는 [OpenAPI](../openapi.json)의 `socialLogin` 요청 예시를 참고한다.
+
+1. 클라이언트는 로그인마다 안전한 난수 32바이트를 생성해 base64url 패딩 없이 또는 hex로 인코딩한다. 이 문자열이 `rawNonce`다. 문자열의 SHA-256 해시를 소문자 hex로 변환해 제공자의 로그인 요청에 `nonce`로 전달한다.
+2. 토큰 발급 후 10분 안에 제공자와 ID 토큰, 해시 전 난수를 전달한다. 카카오 액세스 토큰도 제공하면 동의한 이름·전화번호·이메일·프로필 이미지를 UserInfo에서 읽는다. Apple 표시 이름은 최초 동의 시 전달한다.
+3. 최초 가입 시 제공된 프로필을 저장하고 없는 항목은 `null`로 둔다. 같은 제공자와 계정 ID로 로그인하면 기존 프로필을 보존한다. Apple 표시 이름과 이메일은 계정 식별이나 본인 확인에 쓰지 않는다.
+
 인증을 다시 시작할 때는 새 난수를 사용한다. 카카오 토큰의 발급 시각이 서버보다 최대 5초 앞서는 경우를 허용하되 만료 시각과 발급 후 10분 제한은 유지한다. 세션 저장에 실패하면 가입 처리와 난수 소비도 롤백된다.
 
 최초 가입 시 [약관 버전](../src/auth/domain/signup-consent.ts)과 사용자가 확인한 동의 내용을 일치시킨다. 이용약관, 개인정보 수집·이용 안내, 마케팅 동의 문구가 바뀌면 묶음 버전을 갱신한다.
+
+가입 여부를 모르면 동의 없이 먼저 로그인할 수 있다. 신규 계정에서 동의 객체가 없거나 필수 항목을 거절하거나 버전이 다르면 HTTP 400 `SIGNUP_CONSENT_REQUIRED`와 필드별 오류를 반환한다. 필수 입력의 타입·형식 오류는 `VALIDATION_FAILED`다. 가입이 롤백되므로 유효기간 안에서는 동의를 받아 같은 인증 정보로 재시도할 수 있다. 마케팅 수신을 생략하면 false로 저장한다. 회원별 최초 동의 시각은 DB에서 기록한다. 이후 로그인에서는 동의 객체를 생략하며 기존 선택과 동의 시각을 보존한다.
 
 `pnpm nx e2e backend`는 Docker에서 별도 PostgreSQL을 띄우고 테스트용 RSA 키와 모의 제공자 응답으로 인증을 검증한다.
 

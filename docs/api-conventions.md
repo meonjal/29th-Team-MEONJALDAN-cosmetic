@@ -1,6 +1,6 @@
 # API 공통 규약
 
-[문서 안내](README.md) · [HTTP 래퍼](../apps/shared/api-client/src/lib/http.ts) · [세션 설계](adr/0003-user-sessions.md) · [소셜 로그인 연동](social-login.md)
+[문서 안내](README.md) · [HTTP 래퍼](../apps/shared/api-client/src/lib/http.ts) · [세션 설계](adr/0003-user-sessions.md) · [회원 인증 설정](../apps/backend/docs/authentication.md)
 
 ## 요청과 인증
 

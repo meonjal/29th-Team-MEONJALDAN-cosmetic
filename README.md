@@ -14,7 +14,7 @@ corepack enable    # pnpm (package.json의 packageManager 버전)
 pnpm install
 ```
 
-백엔드를 처음 실행할 때는 [PostgreSQL 설정과 마이그레이션](apps/backend/docs/setup.md)을 먼저 확인한다. [소셜 로그인 연동](docs/social-login.md)과 파일 업로드에는 [인증 설정](apps/backend/docs/authentication.md)과 [저장소 설정](apps/backend/docs/storage.md)이 필요하다.
+백엔드를 처음 실행할 때는 [PostgreSQL 설정과 마이그레이션](apps/backend/docs/setup.md)을 먼저 확인한다. [소셜 로그인 연동](apps/web/user/AGENTS.md#카카오-로그인과-세션)과 파일 업로드에는 [인증 설정](apps/backend/docs/authentication.md)과 [저장소 설정](apps/backend/docs/storage.md)이 필요하다.
 
 ## 실행
 

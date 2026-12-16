@@ -30,7 +30,7 @@
 ## 환경 설정과 운영
 
 - [백엔드 실행과 DB 마이그레이션](../apps/backend/docs/setup.md)
-- [웹·모바일 소셜 로그인 연동](social-login.md)
+- [사용자 웹 로그인과 세션](../apps/web/user/AGENTS.md#카카오-로그인과-세션) · [모바일 WebView 실행](../apps/mobile/AGENTS.md#실행테스트)
 - [백엔드 인증 설정과 관리자 복구](../apps/backend/docs/authentication.md)
 - [R2·S3 설정과 미디어 처리](../apps/backend/docs/storage.md)
 - [Docker, Cloudflare, GitHub Actions와 Vercel 배포](deployment.md)
