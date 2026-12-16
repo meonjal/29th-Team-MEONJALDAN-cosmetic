@@ -21,6 +21,10 @@
 - 호출 경로와 데이터 형식은 [OpenAPI](../apps/backend/openapi.json)와 [Swagger UI](http://localhost:3000/docs)에서 확인한다. 프론트엔드는 [생성 클라이언트](../apps/shared/api-client/src/index.ts)를 사용한다. 호출 방식만 바뀌면 요구사항은 그대로 유지한다.
 - 설계 결정과 근거는 [ADR](adr/)에 기록한다. 앱 내부 구현은 각 앱의 README와 AGENTS.md에서 다룬다.
 
+## 백엔드 개발
+
+[작업 지침](../apps/backend/AGENTS.md) · [아키텍처](../apps/backend/docs/architecture.md) · [코드 작성 기준](../apps/backend/docs/coding-conventions.md)
+
 ## ADR 목록
 
 - [0001. 레포 구조](adr/0001-repo-structure.md)
