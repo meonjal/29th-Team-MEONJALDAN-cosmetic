@@ -27,6 +27,13 @@
 
 [작업 지침](../apps/backend/AGENTS.md) · [아키텍처](backend/architecture.md) · [코드 작성 기준](backend/coding-conventions.md)
 
+## 환경 설정과 운영
+
+- [백엔드 실행과 DB 마이그레이션](backend/setup.md)
+- [소셜 로그인 설정과 관리자 복구](backend/authentication.md)
+- [R2·S3 설정과 미디어 처리](backend/storage.md)
+- [Docker, Cloudflare, GitHub Actions와 Vercel 배포](deployment.md)
+
 ## ADR 목록
 
 - [0001. 레포 구조](adr/0001-repo-structure.md)
