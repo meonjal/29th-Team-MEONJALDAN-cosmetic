@@ -252,6 +252,12 @@ importers:
       '@vitest/ui':
         specifier: ~5.0.1
         version: 5.0.5(vitest@5.0.5)
+      ajv:
+        specifier: 8.20.0
+        version: 8.20.0
+      ajv-formats:
+        specifier: 3.0.1
+        version: 3.0.1(ajv@8.20.0)
       babel-jest:
         specifier: ~30.3.0
         version: 30.3.0(@babel/core@7.29.17)

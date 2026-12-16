@@ -2,34 +2,20 @@
 
 루트 [AGENTS.md](../../AGENTS.md)를 먼저 따른다.
 
-## 폴더 구조
+## 작업 순서
 
-업무(도메인)별 모듈로 나누고, 모듈 안은 헥사고날·클린 아키텍처로 구성한다.
+1. [요구사항과 용어](../../docs/README.md)에서 해당 업무의 목표와 예외를 확인한다.
+2. [아키텍처](docs/architecture.md)로 책임과 의존 방향을 정하고 [코드 작성 기준](docs/coding-conventions.md)에서 검증 위치와 테스트 범위를 확인한다.
+3. [브랜드 모듈](src/brand/brand.module.ts)을 기본 사례로 삼고 해당 업무의 유사 코드와 테스트를 읽는다. 필요한 행위와 어댑터만 추가한다.
+4. 도메인은 Nest·ORM과 분리한다. 다른 업무는 공개 계약으로 호출한다. 외부 통신과 QueryPort 사용은 쓰기 트랜잭션 밖에 둔다.
+5. 변경한 규칙의 실패 사례를 추가하고 아래 검증 명령을 실행한다. 규칙을 완화해 실패를 숨기지 않는다.
 
-```
-src/
-├── app/                     # 루트 모듈, 앱 생성(create-app.ts)
-├── <domain>/
-│   ├── domain/              # 엔티티, 도메인 규칙. Nest·DB에 의존하지 않는다
-│   ├── application/         # Service, Tx, 공개 계약(index.ts)
-│   │   ├── inbound/         # UseCase, dto/{행위}.dto.ts의 Command·Result
-│   │   └── outbound/        # CommandPort, QueryPort
-│   ├── presentation/        # Controller, dto/의 Request·Response, 오류 변환
-│   ├── infra-persistence/
-│   │   ├── command/         # Drizzle CommandAdapter, Mapper
-│   │   └── query/           # Drizzle QueryAdapter
-│   ├── infra-external/      # 소셜 인증 등 외부 연동
-│   └── <domain>.module.ts
-└── health/                  # 헬스 체크 (도메인이 아니라 단순 구조)
-```
+## 환경 설정
 
-[brand](src/brand/brand.module.ts)을 기준으로 업무 개념마다 모듈을 만든다. 필요한 행위와 어댑터만 추가한다.
+[로컬 실행과 DB 설정](docs/setup.md) · [인증 설정과 관리자 복구](docs/authentication.md) · [미디어 저장소](docs/storage.md) · [공통 API 규약](../../docs/api-conventions.md)
 
-- 의존 방향은 `presentation → application → domain`, `infra-persistence → application, domain`이다. 외부 연동은 `infra-external/`에 둔다.
-- UseCase와 Port는 데코레이터 없는 추상 클래스로 정의한다. 모듈에서 `useClass`로 구현체를 연결하고 다른 업무에는 UseCase만 export한다. Controller는 application 공개 진입점에서 계약을 가져온다.
-- Request와 Pipe는 전송 형식을, Command 생성자는 정규화·범위·입력 간 조건을 검증한다. HTTP 외 호출도 같은 Command를 만든다. 업무 오류만 HTTP 경계에서 변환한다.
-- Service는 흐름과 외부 호출을 조율한다. 카카오 웹 로그인 시작·콜백과 인가 코드 교환은 auth에서 담당한다. 인가 코드 교환, 카카오·애플 공개 키 검증과 원격 프로필 조회는 Tx 진입 전에 마친다. 인증 정보와 개인정보를 로그에 남기지 않는다.
-- Domain은 Nest·ORM에 의존하지 않는다. private 생성자, 업무별 정적 팩토리, readonly 필드를 사용한다. 변경은 업무 메서드에서 불변식을 확인한 뒤 private apply로 반영한다. 복원은 reconstitute로 분리한다. DB 입력값 변환은 Mapper가 담당한다.
+## 데이터베이스
+
 - DB 연결과 트랜잭션 문맥은 app에서 조립한다. [Drizzle 테이블](src/app/schema.ts)과 [마이그레이션](db/migrations/0000_init.sql)을 함께 관리한다. 변경 시 `pnpm nx run backend:db-generate`로 새 SQL을 생성하고 메타데이터와 함께 커밋한다. 적용된 SQL은 수정하지 않는다. 자동 동기화는 끈다.
 - public 스키마의 업무 테이블과 컬럼을 추가할 때는 같은 마이그레이션에 한국어 설명을 작성한다. 테이블의 목적과 컬럼별 NULL 의미, 단위, 상태 값, 참조 및 보존 정책을 해당하는 경우 명시한다. 기존 설명은 적용된 SQL을 수정하지 않고 새 마이그레이션에서 변경한다. [영속성 E2E](test/persistence.e2e-spec.ts)가 설명 누락을 검사한다.
 
@@ -38,13 +24,11 @@ src/
 - 서버와 마이그레이션 실행기가 사용하는 외부 패키지는 루트와 이 앱의 `dependencies`에 같은 버전 범위로 선언한다. [Dockerfile](../../Dockerfile)은 운영 의존성 설치 시 루트 패키지를 제외한다.
 - CI에서 검증한 `dist`는 ARM64 이미지에도 그대로 들어간다. 네이티브 의존성은 대상 플랫폼에서 설치하고 빌드 결과에 호스트용 바이너리를 포함하지 않는다.
 
-## CQRS
+## 업무별 주의 사항
 
-- 업무 목적에 따라 포트를 나눈다. 변경에 필요한 조회, 잠금, 중복 확인과 저장은 CommandPort가 담당한다. Tx 쓰기 메서드에만 `@Transactional()`을 붙이고 Drizzle CommandAdapter에서 `TransactionHost.tx`를 사용한다. 외부 네트워크 호출은 Tx 밖에서 수행한다.
-- 화면 조회는 QueryPort를 통해 필요한 필드만 읽기 모델로 반환한다. QueryAdapter는 `Database.client`의 Drizzle 쿼리 빌더를 사용한다. PostgreSQL 전용 표현식은 `sql` 템플릿에 값을 바인딩한다.
 - 로컬과 운영은 `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`로 앱 DB를 설정한다. 운영 컨테이너는 비밀번호를 `PGPASSWORD_FILE`에서 읽는다. 쓰기와 조회는 같은 PostgreSQL 연결 풀을 사용한다. QueryPort는 진행 중인 트랜잭션에 참여하지 않으므로 Tx에서 호출하지 않는다.
 - `pnpm nx run backend:lint-sql`은 Squawk로 `db/migrations/*.sql`을 검사한다. Drizzle 쿼리와 실제 스키마의 호환성은 `pnpm nx e2e backend`로 확인한다.
-- [auth](src/auth/auth.module.ts)가 카카오·Apple 신원 검증, 소셜 계정 연결, nonce 소비, PostgreSQL 세션 발급·검증·폐기을 담당한다. 계정 키는 제공자와 검증된 `sub`의 조합이다. 이메일·이름·전화번호로 계정을 연결하지 않는다.
+- [auth](src/auth/auth.module.ts)가 카카오·Apple 신원 검증, 소셜 계정 연결, nonce 소비, PostgreSQL 세션 발급·검증·폐기를 담당한다. 계정 키는 제공자와 검증된 `sub`의 조합이다. 이메일·이름·전화번호로 계정을 연결하지 않는다.
 - 최초 가입은 auth의 로그인 Tx에서 조율한다. 같은 계정의 동시 로그인을 직렬화하고 [user](src/user/user.module.ts)의 공개 `UserUseCase.createProfile`을 호출한다. 프로필 생성, 소셜 계정 연결, 최초 가입 동의 기록, nonce 소비와 세션 저장이 모두 성공해야 커밋한다. 신규 회원은 현재 약관 묶음 버전과 두 필수 동의를 검증한다. 동의 시각은 DB에서 기록하며 마케팅 선택의 기본값은 false다. 재로그인에서는 기존 회원 ID를 사용하며 프로필과 `user_consents`의 최초 동의 기록을 유지한다.
 - 마이페이지 주체는 유효한 세션의 `user_id`에서 얻는다. 별명·순서가 있는 프로필 사진(최대 5장, 첫 사진이 대표)·관심사·선호 브랜드 저장은 같은 사용자 행을 기준으로 하나의 Tx에서 수행한다. 전체 관심사와 내 관심사는 각각의 QueryPort로 조회한다. 브랜드 검색은 brand 모듈이 담당한다. 프로필 조회는 관심사와 선호 브랜드를 단일 SQL로 읽는다.
 
@@ -61,8 +45,10 @@ src/
 
 ## 테스트
 
+- 아키텍처: `pnpm nx test backend --runInBand --testPathPatterns=architecture`로 [의존 방향과 순환](test/architecture/boundaries.spec.ts), [계약과 트랜잭션](test/architecture/contracts.spec.ts)을 확인한다. 기본 백엔드 단위 테스트와 수동 Backend CI에도 포함된다.
+
 - 단위: 파일 옆 `*.spec.ts`. domain·application은 DB 없이, 포트를 가짜로 바꿔 테스트한다. `pnpm nx test backend`
-- E2E: `test/*.e2e-spec.ts`. `createApp()`으로 실제 앱을 띄워 HTTP로 검증한다. DB가 생기면 Testcontainers로 띄운다. `pnpm nx e2e backend` (캐시 안 함)
+- E2E: `test/*.e2e-spec.ts`. `createApp()`으로 실제 앱을 띄워 HTTP로 검증한다. 로컬 PostgreSQL 테스트 환경을 준비한다. `pnpm nx e2e backend` (캐시 안 함)
 
 ## 공통 HTTP 규칙
 
@@ -86,7 +72,7 @@ src/
 
 ### 관리자 인증
 
-`admin`은 계정 상태와 연속 실패 횟수를 관리한다. `admin-auth`는 세션, 로그인 이력, 계정 관리 시나리오를 담당한다. 두 모듈은 관리자 API와 로컬 통합 API에만 연결한다. 관리자 컨트롤러는 `@Controller('admin/...')` 형식으로 선언하고 전역 AdminGuard로 보호한다. 비밀번호 검증 후 계정 행을 잠그고 상태와 해시를 재확인한다. 로그인 실패는 트랜잭션이 커밋된 뒤 오류 응답으로 변환한다. 초기 계정 생성과 전원 잠금 해제는 [관리자 CLI](../../README.md#관리자-로그인과-계정-복구)를 사용한다.
+`admin`은 계정 상태와 연속 실패 횟수를 관리한다. `admin-auth`는 세션, 로그인 이력, 계정 관리 시나리오를 담당한다. 두 모듈은 관리자 API와 로컬 통합 API에만 연결한다. 관리자 컨트롤러는 `@Controller('admin/...')` 형식으로 선언하고 전역 AdminGuard로 보호한다. 비밀번호 검증 후 계정 행을 잠그고 상태와 해시를 재확인한다. 로그인 실패는 트랜잭션이 커밋된 뒤 오류 응답으로 변환한다. 초기 계정 생성과 전원 잠금 해제는 [관리자 CLI](docs/authentication.md#관리자-로그인과-계정-복구)를 사용한다.
 
 ### 게시글 미디어
 

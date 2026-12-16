@@ -26,14 +26,17 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 - 생성물(`apps/backend/openapi.json`, `apps/shared/api-client/src/generated`)은 직접 고치지 않는다. 백엔드를 바꾼 뒤 `pnpm api:generate`로 다시 만들고 결과를 함께 커밋한다. Claude Code는 `.claude/settings.json`에서 편집이 막혀 있다.
 - 백엔드 DB 변경 시 `apps/backend/db/migrations/`과 Drizzle 테이블 정의를 함께 확인한다. `pnpm nx run backend:lint-sql`로 Squawk를 실행하고 Docker에서 `pnpm nx e2e backend`로 검증한다.
 - 새 앱·패키지는 Nx 생성기(`pnpm nx g ...`)로 만들고 `scope:*`, `type:*` 태그를 붙인다. 실제로 필요해지기 전에는 만들지 않는다.
-- 커밋·푸시할 때 git hook(lefthook)이 린트 자동 수정, 포맷, 문서 검사(커밋)와 affected 검사(푸시)를 실행한다. `--no-verify`로 건너뛰지 않는다.
+- 커밋·푸시 시 [Lefthook](lefthook.yml) 검사를 `--no-verify`로 건너뛰지 않는다.
 - 비밀 값은 커밋하지 않는다. 앱별 `.env.example`에 키 이름만 둔다.
-- 배포용 SSH 키는 Cosmetic 전용 강제 명령으로 제한하고, 맥에 설치되는 수신기 변경 시 `bash tools/scripts/test-cosmetic-ssh.sh`를 실행한다. 백엔드 Docker Desktop 배포와 터널 확인은 [README의 Docker 실행 절차](README.md#docker-desktop에서-실행)를 따른다.
-- GitHub Actions에서 선택한 웹 앱은 Vercel로, 백엔드는 맥 Docker Desktop으로 수동 배포한다. 실행 방법은 [README의 수동 배포 절차](README.md#github-actions에서-수동-배포)를 따른다.
+- 배포용 SSH 키는 Cosmetic 전용 강제 명령으로 제한하고, 맥에 설치되는 수신기 변경 시 `bash tools/scripts/test-cosmetic-ssh.sh`를 실행한다. 백엔드 Docker Desktop 배포와 터널 확인은 [Docker 실행 절차](docs/deployment.md#docker-desktop에서-실행)를 따른다.
+- GitHub Actions에서 선택한 웹 앱은 Vercel로, 백엔드는 맥 Docker Desktop으로 수동 배포한다. 실행 방법은 [수동 배포 절차](docs/deployment.md#github-actions에서-수동-배포)를 따른다.
 
 ## 문서
 
-- 구조·명령·규칙을 바꾸면 관련 AGENTS.md·README·ADR을 **같은 PR에서** 고친다.
+- 기능 변경 전 [문서 안내](docs/README.md)에서 관련 요구사항과 공통 규칙을 읽는다. 정책이 바뀌면 요구사항과 시나리오 테스트를 함께 수정한다. API 경로와 DTO는 요구사항에 복제하지 않는다.
+- API 연동 시 OpenAPI의 operationId로 생성 함수를 찾는다. 계약 변경은 [백엔드 지침](apps/backend/AGENTS.md)을 따르고 생성 후 `pnpm api:check`를 실행한다.
+- 여러 앱이 공유하는 문서는 루트 `docs/`에, 앱 전용 설계·개발·운영 지침은 해당 앱의 `docs/`에 둔다. [문서 안내](docs/README.md)와 앱별 AGENTS.md에서 연결한다.
+- 구조·명령·규칙을 바꾸면 관련 문서를 **같은 PR에서** 고친다. 저장소 전체에 영향을 주는 결정은 [ADR](docs/adr/)에 남긴다.
 - `pnpm docs:check`가 깨진 링크, 레포 구성 표 누락, CLAUDE.md 링크, ADR 목록을 검사한다. 커밋 hook과 CI에서도 돈다.
 - 매주 doc-gardening 워크플로가 코드와 어긋난 문서를 찾아 PR을 연다(API 키가 설정된 경우).
 
@@ -45,10 +48,7 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 ## 협업
 
-- 브랜치는 `main`에서 짧게 따고(trunk-based) PR로 합친다.
-- 커밋은 Conventional Commits를 쓰고 scope는 프로젝트 이름으로 한다. 예: `feat(user): 상품 좋아요 추가`, `fix(backend): ...`
-- PR은 [템플릿](.github/pull_request_template.md)을 채운다.
-- 레포 전체에 영향을 주는 결정은 `docs/adr/`에 ADR로 남긴다.
+최신 `main`에서 짧게 분기해 PR로 병합한다. 커밋은 Conventional Commits를 따르고 scope는 프로젝트 이름으로 한다. [브랜치·커밋·PR 절차](docs/contributing.md)와 [PR 템플릿](.github/pull_request_template.md)을 따른다.
 
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
@@ -73,7 +73,3 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 - The `nx-generate` skill handles generator discovery internally - don't call nx_docs just to look up generator syntax
 
 <!-- nx configuration end-->
-
-## 백엔드 실행 모듈
-
-운영에서는 `backend:build-user-api`와 `backend:build-admin-api`를 독립적으로 빌드하고 배포한다. 관리자 경로는 `/api/admin` 아래에만 등록한다. 공통 상태 확인 경로와 PostgreSQL 스키마를 공유한다. 로컬 통합 실행과 OpenAPI 생성에는 기존 AppModule을 사용한다. 경로 변경 시 두 실행 모듈과 통합 계약의 일치 여부를 `api-boundaries.e2e-spec.ts`에서 검증한다.

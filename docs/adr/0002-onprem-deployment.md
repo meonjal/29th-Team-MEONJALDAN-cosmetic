@@ -13,7 +13,7 @@
 
 ## 운영
 
-[GitHub Actions에서 수동 배포](../../README.md#github-actions에서-수동-배포)에 설정과 실행 절차를 정리한다.
+[GitHub Actions에서 수동 배포](../deployment.md#github-actions에서-수동-배포)에 설정과 실행 절차를 정리한다.
 
 ## PostgreSQL 연결
 
