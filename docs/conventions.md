@@ -1,6 +1,6 @@
 # 공통 호출 규칙
 
-[개발 가이드](README.md) · [HTTP 래퍼](../../apps/shared/api-client/src/lib/http.ts) · [세션 설계](../adr/0003-user-sessions.md)
+[문서 안내](README.md) · [HTTP 래퍼](../apps/shared/api-client/src/lib/http.ts) · [세션 설계](adr/0003-user-sessions.md)
 
 ## 요청과 인증
 
@@ -29,11 +29,3 @@
 | 404·409                | 대상이 존재하는지, 상태가 바뀌었는지 확인한다. 생성 요청을 무조건 반복하지 않는다.                                    |
 | 429                    | 즉시 재시도를 중단하고 잠시 후 다시 시도한다.                                                                         |
 | 500·503 또는 통신 중단 | 입력값을 유지하고 이미 성공했을 가능성을 고려한다. 생성 결과를 확인할 수 없으면 사용자가 다시 시도할지 결정하게 한다. |
-
-## 서버 상태 확인
-
-| 함수                  | HTTP              | 성공 | 판단 기준                                                |
-| --------------------- | ----------------- | ---- | -------------------------------------------------------- |
-| `getHealth`           | `GET /api/health` | 200  | `data.status`로 HTTP 응답 확인                           |
-| `getReadiness`        | `GET /api/ready`  | 200  | 최상위 `status`로 DB 연결 확인. 불가 시 503              |
-| `getDeploymentStatus` | `GET /api/test`   | 200  | 최상위 `revision`을 배포 SHA와 비교. 로컬은 `local` 가능 |

@@ -2,8 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { checkApi } from './check-api.mjs';
 
-const row = '| `create` | `POST /api/items` | 201 | 등록 |';
-
 function fixture() {
   const body = {
     content: {
@@ -33,33 +31,20 @@ function fixture() {
   return { spec, post };
 }
 
-test('문서의 API와 참조 스키마의 요청 및 응답을 검증한다', () => {
-  assert.deepEqual(checkApi(fixture().spec, { guide: row }), {
+test('참조 스키마로 요청과 응답 예시를 검증한다', () => {
+  assert.deepEqual(checkApi(fixture().spec), {
     operations: 1,
     examples: 2,
   });
 });
 
-test('누락, 중복, 삭제된 함수와 잘못된 호출 정보를 거부한다', () => {
+test('operationId 누락과 중복을 거부한다', () => {
   const { spec, post } = fixture();
-  assert.throws(() => checkApi(spec, {}), /표 누락/);
-  assert.throws(() => checkApi(spec, { a: row, b: row }), /문서 중복/);
-  assert.throws(
-    () => checkApi(spec, { a: row, b: row.replace('create', 'old') }),
-    /없는 함수/,
-  );
-  for (const [from, to] of [
-    ['POST', 'GET'],
-    ['items', 'item'],
-    ['201', '200'],
-  ]) {
-    assert.throws(
-      () => checkApi(spec, { guide: row.replace(from, to) }),
-      /불일치/,
-    );
-  }
+  post.operationId = '';
+  assert.throws(() => checkApi(spec), /operationId/);
+  post.operationId = 'create';
   spec.paths['/api/other'] = { post };
-  assert.throws(() => checkApi(spec, { guide: row }), /operationId/);
+  assert.throws(() => checkApi(spec), /operationId/);
 });
 
 test('잘못된 요청과 응답 예시의 위치를 알려준다', () => {
@@ -69,16 +54,16 @@ test('잘못된 요청과 응답 예시의 위치를 알려준다', () => {
     const media = body.content['application/json'];
     media.examples.item.value.id = '1';
     assert.throws(
-      () => checkApi(spec, { guide: row }),
+      () => checkApi(spec),
       new RegExp(`create ${target} item: data/id`),
     );
     delete media.examples;
-    assert.throws(() => checkApi(spec, { guide: row }), /예시 누락/);
+    assert.throws(() => checkApi(spec), /예시 누락/);
   }
 });
 
 test('204에 본문을 선언하면 실패한다', () => {
   const { spec, post } = fixture();
   post.responses[204] = post.responses[201];
-  assert.throws(() => checkApi(spec, { guide: row }), /204 응답/);
+  assert.throws(() => checkApi(spec), /204 응답/);
 });

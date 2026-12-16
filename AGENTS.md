@@ -76,6 +76,6 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 ## 백엔드 실행 모듈
 
-API를 사용하거나 변경하기 전에 [API 개발 가이드](docs/api/README.md)에서 해당 시나리오와 공통 규칙을 읽는다. 새 경로를 추측하지 말고 OpenAPI의 operationId로 생성 함수를 찾는다. 계약 변경 시 Controller와 DTO의 설명·예시 및 해당 시나리오 표를 함께 갱신하고 `pnpm api:generate`, `pnpm api:check`, `pnpm docs:check`를 실행한다. 생성물은 직접 편집하지 않는다.
+기능 변경 전 [문서 안내](docs/README.md)에서 관련 요구사항, 용어, 공통 규칙을 확인한다. 사용자에게 보이는 동작이나 정책이 바뀌면 요구사항과 시나리오 테스트를 함께 수정한다. 요구사항에 엔드포인트, DTO, 상태 코드, 생성 함수 목록을 복제하지 않는다. API 연동 시 OpenAPI의 operationId로 생성 함수를 찾는다. 계약 변경 시 Controller와 DTO의 설명·예시를 갱신하고 `pnpm api:generate`, `pnpm api:check`를 실행한다. 문서 변경 시 `pnpm docs:check`를 실행한다.
 
 운영에서는 `backend:build-user-api`와 `backend:build-admin-api`를 독립적으로 빌드하고 배포한다. 관리자 경로는 `/api/admin` 아래에만 등록한다. 공통 상태 확인 경로와 PostgreSQL 스키마를 공유한다. 로컬 통합 실행과 OpenAPI 생성에는 기존 AppModule을 사용한다. 경로 변경 시 두 실행 모듈과 통합 계약의 일치 여부를 `api-boundaries.e2e-spec.ts`에서 검증한다.
