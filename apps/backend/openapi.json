@@ -4384,6 +4384,7 @@
                           "id": "a180a1ac-7554-4e0f-ae3a-000000000005",
                           "parentId": "a180a1ac-7554-4e0f-ae3a-000000000001",
                           "name": "크림",
+                          "productType": "COSMETIC",
                           "depth": 2,
                           "isActive": true,
                           "isLeaf": true,
@@ -4543,6 +4544,7 @@
                         "id": "a180a1ac-7554-4e0f-ae3a-000000000005",
                         "parentId": "a180a1ac-7554-4e0f-ae3a-000000000001",
                         "name": "크림",
+                        "productType": "COSMETIC",
                         "depth": 2,
                         "isActive": true,
                         "isLeaf": true,
@@ -4589,6 +4591,15 @@
                             "name must be a string"
                           ]
                         }
+                      }
+                    }
+                  },
+                  "PRODUCT_CATEGORY_INVALID": {
+                    "summary": "PRODUCT_CATEGORY_INVALID · 상위 카테고리와 상품 종류가 다릅니다.",
+                    "value": {
+                      "error": {
+                        "code": "PRODUCT_CATEGORY_INVALID",
+                        "message": "상위 카테고리와 상품 종류가 다릅니다."
                       }
                     }
                   }
@@ -7181,6 +7192,13 @@
           "pagination"
         ]
       },
+      "ProductType": {
+        "type": "string",
+        "enum": [
+          "COSMETIC",
+          "DEVICE"
+        ]
+      },
       "ProductCategoryResponse": {
         "type": "object",
         "properties": {
@@ -7192,6 +7210,13 @@
             "type": "string",
             "format": "uuid",
             "nullable": true
+          },
+          "productType": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductType"
+              }
+            ]
           },
           "name": {
             "type": "string"
@@ -7212,6 +7237,7 @@
         "required": [
           "id",
           "parentId",
+          "productType",
           "name",
           "sortOrder",
           "isActive",
@@ -7236,6 +7262,15 @@
       "CreateProductCategoryRequest": {
         "type": "object",
         "properties": {
+          "productType": {
+            "description": "최상위 분류는 필수입니다. 하위 분류는 생략하면 부모 종류를 상속하며 다른 종류를 지정할 수 없습니다.",
+            "example": "COSMETIC",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ProductType"
+              }
+            ]
+          },
           "name": {
             "type": "string",
             "example": "틴트",

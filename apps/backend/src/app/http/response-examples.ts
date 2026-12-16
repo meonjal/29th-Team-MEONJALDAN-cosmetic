@@ -123,6 +123,7 @@ const category = {
   id: 'a180a1ac-7554-4e0f-ae3a-000000000005',
   parentId: 'a180a1ac-7554-4e0f-ae3a-000000000001',
   name: '크림',
+  productType: 'COSMETIC',
   depth: 2,
   isActive: true,
   isLeaf: true,
@@ -204,7 +205,13 @@ const operations: Record<string, Responses> = {
   createAdminProductCategory: {
     ...catalogAuth,
     201: success('카테고리 생성', category),
-    400: invalidName,
+    400: {
+      ...invalidName,
+      ...failure(
+        'PRODUCT_CATEGORY_INVALID',
+        '상위 카테고리와 상품 종류가 다릅니다.',
+      ),
+    },
     404: failure(
       'CATEGORY_PARENT_NOT_FOUND',
       '상위 카테고리를 찾을 수 없습니다.',

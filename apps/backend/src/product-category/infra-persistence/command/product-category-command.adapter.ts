@@ -34,7 +34,12 @@ export class ProductCategoryCommandAdapter implements ProductCategoryCommandPort
         .where(eq(categories.id, parent.parentId));
       depth = ancestor.parentId ? 3 : 2;
     }
-    return { depth, hasProducts: !!product, isActive: parent.isActive };
+    return {
+      productType: parent.productType,
+      depth,
+      hasProducts: !!product,
+      isActive: parent.isActive,
+    };
   }
   async insert(category: ProductCategory) {
     try {

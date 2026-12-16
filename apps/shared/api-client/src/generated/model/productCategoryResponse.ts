@@ -4,11 +4,13 @@
  * Cosmetic API
  * OpenAPI spec version: 0.0.1
  */
+import type { ProductType } from './productType';
 
 export interface ProductCategoryResponse {
   id: string;
   /** @nullable */
   parentId: string | null;
+  productType: ProductType;
   name: string;
   sortOrder: number;
   isActive: boolean;

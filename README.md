@@ -236,7 +236,7 @@ pnpm admin:create operator "운영자"
 
 모든 요청은 `admin-api` 전용이며 관리자 세션이 필요하다.
 
-1. `GET /api/admin/product-categories`에서 `isActive`와 `isLeaf`가 모두 true인 ID를 고른다. 11개 대분류를 포함한 83개 분류가 최초 설치된다. `POST /api/admin/product-categories`에 `name`, 선택값 `parentId`와 `sortOrder`를 주면 새 분류를 만든다. 부모 생략 시 최상위다. 최대 3단계이며 같은 부모 아래 이름 중복 및 이미 상품이 있는 분류에 하위 추가는 409다.
+1. `GET /api/admin/product-categories`에서 `isActive`와 `isLeaf`가 모두 true인 ID를 고른다. 12개 대분류를 포함한 108개 분류(화장품 및 소품 83개, 뷰티 디바이스 25개)가 최초 설치된다. `POST /api/admin/product-categories`에 `name`과 선택값 `sortOrder`를 보낸다. 최상위 분류(`parentId` 생략 또는 null)는 `productType`에 `COSMETIC` 또는 `DEVICE`를 반드시 지정한다. 하위 분류는 `parentId`로 지정한 부모의 종류를 상속하며 다른 종류를 보내면 400을 반환한다. 생성 및 목록 응답 모두 `productType`을 제공한다. 최대 3단계이며 같은 부모 아래 이름 중복 및 이미 상품이 있는 분류에 하위 추가는 409다.
 2. `POST /api/admin/products/image-upload-urls`에 `contentType`(image/jpeg, image/png, image/webp)과 `contentLength`(1~10485760바이트)를 보낸다. 반환된 `uploadUrl`에 300초 이내에 같은 형식과 크기로 PUT한 후 `objectKey`를 사용한다.
 3. `POST /api/admin/products`에 아래 형식으로 등록한다. 예시 이미지 키는 발급받은 값으로 바꾼다. 같은 브랜드 내 상품명은 유일하다. 이미지 1~20장과 옵션 1~500개는 배열 순서대로 저장하며 첫 이미지가 대표다.
 

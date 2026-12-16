@@ -36,6 +36,13 @@
       "when": 1797397318218,
       "tag": "0004_user_profile_nickname",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797399450712,
+      "tag": "0005_category_product_type",
+      "breakpoints": true
     }
   ]
 }

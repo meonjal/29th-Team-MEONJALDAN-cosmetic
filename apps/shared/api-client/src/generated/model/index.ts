@@ -52,6 +52,7 @@ export * from './productCategoryResponse';
 export * from './productImageRequest';
 export * from './productImageResponse';
 export * from './productResponse';
+export * from './productType';
 export * from './productUploadApiResponse';
 export * from './productUploadRequest';
 export * from './productUploadRequestContentType';

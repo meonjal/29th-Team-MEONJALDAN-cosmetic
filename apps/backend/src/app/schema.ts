@@ -233,6 +233,9 @@ export const productCategories = pgTable(
   {
     id: uuid().primaryKey(),
     parentId: uuid('parent_id'),
+    productType: text('product_type', {
+      enum: ['COSMETIC', 'DEVICE'],
+    }).notNull(),
     name: text().notNull(),
     sortOrder: integer('sort_order').notNull(),
     isActive: boolean('is_active').notNull().default(true),
@@ -240,10 +243,15 @@ export const productCategories = pgTable(
   },
   (t) => [
     foreignKey({
-      name: 'product_categories_parent_fk',
-      columns: [t.parentId],
-      foreignColumns: [t.id],
+      name: 'product_categories_parent_type_fk',
+      columns: [t.parentId, t.productType],
+      foreignColumns: [t.id, t.productType],
     }),
+    unique('product_categories_id_type').on(t.id, t.productType),
+    check(
+      'product_categories_type_check',
+      sql`${t.productType} in ('COSMETIC','DEVICE')`,
+    ),
     unique('product_categories_sibling_name')
       .on(t.parentId, t.name)
       .nullsNotDistinct(),

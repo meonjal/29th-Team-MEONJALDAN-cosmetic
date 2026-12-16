@@ -57,6 +57,7 @@ export class AdminProductCategoryController {
           body.name,
           body.parentId,
           body.sortOrder,
+          body.productType,
         ),
       ),
     };
