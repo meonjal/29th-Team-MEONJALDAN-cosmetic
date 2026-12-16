@@ -80,6 +80,8 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           SERVICE: ${{ matrix.service }}
+          SLACK_NOTIFICATION_BOT_TOKEN: ${{ secrets.SLACK_NOTIFICATION_BOT_TOKEN }}
+          SLACK_ALERT_CHANNEL_ID: ${{ secrets.SLACK_ALERT_CHANNEL_ID }}
           R2_ENV: ${{ secrets.R2_ENV }}
           GHCR_TOKEN: ${{ github.token }}
           DEPLOY_HOST: ${{ vars.COSMETIC_SSH_HOST }}
