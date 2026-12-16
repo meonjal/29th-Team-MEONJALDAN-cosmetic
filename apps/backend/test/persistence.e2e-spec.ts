@@ -62,6 +62,7 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
       'admins',
       'brands',
       'interests',
+      'media_uploads',
       'product_categories',
       'product_images',
       'product_variants',

@@ -1,3 +1,4 @@
+import { PostMediaModule } from '../post-media/post-media.module';
 import { AdminAuthModule } from '../admin-auth/admin-auth.module';
 import { ProductModule } from '../product/product.module';
 import { ProductCategoryModule } from '../product-category/product-category.module';
@@ -38,6 +39,7 @@ class CatalogHttpModule {}
     CatalogHttpModule,
     UserModule,
     AuthModule,
+    PostMediaModule,
   ],
 })
 export class AppModule {}

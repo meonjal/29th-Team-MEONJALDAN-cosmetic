@@ -23,6 +23,8 @@ import type {
   IssueUploadApiResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  PostMediaGrantResponse,
+  PostMediaReadyResponse,
   ProductApiResponse,
   ProductCategoryApiResponse,
   ProductCategoryListResponse,
@@ -557,6 +559,36 @@ export const getSocialLoginResponseMock = (
   data: {
     userId: faker.string.uuid(),
     expiresIn: faker.number.float({ fractionDigits: 2 }),
+  },
+  ...overrideResponse,
+});
+
+export const getIssuePostMediaUploadResponseMock = (
+  overrideResponse: Partial<Extract<PostMediaGrantResponse, object>> = {},
+): PostMediaGrantResponse => ({
+  data: {
+    uploadId: faker.string.uuid(),
+    objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    uploadUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+  },
+  ...overrideResponse,
+});
+
+export const getCompletePostMediaUploadResponseMock = (
+  overrideResponse: Partial<Extract<PostMediaReadyResponse, object>> = {},
+): PostMediaReadyResponse => ({
+  data: {
+    uploadId: faker.string.uuid(),
+    mediaType: faker.helpers.arrayElement(['IMAGE', 'VIDEO'] as const),
+    status: faker.helpers.arrayElement(['READY'] as const),
+    fileSize: faker.number.float({ fractionDigits: 2 }),
+    width: faker.number.float({ fractionDigits: 2 }),
+    height: faker.number.float({ fractionDigits: 2 }),
+    durationMs: faker.helpers.arrayElement([
+      faker.number.float({ fractionDigits: 2 }),
+      null,
+    ]),
   },
   ...overrideResponse,
 });

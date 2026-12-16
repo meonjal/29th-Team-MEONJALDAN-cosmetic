@@ -200,6 +200,20 @@ if (!uploaded.ok) throw new Error('사진 업로드 실패');
 - AWS S3를 사용하려면 `STORAGE_PROVIDER=s3`, `S3_BUCKET`, `AWS_REGION`을 설정한다. AWS SDK 기본 자격 증명 체인을 사용하며 배포 역할에는 대상 버킷의 `users/*/profile/*` 경로에 대한 `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` 권한을 부여한다.
 - R2에서는 공개 개발 URL과 공개 사용자 도메인을 연결하지 않는다. S3에서는 Block Public Access를 유지한다. 브라우저 직접 업로드와 조회를 위해 버킷 CORS에 사용자 웹의 실제 Origin(로컬은 `http://localhost:4200`), `PUT`·`GET` 메서드와 `Content-Type` 헤더를 허용한다. [Cloudflare 서명 URL 가이드](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)를 참고한다.
 
+### 게시글 미디어 업로드
+
+`user-api`에서 파일별로 다음 순서를 따른다. 두 POST에는 사용자 세션 쿠키와 `X-CSRF-Protection: 1`이 필요하다. 사용하려는 웹 출처에서 스토리지로 PUT할 수 있도록 버킷 CORS 설정을 확인한다.
+
+1. `POST /api/posts/media/upload-urls`에 `{"contentType":"video/mp4","contentLength":120000}`처럼 실제 형식과 바이트 수를 보낸다. 정지 사진은 JPEG·PNG·WebP(최대 10 MiB), 영상은 MP4·MOV(`video/quicktime`, 최대 50 MiB, 10초 이하)를 지원한다.
+2. 응답의 `data.uploadUrl`에 300초 안에 같은 Content-Type과 파일 본문을 직접 PUT한다. 서비스 쿠키는 전송하지 않는다. 응답의 `objectKey`는 임시 경로이며 게시글에는 `uploadId`를 사용한다.
+3. PUT 성공 후 `POST /api/posts/media/{uploadId}/complete`를 본문 없이 호출한다. 서버가 실제 형식·크기·해상도·재생 시간을 검사한다. 검증한 바이트를 별도 키에 저장하며 영상은 JPEG 썸네일도 만든다. 성공 시 `data`에 `uploadId`, `mediaType`, `status`(READY), `fileSize`, `width`, `height`, `durationMs`(사진은 null)를 반환한다. 완료 요청은 재시도할 수 있다.
+
+다른 사용자 소유이거나 없는 ID는 404, PUT 미완료·만료·연결 완료는 409, 검증 실패는 400이다. 파일 검증에 실패하면 새 URL을 요청한다. 저장소 장애 또는 처리량 초과로 503을 받으면 잠시 후 재시도한다. 서버는 한 프로세스에서 최대 2건을 동시에 검증하며 사진은 5천만, 영상은 1천만 화소까지 받는다.
+
+발급 24시간 후 미사용 파일은 만료된다. 서버는 매분 최대 25건씩 임시 파일과 만료된 결과를 삭제하며 실패 시 재시도한다. 게시글에 연결된 ATTACHED 원본과 썸네일은 유지한다. 게시글 등록 및 사진 1~5장 또는 영상 1개 조합 검증은 별도 작업이다.
+
+로컬 실행과 백엔드 E2E에는 `ffmpeg`, `ffprobe`가 PATH에 있어야 한다. Docker의 user-api 이미지에는 두 도구가 포함된다. 로컬 테스트는 별도 HTTP 저장소를 사용하며 실제 R2 계정이 필요 없다.
+
 ### 관리자 로그인과 계정 복구
 
 관리자와 일반 사용자의 세션은 독립적이다. 모든 관리자가 같은 권한을 가지며 공개 회원가입은 없다. Node.js 24.7 이상에서 실행한다. 로컬 전용 PostgreSQL에 마이그레이션을 적용하고, 같은 DB의 PG 환경 변수를 설정한 뒤 다음 명령을 실행한다.

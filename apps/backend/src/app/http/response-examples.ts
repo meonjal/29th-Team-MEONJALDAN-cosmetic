@@ -365,6 +365,39 @@ const operations: Record<string, Responses> = {
     401: userAuth,
     503: { ...database },
   },
+  issuePostMediaUpload: {
+    200: success('게시글 미디어 업로드 URL', {
+      uploadId: userId,
+      objectKey: 'post/temp/' + userId + '/' + userId + '.mp4',
+      uploadUrl: 'https://storage.example.com/post/temp/example.mp4',
+      expiresInSeconds: 300,
+    }),
+    400: failure('POST_MEDIA_INVALID', '지원하지 않는 미디어 형식입니다.'),
+    401: userAuth,
+    503: {
+      ...database,
+      ...failure('POST_MEDIA_UNAVAILABLE', '잠시 후 다시 시도하세요.'),
+    },
+  },
+  completePostMediaUpload: {
+    200: success('검증된 영상', {
+      uploadId: userId,
+      mediaType: 'VIDEO',
+      status: 'READY',
+      fileSize: 120000,
+      width: 1080,
+      height: 1920,
+      durationMs: 8500,
+    }),
+    400: failure('POST_MEDIA_INVALID', '영상은 10초 이하여야 합니다.'),
+    401: userAuth,
+    404: failure('POST_MEDIA_NOT_FOUND', '업로드를 찾을 수 없습니다.'),
+    409: failure('POST_MEDIA_CONFLICT', '파일 업로드를 먼저 완료하세요.'),
+    503: {
+      ...database,
+      ...failure('POST_MEDIA_UNAVAILABLE', '잠시 후 다시 시도하세요.'),
+    },
+  },
   issueStorageUploadUrl: {
     200: success('사진 업로드 URL 발급 · 예시 URL', {
       objectKey,

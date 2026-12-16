@@ -19,7 +19,11 @@ for service in "${services[@]}"; do
   image=$(docker compose config --images "$service")
   docker buildx build --load --target backend --tag "$image" \
     --build-context "backend-dist=./verified-dist/$service" \
-    --build-arg "BUILD_REVISION=$GITHUB_SHA" .
+    --build-arg "API_TARGET=$service" --build-arg "BUILD_REVISION=$GITHUB_SHA" .
+  if [[ "$service" == user-api ]]; then
+    docker run --rm "$image" ffmpeg -version >/dev/null
+    docker run --rm "$image" ffprobe -version >/dev/null
+  fi
   docker run --rm "$image" node -e "
     require('node:fs').accessSync('apps/backend/dist/main.js', require('node:fs').constants.R_OK)
     const packages = require('node:fs').readdirSync('node_modules/.pnpm')

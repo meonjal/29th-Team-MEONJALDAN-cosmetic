@@ -12,6 +12,7 @@ import type {
 } from 'msw';
 
 import {
+  getCompletePostMediaUploadResponseMock,
   getCreateAdminBrandResponseMock,
   getCreateAdminInterestResponseMock,
   getCreateAdminProductCategoryResponseMock,
@@ -27,6 +28,7 @@ import {
   getGetMyProfileResponseMock,
   getGetReadinessResponseMock,
   getIssueAdminProductImageUploadResponseMock,
+  getIssuePostMediaUploadResponseMock,
   getIssueStorageUploadUrlResponseMock,
   getListAdminProductCategoriesResponseMock,
   getListAdminsResponseMock,
@@ -63,10 +65,13 @@ import type {
   HealthResponseDto,
   InterestApiResponse,
   InterestPageResponse,
+  IssuePostMediaRequest,
   IssueUploadApiResponse,
   IssueUploadRequest,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  PostMediaGrantResponse,
+  PostMediaReadyResponse,
   ProductApiResponse,
   ProductCategoryApiResponse,
   ProductCategoryListResponse,
@@ -108,6 +113,8 @@ export {
   getListMyInterestsResponseMock,
   getIssueStorageUploadUrlResponseMock,
   getSocialLoginResponseMock,
+  getIssuePostMediaUploadResponseMock,
+  getCompletePostMediaUploadResponseMock,
 } from './api.faker';
 
 export const getLoginAdminMockHandler = (
@@ -996,6 +1003,60 @@ export const getLogoutMockHandler = (
     options,
   );
 };
+
+export const getIssuePostMediaUploadMockHandler = (
+  overrideResponse?:
+    | PostMediaGrantResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, IssuePostMediaRequest>
+        >[0],
+      ) => Promise<PostMediaGrantResponse> | PostMediaGrantResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, IssuePostMediaRequest>(
+    '*/api/posts/media/upload-urls',
+    async (
+      info: Parameters<
+        HttpResponseResolver<PathParams, IssuePostMediaRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getIssuePostMediaUploadResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getCompletePostMediaUploadMockHandler = (
+  overrideResponse?:
+    | PostMediaReadyResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ uploadId: string }>>[0],
+      ) => Promise<PostMediaReadyResponse> | PostMediaReadyResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ uploadId: string }>(
+    '*/api/posts/media/:uploadId/complete',
+    async (info: Parameters<HttpResponseResolver<{ uploadId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCompletePostMediaUploadResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
 export const getCosmeticAPIMock = () => [
   getLoginAdminMockHandler(),
   getGetCurrentAdminMockHandler(),
@@ -1032,4 +1093,6 @@ export const getCosmeticAPIMock = () => [
   getIssueStorageUploadUrlMockHandler(),
   getSocialLoginMockHandler(),
   getLogoutMockHandler(),
+  getIssuePostMediaUploadMockHandler(),
+  getCompletePostMediaUploadMockHandler(),
 ];
