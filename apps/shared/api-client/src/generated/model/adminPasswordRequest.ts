@@ -5,9 +5,18 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 본인이 현재 비밀번호를 확인하고 새 비밀번호를 설정하는 요청입니다.
+ */
 export interface AdminPasswordRequest {
+  /**
+   * 현재 사용 중인 비밀번호입니다. 최초 변경 시 임시 비밀번호를 입력하세요.
+   * @minLength 1
+   * @maxLength 128
+   */
   currentPassword: string;
   /**
+   * 현재 비밀번호와 다른 10~128자의 새 비밀번호입니다.
    * @minLength 10
    * @maxLength 128
    */

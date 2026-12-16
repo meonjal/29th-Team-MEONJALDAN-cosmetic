@@ -5,11 +5,21 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 등록 상품에 속한 개별 태그 선택 단위입니다.
+ */
 export interface ProductVariantResponse {
+  /** 게시글 등록 시 productVariantId에 사용할 옵션 ID입니다. */
   id: string;
+  /** 색상이나 용량 등 옵션 표시명입니다. 기본 옵션은 기본으로 저장합니다. */
   name: string;
-  /** @nullable */
+  /**
+   * 옵션 가격(원). null은 가격 미입력이고 0원과 구분됩니다.
+   * @nullable
+   */
   price: number | null;
+  /** 별도 옵션이 없는 상품에 자동 생성한 단일 옵션이면 true입니다. */
   isDefault: boolean;
+  /** 옵션 입력 순서로 0부터 시작합니다. */
   sortOrder: number;
 }

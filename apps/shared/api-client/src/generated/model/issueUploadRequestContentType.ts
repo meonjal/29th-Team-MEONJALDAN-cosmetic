@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * PUT에 사용할 사진 MIME 유형입니다. JPEG, PNG, WebP를 지원합니다.
+ */
 export type IssueUploadRequestContentType =
   (typeof IssueUploadRequestContentType)[keyof typeof IssueUploadRequestContentType];
 

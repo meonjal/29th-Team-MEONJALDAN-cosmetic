@@ -9,6 +9,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiOperation,
   ApiCookieAuth,
   ApiTags,
   ApiOkResponse,
@@ -79,6 +80,11 @@ export class MediaController {
   @ProtectMutation()
   @Header('Cache-Control', 'private, no-store')
   @ApiOkResponse({ type: PostMediaGrantResponse })
+  @ApiOperation({
+    summary: '게시글 사진·영상 업로드 URL 발급',
+    description:
+      '파일별로 요청합니다. 사진은 최대 10 MiB, 영상은 최대 50 MiB 및 10초입니다. uploadUrl에 동일한 Content-Type으로 파일을 직접 PUT한 뒤 uploadId로 완료 검증을 요청하세요.',
+  })
   issuePostMediaUpload(
     @Req() req: UserRequest,
     @Body() body: IssuePostMediaRequest,
@@ -96,6 +102,11 @@ export class MediaController {
   @ApiOkResponse({ type: PostMediaReadyResponse })
   @ApiNotFoundResponse({ description: '소유한 업로드를 찾을 수 없음' })
   @ApiConflictResponse({ description: '파일 미전송, 만료 또는 사용 완료' })
+  @ApiOperation({
+    summary: '게시글 미디어 업로드 검증',
+    description:
+      'PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.',
+  })
   completePostMediaUpload(
     @Req() req: UserRequest,
     @Param('uploadId', uuidParam('uploadId')) id: string,

@@ -4,13 +4,25 @@ import {
   type ArgumentsHost,
   type ExceptionFilter,
 } from '@nestjs/common';
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiSchema, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { STATUS_CODES, type ServerResponse } from 'node:http';
 
+@ApiSchema({ description: '요청 실패 원인과 필드별 수정 안내입니다.' })
 export class ApiErrorDetail {
-  @ApiProperty({ type: String, example: 'BRAND_NAME_CONFLICT' }) code!: string;
-  @ApiProperty({ type: String }) message!: string;
+  @ApiProperty({
+    description: '클라이언트의 오류 분기에 사용하는 코드입니다.',
+    type: String,
+    example: 'BRAND_NAME_CONFLICT',
+  })
+  code!: string;
+  @ApiProperty({
+    description: '사용자가 원인을 이해할 수 있는 설명입니다.',
+    type: String,
+  })
+  message!: string;
   @ApiPropertyOptional({
+    description:
+      '입력 검증 오류가 있는 경우 필드 경로별 메시지 배열을 제공합니다.',
     type: 'object',
     additionalProperties: { type: 'array', items: { type: 'string' } },
   })

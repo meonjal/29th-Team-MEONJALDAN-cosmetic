@@ -6,6 +6,10 @@
  */
 import type { ApiErrorDetail } from './apiErrorDetail';
 
+/**
+ * 요청 실패 시 HTTP 상태와 함께 반환되는 공통 오류 본문입니다.
+ */
 export interface ApiFailureBody {
+  /** 오류 코드와 입력 수정 안내입니다. */
   error: ApiErrorDetail;
 }

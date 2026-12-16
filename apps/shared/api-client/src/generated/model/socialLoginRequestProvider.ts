@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 인증을 수행한 소셜 제공자입니다. 제공자별 추가 필드를 구분하세요.
+ */
 export type SocialLoginRequestProvider =
   (typeof SocialLoginRequestProvider)[keyof typeof SocialLoginRequestProvider];
 

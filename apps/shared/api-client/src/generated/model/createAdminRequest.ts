@@ -5,7 +5,21 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 새 관리자에게 임시 비밀번호를 발급하기 위한 계정 정보입니다.
+ */
 export interface CreateAdminRequest {
+  /**
+   * 앞뒤 공백을 제거한 뒤 1~50자인 표시 이름입니다.
+   * @minLength 1
+   * @maxLength 50
+   */
   name: string;
+  /**
+   * 영문, 숫자, 점, 밑줄, 하이픈으로 구성하는 고유 아이디입니다.
+   * @minLength 1
+   * @maxLength 50
+   * @pattern ^[A-Za-z0-9._-]{1,50}$
+   */
   loginId: string;
 }

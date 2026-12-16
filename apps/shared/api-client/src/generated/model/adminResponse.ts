@@ -6,6 +6,10 @@
  */
 import type { AdminDto } from './adminDto';
 
+/**
+ * 관리자 한 계정의 현재 정보를 반환합니다.
+ */
 export interface AdminResponse {
+  /** 요청을 처리한 결과입니다. */
   data: AdminDto;
 }

@@ -6,7 +6,11 @@
  */
 import type { IssueUploadRequestContentType } from './issueUploadRequestContentType';
 
+/**
+ * 프로필 사진 한 장의 업로드 형식과 크기입니다.
+ */
 export interface IssueUploadRequest {
+  /** PUT에 사용할 사진 MIME 유형입니다. JPEG, PNG, WebP를 지원합니다. */
   contentType: IssueUploadRequestContentType;
   /**
    * 업로드할 파일의 실제 바이트 수

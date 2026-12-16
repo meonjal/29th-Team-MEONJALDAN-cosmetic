@@ -6,6 +6,10 @@
  */
 import type { PostMediaReady } from './postMediaReady';
 
+/**
+ * 미디어 검증 성공 결과입니다. 게시글 작성 시 연결이 확정됩니다.
+ */
 export interface PostMediaReadyResponse {
+  /** 요청을 처리한 결과입니다. */
   data: PostMediaReady;
 }

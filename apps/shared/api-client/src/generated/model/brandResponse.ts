@@ -5,8 +5,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 상품 및 선호 브랜드 선택에 사용하는 브랜드입니다.
+ */
 export interface BrandResponse {
+  /** 상품의 brandId 또는 프로필의 preferredBrandIds에 사용할 ID입니다. */
   id: string;
+  /** 목록과 상품에 표시하는 고유 브랜드명입니다. */
   name: string;
+  /** 작은 값부터 노출하며 같은 값은 ID 순으로 정렬합니다. */
   sortOrder: number;
 }

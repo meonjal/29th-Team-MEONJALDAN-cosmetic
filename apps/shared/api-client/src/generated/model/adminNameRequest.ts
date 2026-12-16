@@ -5,6 +5,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 관리자 표시 이름만 변경하는 요청입니다.
+ */
 export interface AdminNameRequest {
+  /**
+   * 앞뒤 공백을 제거한 뒤 1~50자인 표시 이름입니다.
+   * @minLength 1
+   * @maxLength 50
+   */
   name: string;
 }

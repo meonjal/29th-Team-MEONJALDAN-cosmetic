@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 상품 분류 종류입니다. COSMETIC은 화장품, DEVICE는 뷰티 기기입니다.
+ */
 export type ProductType = (typeof ProductType)[keyof typeof ProductType];
 
 export const ProductType = {

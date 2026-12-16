@@ -6,6 +6,10 @@
  */
 import type { SocialLoginResponse } from './socialLoginResponse';
 
+/**
+ * 회원 로그인 또는 최초 가입 결과입니다. 세션 값은 쿠키로만 발급합니다.
+ */
 export interface SocialLoginApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: SocialLoginResponse;
 }

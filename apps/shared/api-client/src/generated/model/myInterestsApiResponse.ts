@@ -6,6 +6,10 @@
  */
 import type { InterestResponse } from './interestResponse';
 
+/**
+ * 현재 회원이 선택한 관심사만 반환하는 목록입니다.
+ */
 export interface MyInterestsApiResponse {
+  /** 조회된 항목 목록입니다. 결과가 없으면 빈 배열입니다. */
   data: InterestResponse[];
 }

@@ -5,8 +5,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 상품에 연결된 이미지의 위치와 순서입니다.
+ */
 export interface ProductImageResponse {
+  /** 상품 이미지 등록 건의 식별자입니다. */
   id: string;
+  /** 상품 이미지의 저장소 키입니다. 직접 접근 URL로 사용할 수 없습니다. */
   objectKey: string;
+  /** 0부터 시작하는 이미지 순서입니다. 0이 대표 이미지입니다. */
   sortOrder: number;
 }

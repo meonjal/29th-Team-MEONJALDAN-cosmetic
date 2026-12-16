@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 별명, 관심사와 사진을 교체합니다. 사진 입력 방식은 정확히 하나만 선택합니다.
+ */
 export interface ReplaceProfileRequest {
   /**
    * 한글·영문·숫자만 허용하며 영문 대소문자 구분 없이 중복을 검사합니다.
@@ -28,7 +31,10 @@ export interface ReplaceProfileRequest {
    * @maxItems 5
    */
   profileImageObjectKeys?: string[];
-  /** @minItems 1 */
+  /**
+   * 저장할 전체 관심사 ID 목록입니다. 서로 다른 항목을 한 개 이상 보내세요.
+   * @minItems 1
+   */
   interestIds: string[];
   /** 전체 선호 브랜드 ID. 생략하면 기존 선택을 유지하고 빈 배열이면 모두 해제한다. */
   preferredBrandIds?: string[];

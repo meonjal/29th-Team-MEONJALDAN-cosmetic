@@ -5,14 +5,29 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 관리자 로그인 시도 또는 계정 관리 작업 한 건입니다.
+ */
 export interface AdminEvent {
+  /** 이력 항목의 고유 식별자입니다. */
   id: string;
-  /** @nullable */
+  /**
+   * 작업을 수행한 관리자 ID. 로그인 시도나 CLI 작업처럼 기록되지 않으면 null입니다.
+   * @nullable
+   */
   actorId: string | null;
+  /** 로그인 결과 또는 계정 작업 코드입니다. 예를 들어 LOCK_TRIGGERED는 이번 시도로 잠긴 경우입니다. */
   result: string;
+  /** 이벤트를 기록한 시각입니다. */
   createdAt: string;
-  /** @nullable */
+  /**
+   * 서버가 관측한 연결 상대 주소입니다. 프록시 주소일 수 있고 미기록 시 null입니다.
+   * @nullable
+   */
   ipAddress: string | null;
-  /** @nullable */
+  /**
+   * 요청의 User-Agent 정보입니다. 미기록 시 null입니다.
+   * @nullable
+   */
   userAgent: string | null;
 }

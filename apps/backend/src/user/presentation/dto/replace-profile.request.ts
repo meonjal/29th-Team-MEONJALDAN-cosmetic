@@ -1,4 +1,4 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiSchema, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   ArrayMinSize,
   ArrayMaxSize,
@@ -9,6 +9,10 @@ import {
   Matches,
 } from 'class-validator';
 
+@ApiSchema({
+  description:
+    '별명, 관심사와 사진을 교체합니다. 사진 입력 방식은 정확히 하나만 선택합니다.',
+})
 export class ReplaceProfileRequest {
   @ApiProperty({
     example: '오늘의립',
@@ -57,6 +61,8 @@ export class ReplaceProfileRequest {
   @IsString({ each: true })
   profileImageObjectKeys?: string[];
   @ApiProperty({
+    description:
+      '저장할 전체 관심사 ID 목록입니다. 서로 다른 항목을 한 개 이상 보내세요.',
     type: 'array',
     items: { type: 'string', format: 'uuid' },
     minItems: 1,

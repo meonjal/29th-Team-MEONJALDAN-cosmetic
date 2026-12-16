@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiOperation,
   ApiBadRequestResponse,
   ApiCookieAuth,
   ApiOkResponse,
@@ -46,6 +47,11 @@ export class ProfilePhotoUploadController {
   @ApiBadRequestResponse({ description: '잘못된 업로드 형식 또는 크기' })
   @ApiServiceUnavailableResponse({
     description: '스토리지 또는 DB 연결 오류',
+  })
+  @ApiOperation({
+    summary: '프로필 사진 업로드 URL 발급',
+    description:
+      '사진마다 발급받은 uploadUrl에 동일한 Content-Type으로 파일을 직접 PUT합니다. 최대 10 MiB입니다. 성공 후 objectKey를 PUT /api/users/me/profile의 profileImageObjectKeys에 포함하세요.',
   })
   async issueStorageUploadUrl(
     @Req() req: UserRequest,

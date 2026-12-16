@@ -55,6 +55,7 @@ src/
 - 요청·응답 DTO에 `@ApiProperty`, 컨트롤러에 `@ApiOkResponse` 등을 빠짐없이 붙인다. 이것이 프론트 타입의 원본이다.
 - operationId는 메서드 이름이 된다 (`getHealth` → `useGetHealth`). 메서드 이름은 레포 전체에서 겹치지 않게 짓는다.
 - API를 바꾸면 `pnpm api:generate`를 실행하고 `openapi.json`과 생성물을 같이 커밋한다.
+- 공개 API에는 `@ApiOperation`으로 목적과 호출 조건을, DTO에는 `@ApiSchema`와 `@ApiProperty` 계열로 모델 및 필드 의미를 적는다. JSON 요청은 [요청 예시](src/app/http/request-examples.ts)에 operationId별로 등록하거나 컨트롤러에 `@ApiBody` 예시를 선언한다. [Swagger E2E](test/swagger.e2e-spec.ts)에서 설명과 예시 누락을 확인한다.
 - API 응답이나 오류 코드를 변경하면 [Swagger 응답 예시](src/app/http/response-examples.ts)의 해당 operationId와 HTTP 상태도 갱신한다. 토큰·서명 URL은 예시 값만 사용한다.
 - 로컬 Swagger: `pnpm nx serve backend` 후 `http://localhost:3000/docs`.
 

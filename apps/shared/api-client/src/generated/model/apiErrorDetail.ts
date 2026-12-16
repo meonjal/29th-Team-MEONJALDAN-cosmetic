@@ -6,8 +6,14 @@
  */
 import type { ApiErrorDetailFields } from './apiErrorDetailFields';
 
+/**
+ * 요청 실패 원인과 필드별 수정 안내입니다.
+ */
 export interface ApiErrorDetail {
+  /** 클라이언트의 오류 분기에 사용하는 코드입니다. */
   code: string;
+  /** 사용자가 원인을 이해할 수 있는 설명입니다. */
   message: string;
+  /** 입력 검증 오류가 있는 경우 필드 경로별 메시지 배열을 제공합니다. */
   fields?: ApiErrorDetailFields;
 }

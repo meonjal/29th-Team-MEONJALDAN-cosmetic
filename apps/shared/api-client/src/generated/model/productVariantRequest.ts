@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 색상, 호수, 용량 등 게시글에 태그할 수 있는 옵션 한 개입니다.
+ */
 export interface ProductVariantRequest {
   /** 단일 항목에서 생략하면 기본 옵션을 생성합니다. */
   name?: string;

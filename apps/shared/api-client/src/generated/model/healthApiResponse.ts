@@ -6,6 +6,10 @@
  */
 import type { HealthResponseDto } from './healthResponseDto';
 
+/**
+ * DB와 독립적인 프로세스 응답 확인 결과입니다.
+ */
 export interface HealthApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: HealthResponseDto;
 }

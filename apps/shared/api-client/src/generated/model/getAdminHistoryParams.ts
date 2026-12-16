@@ -7,11 +7,13 @@
 
 export type GetAdminHistoryParams = {
   /**
+   * 페이지당 요청할 최대 항목 수입니다.
    * @minimum 1
    * @maximum 100
    */
   limit?: number;
   /**
+   * 처음부터 건너뛸 항목 수입니다. 첫 페이지는 0입니다.
    * @minimum 0
    * @maximum 9007199254740991
    */

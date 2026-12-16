@@ -7,11 +7,13 @@
 
 export type SearchBrandsParams = {
   /**
+   * 페이지당 요청할 최대 항목 수입니다.
    * @minimum 1
    * @maximum 100
    */
   limit?: number;
   /**
+   * 같은 검색어의 이전 응답에서 받은 nextCursor입니다. 처음에는 생략하세요.
    * @minLength 1
    * @maxLength 2048
    */

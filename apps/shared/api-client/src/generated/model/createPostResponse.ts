@@ -6,6 +6,10 @@
  */
 import type { CreatedPost } from './createdPost';
 
+/**
+ * 게시글과 첨부 및 상품 태그 저장을 완료한 결과입니다.
+ */
 export interface CreatePostResponse {
+  /** 요청을 처리한 결과입니다. */
   data: CreatedPost;
 }

@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * IMAGE는 사진, VIDEO는 영상입니다.
+ */
 export type PostMediaReadyMediaType =
   (typeof PostMediaReadyMediaType)[keyof typeof PostMediaReadyMediaType];
 

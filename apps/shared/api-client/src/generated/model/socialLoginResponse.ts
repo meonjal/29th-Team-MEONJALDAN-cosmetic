@@ -5,7 +5,11 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 회원 인증 성공 후 쿠키와 함께 반환되는 정보입니다.
+ */
 export interface SocialLoginResponse {
+  /** 소셜 계정과 연결된 서비스 내부 회원 ID입니다. */
   userId: string;
   /** 유효 시간(초) */
   expiresIn: number;

@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 상품 등록과 프로필 선택에 사용할 브랜드 등록 정보입니다.
+ */
 export interface CreateBrandRequest {
   /** 앞뒤 공백 제거 후 1~40자 */
   name: string;

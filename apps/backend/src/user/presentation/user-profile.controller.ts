@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiOperation,
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCookieAuth,
@@ -53,6 +54,11 @@ export class UserProfileController {
   @ApiOkResponse({ type: MyProfileApiResponse })
   @ApiBadRequestResponse({ description: '사용할 수 없는 프로필 사진 키' })
   @ApiNotFoundResponse({ description: '사용자 없음' })
+  @ApiOperation({
+    summary: '내 프로필 조회',
+    description:
+      '현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.',
+  })
   async getMyProfile(@Req() req: UserRequest): Promise<MyProfileApiResponse> {
     try {
       return { data: await this.users.getMyProfile(req.userId) };
@@ -91,6 +97,11 @@ export class UserProfileController {
   })
   @ApiNotFoundResponse({ description: '사용자 없음' })
   @ApiConflictResponse({ description: '이미 사용 중인 별명' })
+  @ApiOperation({
+    summary: '내 프로필 교체',
+    description:
+      '별명과 관심사 전체를 보내고 세 사진 필드 중 정확히 하나를 포함하세요. 사진 목록에 빈 배열을 보내면 전체 해제됩니다. 선호 브랜드는 생략하면 유지되고 빈 배열이면 해제됩니다. 409이면 별명을 변경하세요.',
+  })
   async replaceMyProfile(
     @Req() req: UserRequest,
     @Body() body: ReplaceProfileRequest,
@@ -147,6 +158,11 @@ export class UserProfileController {
   @Get('interests')
   @Header('Cache-Control', 'private, no-store')
   @ApiOkResponse({ type: MyInterestsApiResponse })
+  @ApiOperation({
+    summary: '내가 선택한 관심사 조회',
+    description:
+      '현재 회원의 선택 항목만 배열로 반환합니다. 편집 화면에서는 GET /api/interests의 전체 목록과 id로 대조하세요.',
+  })
   async listMyInterests(
     @Req() req: UserRequest,
   ): Promise<MyInterestsApiResponse> {

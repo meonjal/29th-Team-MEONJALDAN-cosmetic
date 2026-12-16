@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 동일한 검색 조건에서 다음 결과를 요청할 때 사용하는 위치 정보입니다.
+ */
 export interface CursorPageInfo {
   /**
    * 마지막 페이지에서는 null

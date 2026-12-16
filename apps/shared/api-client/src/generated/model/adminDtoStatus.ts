@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * ACTIVE는 활성, LOCKED는 5회 연속 로그인 실패로 잠김, DISABLED는 사용 중지 상태입니다.
+ */
 export type AdminDtoStatus =
   (typeof AdminDtoStatus)[keyof typeof AdminDtoStatus];
 
