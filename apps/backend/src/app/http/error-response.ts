@@ -59,7 +59,10 @@ export function replyError(
 
 @Catch()
 export class HttpErrorFilter implements ExceptionFilter {
+  constructor(private readonly captureException?: (error: unknown) => void) {}
+
   catch(error: unknown, host: ArgumentsHost) {
+    if (error instanceof Error) this.captureException?.(error);
     if (error instanceof ApiHttpException) {
       replyError(host, error.getStatus(), error.detail);
       return;
