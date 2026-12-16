@@ -7188,6 +7188,313 @@
           "post-media"
         ]
       }
+    },
+    "/api/posts": {
+      "post": {
+        "operationId": "createPost",
+        "parameters": [
+          {
+            "name": "X-CSRF-Protection",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePostRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatePostResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "게시글 작성 완료",
+                    "value": {
+                      "data": {
+                        "id": "22222222-2222-4222-8222-222222222222",
+                        "createdAt": "2026-12-16T06:30:00.000Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "본문, 미디어 또는 상품 태그 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "POST_INVALID_MEDIA_COUNT": {
+                    "summary": "POST_INVALID_MEDIA_COUNT · 미디어는 1~10개가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_INVALID_MEDIA_COUNT",
+                        "message": "미디어는 1~10개가 필요합니다."
+                      }
+                    }
+                  },
+                  "POST_DUPLICATE_PRODUCT_TAG": {
+                    "summary": "POST_DUPLICATE_PRODUCT_TAG · 같은 상품 옵션을 중복 태그할 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_DUPLICATE_PRODUCT_TAG",
+                        "message": "같은 상품 옵션을 중복 태그할 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "로그인 필요",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF 방어 헤더 누락 또는 불일치",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "본인 미디어 또는 활성 상품 옵션 없음",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "POST_MEDIA_NOT_FOUND": {
+                    "summary": "POST_MEDIA_NOT_FOUND · 미디어를 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_MEDIA_NOT_FOUND",
+                        "message": "미디어를 찾을 수 없습니다."
+                      }
+                    }
+                  },
+                  "POST_PRODUCT_VARIANT_NOT_FOUND": {
+                    "summary": "POST_PRODUCT_VARIANT_NOT_FOUND · 선택 가능한 상품 옵션을 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_PRODUCT_VARIANT_NOT_FOUND",
+                        "message": "선택 가능한 상품 옵션을 찾을 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "미디어 미완료, 만료 또는 이미 사용됨",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "POST_MEDIA_ALREADY_ATTACHED": {
+                    "summary": "POST_MEDIA_ALREADY_ATTACHED · 이미 첨부한 미디어입니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_MEDIA_ALREADY_ATTACHED",
+                        "message": "이미 첨부한 미디어입니다."
+                      }
+                    }
+                  },
+                  "POST_MEDIA_EXPIRED": {
+                    "summary": "POST_MEDIA_EXPIRED · 미디어가 만료됐습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_MEDIA_EXPIRED",
+                        "message": "미디어가 만료됐습니다."
+                      }
+                    }
+                  },
+                  "POST_MEDIA_NOT_READY": {
+                    "summary": "POST_MEDIA_NOT_READY · 첨부할 수 없는 미디어입니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_MEDIA_NOT_READY",
+                        "message": "첨부할 수 없는 미디어입니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 연결 필요",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "tags": [
+          "posts"
+        ]
+      }
     }
   },
   "info": {
@@ -8453,6 +8760,100 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/PostMediaReady"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CreatePostRequest": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "mediaUploadIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "maxItems": 10,
+            "uniqueItems": true,
+            "description": "첫 번째 미디어가 대표입니다."
+          },
+          "productTags": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "productVariantId"
+                  ],
+                  "properties": {
+                    "productVariantId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "brandName",
+                    "productName"
+                  ],
+                  "properties": {
+                    "brandName": {
+                      "type": "string",
+                      "maxLength": 40
+                    },
+                    "productName": {
+                      "type": "string",
+                      "maxLength": 200
+                    },
+                    "variantName": {
+                      "type": "string",
+                      "maxLength": 100
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "mediaUploadIds"
+        ]
+      },
+      "CreatedPost": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt"
+        ]
+      },
+      "CreatePostResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreatedPost"
           }
         },
         "required": [

@@ -15,6 +15,7 @@ import type {
   AdminResponse,
   BrandApiResponse,
   BrandPageResponse,
+  CreatePostResponse,
   DeploymentResponseDto,
   HealthApiResponse,
   HealthResponseDto,
@@ -589,6 +590,16 @@ export const getCompletePostMediaUploadResponseMock = (
       faker.number.float({ fractionDigits: 2 }),
       null,
     ]),
+  },
+  ...overrideResponse,
+});
+
+export const getCreatePostResponseMock = (
+  overrideResponse: Partial<Extract<CreatePostResponse, object>> = {},
+): CreatePostResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
   },
   ...overrideResponse,
 });

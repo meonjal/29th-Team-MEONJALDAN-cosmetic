@@ -1,3 +1,4 @@
+import { PostModule } from '../post/post.module';
 import { PostMediaModule } from '../post-media/post-media.module';
 import { PersistenceModule } from './persistence.module';
 import { Module } from '@nestjs/common';
@@ -18,6 +19,7 @@ import { AuthModule } from '../auth/auth.module';
     UserModule,
     AuthModule,
     PostMediaModule,
+    PostModule,
   ],
   controllers: [InterestController, BrandController],
 })

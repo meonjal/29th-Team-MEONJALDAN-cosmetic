@@ -461,3 +461,70 @@ export const mediaUploads = pgTable(
     ),
   ],
 );
+
+export const posts = pgTable(
+  'posts',
+  {
+    id: uuid().primaryKey(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    content: text(),
+    ...auditColumns(),
+  },
+  (t) => [
+    check(
+      'posts_content_check',
+      sql`length(btrim(${t.content})) between 1 and 2000`,
+    ),
+    index('posts_author_idx').on(t.userId, t.createdAt.desc(), t.id.desc()),
+    index('posts_recent_idx').on(t.createdAt.desc(), t.id.desc()),
+  ],
+);
+const postChild = () => ({
+  id: uuid().primaryKey(),
+  postId: uuid('post_id')
+    .notNull()
+    .references(() => posts.id),
+  sortOrder: bigint('sort_order', { mode: 'number' }).notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+export const postMedia = pgTable(
+  'post_media',
+  {
+    ...postChild(),
+    mediaUploadId: uuid('media_upload_id')
+      .notNull()
+      .unique()
+      .references(() => mediaUploads.id),
+  },
+  (t) => [
+    unique('post_media_position').on(t.postId, t.sortOrder),
+    check('post_media_order_check', sql`${t.sortOrder} >= 0`),
+  ],
+);
+export const postProductTags = pgTable(
+  'post_product_tags',
+  {
+    ...postChild(),
+    productVariantId: uuid('product_variant_id').references(
+      () => productVariants.id,
+      { onDelete: 'restrict' },
+    ),
+    brandName: text('brand_name').notNull(),
+    productName: text('product_name').notNull(),
+    variantName: text('variant_name'),
+  },
+  (t) => [
+    unique('post_tags_position').on(t.postId, t.sortOrder),
+    unique('post_tags_variant').on(t.postId, t.productVariantId),
+    index('post_tags_variant_idx').on(t.productVariantId, t.postId),
+    check('post_tags_order_check', sql`${t.sortOrder} >= 0`),
+    check(
+      'post_tags_names_check',
+      sql`length(btrim(${t.brandName})) between 1 and 40 and length(btrim(${t.productName})) between 1 and 200 and (${t.variantName} is null or length(btrim(${t.variantName})) between 1 and 100)`,
+    ),
+  ],
+);

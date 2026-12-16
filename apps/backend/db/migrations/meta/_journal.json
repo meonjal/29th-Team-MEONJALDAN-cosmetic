@@ -50,6 +50,13 @@
       "when": 1797401484753,
       "tag": "0006_post_media_upload",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797405385387,
+      "tag": "0007_posts",
+      "breakpoints": true
     }
   ]
 }

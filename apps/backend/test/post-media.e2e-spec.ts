@@ -271,9 +271,11 @@ describe('게시글 미디어 업로드', () => {
     const saved = await row(info.uploadId);
     const used = await grant('video/mp4', sample('mp4'));
     await done(used.uploadId).expect(200);
-    await db.query("update media_uploads set status='ATTACHED' where id=$1", [
-      used.uploadId,
-    ]);
+    await request(app.getHttpServer())
+      .post('/api/posts')
+      .set(auth)
+      .send({ mediaUploadIds: [used.uploadId] })
+      .expect(201);
     const attached = await row(used.uploadId);
     await db.query(
       "update media_uploads set updated_at=now()-interval '1 day',expires_at=now()-interval '1 hour' where id in ($1,$2)",
@@ -287,5 +289,183 @@ describe('게시글 미디어 업로드', () => {
     expect(objects.has(attached.object_key)).toBe(true);
     expect(objects.has(attached.thumbnail_object_key)).toBe(true);
     expect(objects.has(used.objectKey)).toBe(false);
+  }, 30000);
+  const publish = (
+    ids: string[],
+    extra: Record<string, unknown> = {},
+    headers = auth,
+  ) =>
+    request(app.getHttpServer())
+      .post('/api/posts')
+      .set(headers)
+      .send({ mediaUploadIds: ids, ...extra });
+  const ready = async (video = false) => {
+    const { uploadId } = await grant(
+      video ? 'video/mp4' : 'image/png',
+      sample(video ? 'mp4' : 'png'),
+    );
+    await done(uploadId).expect(200);
+    return uploadId as string;
+  };
+  it('혼합 미디어와 상품 태그를 입력 순서대로 저장하고 마스터 변경 후에도 스냅샷을 유지한다', async () => {
+    const brand = randomUUID(),
+      product = randomUUID(),
+      basic = randomUUID();
+    const [a, b, c] = [randomUUID(), randomUUID(), randomUUID()];
+    await db.query('insert into brands(id,name,sort_order) values ($1,$2,0)', [
+      brand,
+      '시연',
+    ]);
+    await db.query(
+      'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories limit 1',
+      [product, brand, '틴트'],
+    );
+    await db.query(
+      'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories limit 1',
+      [basic, brand, '토너'],
+    );
+    await db.query(
+      "insert into product_variants(id,product_id,name,is_default,sort_order) values ($1,$4,'로즈',false,0),($2,$4,'코랄',false,1),($3,$5,'기본',true,0)",
+      [a, b, c, product, basic],
+    );
+    const ids = [await ready(true), await ready()];
+    const tags = [
+      { productVariantId: b },
+      { brandName: ' 직접 ', productName: ' 크림 ' },
+      { productVariantId: c },
+      { productVariantId: a },
+      { brandName: '직접', productName: '세럼', variantName: ' 50ml ' },
+    ];
+    const {
+      body: { data },
+    } = await publish(ids, { content: ' 본문 ', productTags: tags }).expect(
+      201,
+    );
+    expect(data.createdAt).toBeTruthy();
+    expect(
+      await db.query('select user_id,content from posts where id=$1', [
+        data.id,
+      ]),
+    ).toEqual([{ user_id: owner, content: '본문' }]);
+    expect(
+      await db.query(
+        'select media_upload_id,status from post_media join media_uploads on media_upload_id=media_uploads.id where post_id=$1 order by sort_order',
+        [data.id],
+      ),
+    ).toEqual(
+      ids.map((media_upload_id) => ({ media_upload_id, status: 'ATTACHED' })),
+    );
+    await db.query("update products set name='변경' where id=$1", [product]);
+    expect(
+      await db.query(
+        'select product_variant_id,brand_name,product_name,variant_name from post_product_tags where post_id=$1 order by sort_order',
+        [data.id],
+      ),
+    ).toEqual(
+      [
+        [b, '시연', '틴트', '코랄'],
+        [null, '직접', '크림', null],
+        [c, '시연', '토너', null],
+        [a, '시연', '틴트', '로즈'],
+        [null, '직접', '세럼', '50ml'],
+      ].map(([product_variant_id, brand_name, product_name, variant_name]) => ({
+        product_variant_id,
+        brand_name,
+        product_name,
+        variant_name,
+      })),
+    );
+    expect(
+      await db.query(
+        "select id from brands where name='직접' union all select id from products where name in ('크림','세럼')",
+      ),
+    ).toEqual([]);
+    await publish(ids).expect(409);
+  }, 30000);
+  it('인증과 소유권, 요청 형식, 상태와 만료 시각을 검증한다', async () => {
+    const id = await ready(),
+      tag = { productVariantId: randomUUID() };
+    await request(app.getHttpServer()).post('/api/posts').expect(401);
+    await publish([id], {}, { Cookie: auth.Cookie }).expect(403);
+    await publish([id], {}, other).expect(404);
+    await publish([randomUUID()]).expect(404);
+    await publish([]).expect(400);
+    await publish(Array(11).fill(id)).expect(400);
+    await publish([id, id]).expect(400);
+    for (const extra of [
+      { content: 'a'.repeat(2001) },
+      { userId: owner },
+      { hashtags: ['a'] },
+      { productTags: [tag, tag] },
+      { productTags: [{ ...tag, productName: '위조' }] },
+      { productTags: [{ brandName: '누락' }] },
+      { productTags: [{ productName: '누락' }] },
+      { productTags: [{}] },
+      { productTags: Array(21).fill(tag) },
+      {
+        productTags: [
+          { brandName: 'a', productName: 'b' },
+          { brandName: ' a ', productName: 'b' },
+        ],
+      },
+    ])
+      await publish([id], extra).expect(400);
+    await publish([id], { productTags: [tag] }).expect(404);
+    expect((await row(id)).status).toBe('READY');
+    const pending = (await issue('image/png', 10)).body.data.uploadId;
+    await publish([pending]).expect(409);
+    await db.query("update media_uploads set status='FAILED' where id=$1", [
+      pending,
+    ]);
+    await publish([pending]).expect(409);
+    await db.query(
+      "update media_uploads set expires_at=now()-interval '1 hour' where id=$1",
+      [id],
+    );
+    const [response] = await Promise.all([
+      publish([id]),
+      app.get(MediaCleanup).process(),
+    ]);
+    expect(response.status).toBe(409);
+    expect((await row(id)).status).toBe('EXPIRED');
+  }, 30000);
+  it('첨부 갱신 실패 시 모든 쓰기를 롤백하고 같은 사진으로 재시도한다', async () => {
+    const id = await ready();
+    const extra = {
+      content: '롤백 확인',
+      productTags: [{ brandName: '브랜드', productName: '테스트' }],
+    };
+    await db.query(
+      'create function skip_attach() returns trigger language plpgsql as $$ begin return null; end $$',
+    );
+    await db.query(
+      "create trigger skip_attach before update on media_uploads for each row when (new.status='ATTACHED') execute function skip_attach()",
+    );
+    try {
+      await publish([id], extra).expect(409);
+    } finally {
+      await db.query('drop trigger skip_attach on media_uploads');
+      await db.query('drop function skip_attach()');
+    }
+    expect((await row(id)).status).toBe('READY');
+    expect(
+      await db.query(
+        "select id from posts where content='롤백 확인' union all select id from post_product_tags where product_name='테스트' union all select id from post_media where media_upload_id=$1",
+        [id],
+      ),
+    ).toEqual([]);
+    await publish([id], extra).expect(201);
+  }, 30000);
+  it('두 사진을 반대 순서로 동시에 첨부하면 한 게시글만 생성된다', async () => {
+    const a = await ready(),
+      b = await ready();
+    const responses = await Promise.all([publish([a, b]), publish([b, a])]);
+    expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
+    expect(
+      await db.query(
+        'select distinct post_id from post_media where media_upload_id in ($1,$2)',
+        [a, b],
+      ),
+    ).toHaveLength(1);
   }, 30000);
 });
