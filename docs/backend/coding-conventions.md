@@ -1,6 +1,6 @@
 # 백엔드 코드 작성 기준
 
-[아키텍처](architecture.md) · [공통 호출 규칙](../../../docs/conventions.md)
+[아키텍처](architecture.md) · [공통 호출 규칙](../conventions.md)
 
 ## 입력과 결과
 
@@ -10,7 +10,7 @@
 
 ## 생성과 복원
 
-- [Brand](../src/brand/domain/brand.ts)처럼 생성자를 숨기고 업무 동사를 사용한 정적 팩토리로 생성한다. 외부에 공개하는 필드는 읽기 전용으로 둔다.
+- [Brand](../../apps/backend/src/brand/domain/brand.ts)처럼 생성자를 숨기고 업무 동사를 사용한 정적 팩토리로 생성한다. 외부에 공개하는 필드는 읽기 전용으로 둔다.
 - 상태 변경은 업무 메서드에서 검증한다. 여러 필드를 함께 변경할 때는 검증을 마친 뒤 한 번에 반영한다. 공통 변경 로직은 내부 apply로 모은다.
 - 기존 데이터는 reconstitute로 복원한다. 신규 등록 시에만 필요한 동작이 조회마다 실행되지 않도록 한다. DB 행과 도메인 값의 변환은 Mapper가 맡는다.
 
@@ -34,6 +34,6 @@
 
 ## 정적 검사 범위
 
-[계약 검사](../test/architecture/contracts.spec.ts)는 application의 이름이 UseCase 또는 Port로 끝나는 선언을 검사한다. 같은 파일의 Command, Result, 업무 오류는 별도로 둔다. 트랜잭션 데코레이터는 application 바로 아래의 `*.tx.ts` 파일에서 이름이 Tx로 끝나는 클래스의 메서드에만 허용한다. Tx 파일에서 이름이 QueryPort로 끝나는 계약을 직접 가져오는 것도 검사한다.
+[계약 검사](../../apps/backend/test/architecture/contracts.spec.ts)는 application의 이름이 UseCase 또는 Port로 끝나는 선언을 검사한다. 같은 파일의 Command, Result, 업무 오류는 별도로 둔다. 트랜잭션 데코레이터는 application 바로 아래의 `*.tx.ts` 파일에서 이름이 Tx로 끝나는 클래스의 메서드에만 허용한다. Tx 파일에서 이름이 QueryPort로 끝나는 계약을 직접 가져오는 것도 검사한다.
 
 간접 호출의 실제 동작까지 판정할 수는 없다. 리뷰할 때는 Tx가 호출하는 다른 유스케이스도 따라가며 외부 통신이나 별도 DB 연결이 개입하는지 확인한다.

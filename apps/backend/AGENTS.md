@@ -5,7 +5,7 @@
 ## 작업 순서
 
 1. [요구사항과 용어](../../docs/README.md)에서 해당 업무의 목표와 예외를 확인한다.
-2. [아키텍처](docs/architecture.md)로 책임과 의존 방향을 정하고 [코드 작성 기준](docs/coding-conventions.md)에서 검증 위치와 테스트 범위를 확인한다.
+2. [아키텍처](../../docs/backend/architecture.md)로 책임과 의존 방향을 정하고 [코드 작성 기준](../../docs/backend/coding-conventions.md)에서 검증 위치와 테스트 범위를 확인한다.
 3. [브랜드 모듈](src/brand/brand.module.ts)을 기본 사례로 삼고 해당 업무의 유사 코드와 테스트를 읽는다. 필요한 행위와 어댑터만 추가한다.
 4. 도메인은 Nest·ORM과 분리한다. 다른 업무는 공개 계약으로 호출한다. 외부 통신과 QueryPort 사용은 쓰기 트랜잭션 밖에 둔다.
 5. 변경한 규칙의 실패 사례를 추가하고 아래 검증 명령을 실행한다. 규칙을 완화해 실패를 숨기지 않는다.

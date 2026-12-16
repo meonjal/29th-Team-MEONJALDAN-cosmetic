@@ -33,6 +33,7 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 ## 문서
 
+- 아키텍처와 코드 작성 기준은 루트 `docs/` 아래에 모은다. 앱별 AGENTS.md는 작업 진입점으로 유지하고 해당 문서를 연결한다.
 - 구조·명령·규칙을 바꾸면 관련 AGENTS.md·README·ADR을 **같은 PR에서** 고친다.
 - `pnpm docs:check`가 깨진 링크, 레포 구성 표 누락, CLAUDE.md 링크, ADR 목록을 검사한다. 커밋 hook과 CI에서도 돈다.
 - 매주 doc-gardening 워크플로가 코드와 어긋난 문서를 찾아 PR을 연다(API 키가 설정된 경우).
