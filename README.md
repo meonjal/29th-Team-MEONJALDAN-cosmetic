@@ -47,6 +47,8 @@ pnpm nx serve backend
 
 ### 공통 API 응답
 
+화면별 연동 순서, 인증, 실패 처리와 함수명은 [API 개발 가이드](docs/api/README.md)에서 확인한다.
+
 [통합 OpenAPI 명세](apps/backend/openapi.json)에는 사용자와 관리자 API가 모두 들어 있다. 로컬 [Swagger UI](http://localhost:3000/docs)에서 API를 펼쳐 호출 조건과 **Request body**의 시나리오별 예시를 확인한다. 예시의 ID와 업로드 키는 실제 응답 값으로 교체한다. 실행 중인 모듈의 명세는 [Swagger JSON](http://localhost:3000/docs-json)에서 확인한다.
 
 **Responses**에서 상태 코드를 확인한다. 예시가 여러 개인 상태에서는 **Examples**에서 업무 오류 코드나 필드명을 선택하면 해당 JSON 본문을 볼 수 있다. 204 응답은 설명에 본문 없음을 표시한다.
@@ -403,5 +405,6 @@ Frontend CD는 브라우저가 같은 Vercel 도메인의 `/api`를 사용하도
 | `pnpm e2e`          | 백엔드 E2E, 웹 E2E (Playwright)       |
 | `pnpm format`       | Prettier 적용                         |
 | `pnpm docs:check`   | 문서 링크·구성 표 검사                |
+| `pnpm api:check`    | 시나리오 표와 OpenAPI 예시 검증       |
 | `pnpm api:generate` | 백엔드 OpenAPI → api-client 재생성    |
 | `pnpm graph`        | 프로젝트 의존 관계 보기               |

@@ -89,6 +89,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm api:generate
+      - run: pnpm api:check
+      - run: pnpm docs:check
       - run: git diff --exit-code -- apps/backend/openapi.json apps/shared/api-client/src/generated
 
   publish-backend:
