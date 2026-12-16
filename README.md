@@ -14,7 +14,7 @@ corepack enable    # pnpm (package.json의 packageManager 버전)
 pnpm install
 ```
 
-백엔드를 처음 실행할 때는 [PostgreSQL 설정과 마이그레이션](docs/backend/setup.md)을 먼저 확인한다. 소셜 로그인과 파일 업로드에는 [인증 설정](docs/backend/authentication.md)과 [저장소 설정](docs/backend/storage.md)이 필요하다.
+백엔드를 처음 실행할 때는 [PostgreSQL 설정과 마이그레이션](apps/backend/docs/setup.md)을 먼저 확인한다. [소셜 로그인 연동](docs/social-login.md)과 파일 업로드에는 [인증 설정](apps/backend/docs/authentication.md)과 [저장소 설정](apps/backend/docs/storage.md)이 필요하다.
 
 ## 실행
 
@@ -31,8 +31,8 @@ pnpm install
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 기능 이해      | [요구사항](docs/README.md#기능별-요구사항) · [용어 사전](docs/glossary.md)                                                                                                            |
 | 웹·모바일 연동 | [API 클라이언트](apps/shared/api-client/README.md) · [브리지 메시지 규격](apps/shared/native-bridge/README.md)                                                                        |
-| API 확인       | [공통 호출 규칙](docs/conventions.md) · [OpenAPI](apps/backend/openapi.json) · [로컬 Swagger](http://localhost:3000/docs)                                                             |
-| 백엔드 개발    | [아키텍처](docs/backend/architecture.md) · [코드 작성 기준](docs/backend/coding-conventions.md)                                                                                       |
+| API 확인       | [API 공통 규약](docs/api-conventions.md) · [OpenAPI](apps/backend/openapi.json) · [로컬 Swagger](http://localhost:3000/docs)                                                          |
+| 백엔드 개발    | [아키텍처](apps/backend/docs/architecture.md) · [코드 작성 기준](apps/backend/docs/coding-conventions.md)                                                                             |
 | 배포           | [GitHub Actions 수동 실행](docs/deployment.md#github-actions에서-수동-배포) · [Docker Desktop](docs/deployment.md#docker-desktop에서-실행) · [Vercel](docs/deployment.md#vercel-배포) |
 
 ## 검증

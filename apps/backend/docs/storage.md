@@ -1,6 +1,6 @@
 # 비공개 미디어 저장소
 
-[백엔드 실행](setup.md) · [공통 호출 규칙](../conventions.md) · [백엔드 배포](../deployment.md#백엔드-환경변수)
+[백엔드 실행](setup.md) · [API 공통 규약](../../../docs/api-conventions.md) · [백엔드 배포](../../../docs/deployment.md#백엔드-환경변수)
 
 ## 공급자와 접근 권한
 

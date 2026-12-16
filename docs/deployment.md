@@ -1,6 +1,6 @@
 # 배포와 운영
 
-[문서 안내](README.md) · [배포 설계](adr/0002-onprem-deployment.md) · [인증 설정](backend/authentication.md) · [R2 환경 변수](backend/storage.md)
+[문서 안내](README.md) · [배포 설계](adr/0002-onprem-deployment.md) · [인증 설정](../apps/backend/docs/authentication.md) · [R2 환경 변수](../apps/backend/docs/storage.md)
 
 모든 명령은 저장소 루트에서 실행한다. 기존 환경에 배포할 때는 [수동 워크플로](#github-actions에서-수동-배포)에서 시작한다. 새 환경을 구성할 때는 아래 Docker 설정과 [Vercel 설정](#vercel-배포)을 확인한다.
 

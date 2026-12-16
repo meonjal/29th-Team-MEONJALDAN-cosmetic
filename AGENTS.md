@@ -35,7 +35,7 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 - 기능 변경 전 [문서 안내](docs/README.md)에서 관련 요구사항과 공통 규칙을 읽는다. 정책이 바뀌면 요구사항과 시나리오 테스트를 함께 수정한다. API 경로와 DTO는 요구사항에 복제하지 않는다.
 - API 연동 시 OpenAPI의 operationId로 생성 함수를 찾는다. 계약 변경은 [백엔드 지침](apps/backend/AGENTS.md)을 따르고 생성 후 `pnpm api:check`를 실행한다.
-- 아키텍처와 코드 작성 기준은 루트 `docs/` 아래에 모은다. 앱별 AGENTS.md는 작업 진입점으로 유지하고 해당 문서를 연결한다.
+- 여러 앱이 공유하는 문서는 루트 `docs/`에, 앱 전용 설계·개발·운영 지침은 해당 앱의 `docs/`에 둔다. [문서 안내](docs/README.md)와 앱별 AGENTS.md에서 연결한다.
 - 구조·명령·규칙을 바꾸면 관련 문서를 **같은 PR에서** 고친다. 저장소 전체에 영향을 주는 결정은 [ADR](docs/adr/)에 남긴다.
 - `pnpm docs:check`가 깨진 링크, 레포 구성 표 누락, CLAUDE.md 링크, ADR 목록을 검사한다. 커밋 hook과 CI에서도 돈다.
 - 매주 doc-gardening 워크플로가 코드와 어긋난 문서를 찾아 PR을 연다(API 키가 설정된 경우).

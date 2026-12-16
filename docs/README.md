@@ -1,6 +1,6 @@
 # Cosmetic 문서 안내
 
-기능을 설계할 때는 [용어 사전](glossary.md)과 아래 요구사항을 먼저 읽는다. 여러 화면에 공통으로 적용되는 인증과 오류 처리는 [공통 규칙](conventions.md)에서 확인한다.
+기능을 설계할 때는 [용어 사전](glossary.md)과 아래 요구사항을 먼저 읽는다. 여러 화면에 공통으로 적용되는 인증과 오류 처리는 [API 공통 규약](api-conventions.md)에서 확인한다.
 
 작업을 시작할 때는 [브랜치·커밋·PR 절차](contributing.md)를 확인한다.
 
@@ -21,17 +21,18 @@
 
 - 요구사항에는 사용자의 목적, 정상 흐름, 예외와 기대 결과를 기록한다. 사용자에게 보이는 정책이 바뀔 때 해당 문서를 갱신한다.
 - 호출 경로와 데이터 형식은 [OpenAPI](../apps/backend/openapi.json)와 [Swagger UI](http://localhost:3000/docs)에서 확인한다. 프론트엔드는 [생성 클라이언트](../apps/shared/api-client/src/index.ts)를 사용한다. 호출 방식만 바뀌면 요구사항은 그대로 유지한다.
-- 설계 결정과 근거는 [ADR](adr/)에 기록한다. 앱별 아키텍처와 코드 작성 기준은 루트 `docs/<앱 이름>/`에 모으고, 각 앱의 AGENTS.md에서 연결한다.
+- 설계 결정과 근거는 [ADR](adr/)에 기록한다. 공통 문서는 루트 `docs/`에 둔다. 앱 전용 문서는 각 앱의 `docs/`에서 관리하고 이 문서와 해당 앱의 AGENTS.md에서 연결한다.
 
 ## 백엔드 개발
 
-[작업 지침](../apps/backend/AGENTS.md) · [아키텍처](backend/architecture.md) · [코드 작성 기준](backend/coding-conventions.md)
+[작업 지침](../apps/backend/AGENTS.md) · [아키텍처](../apps/backend/docs/architecture.md) · [코드 작성 기준](../apps/backend/docs/coding-conventions.md)
 
 ## 환경 설정과 운영
 
-- [백엔드 실행과 DB 마이그레이션](backend/setup.md)
-- [소셜 로그인 설정과 관리자 복구](backend/authentication.md)
-- [R2·S3 설정과 미디어 처리](backend/storage.md)
+- [백엔드 실행과 DB 마이그레이션](../apps/backend/docs/setup.md)
+- [웹·모바일 소셜 로그인 연동](social-login.md)
+- [백엔드 인증 설정과 관리자 복구](../apps/backend/docs/authentication.md)
+- [R2·S3 설정과 미디어 처리](../apps/backend/docs/storage.md)
 - [Docker, Cloudflare, GitHub Actions와 Vercel 배포](deployment.md)
 
 ## ADR 목록
