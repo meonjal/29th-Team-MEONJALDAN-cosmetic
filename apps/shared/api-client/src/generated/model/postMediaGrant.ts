@@ -5,9 +5,16 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 검증 전 임시 파일을 업로드할 정보입니다.
+ */
 export interface PostMediaGrant {
+  /** PUT 후 완료 API의 경로에 전달할 ID입니다. 검증 후 게시글 작성에도 사용합니다. */
   uploadId: string;
+  /** 검증 전 임시 파일 키입니다. 게시글에는 uploadId를 보내세요. */
   objectKey: string;
+  /** 파일 바이너리를 직접 PUT할 임시 서명 URL입니다. */
   uploadUrl: string;
+  /** PUT URL의 유효 시간(초)입니다. 게시글 첨부 기한과 별개입니다. */
   expiresInSeconds: number;
 }

@@ -6,7 +6,11 @@
  */
 import type { IssuePostMediaRequestContentType } from './issuePostMediaRequestContentType';
 
+/**
+ * 게시글에 첨부할 사진 또는 영상 한 파일의 업로드 요청입니다.
+ */
 export interface IssuePostMediaRequest {
+  /** PUT에 사용할 MIME 유형입니다. JPEG, PNG, WebP, MP4, MOV를 지원합니다. */
   contentType: IssuePostMediaRequestContentType;
   /**
    * 실제 바이트 수. 이미지 10MiB, 영상 50MiB 이하

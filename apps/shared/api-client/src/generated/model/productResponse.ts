@@ -7,13 +7,25 @@
 import type { ProductImageResponse } from './productImageResponse';
 import type { ProductVariantResponse } from './productVariantResponse';
 
+/**
+ * 상품 마스터와 함께 생성된 옵션 및 이미지입니다.
+ */
 export interface ProductResponse {
+  /** 상품 마스터 ID입니다. 태그 시에는 variants의 id를 사용하세요. */
   id: string;
+  /** 상품을 등록한 브랜드 ID입니다. */
   brandId: string;
+  /** 등록 시 선택한 최하위 분류 ID입니다. */
   categoryId: string;
+  /** 브랜드 내 상품명입니다. */
   name: string;
-  /** @nullable */
+  /**
+   * 상품 설명이 없으면 null입니다.
+   * @nullable
+   */
   description: string | null;
+  /** 입력 순서로 등록된 옵션 목록입니다. 옵션 없는 상품도 기본 옵션을 포함합니다. */
   variants: ProductVariantResponse[];
+  /** 등록 순서로 나열한 상품 이미지입니다. */
   images: ProductImageResponse[];
 }

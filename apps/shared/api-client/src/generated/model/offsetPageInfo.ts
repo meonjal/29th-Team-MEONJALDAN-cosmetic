@@ -5,8 +5,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 항목 수를 기준으로 다음 페이지 위치를 계산하는 정보입니다.
+ */
 export interface OffsetPageInfo {
+  /** 첫 결과 앞에서 건너뛴 항목 수입니다. */
   offset: number;
+  /** 한 페이지에서 요청한 최대 항목 수입니다. */
   limit: number;
+  /** 현재 페이지 범위와 무관한 전체 결과 수입니다. */
   total: number;
 }

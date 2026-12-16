@@ -131,6 +131,10 @@ export const getLoginAdminUrl = () => {
   return `/api/admin/auth/login`;
 };
 
+/**
+ * 인증에 성공하면 HttpOnly 관리자 세션 쿠키를 발급합니다. mustChangePassword가 true이면 비밀번호 변경 화면으로 이동하세요. 연속 5회 실패하면 수동 해제 전까지 잠깁니다. 401 응답은 실패 사유를 구분하지 않으며 429이면 요청을 멈추고 잠시 후 재시도하세요.
+ * @summary 관리자 로그인
+ */
 export const loginAdmin = async (
   adminLoginRequest: AdminLoginRequest,
   options?: Parameters<typeof http>[1],
@@ -193,6 +197,10 @@ export type LoginAdminMutationBody = AdminLoginRequest;
 export type LoginAdminMutationError = ErrorType<ApiFailureBody>;
 export type LoginAdminMutationVariables = { data: AdminLoginRequest };
 
+/**
+ * 인증에 성공하면 HttpOnly 관리자 세션 쿠키를 발급합니다. mustChangePassword가 true이면 비밀번호 변경 화면으로 이동하세요. 연속 5회 실패하면 수동 해제 전까지 잠깁니다. 401 응답은 실패 사유를 구분하지 않으며 429이면 요청을 멈추고 잠시 후 재시도하세요.
+ * @summary 관리자 로그인
+ */
 export const useLoginAdmin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -220,6 +228,10 @@ export const getGetCurrentAdminUrl = () => {
   return `/api/admin/auth/me`;
 };
 
+/**
+ * 관리자 화면 진입 시 세션과 계정 상태를 확인합니다. 임시 비밀번호 사용 중에도 호출할 수 있습니다. 401이면 관리자 로그인 화면으로 이동하세요.
+ * @summary 현재 관리자 확인
+ */
 export const getCurrentAdmin = async (
   options?: Parameters<typeof http>[1],
 ): Promise<AdminResponse> => {
@@ -262,6 +274,10 @@ export type GetCurrentAdminQueryResult = NonNullable<
 >;
 export type GetCurrentAdminQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 관리자 화면 진입 시 세션과 계정 상태를 확인합니다. 임시 비밀번호 사용 중에도 호출할 수 있습니다. 401이면 관리자 로그인 화면으로 이동하세요.
+ * @summary 현재 관리자 확인
+ */
 export function useGetCurrentAdmin<
   TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -288,6 +304,10 @@ export function useGetCurrentAdmin<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 관리자 화면 진입 시 세션과 계정 상태를 확인합니다. 임시 비밀번호 사용 중에도 호출할 수 있습니다. 401이면 관리자 로그인 화면으로 이동하세요.
+ * @summary 현재 관리자 확인
+ */
 export function useGetCurrentAdmin<
   TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -314,6 +334,10 @@ export function useGetCurrentAdmin<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 관리자 화면 진입 시 세션과 계정 상태를 확인합니다. 임시 비밀번호 사용 중에도 호출할 수 있습니다. 401이면 관리자 로그인 화면으로 이동하세요.
+ * @summary 현재 관리자 확인
+ */
 export function useGetCurrentAdmin<
   TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -332,6 +356,10 @@ export function useGetCurrentAdmin<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 관리자 화면 진입 시 세션과 계정 상태를 확인합니다. 임시 비밀번호 사용 중에도 호출할 수 있습니다. 401이면 관리자 로그인 화면으로 이동하세요.
+ * @summary 현재 관리자 확인
+ */
 export function useGetCurrentAdmin<
   TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -364,6 +392,10 @@ export const getChangeAdminPasswordUrl = () => {
   return `/api/admin/auth/password`;
 };
 
+/**
+ * 현재 비밀번호를 확인한 뒤 기존과 다른 10~128자의 새 비밀번호로 변경합니다. 아이디, 흔한 비밀번호, 반복 문자열은 피하세요. 성공하면 모든 관리자 세션이 폐기되므로 새 비밀번호로 다시 로그인하세요.
+ * @summary 내 관리자 비밀번호 변경
+ */
 export const changeAdminPassword = async (
   adminPasswordRequest: AdminPasswordRequest,
   options?: Parameters<typeof http>[1],
@@ -429,6 +461,10 @@ export type ChangeAdminPasswordMutationVariables = {
   data: AdminPasswordRequest;
 };
 
+/**
+ * 현재 비밀번호를 확인한 뒤 기존과 다른 10~128자의 새 비밀번호로 변경합니다. 아이디, 흔한 비밀번호, 반복 문자열은 피하세요. 성공하면 모든 관리자 세션이 폐기되므로 새 비밀번호로 다시 로그인하세요.
+ * @summary 내 관리자 비밀번호 변경
+ */
 export const useChangeAdminPassword = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -459,6 +495,10 @@ export const getLogoutAdminUrl = () => {
   return `/api/admin/auth/logout`;
 };
 
+/**
+ * 이 브라우저의 관리자 세션만 폐기하고 쿠키를 만료시킵니다. 임시 비밀번호 상태에서도 호출할 수 있습니다.
+ * @summary 현재 관리자 세션 종료
+ */
 export const logoutAdmin = async (
   options?: Parameters<typeof http>[1],
 ): Promise<void> => {
@@ -512,6 +552,10 @@ export type LogoutAdminMutationResult = NonNullable<
 
 export type LogoutAdminMutationError = ErrorType<ApiFailureBody>;
 
+/**
+ * 이 브라우저의 관리자 세션만 폐기하고 쿠키를 만료시킵니다. 임시 비밀번호 상태에서도 호출할 수 있습니다.
+ * @summary 현재 관리자 세션 종료
+ */
 export const useLogoutAdmin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -539,6 +583,10 @@ export const getLogoutAllAdminSessionsUrl = () => {
   return `/api/admin/auth/logout-all`;
 };
 
+/**
+ * 현재 계정으로 로그인한 모든 기기의 관리자 세션을 폐기합니다. 현재 브라우저의 쿠키도 만료됩니다.
+ * @summary 내 관리자 세션 전체 종료
+ */
 export const logoutAllAdminSessions = async (
   options?: Parameters<typeof http>[1],
 ): Promise<void> => {
@@ -593,6 +641,10 @@ export type LogoutAllAdminSessionsMutationResult = NonNullable<
 
 export type LogoutAllAdminSessionsMutationError = ErrorType<ApiFailureBody>;
 
+/**
+ * 현재 계정으로 로그인한 모든 기기의 관리자 세션을 폐기합니다. 현재 브라우저의 쿠키도 만료됩니다.
+ * @summary 내 관리자 세션 전체 종료
+ */
 export const useLogoutAllAdminSessions = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -623,6 +675,10 @@ export const getCreateAdminUrl = () => {
   return `/api/admin/admins`;
 };
 
+/**
+ * 고유한 로그인 아이디와 표시 이름으로 계정을 만듭니다. 응답의 임시 비밀번호는 다시 조회할 수 없습니다. 안전하게 전달하고 로그에 기록하지 마세요.
+ * @summary 관리자 계정 생성
+ */
 export const createAdmin = async (
   createAdminRequest: CreateAdminRequest,
   options?: Parameters<typeof http>[1],
@@ -685,6 +741,10 @@ export type CreateAdminMutationBody = CreateAdminRequest;
 export type CreateAdminMutationError = ErrorType<ApiFailureBody>;
 export type CreateAdminMutationVariables = { data: CreateAdminRequest };
 
+/**
+ * 고유한 로그인 아이디와 표시 이름으로 계정을 만듭니다. 응답의 임시 비밀번호는 다시 조회할 수 없습니다. 안전하게 전달하고 로그에 기록하지 마세요.
+ * @summary 관리자 계정 생성
+ */
 export const useCreateAdmin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -712,6 +772,10 @@ export const getListAdminsUrl = () => {
   return `/api/admin/admins`;
 };
 
+/**
+ * 전체 관리자 계정을 로그인 아이디 순으로 반환합니다. 상태와 실패 횟수를 확인하고 계정 관리 작업에는 id를 사용하세요.
+ * @summary 관리자 목록 조회
+ */
 export const listAdmins = async (
   options?: Parameters<typeof http>[1],
 ): Promise<AdminListResponse> => {
@@ -754,6 +818,10 @@ export type ListAdminsQueryResult = NonNullable<
 >;
 export type ListAdminsQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 전체 관리자 계정을 로그인 아이디 순으로 반환합니다. 상태와 실패 횟수를 확인하고 계정 관리 작업에는 id를 사용하세요.
+ * @summary 관리자 목록 조회
+ */
 export function useListAdmins<
   TData = Awaited<ReturnType<typeof listAdmins>>,
   TError = ErrorType<ApiFailureBody>,
@@ -776,6 +844,10 @@ export function useListAdmins<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 전체 관리자 계정을 로그인 아이디 순으로 반환합니다. 상태와 실패 횟수를 확인하고 계정 관리 작업에는 id를 사용하세요.
+ * @summary 관리자 목록 조회
+ */
 export function useListAdmins<
   TData = Awaited<ReturnType<typeof listAdmins>>,
   TError = ErrorType<ApiFailureBody>,
@@ -798,6 +870,10 @@ export function useListAdmins<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 전체 관리자 계정을 로그인 아이디 순으로 반환합니다. 상태와 실패 횟수를 확인하고 계정 관리 작업에는 id를 사용하세요.
+ * @summary 관리자 목록 조회
+ */
 export function useListAdmins<
   TData = Awaited<ReturnType<typeof listAdmins>>,
   TError = ErrorType<ApiFailureBody>,
@@ -812,6 +888,10 @@ export function useListAdmins<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 전체 관리자 계정을 로그인 아이디 순으로 반환합니다. 상태와 실패 횟수를 확인하고 계정 관리 작업에는 id를 사용하세요.
+ * @summary 관리자 목록 조회
+ */
 export function useListAdmins<
   TData = Awaited<ReturnType<typeof listAdmins>>,
   TError = ErrorType<ApiFailureBody>,
@@ -840,6 +920,10 @@ export const getGetAdminUrl = (id: string) => {
   return `/api/admin/admins/${id}`;
 };
 
+/**
+ * 관리자 UUID로 상태와 비밀번호 변경 필요 여부를 확인합니다. 로그인 시도와 계정 변경 내역은 login-histories에서 별도로 조회하세요.
+ * @summary 관리자 상세 조회
+ */
 export const getAdmin = async (
   id: string,
   options?: Parameters<typeof http>[1],
@@ -889,6 +973,10 @@ export type GetAdminQueryResult = NonNullable<
 >;
 export type GetAdminQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 관리자 UUID로 상태와 비밀번호 변경 필요 여부를 확인합니다. 로그인 시도와 계정 변경 내역은 login-histories에서 별도로 조회하세요.
+ * @summary 관리자 상세 조회
+ */
 export function useGetAdmin<
   TData = Awaited<ReturnType<typeof getAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -912,6 +1000,10 @@ export function useGetAdmin<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 관리자 UUID로 상태와 비밀번호 변경 필요 여부를 확인합니다. 로그인 시도와 계정 변경 내역은 login-histories에서 별도로 조회하세요.
+ * @summary 관리자 상세 조회
+ */
 export function useGetAdmin<
   TData = Awaited<ReturnType<typeof getAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -935,6 +1027,10 @@ export function useGetAdmin<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 관리자 UUID로 상태와 비밀번호 변경 필요 여부를 확인합니다. 로그인 시도와 계정 변경 내역은 login-histories에서 별도로 조회하세요.
+ * @summary 관리자 상세 조회
+ */
 export function useGetAdmin<
   TData = Awaited<ReturnType<typeof getAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -950,6 +1046,10 @@ export function useGetAdmin<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 관리자 UUID로 상태와 비밀번호 변경 필요 여부를 확인합니다. 로그인 시도와 계정 변경 내역은 login-histories에서 별도로 조회하세요.
+ * @summary 관리자 상세 조회
+ */
 export function useGetAdmin<
   TData = Awaited<ReturnType<typeof getAdmin>>,
   TError = ErrorType<ApiFailureBody>,
@@ -979,6 +1079,10 @@ export const getRenameAdminUrl = (id: string) => {
   return `/api/admin/admins/${id}`;
 };
 
+/**
+ * 대상 계정의 이름만 변경합니다. 본인도 변경할 수 있으며 로그인 아이디와 기존 세션은 유지됩니다.
+ * @summary 관리자 표시 이름 변경
+ */
 export const renameAdmin = async (
   id: string,
   adminNameRequest: AdminNameRequest,
@@ -1045,6 +1149,10 @@ export type RenameAdminMutationVariables = {
   data: AdminNameRequest;
 };
 
+/**
+ * 대상 계정의 이름만 변경합니다. 본인도 변경할 수 있으며 로그인 아이디와 기존 세션은 유지됩니다.
+ * @summary 관리자 표시 이름 변경
+ */
 export const useRenameAdmin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -1072,6 +1180,10 @@ export const getUnlockAdminUrl = (id: string) => {
   return `/api/admin/admins/${id}/unlock`;
 };
 
+/**
+ * LOCKED 계정을 ACTIVE로 바꾸고 연속 실패 횟수를 0으로 초기화합니다. DISABLED 계정은 enable을 사용하세요. 409이면 최신 상태를 다시 조회하세요.
+ * @summary 다른 관리자 로그인 잠금 해제
+ */
 export const unlockAdmin = async (
   id: string,
   options?: Parameters<typeof http>[1],
@@ -1129,6 +1241,10 @@ export type UnlockAdminMutationResult = NonNullable<
 export type UnlockAdminMutationError = ErrorType<ApiFailureBody>;
 export type UnlockAdminMutationVariables = { id: string };
 
+/**
+ * LOCKED 계정을 ACTIVE로 바꾸고 연속 실패 횟수를 0으로 초기화합니다. DISABLED 계정은 enable을 사용하세요. 409이면 최신 상태를 다시 조회하세요.
+ * @summary 다른 관리자 로그인 잠금 해제
+ */
 export const useUnlockAdmin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -1156,6 +1272,10 @@ export const getDisableAdminUrl = (id: string) => {
   return `/api/admin/admins/${id}/disable`;
 };
 
+/**
+ * 대상 계정을 DISABLED로 변경하고 기존 세션을 모두 폐기합니다. 이미 중지된 계정에는 409를 반환합니다.
+ * @summary 다른 관리자 계정 사용 중지
+ */
 export const disableAdmin = async (
   id: string,
   options?: Parameters<typeof http>[1],
@@ -1213,6 +1333,10 @@ export type DisableAdminMutationResult = NonNullable<
 export type DisableAdminMutationError = ErrorType<ApiFailureBody>;
 export type DisableAdminMutationVariables = { id: string };
 
+/**
+ * 대상 계정을 DISABLED로 변경하고 기존 세션을 모두 폐기합니다. 이미 중지된 계정에는 409를 반환합니다.
+ * @summary 다른 관리자 계정 사용 중지
+ */
 export const useDisableAdmin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -1240,6 +1364,10 @@ export const getEnableAdminUrl = (id: string) => {
   return `/api/admin/admins/${id}/enable`;
 };
 
+/**
+ * DISABLED 계정만 ACTIVE로 변경합니다. 이전 세션은 복구되지 않으므로 다시 로그인해야 합니다. 로그인 실패 잠금에는 unlock을 사용하세요.
+ * @summary 다른 관리자 계정 사용 재개
+ */
 export const enableAdmin = async (
   id: string,
   options?: Parameters<typeof http>[1],
@@ -1297,6 +1425,10 @@ export type EnableAdminMutationResult = NonNullable<
 export type EnableAdminMutationError = ErrorType<ApiFailureBody>;
 export type EnableAdminMutationVariables = { id: string };
 
+/**
+ * DISABLED 계정만 ACTIVE로 변경합니다. 이전 세션은 복구되지 않으므로 다시 로그인해야 합니다. 로그인 실패 잠금에는 unlock을 사용하세요.
+ * @summary 다른 관리자 계정 사용 재개
+ */
 export const useEnableAdmin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -1324,6 +1456,10 @@ export const getResetAdminPasswordUrl = (id: string) => {
   return `/api/admin/admins/${id}/reset-password`;
 };
 
+/**
+ * 기존 세션을 모두 폐기하고 응답에서만 임시 비밀번호를 제공합니다. 로그인 잠금과 사용 중지는 유지되며 필요한 경우 별도로 해제하세요.
+ * @summary 다른 관리자 임시 비밀번호 발급
+ */
 export const resetAdminPassword = async (
   id: string,
   options?: Parameters<typeof http>[1],
@@ -1382,6 +1518,10 @@ export type ResetAdminPasswordMutationResult = NonNullable<
 export type ResetAdminPasswordMutationError = ErrorType<ApiFailureBody>;
 export type ResetAdminPasswordMutationVariables = { id: string };
 
+/**
+ * 기존 세션을 모두 폐기하고 응답에서만 임시 비밀번호를 제공합니다. 로그인 잠금과 사용 중지는 유지되며 필요한 경우 별도로 해제하세요.
+ * @summary 다른 관리자 임시 비밀번호 발급
+ */
 export const useResetAdminPassword = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -1427,6 +1567,10 @@ export const getGetAdminHistoryUrl = (
     : `/api/admin/admins/${id}/login-histories`;
 };
 
+/**
+ * 대상 계정의 로그인 시도와 계정 변경 기록을 최신순으로 반환합니다. 다음 페이지는 offset에 limit을 더해 요청하세요.
+ * @summary 관리자 로그인 및 계정 작업 이력 조회
+ */
 export const getAdminHistory = async (
   id: string,
   params?: GetAdminHistoryParams,
@@ -1491,6 +1635,10 @@ export type GetAdminHistoryQueryResult = NonNullable<
 >;
 export type GetAdminHistoryQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 대상 계정의 로그인 시도와 계정 변경 기록을 최신순으로 반환합니다. 다음 페이지는 offset에 limit을 더해 요청하세요.
+ * @summary 관리자 로그인 및 계정 작업 이력 조회
+ */
 export function useGetAdminHistory<
   TData = Awaited<ReturnType<typeof getAdminHistory>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1519,6 +1667,10 @@ export function useGetAdminHistory<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 대상 계정의 로그인 시도와 계정 변경 기록을 최신순으로 반환합니다. 다음 페이지는 offset에 limit을 더해 요청하세요.
+ * @summary 관리자 로그인 및 계정 작업 이력 조회
+ */
 export function useGetAdminHistory<
   TData = Awaited<ReturnType<typeof getAdminHistory>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1547,6 +1699,10 @@ export function useGetAdminHistory<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 대상 계정의 로그인 시도와 계정 변경 기록을 최신순으로 반환합니다. 다음 페이지는 offset에 limit을 더해 요청하세요.
+ * @summary 관리자 로그인 및 계정 작업 이력 조회
+ */
 export function useGetAdminHistory<
   TData = Awaited<ReturnType<typeof getAdminHistory>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1567,6 +1723,10 @@ export function useGetAdminHistory<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 대상 계정의 로그인 시도와 계정 변경 기록을 최신순으로 반환합니다. 다음 페이지는 offset에 limit을 더해 요청하세요.
+ * @summary 관리자 로그인 및 계정 작업 이력 조회
+ */
 export function useGetAdminHistory<
   TData = Awaited<ReturnType<typeof getAdminHistory>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1601,6 +1761,10 @@ export const getGetHealthUrl = () => {
   return `/api/health`;
 };
 
+/**
+ * 프로세스가 HTTP 요청에 응답하는지 확인합니다. 데이터베이스 연결 상태가 필요하면 GET /api/ready를 사용하세요.
+ * @summary 서버 실행 상태 확인
+ */
 export const getHealth = async (
   options?: Parameters<typeof http>[1],
 ): Promise<HealthApiResponse> => {
@@ -1643,6 +1807,10 @@ export type GetHealthQueryResult = NonNullable<
 >;
 export type GetHealthQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 프로세스가 HTTP 요청에 응답하는지 확인합니다. 데이터베이스 연결 상태가 필요하면 GET /api/ready를 사용하세요.
+ * @summary 서버 실행 상태 확인
+ */
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1665,6 +1833,10 @@ export function useGetHealth<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 프로세스가 HTTP 요청에 응답하는지 확인합니다. 데이터베이스 연결 상태가 필요하면 GET /api/ready를 사용하세요.
+ * @summary 서버 실행 상태 확인
+ */
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1687,6 +1859,10 @@ export function useGetHealth<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 프로세스가 HTTP 요청에 응답하는지 확인합니다. 데이터베이스 연결 상태가 필요하면 GET /api/ready를 사용하세요.
+ * @summary 서버 실행 상태 확인
+ */
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1701,6 +1877,10 @@ export function useGetHealth<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 프로세스가 HTTP 요청에 응답하는지 확인합니다. 데이터베이스 연결 상태가 필요하면 GET /api/ready를 사용하세요.
+ * @summary 서버 실행 상태 확인
+ */
 export function useGetHealth<
   TData = Awaited<ReturnType<typeof getHealth>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1729,6 +1909,10 @@ export const getGetDeploymentStatusUrl = () => {
   return `/api/test`;
 };
 
+/**
+ * DB 연결을 확인한 뒤 실행 중인 빌드의 커밋을 반환합니다. 빌드 식별자가 없거나 유효하지 않으면 revision은 local입니다. 응답은 최상위 status와 revision으로 구성됩니다.
+ * @summary 배포 버전 및 DB 연결 확인
+ */
 export const getDeploymentStatus = async (
   options?: Parameters<typeof http>[1],
 ): Promise<DeploymentResponseDto> => {
@@ -1775,6 +1959,10 @@ export type GetDeploymentStatusQueryResult = NonNullable<
 >;
 export type GetDeploymentStatusQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * DB 연결을 확인한 뒤 실행 중인 빌드의 커밋을 반환합니다. 빌드 식별자가 없거나 유효하지 않으면 revision은 local입니다. 응답은 최상위 status와 revision으로 구성됩니다.
+ * @summary 배포 버전 및 DB 연결 확인
+ */
 export function useGetDeploymentStatus<
   TData = Awaited<ReturnType<typeof getDeploymentStatus>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1801,6 +1989,10 @@ export function useGetDeploymentStatus<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * DB 연결을 확인한 뒤 실행 중인 빌드의 커밋을 반환합니다. 빌드 식별자가 없거나 유효하지 않으면 revision은 local입니다. 응답은 최상위 status와 revision으로 구성됩니다.
+ * @summary 배포 버전 및 DB 연결 확인
+ */
 export function useGetDeploymentStatus<
   TData = Awaited<ReturnType<typeof getDeploymentStatus>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1827,6 +2019,10 @@ export function useGetDeploymentStatus<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * DB 연결을 확인한 뒤 실행 중인 빌드의 커밋을 반환합니다. 빌드 식별자가 없거나 유효하지 않으면 revision은 local입니다. 응답은 최상위 status와 revision으로 구성됩니다.
+ * @summary 배포 버전 및 DB 연결 확인
+ */
 export function useGetDeploymentStatus<
   TData = Awaited<ReturnType<typeof getDeploymentStatus>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1845,6 +2041,10 @@ export function useGetDeploymentStatus<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * DB 연결을 확인한 뒤 실행 중인 빌드의 커밋을 반환합니다. 빌드 식별자가 없거나 유효하지 않으면 revision은 local입니다. 응답은 최상위 status와 revision으로 구성됩니다.
+ * @summary 배포 버전 및 DB 연결 확인
+ */
 export function useGetDeploymentStatus<
   TData = Awaited<ReturnType<typeof getDeploymentStatus>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1877,6 +2077,10 @@ export const getGetReadinessUrl = () => {
   return `/api/ready`;
 };
 
+/**
+ * 애플리케이션의 연결 풀에서 DB 요청을 처리할 수 있는지 확인합니다. 성공하면 최상위 status가 ok이고 연결할 수 없으면 503을 반환합니다.
+ * @summary 데이터베이스 연결 확인
+ */
 export const getReadiness = async (
   options?: Parameters<typeof http>[1],
 ): Promise<HealthResponseDto> => {
@@ -1919,6 +2123,10 @@ export type GetReadinessQueryResult = NonNullable<
 >;
 export type GetReadinessQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 애플리케이션의 연결 풀에서 DB 요청을 처리할 수 있는지 확인합니다. 성공하면 최상위 status가 ok이고 연결할 수 없으면 503을 반환합니다.
+ * @summary 데이터베이스 연결 확인
+ */
 export function useGetReadiness<
   TData = Awaited<ReturnType<typeof getReadiness>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1941,6 +2149,10 @@ export function useGetReadiness<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 애플리케이션의 연결 풀에서 DB 요청을 처리할 수 있는지 확인합니다. 성공하면 최상위 status가 ok이고 연결할 수 없으면 503을 반환합니다.
+ * @summary 데이터베이스 연결 확인
+ */
 export function useGetReadiness<
   TData = Awaited<ReturnType<typeof getReadiness>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1963,6 +2175,10 @@ export function useGetReadiness<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 애플리케이션의 연결 풀에서 DB 요청을 처리할 수 있는지 확인합니다. 성공하면 최상위 status가 ok이고 연결할 수 없으면 503을 반환합니다.
+ * @summary 데이터베이스 연결 확인
+ */
 export function useGetReadiness<
   TData = Awaited<ReturnType<typeof getReadiness>>,
   TError = ErrorType<ApiFailureBody>,
@@ -1977,6 +2193,10 @@ export function useGetReadiness<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 애플리케이션의 연결 풀에서 DB 요청을 처리할 수 있는지 확인합니다. 성공하면 최상위 status가 ok이고 연결할 수 없으면 503을 반환합니다.
+ * @summary 데이터베이스 연결 확인
+ */
 export function useGetReadiness<
   TData = Awaited<ReturnType<typeof getReadiness>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2005,6 +2225,10 @@ export const getCreateAdminInterestUrl = () => {
   return `/api/admin/interests`;
 };
 
+/**
+ * 회원이 프로필에서 선택할 관심사를 추가합니다. 이름 앞뒤 공백을 제거한 후 중복되면 409를 반환합니다.
+ * @summary 관심사 등록
+ */
 export const createAdminInterest = async (
   createInterestRequest: CreateInterestRequest,
   options?: Parameters<typeof http>[1],
@@ -2070,6 +2294,10 @@ export type CreateAdminInterestMutationVariables = {
   data: CreateInterestRequest;
 };
 
+/**
+ * 회원이 프로필에서 선택할 관심사를 추가합니다. 이름 앞뒤 공백을 제거한 후 중복되면 409를 반환합니다.
+ * @summary 관심사 등록
+ */
 export const useCreateAdminInterest = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -2100,6 +2328,10 @@ export const getUpdateAdminInterestUrl = (id: string) => {
   return `/api/admin/interests/${id}`;
 };
 
+/**
+ * 이름 또는 표시 순서를 변경합니다. 변경할 필드만 보내세요. 회원의 기존 선택은 같은 ID를 유지합니다.
+ * @summary 관심사 수정
+ */
 export const updateAdminInterest = async (
   id: string,
   updateInterestRequest: UpdateInterestRequest,
@@ -2167,6 +2399,10 @@ export type UpdateAdminInterestMutationVariables = {
   data: UpdateInterestRequest;
 };
 
+/**
+ * 이름 또는 표시 순서를 변경합니다. 변경할 필드만 보내세요. 회원의 기존 선택은 같은 ID를 유지합니다.
+ * @summary 관심사 수정
+ */
 export const useUpdateAdminInterest = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -2197,6 +2433,10 @@ export const getDeleteAdminInterestUrl = (id: string) => {
   return `/api/admin/interests/${id}`;
 };
 
+/**
+ * 사용자가 선택한 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
+ * @summary 관심사 삭제
+ */
 export const deleteAdminInterest = async (
   id: string,
   options?: Parameters<typeof http>[1],
@@ -2255,6 +2495,10 @@ export type DeleteAdminInterestMutationResult = NonNullable<
 export type DeleteAdminInterestMutationError = ErrorType<ApiFailureBody>;
 export type DeleteAdminInterestMutationVariables = { id: string };
 
+/**
+ * 사용자가 선택한 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
+ * @summary 관심사 삭제
+ */
 export const useDeleteAdminInterest = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -2297,6 +2541,10 @@ export const getListInterestsUrl = (params?: ListInterestsParams) => {
     : `/api/interests`;
 };
 
+/**
+ * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * @summary 관심사 목록 조회
+ */
 export const listInterests = async (
   params?: ListInterestsParams,
   options?: Parameters<typeof http>[1],
@@ -2343,6 +2591,10 @@ export type ListInterestsQueryResult = NonNullable<
 >;
 export type ListInterestsQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * @summary 관심사 목록 조회
+ */
 export function useListInterests<
   TData = Awaited<ReturnType<typeof listInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2366,6 +2618,10 @@ export function useListInterests<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * @summary 관심사 목록 조회
+ */
 export function useListInterests<
   TData = Awaited<ReturnType<typeof listInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2389,6 +2645,10 @@ export function useListInterests<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * @summary 관심사 목록 조회
+ */
 export function useListInterests<
   TData = Awaited<ReturnType<typeof listInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2404,6 +2664,10 @@ export function useListInterests<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * @summary 관심사 목록 조회
+ */
 export function useListInterests<
   TData = Awaited<ReturnType<typeof listInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2433,6 +2697,10 @@ export const getCreateAdminBrandUrl = () => {
   return `/api/admin/brands`;
 };
 
+/**
+ * 상품과 회원 선호 목록에서 사용할 브랜드를 추가합니다. 이름 앞뒤 공백을 제거한 후 중복되면 409를 반환합니다.
+ * @summary 브랜드 등록
+ */
 export const createAdminBrand = async (
   createBrandRequest: CreateBrandRequest,
   options?: Parameters<typeof http>[1],
@@ -2496,6 +2764,10 @@ export type CreateAdminBrandMutationBody = CreateBrandRequest;
 export type CreateAdminBrandMutationError = ErrorType<ApiFailureBody>;
 export type CreateAdminBrandMutationVariables = { data: CreateBrandRequest };
 
+/**
+ * 상품과 회원 선호 목록에서 사용할 브랜드를 추가합니다. 이름 앞뒤 공백을 제거한 후 중복되면 409를 반환합니다.
+ * @summary 브랜드 등록
+ */
 export const useCreateAdminBrand = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -2523,6 +2795,10 @@ export const getUpdateAdminBrandUrl = (id: string) => {
   return `/api/admin/brands/${id}`;
 };
 
+/**
+ * 이름 또는 표시 순서를 변경합니다. 기존 게시글 태그에 저장한 작성 당시 브랜드명은 유지됩니다.
+ * @summary 브랜드 수정
+ */
 export const updateAdminBrand = async (
   id: string,
   updateBrandRequest: UpdateBrandRequest,
@@ -2590,6 +2866,10 @@ export type UpdateAdminBrandMutationVariables = {
   data: UpdateBrandRequest;
 };
 
+/**
+ * 이름 또는 표시 순서를 변경합니다. 기존 게시글 태그에 저장한 작성 당시 브랜드명은 유지됩니다.
+ * @summary 브랜드 수정
+ */
 export const useUpdateAdminBrand = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -2617,6 +2897,10 @@ export const getDeleteAdminBrandUrl = (id: string) => {
   return `/api/admin/brands/${id}`;
 };
 
+/**
+ * 선호 브랜드로 선택됐거나 상품이 연결된 브랜드는 삭제할 수 없습니다. 409이면 연결 상태를 확인하세요.
+ * @summary 브랜드 삭제
+ */
 export const deleteAdminBrand = async (
   id: string,
   options?: Parameters<typeof http>[1],
@@ -2675,6 +2959,10 @@ export type DeleteAdminBrandMutationResult = NonNullable<
 export type DeleteAdminBrandMutationError = ErrorType<ApiFailureBody>;
 export type DeleteAdminBrandMutationVariables = { id: string };
 
+/**
+ * 선호 브랜드로 선택됐거나 상품이 연결된 브랜드는 삭제할 수 없습니다. 409이면 연결 상태를 확인하세요.
+ * @summary 브랜드 삭제
+ */
 export const useDeleteAdminBrand = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -2714,6 +3002,10 @@ export const getSearchBrandsUrl = (params?: SearchBrandsParams) => {
     : `/api/brands`;
 };
 
+/**
+ * 로그인 없이 이름 일부를 대소문자 구분 없이 검색합니다. 첫 요청은 cursor를 생략합니다. 같은 검색어로 nextCursor를 전달하고 값이 null이면 종료하세요. 검색어를 바꾸면 처음부터 조회합니다.
+ * @summary 브랜드 검색
+ */
 export const searchBrands = async (
   params?: SearchBrandsParams,
   options?: Parameters<typeof http>[1],
@@ -2760,6 +3052,10 @@ export type SearchBrandsQueryResult = NonNullable<
 >;
 export type SearchBrandsQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 로그인 없이 이름 일부를 대소문자 구분 없이 검색합니다. 첫 요청은 cursor를 생략합니다. 같은 검색어로 nextCursor를 전달하고 값이 null이면 종료하세요. 검색어를 바꾸면 처음부터 조회합니다.
+ * @summary 브랜드 검색
+ */
 export function useSearchBrands<
   TData = Awaited<ReturnType<typeof searchBrands>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2783,6 +3079,10 @@ export function useSearchBrands<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 로그인 없이 이름 일부를 대소문자 구분 없이 검색합니다. 첫 요청은 cursor를 생략합니다. 같은 검색어로 nextCursor를 전달하고 값이 null이면 종료하세요. 검색어를 바꾸면 처음부터 조회합니다.
+ * @summary 브랜드 검색
+ */
 export function useSearchBrands<
   TData = Awaited<ReturnType<typeof searchBrands>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2806,6 +3106,10 @@ export function useSearchBrands<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 로그인 없이 이름 일부를 대소문자 구분 없이 검색합니다. 첫 요청은 cursor를 생략합니다. 같은 검색어로 nextCursor를 전달하고 값이 null이면 종료하세요. 검색어를 바꾸면 처음부터 조회합니다.
+ * @summary 브랜드 검색
+ */
 export function useSearchBrands<
   TData = Awaited<ReturnType<typeof searchBrands>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2821,6 +3125,10 @@ export function useSearchBrands<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 로그인 없이 이름 일부를 대소문자 구분 없이 검색합니다. 첫 요청은 cursor를 생략합니다. 같은 검색어로 nextCursor를 전달하고 값이 null이면 종료하세요. 검색어를 바꾸면 처음부터 조회합니다.
+ * @summary 브랜드 검색
+ */
 export function useSearchBrands<
   TData = Awaited<ReturnType<typeof searchBrands>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2850,6 +3158,10 @@ export const getListAdminProductCategoriesUrl = () => {
   return `/api/admin/product-categories`;
 };
 
+/**
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * @summary 상품 분류 목록 조회
+ */
 export const listAdminProductCategories = async (
   options?: Parameters<typeof http>[1],
 ): Promise<ProductCategoryListResponse> => {
@@ -2897,6 +3209,10 @@ export type ListAdminProductCategoriesQueryResult = NonNullable<
 >;
 export type ListAdminProductCategoriesQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * @summary 상품 분류 목록 조회
+ */
 export function useListAdminProductCategories<
   TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2923,6 +3239,10 @@ export function useListAdminProductCategories<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * @summary 상품 분류 목록 조회
+ */
 export function useListAdminProductCategories<
   TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2949,6 +3269,10 @@ export function useListAdminProductCategories<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * @summary 상품 분류 목록 조회
+ */
 export function useListAdminProductCategories<
   TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2967,6 +3291,10 @@ export function useListAdminProductCategories<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * @summary 상품 분류 목록 조회
+ */
 export function useListAdminProductCategories<
   TData = Awaited<ReturnType<typeof listAdminProductCategories>>,
   TError = ErrorType<ApiFailureBody>,
@@ -2999,6 +3327,10 @@ export const getCreateAdminProductCategoryUrl = () => {
   return `/api/admin/product-categories`;
 };
 
+/**
+ * 최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.
+ * @summary 상품 분류 등록
+ */
 export const createAdminProductCategory = async (
   createProductCategoryRequest: CreateProductCategoryRequest,
   options?: Parameters<typeof http>[1],
@@ -3065,6 +3397,10 @@ export type CreateAdminProductCategoryMutationVariables = {
   data: CreateProductCategoryRequest;
 };
 
+/**
+ * 최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.
+ * @summary 상품 분류 등록
+ */
 export const useCreateAdminProductCategory = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -3095,6 +3431,10 @@ export const getIssueAdminProductImageUploadUrl = () => {
   return `/api/admin/products/image-upload-urls`;
 };
 
+/**
+ * 파일마다 발급받은 uploadUrl에 같은 Content-Type으로 바이너리를 직접 PUT하세요. 최대 10 MiB이며 PUT 성공 후 objectKey를 상품 등록의 images에 전달합니다.
+ * @summary 상품 이미지 업로드 URL 발급
+ */
 export const issueAdminProductImageUpload = async (
   productUploadRequest: ProductUploadRequest,
   options?: Parameters<typeof http>[1],
@@ -3161,6 +3501,10 @@ export type IssueAdminProductImageUploadMutationVariables = {
   data: ProductUploadRequest;
 };
 
+/**
+ * 파일마다 발급받은 uploadUrl에 같은 Content-Type으로 바이너리를 직접 PUT하세요. 최대 10 MiB이며 PUT 성공 후 objectKey를 상품 등록의 images에 전달합니다.
+ * @summary 상품 이미지 업로드 URL 발급
+ */
 export const useIssueAdminProductImageUpload = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -3191,6 +3535,10 @@ export const getCreateAdminProductUrl = () => {
   return `/api/admin/products`;
 };
 
+/**
+ * 기존 브랜드와 활성 최하위 분류를 선택하고 이미지 PUT을 먼저 완료하세요. 옵션과 이미지는 각각 하나 이상 필요합니다. 옵션이 없으면 name을 생략한 단일 옵션을 보내세요. 가격은 옵션별 원 단위이며 게시글 태그에는 variants의 id를 사용합니다.
+ * @summary 상품과 옵션 및 이미지 등록
+ */
 export const createAdminProduct = async (
   createProductRequest: CreateProductRequest,
   options?: Parameters<typeof http>[1],
@@ -3256,6 +3604,10 @@ export type CreateAdminProductMutationVariables = {
   data: CreateProductRequest;
 };
 
+/**
+ * 기존 브랜드와 활성 최하위 분류를 선택하고 이미지 PUT을 먼저 완료하세요. 옵션과 이미지는 각각 하나 이상 필요합니다. 옵션이 없으면 name을 생략한 단일 옵션을 보내세요. 가격은 옵션별 원 단위이며 게시글 태그에는 variants의 id를 사용합니다.
+ * @summary 상품과 옵션 및 이미지 등록
+ */
 export const useCreateAdminProduct = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -3286,6 +3638,10 @@ export const getGetMyProfileUrl = () => {
   return `/api/users/me/profile`;
 };
 
+/**
+ * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * @summary 내 프로필 조회
+ */
 export const getMyProfile = async (
   options?: Parameters<typeof http>[1],
 ): Promise<MyProfileApiResponse> => {
@@ -3328,6 +3684,10 @@ export type GetMyProfileQueryResult = NonNullable<
 >;
 export type GetMyProfileQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * @summary 내 프로필 조회
+ */
 export function useGetMyProfile<
   TData = Awaited<ReturnType<typeof getMyProfile>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3350,6 +3710,10 @@ export function useGetMyProfile<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * @summary 내 프로필 조회
+ */
 export function useGetMyProfile<
   TData = Awaited<ReturnType<typeof getMyProfile>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3372,6 +3736,10 @@ export function useGetMyProfile<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * @summary 내 프로필 조회
+ */
 export function useGetMyProfile<
   TData = Awaited<ReturnType<typeof getMyProfile>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3386,6 +3754,10 @@ export function useGetMyProfile<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * @summary 내 프로필 조회
+ */
 export function useGetMyProfile<
   TData = Awaited<ReturnType<typeof getMyProfile>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3414,6 +3786,10 @@ export const getReplaceMyProfileUrl = () => {
   return `/api/users/me/profile`;
 };
 
+/**
+ * 별명과 관심사 전체를 보내고 세 사진 필드 중 정확히 하나를 포함하세요. 사진 목록에 빈 배열을 보내면 전체 해제됩니다. 선호 브랜드는 생략하면 유지되고 빈 배열이면 해제됩니다. 409이면 별명을 변경하세요.
+ * @summary 내 프로필 교체
+ */
 export const replaceMyProfile = async (
   replaceProfileRequest: ReplaceProfileRequest,
   options?: Parameters<typeof http>[1],
@@ -3477,6 +3853,10 @@ export type ReplaceMyProfileMutationBody = ReplaceProfileRequest;
 export type ReplaceMyProfileMutationError = ErrorType<ApiFailureBody>;
 export type ReplaceMyProfileMutationVariables = { data: ReplaceProfileRequest };
 
+/**
+ * 별명과 관심사 전체를 보내고 세 사진 필드 중 정확히 하나를 포함하세요. 사진 목록에 빈 배열을 보내면 전체 해제됩니다. 선호 브랜드는 생략하면 유지되고 빈 배열이면 해제됩니다. 409이면 별명을 변경하세요.
+ * @summary 내 프로필 교체
+ */
 export const useReplaceMyProfile = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -3504,6 +3884,10 @@ export const getListMyInterestsUrl = () => {
   return `/api/users/me/interests`;
 };
 
+/**
+ * 현재 회원의 선택 항목만 배열로 반환합니다. 편집 화면에서는 GET /api/interests의 전체 목록과 id로 대조하세요.
+ * @summary 내가 선택한 관심사 조회
+ */
 export const listMyInterests = async (
   options?: Parameters<typeof http>[1],
 ): Promise<MyInterestsApiResponse> => {
@@ -3546,6 +3930,10 @@ export type ListMyInterestsQueryResult = NonNullable<
 >;
 export type ListMyInterestsQueryError = ErrorType<ApiFailureBody>;
 
+/**
+ * 현재 회원의 선택 항목만 배열로 반환합니다. 편집 화면에서는 GET /api/interests의 전체 목록과 id로 대조하세요.
+ * @summary 내가 선택한 관심사 조회
+ */
 export function useListMyInterests<
   TData = Awaited<ReturnType<typeof listMyInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3572,6 +3960,10 @@ export function useListMyInterests<
 ): DefinedUseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 현재 회원의 선택 항목만 배열로 반환합니다. 편집 화면에서는 GET /api/interests의 전체 목록과 id로 대조하세요.
+ * @summary 내가 선택한 관심사 조회
+ */
 export function useListMyInterests<
   TData = Awaited<ReturnType<typeof listMyInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3598,6 +3990,10 @@ export function useListMyInterests<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 현재 회원의 선택 항목만 배열로 반환합니다. 편집 화면에서는 GET /api/interests의 전체 목록과 id로 대조하세요.
+ * @summary 내가 선택한 관심사 조회
+ */
 export function useListMyInterests<
   TData = Awaited<ReturnType<typeof listMyInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3616,6 +4012,10 @@ export function useListMyInterests<
 ): UseQueryResult<TData, TError> & {
   queryKey: DataTag<QueryKey, TData, TError>;
 };
+/**
+ * 현재 회원의 선택 항목만 배열로 반환합니다. 편집 화면에서는 GET /api/interests의 전체 목록과 id로 대조하세요.
+ * @summary 내가 선택한 관심사 조회
+ */
 export function useListMyInterests<
   TData = Awaited<ReturnType<typeof listMyInterests>>,
   TError = ErrorType<ApiFailureBody>,
@@ -3648,6 +4048,10 @@ export const getIssueStorageUploadUrlUrl = () => {
   return `/api/storage/upload-urls`;
 };
 
+/**
+ * 사진마다 발급받은 uploadUrl에 동일한 Content-Type으로 파일을 직접 PUT합니다. 최대 10 MiB입니다. 성공 후 objectKey를 PUT /api/users/me/profile의 profileImageObjectKeys에 포함하세요.
+ * @summary 프로필 사진 업로드 URL 발급
+ */
 export const issueStorageUploadUrl = async (
   issueUploadRequest: IssueUploadRequest,
   options?: Parameters<typeof http>[1],
@@ -3713,6 +4117,10 @@ export type IssueStorageUploadUrlMutationVariables = {
   data: IssueUploadRequest;
 };
 
+/**
+ * 사진마다 발급받은 uploadUrl에 동일한 Content-Type으로 파일을 직접 PUT합니다. 최대 10 MiB입니다. 성공 후 objectKey를 PUT /api/users/me/profile의 profileImageObjectKeys에 포함하세요.
+ * @summary 프로필 사진 업로드 URL 발급
+ */
 export const useIssueStorageUploadUrl = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -3744,7 +4152,8 @@ export const getSocialLoginUrl = () => {
 };
 
 /**
- * 동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다.
+ * 카카오 또는 Apple의 ID 토큰과 이번 인증에 사용한 rawNonce를 전송합니다. 성공 시 HttpOnly 회원 세션 쿠키를 발급합니다. kakaoAccessToken은 카카오에서만, appleName은 Apple에서만 사용하세요. 동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다.
+ * @summary 소셜 로그인 및 최초 가입
  */
 export const socialLogin = async (
   socialLoginRequest: SocialLoginRequest,
@@ -3808,7 +4217,10 @@ export type SocialLoginMutationBody = SocialLoginRequest;
 export type SocialLoginMutationError = ErrorType<ApiFailureBody>;
 export type SocialLoginMutationVariables = { data: SocialLoginRequest };
 
-/** 동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다. */
+/**
+ * 카카오 또는 Apple의 ID 토큰과 이번 인증에 사용한 rawNonce를 전송합니다. 성공 시 HttpOnly 회원 세션 쿠키를 발급합니다. kakaoAccessToken은 카카오에서만, appleName은 Apple에서만 사용하세요. 동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다.
+ * @summary 소셜 로그인 및 최초 가입
+ */
 export const useSocialLogin = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -3836,6 +4248,10 @@ export const getLogoutUrl = () => {
   return `/api/users/logout`;
 };
 
+/**
+ * 현재 브라우저의 회원 세션을 삭제하고 쿠키를 만료시킵니다. 401이면 로컬 로그인 상태도 정리하세요.
+ * @summary 회원 로그아웃
+ */
 export const logout = async (
   options?: Parameters<typeof http>[1],
 ): Promise<void> => {
@@ -3889,6 +4305,10 @@ export type LogoutMutationResult = NonNullable<
 
 export type LogoutMutationError = ErrorType<ApiFailureBody>;
 
+/**
+ * 현재 브라우저의 회원 세션을 삭제하고 쿠키를 만료시킵니다. 401이면 로컬 로그인 상태도 정리하세요.
+ * @summary 회원 로그아웃
+ */
 export const useLogout = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -3916,6 +4336,10 @@ export const getIssuePostMediaUploadUrl = () => {
   return `/api/posts/media/upload-urls`;
 };
 
+/**
+ * 파일별로 요청합니다. 사진은 최대 10 MiB, 영상은 최대 50 MiB 및 10초입니다. uploadUrl에 동일한 Content-Type으로 파일을 직접 PUT한 뒤 uploadId로 완료 검증을 요청하세요.
+ * @summary 게시글 사진·영상 업로드 URL 발급
+ */
 export const issuePostMediaUpload = async (
   issuePostMediaRequest: IssuePostMediaRequest,
   options?: Parameters<typeof http>[1],
@@ -3981,6 +4405,10 @@ export type IssuePostMediaUploadMutationVariables = {
   data: IssuePostMediaRequest;
 };
 
+/**
+ * 파일별로 요청합니다. 사진은 최대 10 MiB, 영상은 최대 50 MiB 및 10초입니다. uploadUrl에 동일한 Content-Type으로 파일을 직접 PUT한 뒤 uploadId로 완료 검증을 요청하세요.
+ * @summary 게시글 사진·영상 업로드 URL 발급
+ */
 export const useIssuePostMediaUpload = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -4011,6 +4439,10 @@ export const getCompletePostMediaUploadUrl = (uploadId: string) => {
   return `/api/posts/media/${uploadId}/complete`;
 };
 
+/**
+ * PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.
+ * @summary 게시글 미디어 업로드 검증
+ */
 export const completePostMediaUpload = async (
   uploadId: string,
   options?: Parameters<typeof http>[1],
@@ -4069,6 +4501,10 @@ export type CompletePostMediaUploadMutationResult = NonNullable<
 export type CompletePostMediaUploadMutationError = ErrorType<ApiFailureBody>;
 export type CompletePostMediaUploadMutationVariables = { uploadId: string };
 
+/**
+ * PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.
+ * @summary 게시글 미디어 업로드 검증
+ */
 export const useCompletePostMediaUpload = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,
@@ -4099,6 +4535,22 @@ export const getCreatePostUrl = () => {
   return `/api/posts`;
 };
 
+/**
+ * **첨부 순서**
+ *
+ * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
+ * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
+ * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 1~10개를 순서대로 첨부합니다. 첫 항목이 대표입니다.
+ *
+ * **상품 태그**
+ *
+ * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
+ *
+ * **재시도**
+ *
+ * 성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.
+ * @summary 게시글 작성
+ */
 export const createPost = async (
   createPostRequest: CreatePostRequest,
   options?: Parameters<typeof http>[1],
@@ -4161,6 +4613,22 @@ export type CreatePostMutationBody = CreatePostRequest;
 export type CreatePostMutationError = ErrorType<ApiFailureBody>;
 export type CreatePostMutationVariables = { data: CreatePostRequest };
 
+/**
+ * **첨부 순서**
+ *
+ * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
+ * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
+ * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 1~10개를 순서대로 첨부합니다. 첫 항목이 대표입니다.
+ *
+ * **상품 태그**
+ *
+ * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
+ *
+ * **재시도**
+ *
+ * 성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.
+ * @summary 게시글 작성
+ */
 export const useCreatePost = <
   TError = ErrorType<ApiFailureBody>,
   TContext = unknown,

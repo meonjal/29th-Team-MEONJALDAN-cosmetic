@@ -6,6 +6,10 @@
  */
 import type { BrandResponse } from './brandResponse';
 
+/**
+ * 관리자가 등록하거나 수정한 브랜드입니다.
+ */
 export interface BrandApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: BrandResponse;
 }

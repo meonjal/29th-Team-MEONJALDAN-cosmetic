@@ -7,13 +7,38 @@ type Responses = Record<string, Examples>;
 function success(summary: string, data: unknown): Examples {
   return { success: { summary, value: { data } } };
 }
+// 대응 안내는 Swagger 선택 목록에만 표시하고 실제 응답 예시는 유지한다.
+const resolution: Record<string, string> = {
+  USER_UNAUTHORIZED: '회원 로그인 후 다시 시도하세요.',
+  ADMIN_UNAUTHORIZED: '관리자 세션을 다시 발급받으세요.',
+  ADMIN_LOGIN_FAILED:
+    '입력을 확인하고, 5회 연속 실패했다면 다른 관리자에게 잠금 해제를 요청하세요.',
+  ADMIN_STATE_CONFLICT: '최신 상태를 조회한 뒤 가능한 작업을 선택하세요.',
+  BRAND_CURSOR_INVALID: '커서를 비우고 첫 페이지부터 다시 검색하세요.',
+  POST_MEDIA_EXPIRED: '새 업로드 URL을 발급받아 다시 업로드하세요.',
+  POST_MEDIA_ALREADY_ATTACHED: '이전 작성 결과를 확인하세요.',
+  POST_MEDIA_NOT_READY: 'PUT 및 검증 결과를 확인하세요.',
+  POST_MEDIA_NOT_FOUND: '본인에게 발급된 업로드 ID인지 확인하세요.',
+  POST_PRODUCT_VARIANT_NOT_FOUND:
+    '현재 사용 가능한 상품 옵션을 다시 선택하세요.',
+  POST_DUPLICATE_MEDIA: '중복된 업로드 ID를 제거하세요.',
+  POST_DUPLICATE_PRODUCT_TAG: '중복된 옵션을 제거하세요.',
+  PROFILE_NICKNAME_TAKEN: '다른 별명을 입력하세요.',
+  PRODUCT_CATEGORY_UNAVAILABLE: '활성 상태의 최하위 분류를 다시 선택하세요.',
+};
 function failure(
   code: string,
   message: string,
   fields?: ApiErrorDetail['fields'],
 ): Examples {
   const error: ApiErrorDetail = { code, message, ...(fields && { fields }) };
-  return { [code]: { summary: code + ' · ' + message, value: { error } } };
+  const hint = resolution[code];
+  return {
+    [code]: {
+      summary: code + ' · ' + message + (hint ? ' ' + hint : ''),
+      value: { error },
+    },
+  };
 }
 function invalid(field: string, message: string): Examples {
   return {
@@ -153,33 +178,82 @@ const admin = {
   updatedAt: '2026-01-01T00:00:00Z',
   passwordChangedAt: '2026-01-01T00:00:00Z',
 };
+const adminTarget = {
+  400: invalidId,
+  404: failure('ADMIN_NOT_FOUND', '관리자를 찾을 수 없습니다.'),
+};
+const otherAdmin = failure(
+  'ADMIN_SELF_FORBIDDEN',
+  '다른 관리자만 처리할 수 있습니다.',
+);
+const stateChange = {
+  ...adminTarget,
+  403: otherAdmin,
+  409: failure('ADMIN_STATE_CONFLICT', '계정 상태를 확인하세요.'),
+};
+const adminName = failure('ADMIN_INVALID', '이름을 확인하세요.');
 const adminDetail = { 200: success('관리자 정보', admin) };
 const operations: Record<string, Responses> = {
   loginAdmin: {
     ...adminDetail,
+    400: failure('ADMIN_INVALID', '아이디를 확인하세요.'),
     401: failure('ADMIN_LOGIN_FAILED', '아이디 또는 비밀번호를 확인하세요.'),
   },
   getCurrentAdmin: adminDetail,
-  getAdmin: adminDetail,
-  renameAdmin: adminDetail,
-  unlockAdmin: adminDetail,
-  enableAdmin: adminDetail,
-  disableAdmin: { 200: success('정지', { ...admin, status: 'DISABLED' }) },
+  changeAdminPassword: {
+    400: failure(
+      'ADMIN_PASSWORD_INVALID',
+      '기존과 다른 안전한 비밀번호를 10~128자로 입력하세요.',
+    ),
+  },
+  getAdmin: { ...adminDetail, ...adminTarget },
+  renameAdmin: {
+    ...adminDetail,
+    ...adminTarget,
+    400: { ...invalidId, ...adminName },
+  },
+  unlockAdmin: { ...adminDetail, ...stateChange },
+  enableAdmin: { ...adminDetail, ...stateChange },
+  disableAdmin: {
+    ...stateChange,
+    200: success('정지', { ...admin, status: 'DISABLED' }),
+  },
   createAdmin: {
+    400: {
+      ...adminName,
+      ...invalid('loginId', '영문, 숫자, 점, 밑줄, 하이픈으로 입력하세요.'),
+    },
+    409: failure('ADMIN_DUPLICATE', '이미 사용 중인 아이디입니다.'),
     201: success('관리자 생성', {
       admin: { ...admin, mustChangePassword: true },
       temporaryPassword: '<일회 표시>',
     }),
   },
   resetAdminPassword: {
+    ...adminTarget,
+    403: otherAdmin,
     200: success('초기화', { temporaryPassword: '<일회 표시>' }),
   },
   listAdmins: { 200: success('관리자 목록', [admin]) },
   getAdminHistory: {
+    ...adminTarget,
+    400: { ...invalidId, ...invalidLimit },
     200: {
       success: {
-        summary: '이력',
-        value: { data: [], pagination: { offset: 0, limit: 20, total: 0 } },
+        summary: '로그인 실패로 인한 잠금',
+        value: {
+          data: [
+            {
+              id: userId,
+              actorId: null,
+              result: 'LOCK_TRIGGERED',
+              createdAt: '2026-01-01T00:00:00Z',
+              ipAddress: '192.0.2.1',
+              userAgent: 'ExampleBrowser',
+            },
+          ],
+          pagination: { offset: 0, limit: 20, total: 1 },
+        },
       },
     },
   },
@@ -371,6 +445,22 @@ const operations: Record<string, Responses> = {
       createdAt: '2026-12-16T06:30:00.000Z',
     }),
     400: {
+      ...failure(
+        'POST_INVALID_CONTENT',
+        '본문은 최대 2,000자까지 작성할 수 있습니다.',
+      ),
+      ...failure(
+        'POST_DUPLICATE_MEDIA',
+        '같은 미디어를 중복 첨부할 수 없습니다.',
+      ),
+      ...failure(
+        'POST_INVALID_PRODUCT_TAG',
+        '상품 옵션 ID 또는 직접 입력한 상품 정보를 확인하세요.',
+      ),
+      ...failure(
+        'POST_INVALID_PRODUCT_TAG_COUNT',
+        '상품은 최대 20개까지 태그할 수 있습니다.',
+      ),
       ...failure('POST_INVALID_MEDIA_COUNT', '미디어는 1~10개가 필요합니다.'),
       ...failure(
         'POST_DUPLICATE_PRODUCT_TAG',
@@ -475,12 +565,30 @@ const operations: Record<string, Responses> = {
 export function responseExamples(
   operationId: string,
   status: string,
+  csrf: boolean,
+  setupRequired: boolean,
 ): Examples | undefined {
   if (status === '429')
     return failure('ADMIN_RATE_LIMIT', '잠시 후 다시 시도하세요.');
   if (status === '401' && !operations[operationId]?.[status])
     return failure('ADMIN_UNAUTHORIZED', '관리자 인증이 필요합니다.');
+  if (status === '503') return operations[operationId]?.[status] ?? database;
   if (status === '403')
-    return failure('CSRF_REJECTED', 'CSRF 방어 헤더가 필요합니다.');
+    return {
+      ...(csrf && failure('CSRF_REJECTED', 'CSRF 방어 헤더가 필요합니다.')),
+      ...(setupRequired &&
+        failure(
+          'ADMIN_PASSWORD_CHANGE_REQUIRED',
+          '먼저 비밀번호를 변경하세요.',
+        )),
+      ...operations[operationId]?.[status],
+    };
   return status === '500' ? internal : operations[operationId]?.[status];
+}
+
+// 계정 관리 컨트롤러의 AdminFilter가 변환하는 추가 오류만 등록한다.
+export function adminErrorStatuses(operationId: string) {
+  return Object.keys(operations[operationId] ?? {}).filter(
+    (status) => Number(status) >= 400,
+  );
 }

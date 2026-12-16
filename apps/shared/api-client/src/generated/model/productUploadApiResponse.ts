@@ -6,6 +6,10 @@
  */
 import type { ProductUploadResponse } from './productUploadResponse';
 
+/**
+ * 상품 이미지용 PUT URL 발급 결과입니다.
+ */
 export interface ProductUploadApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: ProductUploadResponse;
 }

@@ -3,6 +3,7 @@ import { encodeBrandCursor, decodeBrandCursor } from './brand-cursor';
 import { SearchBrandsRequest } from './dto/search-brands.request';
 import { Query, Controller, Get, UseGuards } from '@nestjs/common';
 import {
+  ApiOperation,
   ApiOkResponse,
   ApiBadRequestResponse,
   ApiServiceUnavailableResponse,
@@ -21,6 +22,11 @@ export class BrandController {
   @ApiOkResponse({ type: BrandPageResponse })
   @ApiServiceUnavailableResponse({ description: 'DB 미설정' })
   @ApiBadRequestResponse({ description: '검색어나 페이지 입력 오류' })
+  @ApiOperation({
+    summary: '브랜드 검색',
+    description:
+      '로그인 없이 이름 일부를 대소문자 구분 없이 검색합니다. 첫 요청은 cursor를 생략합니다. 같은 검색어로 nextCursor를 전달하고 값이 null이면 종료하세요. 검색어를 바꾸면 처음부터 조회합니다.',
+  })
   async searchBrands(
     @Query() request: SearchBrandsRequest,
   ): Promise<BrandPageResponse> {

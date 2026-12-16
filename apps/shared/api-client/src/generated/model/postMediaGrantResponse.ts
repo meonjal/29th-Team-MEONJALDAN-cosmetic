@@ -6,6 +6,10 @@
  */
 import type { PostMediaGrant } from './postMediaGrant';
 
+/**
+ * 게시글 미디어 업로드 권한 발급 결과입니다.
+ */
 export interface PostMediaGrantResponse {
+  /** 요청을 처리한 결과입니다. */
   data: PostMediaGrant;
 }

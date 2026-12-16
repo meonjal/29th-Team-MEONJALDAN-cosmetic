@@ -5,10 +5,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 본인 프로필 사진을 직접 업로드하기 위한 임시 주소와 키입니다.
+ */
 export interface IssueUploadResponse {
   /** 비공개 객체 식별 키 */
   objectKey: string;
   /** 선언한 Content-Type과 바이트 수로 PUT할 임시 URL */
   uploadUrl: string;
+  /** 서명 URL이 유효한 시간(초)입니다. 만료 시 재발급하세요. */
   expiresInSeconds: number;
 }

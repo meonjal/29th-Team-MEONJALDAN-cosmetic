@@ -5,7 +5,12 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 새 게시글의 식별자와 작성 시각입니다.
+ */
 export interface CreatedPost {
+  /** 작성된 게시글 ID입니다. */
   id: string;
+  /** 게시글 작성 시각입니다. ISO 8601 형식으로 반환합니다. */
   createdAt: string;
 }

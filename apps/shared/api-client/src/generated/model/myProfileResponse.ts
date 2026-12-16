@@ -7,10 +7,19 @@
 import type { BrandResponse } from './brandResponse';
 import type { InterestResponse } from './interestResponse';
 
+/**
+ * 현재 회원의 편집 가능한 프로필과 선택 정보입니다.
+ */
 export interface MyProfileResponse {
-  /** @nullable */
+  /**
+   * 회원 별명입니다. 아직 설정하지 않았으면 null입니다.
+   * @nullable
+   */
   nickname: string | null;
-  /** @nullable */
+  /**
+   * 대표 사진 표시용 URL입니다. 사진이 없으면 null입니다.
+   * @nullable
+   */
   profileImageUrl: string | null;
   /**
    * 저장 순서의 프로필 사진. 첫 사진이 대표 이미지입니다.
@@ -22,6 +31,8 @@ export interface MyProfileResponse {
    * @maxItems 5
    */
   profileImageObjectKeys: string[];
+  /** 선택한 관심사입니다. 미선택 시 빈 배열입니다. */
   interests: InterestResponse[];
+  /** 선호 브랜드 목록입니다. 미선택 시 빈 배열입니다. */
   preferredBrands: BrandResponse[];
 }

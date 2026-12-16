@@ -6,9 +6,14 @@
  */
 import type { ProductUploadRequestContentType } from './productUploadRequestContentType';
 
+/**
+ * 상품 이미지 한 장에 대한 서명 URL 요청입니다.
+ */
 export interface ProductUploadRequest {
+  /** PUT 시 그대로 사용할 JPEG, PNG 또는 WebP의 MIME 유형입니다. */
   contentType: ProductUploadRequestContentType;
   /**
+   * 실제 파일 크기(바이트). 최대 10 MiB입니다.
    * @minimum 1
    * @maximum 10485760
    */

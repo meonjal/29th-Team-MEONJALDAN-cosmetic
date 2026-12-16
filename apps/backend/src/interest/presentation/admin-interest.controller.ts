@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiOperation,
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -49,6 +50,11 @@ export class AdminInterestController {
   @Post()
   @ApiCreatedResponse({ type: InterestApiResponse })
   @ApiConflictResponse({ description: '중복 이름' })
+  @ApiOperation({
+    summary: '관심사 등록',
+    description:
+      '회원이 프로필에서 선택할 관심사를 추가합니다. 이름 앞뒤 공백을 제거한 후 중복되면 409를 반환합니다.',
+  })
   async createAdminInterest(
     @Body() body: CreateInterestRequest,
   ): Promise<InterestApiResponse> {
@@ -64,6 +70,11 @@ export class AdminInterestController {
   @ApiOkResponse({ type: InterestApiResponse })
   @ApiConflictResponse({ description: '중복 이름' })
   @ApiNotFoundResponse({ description: '관심사 없음' })
+  @ApiOperation({
+    summary: '관심사 수정',
+    description:
+      '이름 또는 표시 순서를 변경합니다. 변경할 필드만 보내세요. 회원의 기존 선택은 같은 ID를 유지합니다.',
+  })
   async updateAdminInterest(
     @Param('id', uuidParam('id')) id: string,
     @Body() body: UpdateInterestRequest,
@@ -81,6 +92,11 @@ export class AdminInterestController {
   @ApiNoContentResponse({ description: '삭제 완료' })
   @ApiConflictResponse({ description: '사용자가 선택 중인 관심사' })
   @ApiNotFoundResponse({ description: '관심사 없음' })
+  @ApiOperation({
+    summary: '관심사 삭제',
+    description:
+      '사용자가 선택한 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.',
+  })
   deleteAdminInterest(@Param('id', uuidParam('id')) id: string): Promise<void> {
     return this.interests.remove(new DeleteInterestCommand(id));
   }

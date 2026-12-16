@@ -6,6 +6,10 @@
  */
 import type { IssueUploadResponse } from './issueUploadResponse';
 
+/**
+ * 프로필 사진용 PUT URL 발급 결과입니다.
+ */
 export interface IssueUploadApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: IssueUploadResponse;
 }

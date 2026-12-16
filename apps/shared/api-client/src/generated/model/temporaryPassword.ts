@@ -5,6 +5,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 관리자 비밀번호 초기화 결과입니다.
+ */
 export interface TemporaryPassword {
+  /** 기존 비밀번호를 대체하며 이 응답 이후 재조회할 수 없는 임시 비밀번호입니다. */
   temporaryPassword: string;
 }

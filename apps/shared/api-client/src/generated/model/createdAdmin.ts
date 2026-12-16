@@ -6,7 +6,12 @@
  */
 import type { AdminDto } from './adminDto';
 
+/**
+ * 방금 생성한 관리자와 최초 로그인에 필요한 일회 표시 정보입니다.
+ */
 export interface CreatedAdmin {
+  /** 기존 비밀번호를 대체하며 이 응답 이후 재조회할 수 없는 임시 비밀번호입니다. */
   temporaryPassword: string;
+  /** 생성된 관리자 정보입니다. 최초 로그인 후 비밀번호를 변경해야 합니다. */
   admin: AdminDto;
 }

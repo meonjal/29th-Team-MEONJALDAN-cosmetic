@@ -5,6 +5,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 상품에 연결할 업로드 완료 이미지입니다.
+ */
 export interface ProductImageRequest {
+  /** 상품 이미지 업로드 API에서 받은 키입니다. 중복 키나 서명 URL을 보내지 마세요. */
   objectKey: string;
 }

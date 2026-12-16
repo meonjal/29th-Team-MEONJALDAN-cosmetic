@@ -6,14 +6,31 @@
  */
 import type { ProductType } from './productType';
 
+/**
+ * 상품 분류 트리를 구성하는 한 항목입니다.
+ */
 export interface ProductCategoryResponse {
+  /** 하위 분류의 parentId 또는 상품의 categoryId에 사용할 ID입니다. */
   id: string;
-  /** @nullable */
+  /**
+   * 직속 상위 분류의 ID이며 최상위는 null입니다.
+   * @nullable
+   */
   parentId: string | null;
+  /** 최상위에서 결정되어 하위 분류가 상속한 상품 종류입니다. */
   productType: ProductType;
+  /** 현재 단계에서 표시할 분류명입니다. */
   name: string;
+  /** 같은 부모 아래에서 작은 값부터 표시합니다. */
   sortOrder: number;
+  /** 활성 상태입니다. false이면 신규 상품을 등록할 수 없습니다. */
   isActive: boolean;
+  /** 하위 분류가 없으면 true입니다. 활성 상태인 말단 분류에만 상품을 등록합니다. */
   isLeaf: boolean;
+  /**
+   * 최상위 1부터 시작하여 최대 3인 단계 번호입니다.
+   * @minimum 1
+   * @maximum 3
+   */
   depth: number;
 }

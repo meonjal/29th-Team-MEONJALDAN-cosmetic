@@ -1,9 +1,12 @@
-import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
+import { ApiSchema, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { IsString, IsBoolean, ValidateIf } from 'class-validator';
 import {
   SIGNUP_POLICY_VERSION,
   type SignupConsentInput,
 } from '../../application';
+@ApiSchema({
+  description: '최초 가입 시 화면에 제시한 약관 버전과 동의 선택입니다.',
+})
 export class SignupConsentRequest implements SignupConsentInput {
   @ApiProperty({
     type: String,

@@ -5,4 +5,7 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 입력 검증 오류가 있는 경우 필드 경로별 메시지 배열을 제공합니다.
+ */
 export type ApiErrorDetailFields = { [key: string]: string[] };

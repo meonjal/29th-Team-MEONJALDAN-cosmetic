@@ -5,8 +5,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 상품 이미지 업로드 주소와 등록에 필요한 파일 키입니다.
+ */
 export interface ProductUploadResponse {
+  /** PUT 성공 후 상품 등록의 images[].objectKey에 넣을 저장소 키입니다. */
   objectKey: string;
+  /** 상품 이미지 바이너리를 직접 PUT할 서명 URL입니다. */
   uploadUrl: string;
+  /** URL 발급부터 만료까지의 시간(초)입니다. */
   expiresInSeconds: number;
 }

@@ -7,7 +7,12 @@
 import type { AdminEvent } from './adminEvent';
 import type { OffsetPageInfo } from './offsetPageInfo';
 
+/**
+ * 지정한 관리자 계정의 최신순 작업 이력과 페이지 정보입니다.
+ */
 export interface AdminHistoryResponse {
+  /** 요청한 페이지의 항목입니다. 결과가 없으면 빈 배열입니다. */
   data: AdminEvent[];
+  /** 다음 페이지를 요청하기 위한 위치 정보입니다. */
   pagination: OffsetPageInfo;
 }

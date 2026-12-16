@@ -6,15 +6,24 @@
  */
 import type { CreatePostRequestProductTagsItem } from './createPostRequestProductTagsItem';
 
+/**
+ * 검증된 미디어와 선택적인 본문 및 상품 태그로 게시글을 작성합니다.
+ */
 export interface CreatePostRequest {
-  /** @maxLength 2000 */
+  /**
+   * 본문은 최대 2,000자입니다. 생략하거나 공백만 입력하면 본문 없이 작성합니다.
+   * @maxLength 2000
+   */
   content?: string;
   /**
-   * 첫 번째 미디어가 대표입니다.
+   * 본인이 검증을 마친 READY 업로드 ID입니다. 입력 순서를 유지하며 첫 미디어가 대표입니다.
    * @minItems 1
    * @maxItems 10
    */
   mediaUploadIds: string[];
-  /** @maxItems 20 */
+  /**
+   * 표시 순서대로 최대 20개를 보냅니다. 등록 옵션 ID와 직접 입력한 명칭은 한 항목에 함께 보낼 수 없습니다.
+   * @maxItems 20
+   */
   productTags?: CreatePostRequestProductTagsItem[];
 }

@@ -6,6 +6,10 @@
  */
 import type { ProductCategoryResponse } from './productCategoryResponse';
 
+/**
+ * 부모 다음에 자식이 이어지는 평탄한 분류 목록입니다.
+ */
 export interface ProductCategoryListResponse {
+  /** 조회된 항목 목록입니다. 결과가 없으면 빈 배열입니다. */
   data: ProductCategoryResponse[];
 }

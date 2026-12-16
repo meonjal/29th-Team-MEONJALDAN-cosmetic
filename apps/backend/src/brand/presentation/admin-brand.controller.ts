@@ -11,6 +11,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
+  ApiOperation,
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -49,6 +50,11 @@ export class AdminBrandController {
   @Post()
   @ApiCreatedResponse({ type: BrandApiResponse })
   @ApiConflictResponse({ description: '중복 이름' })
+  @ApiOperation({
+    summary: '브랜드 등록',
+    description:
+      '상품과 회원 선호 목록에서 사용할 브랜드를 추가합니다. 이름 앞뒤 공백을 제거한 후 중복되면 409를 반환합니다.',
+  })
   async createAdminBrand(
     @Body() body: CreateBrandRequest,
   ): Promise<BrandApiResponse> {
@@ -64,6 +70,11 @@ export class AdminBrandController {
   @ApiOkResponse({ type: BrandApiResponse })
   @ApiConflictResponse({ description: '중복 이름' })
   @ApiNotFoundResponse({ description: '브랜드 없음' })
+  @ApiOperation({
+    summary: '브랜드 수정',
+    description:
+      '이름 또는 표시 순서를 변경합니다. 기존 게시글 태그에 저장한 작성 당시 브랜드명은 유지됩니다.',
+  })
   async updateAdminBrand(
     @Param('id', uuidParam('id')) id: string,
     @Body() body: UpdateBrandRequest,
@@ -81,6 +92,11 @@ export class AdminBrandController {
   @ApiNoContentResponse({ description: '삭제 완료' })
   @ApiConflictResponse({ description: '사용자가 선택 중인 브랜드' })
   @ApiNotFoundResponse({ description: '브랜드 없음' })
+  @ApiOperation({
+    summary: '브랜드 삭제',
+    description:
+      '선호 브랜드로 선택됐거나 상품이 연결된 브랜드는 삭제할 수 없습니다. 409이면 연결 상태를 확인하세요.',
+  })
   deleteAdminBrand(@Param('id', uuidParam('id')) id: string): Promise<void> {
     return this.brands.remove(new DeleteBrandCommand(id));
   }

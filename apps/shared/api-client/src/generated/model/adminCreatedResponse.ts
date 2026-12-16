@@ -6,6 +6,10 @@
  */
 import type { CreatedAdmin } from './createdAdmin';
 
+/**
+ * 관리자 생성 직후에만 제공하는 계정 및 임시 비밀번호입니다.
+ */
 export interface AdminCreatedResponse {
+  /** 요청을 처리한 결과입니다. */
   data: CreatedAdmin;
 }

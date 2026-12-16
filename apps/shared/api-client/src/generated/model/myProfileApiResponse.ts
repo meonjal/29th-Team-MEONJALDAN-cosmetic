@@ -6,6 +6,10 @@
  */
 import type { MyProfileResponse } from './myProfileResponse';
 
+/**
+ * 현재 로그인한 회원의 프로필 조회 결과입니다.
+ */
 export interface MyProfileApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: MyProfileResponse;
 }

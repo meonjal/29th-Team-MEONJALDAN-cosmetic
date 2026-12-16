@@ -5,8 +5,12 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * DB 연결 상태와 실행 중인 백엔드 빌드 정보입니다.
+ */
 export interface DeploymentResponseDto {
+  /** 정상 응답 시 ok입니다. 준비 상태 확인에서는 DB 연결 성공을 포함합니다. */
   status: string;
-  /** Git commit of the deployed backend image or local */
+  /** 실행 중인 이미지의 Git 커밋 SHA입니다. 유효한 값이 없으면 local입니다. */
   revision: string;
 }

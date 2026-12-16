@@ -6,6 +6,10 @@
  */
 import type { ProductResponse } from './productResponse';
 
+/**
+ * 상품과 옵션 및 이미지 등록 결과입니다.
+ */
 export interface ProductApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: ProductResponse;
 }

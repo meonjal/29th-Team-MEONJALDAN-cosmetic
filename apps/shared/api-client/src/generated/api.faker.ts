@@ -37,58 +37,7 @@ export const getLoginAdminResponseMock = (
   overrideResponse: Partial<Extract<AdminResponse, object>> = {},
 ): AdminResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      'ACTIVE',
-      'LOCKED',
-      'DISABLED',
-    ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
-    mustChangePassword: faker.datatype.boolean(),
-    lastLoginAt: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + 'Z',
-      null,
-    ]),
-    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  },
-  ...overrideResponse,
-});
-
-export const getGetCurrentAdminResponseMock = (
-  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
-): AdminResponse => ({
-  data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      'ACTIVE',
-      'LOCKED',
-      'DISABLED',
-    ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
-    mustChangePassword: faker.datatype.boolean(),
-    lastLoginAt: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + 'Z',
-      null,
-    ]),
-    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-  },
-  ...overrideResponse,
-});
-
-export const getCreateAdminResponseMock = (
-  overrideResponse: Partial<Extract<AdminCreatedResponse, object>> = {},
-): AdminCreatedResponse => ({
-  data: {
-    temporaryPassword: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    admin: {
+    ...{
       id: faker.string.uuid(),
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
       loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
@@ -97,7 +46,11 @@ export const getCreateAdminResponseMock = (
         'LOCKED',
         'DISABLED',
       ] as const),
-      failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+      failedLoginCount: faker.number.float({
+        min: 0,
+        max: 5,
+        fractionDigits: 2,
+      }),
       mustChangePassword: faker.datatype.boolean(),
       lastLoginAt: faker.helpers.arrayElement([
         faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -106,6 +59,73 @@ export const getCreateAdminResponseMock = (
       passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
       createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
       updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getGetCurrentAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'LOCKED',
+        'DISABLED',
+      ] as const),
+      failedLoginCount: faker.number.float({
+        min: 0,
+        max: 5,
+        fractionDigits: 2,
+      }),
+      mustChangePassword: faker.datatype.boolean(),
+      lastLoginAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getCreateAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminCreatedResponse, object>> = {},
+): AdminCreatedResponse => ({
+  data: {
+    ...{
+      temporaryPassword: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      admin: {
+        ...{
+          id: faker.string.uuid(),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+          status: faker.helpers.arrayElement([
+            'ACTIVE',
+            'LOCKED',
+            'DISABLED',
+          ] as const),
+          failedLoginCount: faker.number.float({
+            min: 0,
+            max: 5,
+            fractionDigits: 2,
+          }),
+          mustChangePassword: faker.datatype.boolean(),
+          lastLoginAt: faker.helpers.arrayElement([
+            faker.date.past().toISOString().slice(0, 19) + 'Z',
+            null,
+          ]),
+          passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+          updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+        },
+      },
     },
   },
   ...overrideResponse,
@@ -126,7 +146,7 @@ export const getListAdminsResponseMock = (
       'LOCKED',
       'DISABLED',
     ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    failedLoginCount: faker.number.float({ min: 0, max: 5, fractionDigits: 2 }),
     mustChangePassword: faker.datatype.boolean(),
     lastLoginAt: faker.helpers.arrayElement([
       faker.date.past().toISOString().slice(0, 19) + 'Z',
@@ -143,23 +163,29 @@ export const getGetAdminResponseMock = (
   overrideResponse: Partial<Extract<AdminResponse, object>> = {},
 ): AdminResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      'ACTIVE',
-      'LOCKED',
-      'DISABLED',
-    ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
-    mustChangePassword: faker.datatype.boolean(),
-    lastLoginAt: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + 'Z',
-      null,
-    ]),
-    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'LOCKED',
+        'DISABLED',
+      ] as const),
+      failedLoginCount: faker.number.float({
+        min: 0,
+        max: 5,
+        fractionDigits: 2,
+      }),
+      mustChangePassword: faker.datatype.boolean(),
+      lastLoginAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
   },
   ...overrideResponse,
 });
@@ -168,23 +194,29 @@ export const getRenameAdminResponseMock = (
   overrideResponse: Partial<Extract<AdminResponse, object>> = {},
 ): AdminResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      'ACTIVE',
-      'LOCKED',
-      'DISABLED',
-    ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
-    mustChangePassword: faker.datatype.boolean(),
-    lastLoginAt: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + 'Z',
-      null,
-    ]),
-    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'LOCKED',
+        'DISABLED',
+      ] as const),
+      failedLoginCount: faker.number.float({
+        min: 0,
+        max: 5,
+        fractionDigits: 2,
+      }),
+      mustChangePassword: faker.datatype.boolean(),
+      lastLoginAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
   },
   ...overrideResponse,
 });
@@ -193,23 +225,29 @@ export const getUnlockAdminResponseMock = (
   overrideResponse: Partial<Extract<AdminResponse, object>> = {},
 ): AdminResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      'ACTIVE',
-      'LOCKED',
-      'DISABLED',
-    ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
-    mustChangePassword: faker.datatype.boolean(),
-    lastLoginAt: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + 'Z',
-      null,
-    ]),
-    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'LOCKED',
+        'DISABLED',
+      ] as const),
+      failedLoginCount: faker.number.float({
+        min: 0,
+        max: 5,
+        fractionDigits: 2,
+      }),
+      mustChangePassword: faker.datatype.boolean(),
+      lastLoginAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
   },
   ...overrideResponse,
 });
@@ -218,23 +256,29 @@ export const getDisableAdminResponseMock = (
   overrideResponse: Partial<Extract<AdminResponse, object>> = {},
 ): AdminResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      'ACTIVE',
-      'LOCKED',
-      'DISABLED',
-    ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
-    mustChangePassword: faker.datatype.boolean(),
-    lastLoginAt: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + 'Z',
-      null,
-    ]),
-    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'LOCKED',
+        'DISABLED',
+      ] as const),
+      failedLoginCount: faker.number.float({
+        min: 0,
+        max: 5,
+        fractionDigits: 2,
+      }),
+      mustChangePassword: faker.datatype.boolean(),
+      lastLoginAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
   },
   ...overrideResponse,
 });
@@ -243,23 +287,29 @@ export const getEnableAdminResponseMock = (
   overrideResponse: Partial<Extract<AdminResponse, object>> = {},
 ): AdminResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    status: faker.helpers.arrayElement([
-      'ACTIVE',
-      'LOCKED',
-      'DISABLED',
-    ] as const),
-    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
-    mustChangePassword: faker.datatype.boolean(),
-    lastLoginAt: faker.helpers.arrayElement([
-      faker.date.past().toISOString().slice(0, 19) + 'Z',
-      null,
-    ]),
-    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'LOCKED',
+        'DISABLED',
+      ] as const),
+      failedLoginCount: faker.number.float({
+        min: 0,
+        max: 5,
+        fractionDigits: 2,
+      }),
+      mustChangePassword: faker.datatype.boolean(),
+      lastLoginAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
   },
   ...overrideResponse,
 });
@@ -268,7 +318,9 @@ export const getResetAdminPasswordResponseMock = (
   overrideResponse: Partial<Extract<AdminResetResponse, object>> = {},
 ): AdminResetResponse => ({
   data: {
-    temporaryPassword: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    ...{
+      temporaryPassword: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    },
   },
   ...overrideResponse,
 });
@@ -297,9 +349,11 @@ export const getGetAdminHistoryResponseMock = (
     ]),
   })),
   pagination: {
-    offset: faker.number.float({ fractionDigits: 2 }),
-    limit: faker.number.float({ fractionDigits: 2 }),
-    total: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      offset: faker.number.float({ fractionDigits: 2 }),
+      limit: faker.number.float({ fractionDigits: 2 }),
+      total: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -307,7 +361,7 @@ export const getGetAdminHistoryResponseMock = (
 export const getGetHealthResponseMock = (
   overrideResponse: Partial<Extract<HealthApiResponse, object>> = {},
 ): HealthApiResponse => ({
-  data: { status: faker.string.alpha({ length: { min: 10, max: 20 } }) },
+  data: { ...{ status: faker.string.alpha({ length: { min: 10, max: 20 } }) } },
   ...overrideResponse,
 });
 
@@ -330,9 +384,11 @@ export const getCreateAdminInterestResponseMock = (
   overrideResponse: Partial<Extract<InterestApiResponse, object>> = {},
 ): InterestApiResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    sortOrder: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -341,9 +397,11 @@ export const getUpdateAdminInterestResponseMock = (
   overrideResponse: Partial<Extract<InterestApiResponse, object>> = {},
 ): InterestApiResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    sortOrder: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -360,9 +418,11 @@ export const getListInterestsResponseMock = (
     sortOrder: faker.number.float({ fractionDigits: 2 }),
   })),
   pagination: {
-    offset: faker.number.float({ fractionDigits: 2 }),
-    limit: faker.number.float({ fractionDigits: 2 }),
-    total: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      offset: faker.number.float({ fractionDigits: 2 }),
+      limit: faker.number.float({ fractionDigits: 2 }),
+      total: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -371,9 +431,11 @@ export const getCreateAdminBrandResponseMock = (
   overrideResponse: Partial<Extract<BrandApiResponse, object>> = {},
 ): BrandApiResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    sortOrder: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -382,9 +444,11 @@ export const getUpdateAdminBrandResponseMock = (
   overrideResponse: Partial<Extract<BrandApiResponse, object>> = {},
 ): BrandApiResponse => ({
   data: {
-    id: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    sortOrder: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -401,10 +465,12 @@ export const getSearchBrandsResponseMock = (
     sortOrder: faker.number.float({ fractionDigits: 2 }),
   })),
   pagination: {
-    nextCursor: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
   },
   ...overrideResponse,
 });
@@ -423,7 +489,7 @@ export const getListAdminProductCategoriesResponseMock = (
     sortOrder: faker.number.float({ fractionDigits: 2 }),
     isActive: faker.datatype.boolean(),
     isLeaf: faker.datatype.boolean(),
-    depth: faker.number.float({ fractionDigits: 2 }),
+    depth: faker.number.float({ min: 1, max: 3, fractionDigits: 2 }),
   })),
   ...overrideResponse,
 });
@@ -432,14 +498,16 @@ export const getCreateAdminProductCategoryResponseMock = (
   overrideResponse: Partial<Extract<ProductCategoryApiResponse, object>> = {},
 ): ProductCategoryApiResponse => ({
   data: {
-    id: faker.string.uuid(),
-    parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
-    productType: faker.helpers.arrayElement(Object.values(ProductType)),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    sortOrder: faker.number.float({ fractionDigits: 2 }),
-    isActive: faker.datatype.boolean(),
-    isLeaf: faker.datatype.boolean(),
-    depth: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      id: faker.string.uuid(),
+      parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+      productType: faker.helpers.arrayElement(Object.values(ProductType)),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
+      isActive: faker.datatype.boolean(),
+      isLeaf: faker.datatype.boolean(),
+      depth: faker.number.float({ min: 1, max: 3, fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -448,9 +516,11 @@ export const getIssueAdminProductImageUploadResponseMock = (
   overrideResponse: Partial<Extract<ProductUploadApiResponse, object>> = {},
 ): ProductUploadApiResponse => ({
   data: {
-    objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    uploadUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      uploadUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -459,35 +529,37 @@ export const getCreateAdminProductResponseMock = (
   overrideResponse: Partial<Extract<ProductApiResponse, object>> = {},
 ): ProductApiResponse => ({
   data: {
-    id: faker.string.uuid(),
-    brandId: faker.string.uuid(),
-    categoryId: faker.string.uuid(),
-    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    description: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    variants: Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
+    ...{
       id: faker.string.uuid(),
+      brandId: faker.string.uuid(),
+      categoryId: faker.string.uuid(),
       name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      price: faker.helpers.arrayElement([
-        faker.number.float({ fractionDigits: 2 }),
+      description: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
-      isDefault: faker.datatype.boolean(),
-      sortOrder: faker.number.float({ fractionDigits: 2 }),
-    })),
-    images: Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.string.uuid(),
-      objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      sortOrder: faker.number.float({ fractionDigits: 2 }),
-    })),
+      variants: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        price: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+        isDefault: faker.datatype.boolean(),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+      images: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+    },
   },
   ...overrideResponse,
 });
@@ -496,35 +568,37 @@ export const getGetMyProfileResponseMock = (
   overrideResponse: Partial<Extract<MyProfileApiResponse, object>> = {},
 ): MyProfileApiResponse => ({
   data: {
-    nickname: faker.helpers.arrayElement([
-      faker.string.alpha({ length: { min: 10, max: 20 } }),
-      null,
-    ]),
-    profileImageUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
-    profileImageUrls: Array.from(
-      { length: faker.number.int({ min: 1, max: 5 }) },
-      (_, i) => i + 1,
-    ).map(() => faker.internet.url()),
-    profileImageObjectKeys: Array.from(
-      { length: faker.number.int({ min: 1, max: 5 }) },
-      (_, i) => i + 1,
-    ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
-    interests: Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      sortOrder: faker.number.float({ fractionDigits: 2 }),
-    })),
-    preferredBrands: Array.from(
-      { length: faker.number.int({ min: 1, max: 10 }) },
-      (_, i) => i + 1,
-    ).map(() => ({
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      sortOrder: faker.number.float({ fractionDigits: 2 }),
-    })),
+    ...{
+      nickname: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      profileImageUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
+      profileImageUrls: Array.from(
+        { length: faker.number.int({ min: 1, max: 5 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.internet.url()),
+      profileImageObjectKeys: Array.from(
+        { length: faker.number.int({ min: 1, max: 5 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
+      interests: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+      preferredBrands: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+    },
   },
   ...overrideResponse,
 });
@@ -547,9 +621,11 @@ export const getIssueStorageUploadUrlResponseMock = (
   overrideResponse: Partial<Extract<IssueUploadApiResponse, object>> = {},
 ): IssueUploadApiResponse => ({
   data: {
-    objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    uploadUrl: faker.internet.url(),
-    expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      uploadUrl: faker.internet.url(),
+      expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -558,8 +634,10 @@ export const getSocialLoginResponseMock = (
   overrideResponse: Partial<Extract<SocialLoginApiResponse, object>> = {},
 ): SocialLoginApiResponse => ({
   data: {
-    userId: faker.string.uuid(),
-    expiresIn: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      userId: faker.string.uuid(),
+      expiresIn: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -568,10 +646,12 @@ export const getIssuePostMediaUploadResponseMock = (
   overrideResponse: Partial<Extract<PostMediaGrantResponse, object>> = {},
 ): PostMediaGrantResponse => ({
   data: {
-    uploadId: faker.string.uuid(),
-    objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    uploadUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
-    expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+    ...{
+      uploadId: faker.string.uuid(),
+      objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      uploadUrl: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
+    },
   },
   ...overrideResponse,
 });
@@ -580,16 +660,18 @@ export const getCompletePostMediaUploadResponseMock = (
   overrideResponse: Partial<Extract<PostMediaReadyResponse, object>> = {},
 ): PostMediaReadyResponse => ({
   data: {
-    uploadId: faker.string.uuid(),
-    mediaType: faker.helpers.arrayElement(['IMAGE', 'VIDEO'] as const),
-    status: faker.helpers.arrayElement(['READY'] as const),
-    fileSize: faker.number.float({ fractionDigits: 2 }),
-    width: faker.number.float({ fractionDigits: 2 }),
-    height: faker.number.float({ fractionDigits: 2 }),
-    durationMs: faker.helpers.arrayElement([
-      faker.number.float({ fractionDigits: 2 }),
-      null,
-    ]),
+    ...{
+      uploadId: faker.string.uuid(),
+      mediaType: faker.helpers.arrayElement(['IMAGE', 'VIDEO'] as const),
+      status: faker.helpers.arrayElement(['READY'] as const),
+      fileSize: faker.number.float({ fractionDigits: 2 }),
+      width: faker.number.float({ fractionDigits: 2 }),
+      height: faker.number.float({ fractionDigits: 2 }),
+      durationMs: faker.helpers.arrayElement([
+        faker.number.float({ fractionDigits: 2 }),
+        null,
+      ]),
+    },
   },
   ...overrideResponse,
 });
@@ -598,8 +680,10 @@ export const getCreatePostResponseMock = (
   overrideResponse: Partial<Extract<CreatePostResponse, object>> = {},
 ): CreatePostResponse => ({
   data: {
-    id: faker.string.uuid(),
-    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    ...{
+      id: faker.string.uuid(),
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
   },
   ...overrideResponse,
 });

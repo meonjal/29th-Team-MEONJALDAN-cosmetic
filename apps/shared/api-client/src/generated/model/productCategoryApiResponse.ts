@@ -6,6 +6,10 @@
  */
 import type { ProductCategoryResponse } from './productCategoryResponse';
 
+/**
+ * 방금 등록된 상품 분류와 계층 정보입니다.
+ */
 export interface ProductCategoryApiResponse {
+  /** 요청을 처리한 결과입니다. */
   data: ProductCategoryResponse;
 }

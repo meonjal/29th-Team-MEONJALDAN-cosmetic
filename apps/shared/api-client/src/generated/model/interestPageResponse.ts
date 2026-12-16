@@ -7,7 +7,12 @@
 import type { InterestResponse } from './interestResponse';
 import type { OffsetPageInfo } from './offsetPageInfo';
 
+/**
+ * 전체 관심사 중 요청한 범위와 전체 개수입니다.
+ */
 export interface InterestPageResponse {
+  /** 요청한 페이지의 항목입니다. 결과가 없으면 빈 배열입니다. */
   data: InterestResponse[];
+  /** 다음 페이지를 요청하기 위한 위치 정보입니다. */
   pagination: OffsetPageInfo;
 }

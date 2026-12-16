@@ -6,6 +6,10 @@
  */
 import type { AdminDto } from './adminDto';
 
+/**
+ * 로그인 아이디 순으로 정렬한 전체 관리자 목록입니다.
+ */
 export interface AdminListResponse {
+  /** 조회된 항목 목록입니다. 결과가 없으면 빈 배열입니다. */
   data: AdminDto[];
 }

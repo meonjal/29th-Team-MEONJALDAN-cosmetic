@@ -6,6 +6,10 @@
  */
 import type { TemporaryPassword } from './temporaryPassword';
 
+/**
+ * 다른 관리자의 비밀번호를 초기화한 결과입니다.
+ */
 export interface AdminResetResponse {
+  /** 요청을 처리한 결과입니다. */
   data: TemporaryPassword;
 }

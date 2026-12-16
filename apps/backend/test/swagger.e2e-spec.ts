@@ -14,6 +14,76 @@ describe('Swagger 응답 예시', () => {
     await app.close();
   });
 
+  it('Swagger 문서에 호출 조건, 요청 예시와 모델 설명을 제공한다', async () => {
+    const document = createOpenApiDocument(app);
+    for (const [url, path] of Object.entries(document.paths)) {
+      for (const method of ['get', 'post', 'patch', 'put', 'delete'] as const) {
+        const operation = path[method];
+        if (!operation) continue;
+        expect({
+          url,
+          summary: operation.summary,
+          description: operation.description,
+        }).toEqual({
+          url,
+          summary: expect.stringMatching(/\S/),
+          description: expect.stringMatching(/\S/),
+        });
+        const body = operation.requestBody;
+        if (!body || '$ref' in body) continue;
+        const json = body.content['application/json'];
+        if (!json) continue;
+        expect({
+          url,
+          examples: Object.values(json.examples ?? {}),
+        }).toMatchObject({
+          url,
+          examples: expect.arrayContaining([
+            expect.objectContaining({
+              summary: expect.stringMatching(/\S/),
+              value: expect.any(Object),
+            }),
+          ]),
+        });
+      }
+    }
+    const missing: string[] = [];
+    for (const [name, schema] of Object.entries(
+      document.components?.schemas ?? {},
+    )) {
+      if ('$ref' in schema) continue;
+      if (!schema.description?.trim()) missing.push(name);
+      for (const [key, field] of Object.entries(schema.properties ?? {})) {
+        if ('$ref' in field || !field.description?.trim())
+          missing.push(name + '.' + key);
+      }
+    }
+    expect(missing).toEqual([]);
+  });
+
+  it('관리자 본인 작업 제한과 임시 비밀번호 제한을 CSRF 실패와 구분한다', async () => {
+    const { body } = await request(app.getHttpServer())
+      .get('/docs-json')
+      .expect(200);
+    const failure = (path: string, method: string) =>
+      body.paths[path][method].responses['403']?.content['application/json']
+        .examples;
+    expect(Object.keys(failure('/api/admin/admins', 'get'))).toEqual([
+      'ADMIN_PASSWORD_CHANGE_REQUIRED',
+    ]);
+    expect(failure('/api/admin/auth/me', 'get')).toBeUndefined();
+    expect(
+      Object.keys(failure('/api/admin/admins/{id}/unlock', 'post')).sort(),
+    ).toEqual([
+      'ADMIN_PASSWORD_CHANGE_REQUIRED',
+      'ADMIN_SELF_FORBIDDEN',
+      'CSRF_REJECTED',
+    ]);
+    expect(Object.keys(failure('/api/posts', 'post'))).toEqual([
+      'CSRF_REJECTED',
+    ]);
+  });
+
   it('브라우저 쓰기 요청의 preflight는 허용된 웹 Origin만 승인한다', async () => {
     const preflight = (origin: string) =>
       request(app.getHttpServer())

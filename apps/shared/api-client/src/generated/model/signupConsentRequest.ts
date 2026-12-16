@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 최초 가입 시 화면에 제시한 약관 버전과 동의 선택입니다.
+ */
 export interface SignupConsentRequest {
   /** 화면에 표시한 이용약관·개인정보 수집·이용·마케팅 동의 묶음 버전 */
   policyVersion: string;

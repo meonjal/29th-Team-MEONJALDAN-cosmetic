@@ -7,13 +7,25 @@
 import type { PostMediaReadyMediaType } from './postMediaReadyMediaType';
 import type { PostMediaReadyStatus } from './postMediaReadyStatus';
 
+/**
+ * 첨부 가능 상태로 검증된 사진 또는 영상의 메타데이터입니다.
+ */
 export interface PostMediaReady {
+  /** 게시글 작성 시 mediaUploadIds에 넣을 ID입니다. */
   uploadId: string;
+  /** IMAGE는 사진, VIDEO는 영상입니다. */
   mediaType: PostMediaReadyMediaType;
+  /** READY는 검증이 끝나 첨부할 수 있는 상태입니다. */
   status: PostMediaReadyStatus;
+  /** 검증한 파일 크기(바이트)입니다. */
   fileSize: number;
+  /** 가로 크기(픽셀)입니다. */
   width: number;
+  /** 세로 크기(픽셀)입니다. */
   height: number;
-  /** @nullable */
+  /**
+   * 영상 재생 시간(밀리초). 사진은 null입니다.
+   * @nullable
+   */
   durationMs: number | null;
 }

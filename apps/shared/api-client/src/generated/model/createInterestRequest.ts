@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 회원 프로필에서 선택할 관심사 등록 정보입니다.
+ */
 export interface CreateInterestRequest {
   /** 앞뒤 공백 제거 후 1~40자 */
   name: string;

@@ -5,6 +5,10 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 상태 확인에 성공한 서버의 응답 값입니다.
+ */
 export interface HealthResponseDto {
+  /** 정상 응답 시 ok입니다. 준비 상태 확인에서는 DB 연결 성공을 포함합니다. */
   status: string;
 }

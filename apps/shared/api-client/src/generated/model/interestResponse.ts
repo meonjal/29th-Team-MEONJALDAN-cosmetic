@@ -5,8 +5,14 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 프로필에서 선택할 수 있는 관심사 한 건입니다.
+ */
 export interface InterestResponse {
+  /** 프로필 저장 시 interestIds에 넣을 관심사 ID입니다. */
   id: string;
+  /** 회원에게 표시할 관심사 이름입니다. */
   name: string;
+  /** 값이 작을수록 앞에 표시하며 같으면 ID 순으로 정렬합니다. */
   sortOrder: number;
 }

@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * READY는 검증이 끝나 첨부할 수 있는 상태입니다.
+ */
 export type PostMediaReadyStatus =
   (typeof PostMediaReadyStatus)[keyof typeof PostMediaReadyStatus];
 

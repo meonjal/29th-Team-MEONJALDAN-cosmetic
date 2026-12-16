@@ -64,7 +64,9 @@ export class AuthController {
   @Post('social-login')
   @ProtectMutation()
   @ApiOperation({
+    summary: '소셜 로그인 및 최초 가입',
     description:
+      '카카오 또는 Apple의 ID 토큰과 이번 인증에 사용한 rawNonce를 전송합니다. 성공 시 HttpOnly 회원 세션 쿠키를 발급합니다. kakaoAccessToken은 카카오에서만, appleName은 Apple에서만 사용하세요. ' +
       '동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다.',
   })
   @ApiBody({
@@ -159,6 +161,11 @@ export class AuthController {
   })
   @ApiUnauthorizedResponse({ description: '세션이 없거나 만료됨' })
   @ApiServiceUnavailableResponse({ description: 'DB 연결 필요' })
+  @ApiOperation({
+    summary: '회원 로그아웃',
+    description:
+      '현재 브라우저의 회원 세션을 삭제하고 쿠키를 만료시킵니다. 401이면 로컬 로그인 상태도 정리하세요.',
+  })
   async logout(
     @Req() request: UserRequest,
     @Res({ passthrough: true }) response: ServerResponse,

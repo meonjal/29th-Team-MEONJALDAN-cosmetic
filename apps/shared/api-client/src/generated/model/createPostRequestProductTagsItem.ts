@@ -7,13 +7,26 @@
 
 export type CreatePostRequestProductTagsItem =
   | {
+      /** 활성 상품에 속한 활성 옵션 ID입니다. */
       productVariantId: string;
     }
   | {
-      /** @maxLength 40 */
+      /**
+       * 직접 입력한 브랜드명입니다.
+       * @minLength 1
+       * @maxLength 40
+       */
       brandName: string;
-      /** @maxLength 200 */
+      /**
+       * 직접 입력한 상품명입니다.
+       * @minLength 1
+       * @maxLength 200
+       */
       productName: string;
-      /** @maxLength 100 */
+      /**
+       * 색상이나 용량 등이 없으면 생략하세요.
+       * @minLength 1
+       * @maxLength 100
+       */
       variantName?: string;
     };

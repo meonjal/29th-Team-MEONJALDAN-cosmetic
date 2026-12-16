@@ -6,16 +6,35 @@
  */
 import type { AdminDtoStatus } from './adminDtoStatus';
 
+/**
+ * 관리자 로그인과 계정 관리 화면에서 사용하는 계정 정보입니다.
+ */
 export interface AdminDto {
+  /** 계정 관리 경로의 id에 사용할 관리자 UUID입니다. */
   id: string;
+  /** 관리자 화면에 표시하는 이름입니다. */
   name: string;
+  /** 로그인에 사용하는 소문자 기준의 고유 아이디입니다. */
   loginId: string;
+  /** ACTIVE는 활성, LOCKED는 5회 연속 로그인 실패로 잠김, DISABLED는 사용 중지 상태입니다. */
   status: AdminDtoStatus;
+  /**
+   * 연속 로그인 실패 횟수입니다. 정상 로그인이나 잠금 해제 시 0이 됩니다.
+   * @minimum 0
+   * @maximum 5
+   */
   failedLoginCount: number;
+  /** true이면 내 정보 확인, 비밀번호 변경, 로그아웃만 가능합니다. */
   mustChangePassword: boolean;
-  /** @nullable */
+  /**
+   * 최근 로그인 성공 시각. 성공 이력이 없으면 null입니다.
+   * @nullable
+   */
   lastLoginAt: string | null;
+  /** 현재 비밀번호의 발급 또는 변경 시각입니다. */
   passwordChangedAt: string;
+  /** 관리자 계정 생성 시각입니다. */
   createdAt: string;
+  /** 계정 정보나 인증 상태를 마지막으로 갱신한 시각입니다. */
   updatedAt: string;
 }

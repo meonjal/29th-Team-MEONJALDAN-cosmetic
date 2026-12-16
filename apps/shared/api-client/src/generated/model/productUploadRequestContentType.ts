@@ -5,6 +5,9 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * PUT 시 그대로 사용할 JPEG, PNG 또는 WebP의 MIME 유형입니다.
+ */
 export type ProductUploadRequestContentType =
   (typeof ProductUploadRequestContentType)[keyof typeof ProductUploadRequestContentType];
 

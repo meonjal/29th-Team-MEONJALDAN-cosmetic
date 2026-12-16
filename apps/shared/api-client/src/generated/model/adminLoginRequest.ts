@@ -5,7 +5,20 @@
  * OpenAPI spec version: 0.0.1
  */
 
+/**
+ * 관리자 세션 발급에 사용하는 자격 증명입니다.
+ */
 export interface AdminLoginRequest {
+  /**
+   * 관리자 계정 아이디. 영문 대소문자를 구분하지 않습니다.
+   * @minLength 1
+   * @maxLength 50
+   */
   loginId: string;
+  /**
+   * 현재 비밀번호 또는 발급받은 임시 비밀번호입니다.
+   * @minLength 1
+   * @maxLength 128
+   */
   password: string;
 }

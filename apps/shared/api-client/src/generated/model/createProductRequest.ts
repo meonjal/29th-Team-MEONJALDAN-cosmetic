@@ -7,14 +7,23 @@
 import type { ProductImageRequest } from './productImageRequest';
 import type { ProductVariantRequest } from './productVariantRequest';
 
+/**
+ * 브랜드와 분류에 속한 상품, 옵션과 이미지를 함께 등록합니다.
+ */
 export interface CreateProductRequest {
+  /** 브랜드 검색에서 선택한 기존 브랜드 ID입니다. */
   brandId: string;
   /** 활성 최하위 카테고리 ID */
   categoryId: string;
-  /** @maxLength 200 */
+  /**
+   * 해당 브랜드에서 고유한 상품명입니다.
+   * @maxLength 200
+   */
   name: string;
+  /** 상품 추가 설명입니다. 생략하거나 공백만 보내면 null로 저장합니다. */
   description?: string;
   /**
+   * 옵션은 1~500개입니다. 여러 개를 보낼 때는 각각 다른 이름을 지정하세요.
    * @minItems 1
    * @maxItems 500
    */
