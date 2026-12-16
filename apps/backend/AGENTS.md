@@ -41,6 +41,8 @@
 
 ## 테스트
 
+- 아키텍처: `pnpm nx test backend --runInBand --testPathPatterns=architecture`로 [의존 방향과 순환](test/architecture/boundaries.spec.ts)을 확인한다. 기본 백엔드 단위 테스트와 수동 Backend CI에도 포함된다.
+
 - 단위: 파일 옆 `*.spec.ts`. domain·application은 DB 없이, 포트를 가짜로 바꿔 테스트한다. `pnpm nx test backend`
 - E2E: `test/*.e2e-spec.ts`. `createApp()`으로 실제 앱을 띄워 HTTP로 검증한다. 로컬 PostgreSQL 테스트 환경을 준비한다. `pnpm nx e2e backend` (캐시 안 함)
 

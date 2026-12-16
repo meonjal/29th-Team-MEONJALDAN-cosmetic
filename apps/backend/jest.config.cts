@@ -9,6 +9,7 @@ const swcJestConfig = JSON.parse(
 swcJestConfig.swcrc = false;
 
 module.exports = {
+  watchman: false,
   displayName: 'backend',
   preset: '../../jest.preset.js',
   testEnvironment: 'node',
@@ -16,6 +17,6 @@ module.exports = {
     '^.+\\.[tj]s$': ['@swc/jest', swcJestConfig],
   },
   moduleFileExtensions: ['ts', 'js', 'html'],
-  roots: ['<rootDir>/src'],
+  roots: ['<rootDir>/src', '<rootDir>/test/architecture'],
   coverageDirectory: 'test-output/jest/coverage',
 };
