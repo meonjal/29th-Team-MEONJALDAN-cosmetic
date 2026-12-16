@@ -348,6 +348,9 @@ const operations: Record<string, Responses> = {
     },
     401: userAuth,
     404: profileMissing,
+    409: failure('PROFILE_NICKNAME_TAKEN', '이미 사용 중인 별명입니다.', {
+      nickname: ['이미 사용 중인 별명입니다.'],
+    }),
     503: profileDependencies,
   },
   listMyInterests: {

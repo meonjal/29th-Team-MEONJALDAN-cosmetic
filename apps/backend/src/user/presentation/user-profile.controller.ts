@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 import {
   ApiBadRequestResponse,
+  ApiConflictResponse,
   ApiCookieAuth,
   ApiNoContentResponse,
   ApiNotFoundResponse,
@@ -26,6 +27,7 @@ import { DatabaseGuard } from '../../app/persistence.module';
 import { MyInterestsApiResponse } from '../../interest/presentation/dto/interest.response';
 import {
   InvalidProfile,
+  ProfileNicknameTaken,
   ProfileUserNotFound,
   ReplaceProfileCommand,
   UserUseCase,
@@ -88,6 +90,7 @@ export class UserProfileController {
     description: '입력 오류 또는 유효하지 않은 관심사 또는 브랜드',
   })
   @ApiNotFoundResponse({ description: '사용자 없음' })
+  @ApiConflictResponse({ description: '이미 사용 중인 별명' })
   async replaceMyProfile(
     @Req() req: UserRequest,
     @Body() body: ReplaceProfileRequest,
@@ -105,6 +108,12 @@ export class UserProfileController {
         ),
       );
     } catch (error) {
+      if (error instanceof ProfileNicknameTaken) {
+        const message = '이미 사용 중인 별명입니다.';
+        throw new ApiHttpException(409, 'PROFILE_NICKNAME_TAKEN', message, {
+          nickname: [message],
+        });
+      }
       if (error instanceof InvalidProfile)
         throw new ApiHttpException(
           400,
