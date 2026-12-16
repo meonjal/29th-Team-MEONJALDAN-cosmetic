@@ -225,7 +225,7 @@ if (!uploaded.ok) throw new Error('사진 업로드 실패');
 
 옵션이 없는 상품은 `variants: [{}]` 또는 예시처럼 이름 없는 단일 항목을 보낸다. 서버가 '기본' 옵션을 생성한다. 여러 옵션은 각 항목에 서로 다른 `name`이 필요하다. 가격은 옵션별 원 단위 정수이며 생략하면 null이다. 저장소에서 파일 존재 여부를 확인한 뒤 상품, 옵션, 이미지 DB 행을 한 트랜잭션으로 등록한다. 업로드된 파일은 DB 롤백에 포함되지 않는다.
 
-운영에서는 GitHub Actions Secret `PRODUCT_STORAGE_ENV`에 한 줄에 하나씩 `KEY=value` 원문으로 상품용 저장소 설정을 넣는다. 이 Secret이 비어 있을 때만 기존 Base64 `BACKEND_ENV`의 `PRODUCT_` 항목을 사용한다. R2는 `PRODUCT_STORAGE_PROVIDER=r2`, `PRODUCT_R2_ACCOUNT_ID`, `PRODUCT_R2_BUCKET`, `PRODUCT_R2_ACCESS_KEY_ID`, `PRODUCT_R2_SECRET_ACCESS_KEY`가 필요하다. S3는 `PRODUCT_STORAGE_PROVIDER=s3`, `PRODUCT_S3_BUCKET`, `PRODUCT_AWS_REGION`과 AWS 인증 설정을 쓴다. CD가 관리자용 환경에서만 `PRODUCT_` 접두사를 벗겨 전달한다. 로컬 실행은 기존 저장소 환경 변수명을 사용한다. 이미지 저장소가 없으면 업로드와 상품 등록은 503을 반환한다.
+두 API는 비공개 R2 버킷 `cosmetic`을 공유한다. 프로필은 `users/{userId}/profile/`, 상품 이미지는 `products/`에 저장한다. 경로 검증은 애플리케이션에서 수행하며 공용 키는 버킷 전체에 접근할 수 있다. GitHub Actions Secret `R2_ENV`에 `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`를 한 줄에 하나씩 `KEY=value` 원문으로 지정한다. CD가 두 API에 `STORAGE_PROVIDER=r2`를 설정한다. `R2_ENV`가 없으면 Base64 `BACKEND_ENV`의 R2 설정을 사용한다. 저장소 설정이 없으면 업로드와 상품 등록은 503을 반환한다.
 
 ## Docker Desktop에서 실행
 

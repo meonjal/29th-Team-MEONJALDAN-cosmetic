@@ -80,7 +80,7 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
           SERVICE: ${{ matrix.service }}
-          PRODUCT_STORAGE_ENV: ${{ matrix.service == 'admin-api' && secrets.PRODUCT_STORAGE_ENV || '' }}
+          R2_ENV: ${{ secrets.R2_ENV }}
           ADMIN_API_KEY: ${{ matrix.service == 'admin-api' && secrets.ADMIN_API_KEY || '' }}
           GHCR_TOKEN: ${{ github.token }}
           DEPLOY_HOST: ${{ vars.COSMETIC_SSH_HOST }}
