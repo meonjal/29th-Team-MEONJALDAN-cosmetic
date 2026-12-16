@@ -50,8 +50,21 @@ describe('마이페이지 프로필 입력', () => {
     ]);
     expect(() => command([brand, brand.toUpperCase()])).toThrow();
   });
+  it('2~12자 별명의 영문 대소문자를 보존한다', () => {
+    for (const nickname of ['가A', '뷰티Look123456']) {
+      const command = new ReplaceProfileCommand(
+        userId,
+        nickname,
+        'https://a.co/p',
+        [interest],
+      );
+      expect(command.profile.nickname).toBe(nickname);
+    }
+  });
   it('별명과 이미지 URL을 검증한다', () => {
     for (const [nickname, url] of [
+      ['뷰티Look1234567', 'https://a.co/p'],
+      ['뷰티!', 'https://a.co/p'],
       ['a', 'https://a.co/p'],
       ['공백 포함', 'https://a.co/p'],
       ['오늘의립', 'javascript:alert(1)'],

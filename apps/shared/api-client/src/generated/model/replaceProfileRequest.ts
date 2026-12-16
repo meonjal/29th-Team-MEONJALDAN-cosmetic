@@ -7,8 +7,10 @@
 
 export interface ReplaceProfileRequest {
   /**
+   * 한글·영문·숫자만 허용하며 영문 대소문자 구분 없이 중복을 검사합니다.
    * @minLength 2
    * @maxLength 12
+   * @pattern ^[가-힣a-zA-Z0-9]{2,12}$
    */
   nickname: string;
   /**

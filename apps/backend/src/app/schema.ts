@@ -33,6 +33,9 @@ export const users = pgTable(
       .default([]),
   },
   (t) => [
+    uniqueIndex('users_nickname_lower_unique').on(
+      sql`lower(${t.nickname} COLLATE "C")`,
+    ),
     check(
       'users_nickname_check',
       sql`${t.nickname} ~ '^[가-힣A-Za-z0-9]{2,12}$'`,

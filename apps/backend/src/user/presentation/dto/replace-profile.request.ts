@@ -10,7 +10,14 @@ import {
 } from 'class-validator';
 
 export class ReplaceProfileRequest {
-  @ApiProperty({ example: '오늘의립', minLength: 2, maxLength: 12 })
+  @ApiProperty({
+    example: '오늘의립',
+    description:
+      '한글·영문·숫자만 허용하며 영문 대소문자 구분 없이 중복을 검사합니다.',
+    pattern: '^[가-힣a-zA-Z0-9]{2,12}$',
+    minLength: 2,
+    maxLength: 12,
+  })
   @Matches(/^[가-힣a-zA-Z0-9]{2,12}$/)
   nickname!: string;
   @ApiPropertyOptional({

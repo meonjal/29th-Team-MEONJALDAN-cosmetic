@@ -3,7 +3,10 @@ import { TransactionHost } from '@nestjs-cls/transactional';
 import type { WriteAdapter } from '../../../app/persistence.module';
 import { eq, inArray } from 'drizzle-orm';
 import { constraintName } from '../../../app/persistence.module';
-import { ProfileUserNotFound } from '../../application/inbound/user.errors';
+import {
+  ProfileNicknameTaken,
+  ProfileUserNotFound,
+} from '../../application/inbound/user.errors';
 import {
   InvalidProfile,
   type ProfilePreferences,
@@ -61,16 +64,22 @@ export class UserCommandAdapter implements UserCommandPort {
         'profileImageObjectKeys',
       );
     const removed = previous.filter((key) => !next.includes(key));
-    await manager
-      .update(users)
-      .set({
-        nickname: profile.nickname,
-        profileImageUrl: profile.profileImageUrl,
-        additionalProfileImageUrls: profile.additionalProfileImageUrls?.slice(),
-        profileImageObjectKeys: [...next],
-      })
-      .where(eq(users.id, userId));
-
+    try {
+      await manager
+        .update(users)
+        .set({
+          nickname: profile.nickname,
+          profileImageUrl: profile.profileImageUrl,
+          additionalProfileImageUrls:
+            profile.additionalProfileImageUrls?.slice(),
+          profileImageObjectKeys: [...next],
+        })
+        .where(eq(users.id, userId));
+    } catch (error) {
+      if (constraintName(error, '23505') === 'users_nickname_lower_unique')
+        throw new ProfileNicknameTaken();
+      throw error;
+    }
     if (removed.length)
       await manager
         .insert(storageObjectDeletions)

@@ -243,6 +243,57 @@ describe('POST /api/users/social-login', () => {
     });
   });
 
+  it('영문 대소문자만 다른 별명을 동시에 저장하면 한 명만 성공하고 다른 프로필은 유지된다', async () => {
+    const http = request(app.getHttpServer());
+    const path = '/api/users/me/profile';
+    const {
+      body: { data: interests },
+    } = await http.get('/api/interests').expect(200);
+    const members = await Promise.all(
+      ['first', 'second'].map(async (key) => {
+        const { headers } = await login(
+          await loginBody('apple', 'nickname-' + key),
+        ).expect(200);
+        const auth = sessionHeaders(headers);
+        const save = (nickname: string, index = 0) =>
+          http
+            .put(path)
+            .set(auth)
+            .send({
+              nickname,
+              profileImageUrls: [`https://example.org/${index}.jpg`],
+              interestIds: [interests[index].id],
+            });
+        await save(key).expect(204);
+        return { save, auth, key };
+      }),
+    );
+    const results = await Promise.all([
+      members[0].save('뷰티Look', 1),
+      members[1].save('뷰티look', 1),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([204, 409]);
+    const loser = results.findIndex((r) => r.status === 409);
+    expect(results[loser].body.error).toMatchObject({
+      code: 'PROFILE_NICKNAME_TAKEN',
+      fields: { nickname: [expect.any(String)] },
+    });
+    const { body } = await http.get(path).set(members[loser].auth).expect(200);
+    expect(body.data).toMatchObject({
+      nickname: members[loser].key,
+      profileImageUrls: ['https://example.org/0.jpg'],
+      interests: [{ id: interests[0].id }],
+    });
+    const winner = members[1 - loser];
+    await winner.save('뷰티LOOK').expect(204);
+    const updated = await http.get(path).set(winner.auth).expect(200);
+    expect(updated.body.data.nickname).toBe('뷰티LOOK');
+    await winner.save('뷰티LOOK').expect(204);
+    await members[loser].save('뷰티LOOK').expect(409);
+    await winner.save('새별명').expect(204);
+    await members[loser].save('뷰티LOOK').expect(204);
+  });
+
   it('프로필 사진 순서와 대표 사진을 유지하고 전체 교체와 삭제를 지원한다', async () => {
     const http = request(app.getHttpServer());
     const { headers: loginHeaders } = await login(
