@@ -85,6 +85,27 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
       .expect(200, { status: 'ok' });
   });
 
+  it('public 업무 테이블과 모든 컬럼에 비어 있지 않은 설명이 있다', async () => {
+    const db = testDatabase(app.get(Database));
+    // 호환 뷰 및 Drizzle 이력은 제외한다. 삭제된 컬럼과 시스템 컬럼도 검사하지 않는다.
+    const missing = await db.query(`
+      WITH tables AS (
+        SELECT oid, relname FROM pg_class
+        WHERE relnamespace = 'public'::regnamespace AND relkind IN ('r', 'p')
+      )
+      SELECT relname::text AS target
+      FROM tables
+      WHERE coalesce(obj_description(oid, 'pg_class'), '') !~ '[^[:space:]]'
+      UNION ALL
+      SELECT t.relname || '.' || a.attname AS target
+      FROM tables t JOIN pg_attribute a ON a.attrelid = t.oid
+      WHERE a.attnum > 0 AND NOT a.attisdropped
+        AND coalesce(col_description(t.oid, a.attnum), '') !~ '[^[:space:]]'
+      ORDER BY target
+    `);
+    expect(missing.map(({ target }) => target)).toEqual([]);
+  });
+
   it('서버 교체 중 이전 버전이 저장한 동의와 삭제 예약을 새 테이블에서 읽는다', async () => {
     const db = testDatabase(app.get(Database));
     const [{ id }] = await db.query(
