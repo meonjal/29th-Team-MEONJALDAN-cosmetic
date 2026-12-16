@@ -1,6 +1,2081 @@
 {
   "openapi": "3.0.0",
   "paths": {
+    "/api/admin/auth/login": {
+      "post": {
+        "operationId": "loginAdmin",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLoginRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 정보",
+                    "value": {
+                      "data": {
+                        "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                        "name": "운영자",
+                        "loginId": "operator",
+                        "status": "ACTIVE",
+                        "failedLoginCount": 0,
+                        "mustChangePassword": false,
+                        "lastLoginAt": null,
+                        "createdAt": "2026-01-01T00:00:00Z",
+                        "updatedAt": "2026-01-01T00:00:00Z",
+                        "passwordChangedAt": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_LOGIN_FAILED": {
+                    "summary": "ADMIN_LOGIN_FAILED · 아이디 또는 비밀번호를 확인하세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_LOGIN_FAILED",
+                        "message": "아이디 또는 비밀번호를 확인하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "인증 요청 한도 초과",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_RATE_LIMIT": {
+                    "summary": "ADMIN_RATE_LIMIT · 잠시 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_RATE_LIMIT",
+                        "message": "잠시 후 다시 시도하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/admin/auth/me": {
+      "get": {
+        "operationId": "getCurrentAdmin",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 정보",
+                    "value": {
+                      "data": {
+                        "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                        "name": "운영자",
+                        "loginId": "operator",
+                        "status": "ACTIVE",
+                        "failedLoginCount": 0,
+                        "mustChangePassword": false,
+                        "lastLoginAt": null,
+                        "createdAt": "2026-01-01T00:00:00Z",
+                        "updatedAt": "2026-01-01T00:00:00Z",
+                        "passwordChangedAt": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/admin/auth/password": {
+      "patch": {
+        "operationId": "changeAdminPassword",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminPasswordRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "description": " (응답 본문 없음)"
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "인증 요청 한도 초과",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_RATE_LIMIT": {
+                    "summary": "ADMIN_RATE_LIMIT · 잠시 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_RATE_LIMIT",
+                        "message": "잠시 후 다시 시도하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/admin/auth/logout": {
+      "post": {
+        "operationId": "logoutAdmin",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "description": " (응답 본문 없음)"
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/admin/auth/logout-all": {
+      "post": {
+        "operationId": "logoutAllAdminSessions",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "headers": {
+              "Set-Cookie": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "description": " (응답 본문 없음)"
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admin-auth"
+        ]
+      }
+    },
+    "/api/admin/admins": {
+      "post": {
+        "operationId": "createAdmin",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdminRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminCreatedResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 생성",
+                    "value": {
+                      "data": {
+                        "admin": {
+                          "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                          "name": "운영자",
+                          "loginId": "operator",
+                          "status": "ACTIVE",
+                          "failedLoginCount": 0,
+                          "mustChangePassword": true,
+                          "lastLoginAt": null,
+                          "createdAt": "2026-01-01T00:00:00Z",
+                          "updatedAt": "2026-01-01T00:00:00Z",
+                          "passwordChangedAt": "2026-01-01T00:00:00Z"
+                        },
+                        "temporaryPassword": "<일회 표시>"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      },
+      "get": {
+        "operationId": "listAdmins",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminListResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 목록",
+                    "value": {
+                      "data": [
+                        {
+                          "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                          "name": "운영자",
+                          "loginId": "operator",
+                          "status": "ACTIVE",
+                          "failedLoginCount": 0,
+                          "mustChangePassword": false,
+                          "lastLoginAt": null,
+                          "createdAt": "2026-01-01T00:00:00Z",
+                          "updatedAt": "2026-01-01T00:00:00Z",
+                          "passwordChangedAt": "2026-01-01T00:00:00Z"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      }
+    },
+    "/api/admin/admins/{id}": {
+      "get": {
+        "operationId": "getAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 정보",
+                    "value": {
+                      "data": {
+                        "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                        "name": "운영자",
+                        "loginId": "operator",
+                        "status": "ACTIVE",
+                        "failedLoginCount": 0,
+                        "mustChangePassword": false,
+                        "lastLoginAt": null,
+                        "createdAt": "2026-01-01T00:00:00Z",
+                        "updatedAt": "2026-01-01T00:00:00Z",
+                        "passwordChangedAt": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      },
+      "patch": {
+        "operationId": "renameAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminNameRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 정보",
+                    "value": {
+                      "data": {
+                        "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                        "name": "운영자",
+                        "loginId": "operator",
+                        "status": "ACTIVE",
+                        "failedLoginCount": 0,
+                        "mustChangePassword": false,
+                        "lastLoginAt": null,
+                        "createdAt": "2026-01-01T00:00:00Z",
+                        "updatedAt": "2026-01-01T00:00:00Z",
+                        "passwordChangedAt": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      }
+    },
+    "/api/admin/admins/{id}/unlock": {
+      "post": {
+        "operationId": "unlockAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 정보",
+                    "value": {
+                      "data": {
+                        "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                        "name": "운영자",
+                        "loginId": "operator",
+                        "status": "ACTIVE",
+                        "failedLoginCount": 0,
+                        "mustChangePassword": false,
+                        "lastLoginAt": null,
+                        "createdAt": "2026-01-01T00:00:00Z",
+                        "updatedAt": "2026-01-01T00:00:00Z",
+                        "passwordChangedAt": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      }
+    },
+    "/api/admin/admins/{id}/disable": {
+      "post": {
+        "operationId": "disableAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "정지",
+                    "value": {
+                      "data": {
+                        "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                        "name": "운영자",
+                        "loginId": "operator",
+                        "status": "DISABLED",
+                        "failedLoginCount": 0,
+                        "mustChangePassword": false,
+                        "lastLoginAt": null,
+                        "createdAt": "2026-01-01T00:00:00Z",
+                        "updatedAt": "2026-01-01T00:00:00Z",
+                        "passwordChangedAt": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      }
+    },
+    "/api/admin/admins/{id}/enable": {
+      "post": {
+        "operationId": "enableAdmin",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "관리자 정보",
+                    "value": {
+                      "data": {
+                        "id": "939ce989-6875-4c1c-8e39-22df2bde9c36",
+                        "name": "운영자",
+                        "loginId": "operator",
+                        "status": "ACTIVE",
+                        "failedLoginCount": 0,
+                        "mustChangePassword": false,
+                        "lastLoginAt": null,
+                        "createdAt": "2026-01-01T00:00:00Z",
+                        "updatedAt": "2026-01-01T00:00:00Z",
+                        "passwordChangedAt": "2026-01-01T00:00:00Z"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      }
+    },
+    "/api/admin/admins/{id}/reset-password": {
+      "post": {
+        "operationId": "resetAdminPassword",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminResetResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "초기화",
+                    "value": {
+                      "data": {
+                        "temporaryPassword": "<일회 표시>"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      }
+    },
+    "/api/admin/admins/{id}/login-histories": {
+      "get": {
+        "operationId": "getAdminHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "offset",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "default": 0,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminHistoryResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "이력",
+                    "value": {
+                      "data": [],
+                      "pagination": {
+                        "offset": 0,
+                        "limit": 20,
+                        "total": 0
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "tags": [
+          "admins"
+        ]
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "getHealth",
@@ -263,7 +2338,20 @@
     "/api/admin/interests": {
       "post": {
         "operationId": "createAdminInterest",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -382,6 +2470,35 @@
               }
             }
           },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "중복 이름",
             "headers": {
@@ -441,7 +2558,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -456,15 +2573,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -481,7 +2589,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -500,6 +2608,18 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
             }
           }
         ],
@@ -635,6 +2755,35 @@
               }
             }
           },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "관심사 없음",
             "headers": {
@@ -723,7 +2872,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -738,15 +2887,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -763,7 +2903,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -780,6 +2920,18 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
             }
           }
         ],
@@ -851,6 +3003,35 @@
                       "error": {
                         "code": "ADMIN_UNAUTHORIZED",
                         "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
                       }
                     }
                   }
@@ -946,7 +3127,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -961,15 +3142,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -986,7 +3158,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -1171,7 +3343,20 @@
     "/api/admin/brands": {
       "post": {
         "operationId": "createAdminBrand",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -1290,6 +3475,35 @@
               }
             }
           },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "409": {
             "description": "중복 이름",
             "headers": {
@@ -1349,7 +3563,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -1364,15 +3578,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -1389,7 +3594,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -1408,6 +3613,18 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
             }
           }
         ],
@@ -1543,6 +3760,35 @@
               }
             }
           },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "브랜드 없음",
             "headers": {
@@ -1631,7 +3877,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -1646,15 +3892,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -1671,7 +3908,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -1688,6 +3925,18 @@
             "schema": {
               "format": "uuid",
               "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
             }
           }
         ],
@@ -1759,6 +4008,35 @@
                       "error": {
                         "code": "ADMIN_UNAUTHORIZED",
                         "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
                       }
                     }
                   }
@@ -1854,7 +4132,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -1869,15 +4147,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -1894,7 +4163,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -2194,7 +4463,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2209,15 +4478,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -2234,7 +4494,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -2243,7 +4503,20 @@
       },
       "post": {
         "operationId": "createAdminProductCategory",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2352,6 +4625,35 @@
               }
             }
           },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "참조 대상 없음",
             "headers": {
@@ -2449,7 +4751,7 @@
             }
           },
           "503": {
-            "description": "관리자 키 또는 DB 미설정",
+            "description": "DB 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2464,15 +4766,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -2489,7 +4782,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -2500,7 +4793,20 @@
     "/api/admin/products/image-upload-urls": {
       "post": {
         "operationId": "issueAdminProductImageUpload",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2605,6 +4911,35 @@
               }
             }
           },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "500": {
             "description": "서버 내부 오류",
             "headers": {
@@ -2635,7 +4970,7 @@
             }
           },
           "503": {
-            "description": "관리자 키, DB 또는 이미지 저장소 미설정",
+            "description": "DB 또는 이미지 저장소 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2650,15 +4985,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -2684,7 +5010,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -2695,7 +5021,20 @@
     "/api/admin/products": {
       "post": {
         "operationId": "createAdminProduct",
-        "parameters": [],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -2827,6 +5166,35 @@
               }
             }
           },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패",
+            "headers": {
+              "X-Request-Id": {
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "404": {
             "description": "참조 대상 없음",
             "headers": {
@@ -2933,7 +5301,7 @@
             }
           },
           "503": {
-            "description": "관리자 키, DB 또는 이미지 저장소 미설정",
+            "description": "DB 또는 이미지 저장소 미설정",
             "headers": {
               "X-Request-Id": {
                 "schema": {
@@ -2948,15 +5316,6 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
-                  "ADMIN_AUTH_UNAVAILABLE": {
-                    "summary": "ADMIN_AUTH_UNAVAILABLE · 관리자 인증 설정이 필요합니다.",
-                    "value": {
-                      "error": {
-                        "code": "ADMIN_AUTH_UNAVAILABLE",
-                        "message": "관리자 인증 설정이 필요합니다."
-                      }
-                    }
-                  },
                   "DATABASE_UNAVAILABLE": {
                     "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
                     "value": {
@@ -2982,7 +5341,7 @@
         },
         "security": [
           {
-            "adminApiKey": []
+            "adminSession": []
           }
         ],
         "tags": [
@@ -4294,13 +6653,277 @@
         "in": "cookie",
         "name": "cosmetic_session"
       },
-      "adminApiKey": {
+      "adminSession": {
         "type": "apiKey",
-        "in": "header",
-        "name": "X-Admin-Api-Key"
+        "in": "cookie",
+        "name": "cosmetic_admin_session"
       }
     },
     "schemas": {
+      "AdminLoginRequest": {
+        "type": "object",
+        "properties": {
+          "loginId": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string",
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "loginId",
+          "password"
+        ]
+      },
+      "AdminDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "loginId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTIVE",
+              "LOCKED",
+              "DISABLED"
+            ]
+          },
+          "failedLoginCount": {
+            "type": "number"
+          },
+          "mustChangePassword": {
+            "type": "boolean"
+          },
+          "lastLoginAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true
+          },
+          "passwordChangedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "updatedAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "loginId",
+          "status",
+          "failedLoginCount",
+          "mustChangePassword",
+          "lastLoginAt",
+          "passwordChangedAt",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AdminDto"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AdminPasswordRequest": {
+        "type": "object",
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "writeOnly": true
+          },
+          "newPassword": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128,
+            "writeOnly": true
+          }
+        },
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ]
+      },
+      "CreateAdminRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "loginId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "loginId"
+        ]
+      },
+      "CreatedAdmin": {
+        "type": "object",
+        "properties": {
+          "temporaryPassword": {
+            "type": "string"
+          },
+          "admin": {
+            "$ref": "#/components/schemas/AdminDto"
+          }
+        },
+        "required": [
+          "temporaryPassword",
+          "admin"
+        ]
+      },
+      "AdminCreatedResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreatedAdmin"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AdminListResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminDto"
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AdminNameRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "TemporaryPassword": {
+        "type": "object",
+        "properties": {
+          "temporaryPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "temporaryPassword"
+        ]
+      },
+      "AdminResetResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/TemporaryPassword"
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "AdminEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "actorId": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "ipAddress": {
+            "type": "string",
+            "nullable": true
+          },
+          "userAgent": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "actorId",
+          "result",
+          "createdAt",
+          "ipAddress",
+          "userAgent"
+        ]
+      },
+      "OffsetPageInfo": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "number"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "offset",
+          "limit",
+          "total"
+        ]
+      },
+      "AdminHistoryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminEvent"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/OffsetPageInfo"
+          }
+        },
+        "required": [
+          "data",
+          "pagination"
+        ]
+      },
       "HealthResponseDto": {
         "type": "object",
         "properties": {
@@ -4407,25 +7030,6 @@
             "maximum": 2147483647
           }
         }
-      },
-      "OffsetPageInfo": {
-        "type": "object",
-        "properties": {
-          "offset": {
-            "type": "number"
-          },
-          "limit": {
-            "type": "number"
-          },
-          "total": {
-            "type": "number"
-          }
-        },
-        "required": [
-          "offset",
-          "limit",
-          "total"
-        ]
       },
       "InterestPageResponse": {
         "type": "object",

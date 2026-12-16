@@ -1,3 +1,4 @@
+import { AdminAuthModule } from '../admin-auth/admin-auth.module';
 import { ProductModule } from '../product/product.module';
 import { ProductCategoryModule } from '../product-category/product-category.module';
 import { PersistenceModule } from './persistence.module';
@@ -11,6 +12,7 @@ import { AdminInterestController } from '../interest/presentation/admin-interest
 @Module({
   imports: [
     PersistenceModule,
+    AdminAuthModule,
     ApiCoreModule,
     InterestModule,
     BrandModule,

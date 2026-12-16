@@ -1,4 +1,5 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { adminFixture } from './admin-fixture';
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import {
   PostgreSqlContainer,
@@ -11,7 +12,7 @@ import { createApp } from '../src/app/create-app';
 
 describe('관리자 관심사 마스터', () => {
   const env = process.env;
-  const key = randomBytes(32).toString('hex');
+  let auth: Awaited<ReturnType<typeof adminFixture>>['headers'];
   const endpoint = '/api/admin/interests';
   let postgres: StartedPostgreSqlContainer;
   let app: INestApplication;
@@ -23,12 +24,12 @@ describe('관리자 관심사 마스터', () => {
     process.env = {
       ...env,
       ...postgresEnv(postgres),
-      ADMIN_API_KEY: key,
     };
     app = await createApp({ logger: false });
     await app.init();
     db = testDatabase(app.get(Database));
     await db.migrate();
+    auth = (await adminFixture(app)).headers;
   }, 120000);
   afterAll(async () => {
     process.env = env;
@@ -75,7 +76,7 @@ describe('관리자 관심사 마스터', () => {
       await page(query).expect(400);
   });
 
-  it('세 경로에서 관리자 인증을 강제하며 키 미설정 시 쓰기를 차단한다', async () => {
+  it('세 경로에서 관리자 인증을 강제하며 CSRF 헤더 누락 시 쓰기를 차단한다', async () => {
     const path = endpoint + '/' + randomUUID();
     await http().post(endpoint).send({ name: '차단' }).expect(401);
     await http()
@@ -87,22 +88,17 @@ describe('관리자 관심사 마스터', () => {
       .delete(path)
       .set('Authorization', 'Bearer user-token')
       .expect(401);
-    delete process.env.ADMIN_API_KEY;
-    try {
-      await http()
-        .post(endpoint)
-        .set('X-Admin-Api-Key', key)
-        .send({ name: '차단' })
-        .expect(503);
-    } finally {
-      process.env.ADMIN_API_KEY = key;
-    }
+    await http()
+      .post(endpoint)
+      .set('Cookie', auth.Cookie)
+      .send({ name: '차단' })
+      .expect(403);
   });
 
   it('생성·부분 수정·삭제를 저장하며 누락된 항목은 404를 반환한다', async () => {
     const created = await http()
       .post(endpoint)
-      .set('X-Admin-Api-Key', key)
+      .set(auth)
       .send({ name: '  스킨케어  ' })
       .expect(201);
     const { id } = created.body.data;
@@ -114,37 +110,29 @@ describe('관리자 관심사 마스터', () => {
     const path = endpoint + '/' + id;
     await http()
       .patch(path)
-      .set('X-Admin-Api-Key', key)
+      .set(auth)
       .send({ name: '기초' })
       .expect(200, { data: { id, name: '기초', sortOrder: 1000 } });
     await http()
       .patch(path)
-      .set('X-Admin-Api-Key', key)
+      .set(auth)
       .send({ sortOrder: 0 })
       .expect(200, { data: { id, name: '기초', sortOrder: 0 } });
-    await http()
-      .patch(path)
-      .set('X-Admin-Api-Key', key)
-      .send({ name: '립' })
-      .expect(409);
+    await http().patch(path).set(auth).send({ name: '립' }).expect(409);
     expect(
       await db.query('SELECT name, sort_order FROM interests WHERE id=$1', [
         id,
       ]),
     ).toEqual([{ name: '기초', sort_order: 0 }]);
-    await http().delete(path).set('X-Admin-Api-Key', key).expect(204, '');
-    await http().delete(path).set('X-Admin-Api-Key', key).expect(404);
-    await http()
-      .patch(path)
-      .set('X-Admin-Api-Key', key)
-      .send({ name: '기초' })
-      .expect(404);
+    await http().delete(path).set(auth).expect(204, '');
+    await http().delete(path).set(auth).expect(404);
+    await http().patch(path).set(auth).send({ name: '기초' }).expect(404);
   });
 
   it('동시 생성에도 동일한 이름은 하나만 등록한다', async () => {
     const responses = await Promise.all(
       ['향수', ' 향수 '].map((name) =>
-        http().post(endpoint).set('X-Admin-Api-Key', key).send({ name }),
+        http().post(endpoint).set(auth).send({ name }),
       ),
     );
     expect(responses.map((r) => r.status).sort()).toEqual([201, 409]);
@@ -158,20 +146,16 @@ describe('관리자 관심사 마스터', () => {
       { name: '기초', sortOrder: null },
       { name: '기초', extra: true },
     ]) {
-      await http()
-        .post(endpoint)
-        .set('X-Admin-Api-Key', key)
-        .send(body)
-        .expect(400);
+      await http().post(endpoint).set(auth).send(body).expect(400);
     }
     await http()
       .patch(endpoint + '/' + randomUUID())
-      .set('X-Admin-Api-Key', key)
+      .set(auth)
       .send({})
       .expect(400);
     await http()
       .delete(endpoint + '/invalid')
-      .set('X-Admin-Api-Key', key)
+      .set(auth)
       .expect(400);
   });
 });

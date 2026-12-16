@@ -7,6 +7,11 @@
 import { faker } from '@faker-js/faker';
 
 import type {
+  AdminCreatedResponse,
+  AdminHistoryResponse,
+  AdminListResponse,
+  AdminResetResponse,
+  AdminResponse,
   BrandApiResponse,
   BrandPageResponse,
   DeploymentResponseDto,
@@ -23,6 +28,277 @@ import type {
   ProductUploadApiResponse,
   SocialLoginApiResponse,
 } from './model';
+
+export const getLoginAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  },
+  ...overrideResponse,
+});
+
+export const getGetCurrentAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  },
+  ...overrideResponse,
+});
+
+export const getCreateAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminCreatedResponse, object>> = {},
+): AdminCreatedResponse => ({
+  data: {
+    temporaryPassword: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    admin: {
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'LOCKED',
+        'DISABLED',
+      ] as const),
+      failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+      mustChangePassword: faker.datatype.boolean(),
+      lastLoginAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListAdminsResponseMock = (
+  overrideResponse: Partial<Extract<AdminListResponse, object>> = {},
+): AdminListResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  })),
+  ...overrideResponse,
+});
+
+export const getGetAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  },
+  ...overrideResponse,
+});
+
+export const getRenameAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  },
+  ...overrideResponse,
+});
+
+export const getUnlockAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  },
+  ...overrideResponse,
+});
+
+export const getDisableAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  },
+  ...overrideResponse,
+});
+
+export const getEnableAdminResponseMock = (
+  overrideResponse: Partial<Extract<AdminResponse, object>> = {},
+): AdminResponse => ({
+  data: {
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    loginId: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'LOCKED',
+      'DISABLED',
+    ] as const),
+    failedLoginCount: faker.number.float({ fractionDigits: 2 }),
+    mustChangePassword: faker.datatype.boolean(),
+    lastLoginAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    passwordChangedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  },
+  ...overrideResponse,
+});
+
+export const getResetAdminPasswordResponseMock = (
+  overrideResponse: Partial<Extract<AdminResetResponse, object>> = {},
+): AdminResetResponse => ({
+  data: {
+    temporaryPassword: faker.string.alpha({ length: { min: 10, max: 20 } }),
+  },
+  ...overrideResponse,
+});
+
+export const getGetAdminHistoryResponseMock = (
+  overrideResponse: Partial<Extract<AdminHistoryResponse, object>> = {},
+): AdminHistoryResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    actorId: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    result: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    ipAddress: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    userAgent: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+  })),
+  pagination: {
+    offset: faker.number.float({ fractionDigits: 2 }),
+    limit: faker.number.float({ fractionDigits: 2 }),
+    total: faker.number.float({ fractionDigits: 2 }),
+  },
+  ...overrideResponse,
+});
 
 export const getGetHealthResponseMock = (
   overrideResponse: Partial<Extract<HealthApiResponse, object>> = {},

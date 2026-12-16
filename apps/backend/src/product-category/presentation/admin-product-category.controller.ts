@@ -17,7 +17,6 @@ import {
   ApiUnauthorizedResponse,
   ApiOkResponse,
 } from '@nestjs/swagger';
-import { AdminApiKeyGuard } from '../../app/admin-api-key.guard';
 import { DatabaseGuard } from '../../app/persistence.module';
 import {
   AdminProductCategoryUseCase,
@@ -31,10 +30,10 @@ import {
 import { ProductCategoryErrorFilter } from './product-category-error.filter';
 
 @ApiTags('admin-product-categories')
-@ApiSecurity('adminApiKey')
+@ApiSecurity('adminSession')
 @ApiUnauthorizedResponse({ description: '관리자 인증 실패' })
-@ApiServiceUnavailableResponse({ description: '관리자 키 또는 DB 미설정' })
-@UseGuards(AdminApiKeyGuard, DatabaseGuard)
+@ApiServiceUnavailableResponse({ description: 'DB 미설정' })
+@UseGuards(DatabaseGuard)
 @UseFilters(ProductCategoryErrorFilter)
 @Controller('admin/product-categories')
 export class AdminProductCategoryController {

@@ -21,14 +21,24 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdminCreatedResponse,
+  AdminHistoryResponse,
+  AdminListResponse,
+  AdminLoginRequest,
+  AdminNameRequest,
+  AdminPasswordRequest,
+  AdminResetResponse,
+  AdminResponse,
   ApiFailureBody,
   BrandApiResponse,
   BrandPageResponse,
+  CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
   CreateProductCategoryRequest,
   CreateProductRequest,
   DeploymentResponseDto,
+  GetAdminHistoryParams,
   HealthApiResponse,
   HealthResponseDto,
   InterestApiResponse,
@@ -111,6 +121,1476 @@ const withQueryKey = <T extends object, K>(
   }
   return result;
 };
+
+export const getLoginAdminUrl = () => {
+  return `/api/admin/auth/login`;
+};
+
+export const loginAdmin = async (
+  adminLoginRequest: AdminLoginRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResponse> => {
+  return http<AdminResponse>(getLoginAdminUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(adminLoginRequest),
+  });
+};
+
+export const getLoginAdminMutationKey = () => ['loginAdmin'] as const;
+
+export const getLoginAdminMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof loginAdmin>>,
+    TError,
+    LoginAdminMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof loginAdmin>>,
+  TError,
+  LoginAdminMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLoginAdminMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof loginAdmin>>,
+    LoginAdminMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return loginAdmin(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LoginAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof loginAdmin>>
+>;
+export type LoginAdminMutationBody = AdminLoginRequest;
+export type LoginAdminMutationError = ErrorType<ApiFailureBody>;
+export type LoginAdminMutationVariables = { data: AdminLoginRequest };
+
+export const useLoginAdmin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof loginAdmin>>,
+      TError,
+      LoginAdminMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof loginAdmin>>,
+  TError,
+  LoginAdminMutationVariables,
+  TContext
+> => {
+  return useMutation(getLoginAdminMutationOptions(options), queryClient);
+};
+
+export const getGetCurrentAdminUrl = () => {
+  return `/api/admin/auth/me`;
+};
+
+export const getCurrentAdmin = async (
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResponse> => {
+  return http<AdminResponse>(getGetCurrentAdminUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetCurrentAdminQueryKey = () => {
+  return [`/api/admin/auth/me`] as const;
+};
+
+export const getGetCurrentAdminQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getCurrentAdmin>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetCurrentAdminQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getCurrentAdmin>>> = ({
+    signal,
+  }) => getCurrentAdmin({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCurrentAdmin>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCurrentAdminQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCurrentAdmin>>
+>;
+export type GetCurrentAdminQueryError = ErrorType<ApiFailureBody>;
+
+export function useGetCurrentAdmin<
+  TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentAdmin>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentAdmin>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetCurrentAdmin<
+  TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentAdmin>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCurrentAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof getCurrentAdmin>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetCurrentAdmin<
+  TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentAdmin>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetCurrentAdmin<
+  TData = Awaited<ReturnType<typeof getCurrentAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCurrentAdmin>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetCurrentAdminQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getChangeAdminPasswordUrl = () => {
+  return `/api/admin/auth/password`;
+};
+
+export const changeAdminPassword = async (
+  adminPasswordRequest: AdminPasswordRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getChangeAdminPasswordUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(adminPasswordRequest),
+  });
+};
+
+export const getChangeAdminPasswordMutationKey = () =>
+  ['changeAdminPassword'] as const;
+
+export const getChangeAdminPasswordMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeAdminPassword>>,
+    TError,
+    ChangeAdminPasswordMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeAdminPassword>>,
+  TError,
+  ChangeAdminPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeAdminPasswordMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeAdminPassword>>,
+    ChangeAdminPasswordMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return changeAdminPassword(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeAdminPasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof changeAdminPassword>>
+>;
+export type ChangeAdminPasswordMutationBody = AdminPasswordRequest;
+export type ChangeAdminPasswordMutationError = ErrorType<ApiFailureBody>;
+export type ChangeAdminPasswordMutationVariables = {
+  data: AdminPasswordRequest;
+};
+
+export const useChangeAdminPassword = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeAdminPassword>>,
+      TError,
+      ChangeAdminPasswordMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeAdminPassword>>,
+  TError,
+  ChangeAdminPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getChangeAdminPasswordMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getLogoutAdminUrl = () => {
+  return `/api/admin/auth/logout`;
+};
+
+export const logoutAdmin = async (
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getLogoutAdminUrl(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getLogoutAdminMutationKey = () => ['logoutAdmin'] as const;
+
+export const getLogoutAdminMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof logoutAdmin>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof logoutAdmin>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getLogoutAdminMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof logoutAdmin>>,
+    void
+  > = () => {
+    return logoutAdmin(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LogoutAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof logoutAdmin>>
+>;
+
+export type LogoutAdminMutationError = ErrorType<ApiFailureBody>;
+
+export const useLogoutAdmin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof logoutAdmin>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof logoutAdmin>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(getLogoutAdminMutationOptions(options), queryClient);
+};
+
+export const getLogoutAllAdminSessionsUrl = () => {
+  return `/api/admin/auth/logout-all`;
+};
+
+export const logoutAllAdminSessions = async (
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getLogoutAllAdminSessionsUrl(), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getLogoutAllAdminSessionsMutationKey = () =>
+  ['logoutAllAdminSessions'] as const;
+
+export const getLogoutAllAdminSessionsMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof logoutAllAdminSessions>>,
+    TError,
+    void,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof logoutAllAdminSessions>>,
+  TError,
+  void,
+  TContext
+> => {
+  const mutationKey = getLogoutAllAdminSessionsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof logoutAllAdminSessions>>,
+    void
+  > = () => {
+    return logoutAllAdminSessions(requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LogoutAllAdminSessionsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof logoutAllAdminSessions>>
+>;
+
+export type LogoutAllAdminSessionsMutationError = ErrorType<ApiFailureBody>;
+
+export const useLogoutAllAdminSessions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof logoutAllAdminSessions>>,
+      TError,
+      void,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof logoutAllAdminSessions>>,
+  TError,
+  void,
+  TContext
+> => {
+  return useMutation(
+    getLogoutAllAdminSessionsMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getCreateAdminUrl = () => {
+  return `/api/admin/admins`;
+};
+
+export const createAdmin = async (
+  createAdminRequest: CreateAdminRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminCreatedResponse> => {
+  return http<AdminCreatedResponse>(getCreateAdminUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createAdminRequest),
+  });
+};
+
+export const getCreateAdminMutationKey = () => ['createAdmin'] as const;
+
+export const getCreateAdminMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdmin>>,
+    TError,
+    CreateAdminMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdmin>>,
+  TError,
+  CreateAdminMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAdminMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdmin>>,
+    CreateAdminMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdmin(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdmin>>
+>;
+export type CreateAdminMutationBody = CreateAdminRequest;
+export type CreateAdminMutationError = ErrorType<ApiFailureBody>;
+export type CreateAdminMutationVariables = { data: CreateAdminRequest };
+
+export const useCreateAdmin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdmin>>,
+      TError,
+      CreateAdminMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdmin>>,
+  TError,
+  CreateAdminMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateAdminMutationOptions(options), queryClient);
+};
+
+export const getListAdminsUrl = () => {
+  return `/api/admin/admins`;
+};
+
+export const listAdmins = async (
+  options?: Parameters<typeof http>[1],
+): Promise<AdminListResponse> => {
+  return http<AdminListResponse>(getListAdminsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListAdminsQueryKey = () => {
+  return [`/api/admin/admins`] as const;
+};
+
+export const getListAdminsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdmins>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAdminsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdmins>>> = ({
+    signal,
+  }) => listAdmins({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdmins>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListAdminsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAdmins>>
+>;
+export type ListAdminsQueryError = ErrorType<ApiFailureBody>;
+
+export function useListAdmins<
+  TData = Awaited<ReturnType<typeof listAdmins>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdmins>>,
+          TError,
+          Awaited<ReturnType<typeof listAdmins>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAdmins<
+  TData = Awaited<ReturnType<typeof listAdmins>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdmins>>,
+          TError,
+          Awaited<ReturnType<typeof listAdmins>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAdmins<
+  TData = Awaited<ReturnType<typeof listAdmins>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useListAdmins<
+  TData = Awaited<ReturnType<typeof listAdmins>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdmins>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListAdminsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetAdminUrl = (id: string) => {
+  return `/api/admin/admins/${id}`;
+};
+
+export const getAdmin = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResponse> => {
+  return http<AdminResponse>(getGetAdminUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetAdminQueryKey = (id: string) => {
+  return [`/api/admin/admins/${id}`] as const;
+};
+
+export const getGetAdminQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAdminQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdmin>>> = ({
+    signal,
+  }) => getAdmin(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type GetAdminQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdmin>>
+>;
+export type GetAdminQueryError = ErrorType<ApiFailureBody>;
+
+export function useGetAdmin<
+  TData = Awaited<ReturnType<typeof getAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof getAdmin>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdmin<
+  TData = Awaited<ReturnType<typeof getAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdmin>>,
+          TError,
+          Awaited<ReturnType<typeof getAdmin>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdmin<
+  TData = Awaited<ReturnType<typeof getAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdmin<
+  TData = Awaited<ReturnType<typeof getAdmin>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdmin>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetAdminQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getRenameAdminUrl = (id: string) => {
+  return `/api/admin/admins/${id}`;
+};
+
+export const renameAdmin = async (
+  id: string,
+  adminNameRequest: AdminNameRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResponse> => {
+  return http<AdminResponse>(getRenameAdminUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(adminNameRequest),
+  });
+};
+
+export const getRenameAdminMutationKey = () => ['renameAdmin'] as const;
+
+export const getRenameAdminMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof renameAdmin>>,
+    TError,
+    RenameAdminMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof renameAdmin>>,
+  TError,
+  RenameAdminMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRenameAdminMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof renameAdmin>>,
+    RenameAdminMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return renameAdmin(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RenameAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof renameAdmin>>
+>;
+export type RenameAdminMutationBody = AdminNameRequest;
+export type RenameAdminMutationError = ErrorType<ApiFailureBody>;
+export type RenameAdminMutationVariables = {
+  id: string;
+  data: AdminNameRequest;
+};
+
+export const useRenameAdmin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof renameAdmin>>,
+      TError,
+      RenameAdminMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof renameAdmin>>,
+  TError,
+  RenameAdminMutationVariables,
+  TContext
+> => {
+  return useMutation(getRenameAdminMutationOptions(options), queryClient);
+};
+
+export const getUnlockAdminUrl = (id: string) => {
+  return `/api/admin/admins/${id}/unlock`;
+};
+
+export const unlockAdmin = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResponse> => {
+  return http<AdminResponse>(getUnlockAdminUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getUnlockAdminMutationKey = () => ['unlockAdmin'] as const;
+
+export const getUnlockAdminMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unlockAdmin>>,
+    TError,
+    UnlockAdminMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof unlockAdmin>>,
+  TError,
+  UnlockAdminMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUnlockAdminMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof unlockAdmin>>,
+    UnlockAdminMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return unlockAdmin(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UnlockAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof unlockAdmin>>
+>;
+
+export type UnlockAdminMutationError = ErrorType<ApiFailureBody>;
+export type UnlockAdminMutationVariables = { id: string };
+
+export const useUnlockAdmin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unlockAdmin>>,
+      TError,
+      UnlockAdminMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof unlockAdmin>>,
+  TError,
+  UnlockAdminMutationVariables,
+  TContext
+> => {
+  return useMutation(getUnlockAdminMutationOptions(options), queryClient);
+};
+
+export const getDisableAdminUrl = (id: string) => {
+  return `/api/admin/admins/${id}/disable`;
+};
+
+export const disableAdmin = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResponse> => {
+  return http<AdminResponse>(getDisableAdminUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getDisableAdminMutationKey = () => ['disableAdmin'] as const;
+
+export const getDisableAdminMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof disableAdmin>>,
+    TError,
+    DisableAdminMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof disableAdmin>>,
+  TError,
+  DisableAdminMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDisableAdminMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof disableAdmin>>,
+    DisableAdminMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return disableAdmin(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DisableAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof disableAdmin>>
+>;
+
+export type DisableAdminMutationError = ErrorType<ApiFailureBody>;
+export type DisableAdminMutationVariables = { id: string };
+
+export const useDisableAdmin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof disableAdmin>>,
+      TError,
+      DisableAdminMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof disableAdmin>>,
+  TError,
+  DisableAdminMutationVariables,
+  TContext
+> => {
+  return useMutation(getDisableAdminMutationOptions(options), queryClient);
+};
+
+export const getEnableAdminUrl = (id: string) => {
+  return `/api/admin/admins/${id}/enable`;
+};
+
+export const enableAdmin = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResponse> => {
+  return http<AdminResponse>(getEnableAdminUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getEnableAdminMutationKey = () => ['enableAdmin'] as const;
+
+export const getEnableAdminMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof enableAdmin>>,
+    TError,
+    EnableAdminMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof enableAdmin>>,
+  TError,
+  EnableAdminMutationVariables,
+  TContext
+> => {
+  const mutationKey = getEnableAdminMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof enableAdmin>>,
+    EnableAdminMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return enableAdmin(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type EnableAdminMutationResult = NonNullable<
+  Awaited<ReturnType<typeof enableAdmin>>
+>;
+
+export type EnableAdminMutationError = ErrorType<ApiFailureBody>;
+export type EnableAdminMutationVariables = { id: string };
+
+export const useEnableAdmin = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof enableAdmin>>,
+      TError,
+      EnableAdminMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof enableAdmin>>,
+  TError,
+  EnableAdminMutationVariables,
+  TContext
+> => {
+  return useMutation(getEnableAdminMutationOptions(options), queryClient);
+};
+
+export const getResetAdminPasswordUrl = (id: string) => {
+  return `/api/admin/admins/${id}/reset-password`;
+};
+
+export const resetAdminPassword = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminResetResponse> => {
+  return http<AdminResetResponse>(getResetAdminPasswordUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getResetAdminPasswordMutationKey = () =>
+  ['resetAdminPassword'] as const;
+
+export const getResetAdminPasswordMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resetAdminPassword>>,
+    TError,
+    ResetAdminPasswordMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resetAdminPassword>>,
+  TError,
+  ResetAdminPasswordMutationVariables,
+  TContext
+> => {
+  const mutationKey = getResetAdminPasswordMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resetAdminPassword>>,
+    ResetAdminPasswordMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return resetAdminPassword(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ResetAdminPasswordMutationResult = NonNullable<
+  Awaited<ReturnType<typeof resetAdminPassword>>
+>;
+
+export type ResetAdminPasswordMutationError = ErrorType<ApiFailureBody>;
+export type ResetAdminPasswordMutationVariables = { id: string };
+
+export const useResetAdminPassword = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof resetAdminPassword>>,
+      TError,
+      ResetAdminPasswordMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof resetAdminPassword>>,
+  TError,
+  ResetAdminPasswordMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getResetAdminPasswordMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getGetAdminHistoryUrl = (
+  id: string,
+  params?: GetAdminHistoryParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/admin/admins/${id}/login-histories?${stringifiedParams}`
+    : `/api/admin/admins/${id}/login-histories`;
+};
+
+export const getAdminHistory = async (
+  id: string,
+  params?: GetAdminHistoryParams,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminHistoryResponse> => {
+  return http<AdminHistoryResponse>(getGetAdminHistoryUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetAdminHistoryQueryKey = (
+  id: string,
+  params?: GetAdminHistoryParams,
+) => {
+  return [
+    `/api/admin/admins/${id}/login-histories`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetAdminHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdminHistory>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  params?: GetAdminHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminHistory>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetAdminHistoryQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminHistory>>> = ({
+    signal,
+  }) => getAdminHistory(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminHistory>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAdminHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdminHistory>>
+>;
+export type GetAdminHistoryQueryError = ErrorType<ApiFailureBody>;
+
+export function useGetAdminHistory<
+  TData = Awaited<ReturnType<typeof getAdminHistory>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  params: undefined | GetAdminHistoryParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminHistory>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdminHistory<
+  TData = Awaited<ReturnType<typeof getAdminHistory>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  params?: GetAdminHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminHistory>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminHistory>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminHistory>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdminHistory<
+  TData = Awaited<ReturnType<typeof getAdminHistory>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  params?: GetAdminHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminHistory>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdminHistory<
+  TData = Awaited<ReturnType<typeof getAdminHistory>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  id: string,
+  params?: GetAdminHistoryParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminHistory>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetAdminHistoryQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getGetHealthUrl = () => {
   return `/api/health`;

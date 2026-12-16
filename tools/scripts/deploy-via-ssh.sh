@@ -6,7 +6,7 @@ umask 077
 [[ "${BACKEND_ENV:-}" =~ ^[A-Za-z0-9+/]+={0,2}$ ]] || { echo 'Invalid or missing BACKEND_ENV' >&2; exit 1; }
 source "$(dirname "$0")/deployment-env.sh"
 BACKEND_ENV=$(deployment_env | base64 -w0)
-unset R2_ENV ADMIN_API_KEY
+unset R2_ENV
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 printf '%s\n' "$SSH_KEY" > "$scratch/key"

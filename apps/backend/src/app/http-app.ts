@@ -28,7 +28,7 @@ export async function createModuleApp(
       .map((origin) => origin.trim())
       .filter(Boolean),
     credentials: true,
-    allowedHeaders: ['Content-Type', 'X-CSRF-Protection', 'X-Admin-Api-Key'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Protection'],
   });
   app.use(requestLog);
   app.useGlobalPipes(requestValidationPipe());
@@ -45,9 +45,10 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
       { type: 'apiKey', in: 'cookie' },
       'session',
     )
-    .addApiKey(
-      { type: 'apiKey', in: 'header', name: 'X-Admin-Api-Key' },
-      'adminApiKey',
+    .addCookieAuth(
+      'cosmetic_admin_session',
+      { type: 'apiKey', in: 'cookie' },
+      'adminSession',
     )
     .setVersion('0.0.1')
     .build();
@@ -63,7 +64,7 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
     required: ['error'],
     properties: { error: { $ref: '#/components/schemas/ApiErrorDetail' } },
   };
-  for (const path of Object.values(document.paths)) {
+  for (const [url, path] of Object.entries(document.paths)) {
     for (const method of [
       'get',
       'post',
@@ -76,6 +77,27 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
     ] as const) {
       const operation = path[method];
       if (!operation?.responses) continue;
+      if (url.startsWith('/api/admin/')) {
+        operation.responses['401'] ??= { description: '관리자 인증 실패' };
+        if (
+          url === '/api/admin/auth/login' ||
+          url === '/api/admin/auth/password'
+        ) {
+          operation.responses['429'] = { description: '인증 요청 한도 초과' };
+        }
+        if (method !== 'get') {
+          operation.parameters ??= [];
+          operation.parameters.push({
+            in: 'header',
+            name: 'X-CSRF-Protection',
+            required: true,
+            schema: { type: 'string', enum: ['1'], default: '1' },
+          });
+          operation.responses['403'] ??= {
+            description: '요청 권한 또는 CSRF 확인 실패',
+          };
+        }
+      }
       operation.responses['500'] ??= { description: '서버 내부 오류' };
       for (const [status, response] of Object.entries(operation.responses)) {
         if (!response || '$ref' in response) continue;

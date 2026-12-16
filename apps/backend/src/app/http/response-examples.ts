@@ -76,7 +76,6 @@ function adminExamples(
   const common = {
     401: failure('ADMIN_UNAUTHORIZED', '관리자 인증이 필요합니다.'),
     503: {
-      ...failure('ADMIN_AUTH_UNAVAILABLE', '관리자 인증 설정이 필요합니다.'),
       ...database,
     },
   };
@@ -141,7 +140,49 @@ const productAuth = {
     ),
   },
 };
+const admin = {
+  id: '939ce989-6875-4c1c-8e39-22df2bde9c36',
+  name: '운영자',
+  loginId: 'operator',
+  status: 'ACTIVE',
+  failedLoginCount: 0,
+  mustChangePassword: false,
+  lastLoginAt: null,
+  createdAt: '2026-01-01T00:00:00Z',
+  updatedAt: '2026-01-01T00:00:00Z',
+  passwordChangedAt: '2026-01-01T00:00:00Z',
+};
+const adminDetail = { 200: success('관리자 정보', admin) };
 const operations: Record<string, Responses> = {
+  loginAdmin: {
+    ...adminDetail,
+    401: failure('ADMIN_LOGIN_FAILED', '아이디 또는 비밀번호를 확인하세요.'),
+  },
+  getCurrentAdmin: adminDetail,
+  getAdmin: adminDetail,
+  renameAdmin: adminDetail,
+  unlockAdmin: adminDetail,
+  enableAdmin: adminDetail,
+  disableAdmin: { 200: success('정지', { ...admin, status: 'DISABLED' }) },
+  createAdmin: {
+    201: success('관리자 생성', {
+      admin: { ...admin, mustChangePassword: true },
+      temporaryPassword: '<일회 표시>',
+    }),
+  },
+  resetAdminPassword: {
+    200: success('초기화', { temporaryPassword: '<일회 표시>' }),
+  },
+  listAdmins: { 200: success('관리자 목록', [admin]) },
+  getAdminHistory: {
+    200: {
+      success: {
+        summary: '이력',
+        value: { data: [], pagination: { offset: 0, limit: 20, total: 0 } },
+      },
+    },
+  },
+
   getReadiness: {
     200: { success: { summary: 'DB 연결 정상', value: { status: 'ok' } } },
     503: database,
@@ -365,6 +406,10 @@ export function responseExamples(
   operationId: string,
   status: string,
 ): Examples | undefined {
+  if (status === '429')
+    return failure('ADMIN_RATE_LIMIT', '잠시 후 다시 시도하세요.');
+  if (status === '401' && !operations[operationId]?.[status])
+    return failure('ADMIN_UNAUTHORIZED', '관리자 인증이 필요합니다.');
   if (status === '403')
     return failure('CSRF_REJECTED', 'CSRF 방어 헤더가 필요합니다.');
   return status === '500' ? internal : operations[operationId]?.[status];

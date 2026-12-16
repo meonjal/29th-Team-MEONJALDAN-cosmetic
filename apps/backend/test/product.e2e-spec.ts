@@ -1,4 +1,5 @@
-import { randomBytes, randomUUID } from 'node:crypto';
+import { adminFixture } from './admin-fixture';
+import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import {
   PostgreSqlContainer,
@@ -13,8 +14,8 @@ import { ObjectStoragePort } from '../src/storage/application';
 
 describe('관리자 상품 카탈로그', () => {
   const env = process.env;
-  const key = randomBytes(32).toString('hex');
-  const auth = { 'X-Admin-Api-Key': key };
+  let auth: Awaited<ReturnType<typeof adminFixture>>['headers'];
+
   const categories = '/api/admin/product-categories',
     products = '/api/admin/products';
   const brandId = '4d40a9fa-8833-4f30-ba31-000000000001';
@@ -38,7 +39,7 @@ describe('관리자 상품 카탈로그', () => {
     process.env = {
       ...env,
       ...postgresEnv(postgres),
-      ADMIN_API_KEY: key,
+
       STORAGE_PROVIDER: 'r2',
       R2_ACCOUNT_ID: '1'.repeat(32),
       R2_ACCESS_KEY_ID: 'testing',
@@ -49,6 +50,7 @@ describe('관리자 상품 카탈로그', () => {
     await app.init();
     db = testDatabase(app.get(Database));
     await db.migrate();
+    auth = (await adminFixture(app)).headers;
     jest
       .spyOn(app.get(ObjectStoragePort), 'exists')
       .mockImplementation(async (k) => k !== 'products/missing.jpg');
