@@ -1,10 +1,25 @@
-# docs
+# Cosmetic 문서 안내
 
-레포 전체에 걸친 문서를 둔다. 앱 내부 설계는 각 앱의 README·AGENTS.md에 둔다.
+기능을 설계할 때는 [용어 사전](glossary.md)과 아래 요구사항을 먼저 읽는다. 여러 화면에 공통으로 적용되는 인증과 오류 처리는 [공통 규칙](conventions.md)에서 확인한다.
 
-| 경로         | 내용                                           |
-| ------------ | ---------------------------------------------- |
-| [adr/](adr/) | 아키텍처 결정 기록. 파일 이름은 `NNNN-제목.md` |
+## 기능별 요구사항
+
+| 영역   | 문서                                                  | 결정할 수 있는 질문                               |
+| ------ | ----------------------------------------------------- | ------------------------------------------------- |
+| 회원   | [가입과 로그인](requirements/user/authentication.md)  | 신규 가입과 기존 로그인의 차이는 무엇인가?        |
+| 회원   | [프로필](requirements/user/profile.md)                | 사진 순서와 선호 브랜드를 어떻게 변경하는가?      |
+| 관리자 | [로그인과 잠금](requirements/admin/authentication.md) | 언제 잠기고 누가 해제하는가?                      |
+| 관리자 | [계정 관리](requirements/admin/admin-management.md)   | 초기화와 재활성화의 효과는 어떻게 다른가?         |
+| 공통   | [브랜드](requirements/brand.md)                       | 어떤 브랜드를 삭제할 수 있는가?                   |
+| 공통   | [관심사](requirements/interest.md)                    | 이름을 바꾸면 기존 선택은 어떻게 되는가?          |
+| 상품   | [분류와 상품 등록](requirements/product.md)           | 옵션이 없는 상품은 어떻게 등록하는가?             |
+| 게시글 | [게시글 작성](requirements/post.md)                   | 직접 입력한 상품과 등록 상품은 어떻게 구분하는가? |
+
+## 변경 기준
+
+- 요구사항에는 사용자의 목적, 정상 흐름, 예외와 기대 결과를 기록한다. 사용자에게 보이는 정책이 바뀔 때 해당 문서를 갱신한다.
+- 호출 경로와 데이터 형식은 [OpenAPI](../apps/backend/openapi.json)와 [Swagger UI](http://localhost:3000/docs)에서 확인한다. 프론트엔드는 [생성 클라이언트](../apps/shared/api-client/src/index.ts)를 사용한다. 호출 방식만 바뀌면 요구사항은 그대로 유지한다.
+- 설계 결정과 근거는 [ADR](adr/)에 기록한다. 앱 내부 구현은 각 앱의 README와 AGENTS.md에서 다룬다.
 
 ## ADR 목록
 
