@@ -13,7 +13,7 @@ prepare_backend_env() {
     [[ "$seen" != *" $key "* ]] || return 1
     seen+="$key "
     case "$key" in
-      ADMIN_API_KEY) [[ "$SERVICE" == admin-api ]] || continue ;;
+      ADMIN_API_KEY) continue ;;
       PGHOST) host=$value ;;
       PGPORT) port=$value ;;
       PGDATABASE) database=$value ;;

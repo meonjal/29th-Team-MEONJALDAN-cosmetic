@@ -57,6 +57,9 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
       "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename",
     );
     expect(tables.map(({ tablename }) => tablename)).toEqual([
+      'admin_login_histories',
+      'admin_sessions',
+      'admins',
       'brands',
       'interests',
       'product_categories',

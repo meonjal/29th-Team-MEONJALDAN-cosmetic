@@ -164,7 +164,7 @@ R2 사진은 업로드 PUT 성공 후 발급받았던 `objectKey`를 `profileIma
 
 프로필 PUT에서 `preferredBrandIds`를 보내면 본인의 선호 브랜드 전체를 교체한다. 생략하면 기존 선택을 유지하며, 빈 배열을 보내면 모두 해제한다. 중복되거나 존재하지 않는 ID가 있으면 프로필 변경 전체를 취소한다. 프로필 GET의 `preferredBrands`는 같은 형식과 정렬 순서를 따르며 미선택 시 빈 배열이다.
 
-관리자는 관심사와 같은 관리자 키로 `POST /api/admin/brands`에서 생성하고 `PATCH /api/admin/brands/{id}`에서 이름이나 표시 순서를 수정한다. `DELETE /api/admin/brands/{id}`는 성공하면 204, 사용자가 선택 중이거나 상품이 등록되어 있으면 409를 반환한다. 시안의 브랜드 16개가 초기 등록된다.
+관리자는 관리자 세션과 CSRF 헤더로 `POST /api/admin/brands`에서 생성하고 `PATCH /api/admin/brands/{id}`에서 이름이나 표시 순서를 수정한다. `DELETE /api/admin/brands/{id}`는 성공하면 204, 사용자가 선택 중이거나 상품이 등록되어 있으면 409를 반환한다. 시안의 브랜드 16개가 초기 등록된다.
 
 ### 프로필 사진의 비공개 업로드
 
@@ -189,11 +189,29 @@ if (!uploaded.ok) throw new Error('사진 업로드 실패');
 - AWS S3를 사용하려면 `STORAGE_PROVIDER=s3`, `S3_BUCKET`, `AWS_REGION`을 설정한다. AWS SDK 기본 자격 증명 체인을 사용하며 배포 역할에는 대상 버킷의 `users/*/profile/*` 경로에 대한 `s3:PutObject`, `s3:GetObject`, `s3:DeleteObject` 권한을 부여한다.
 - R2에서는 공개 개발 URL과 공개 사용자 도메인을 연결하지 않는다. S3에서는 Block Public Access를 유지한다. 브라우저 직접 업로드와 조회를 위해 버킷 CORS에 사용자 웹의 실제 Origin(로컬은 `http://localhost:4200`), `PUT`·`GET` 메서드와 `Content-Type` 헤더를 허용한다. [Cloudflare 서명 URL 가이드](https://developers.cloudflare.com/r2/api/s3/presigned-urls/)를 참고한다.
 
+### 관리자 로그인과 계정 복구
+
+관리자와 일반 사용자의 세션은 독립적이다. 모든 관리자가 같은 권한을 가지며 공개 회원가입은 없다. Node.js 24.7 이상에서 실행한다. 로컬 전용 PostgreSQL에 마이그레이션을 적용하고, 같은 DB의 PG 환경 변수를 설정한 뒤 다음 명령을 실행한다.
+
+```bash
+pnpm nx run backend:build-admin-api
+pnpm admin:create operator "운영자"
+```
+
+명령이 한 번 출력하는 임시 비밀번호를 안전하게 전달한다. 로그인 직후 새 비밀번호(10~128자)로 변경하고 다시 로그인한다. 운영 컨테이너 안에서는 `node apps/backend/dist/main.js admin:create operator "운영자"`를 사용한다. API 전환 시 관리자 웹과 세션 인증을 함께 적용한다.
+
+- `POST /api/admin/auth/login`은 loginId와 password를 받아 HttpOnly 쿠키 `cosmetic_admin_session`을 발급한다. 모든 관리자 쓰기 요청은 `X-CSRF-Protection: 1`을 보낸다. 운영에서는 HTTPS가 필요하다.
+- 임시 비밀번호로는 내 정보 조회, 비밀번호 변경, 로그아웃만 가능하다. `PATCH /api/admin/auth/password`에 currentPassword와 newPassword를 전송한다. 변경 시 모든 세션이 폐기된다.
+- 5회 연속 실패하면 LOCKED 상태로 전환하고 모든 세션을 폐기한다. 비밀번호 초기화는 잠금과 정지 상태를 유지한다. 자동 해제 작업은 없다. 다른 관리자가 관리자 웹 또는 `POST /api/admin/admins/{id}/unlock`으로 해제한다. 전원 잠금 시 DB 접근 권한이 있는 운영자가 `pnpm admin:unlock operator`를 실행한다. DISABLED 계정은 별도 활성화가 필요하다.
+- `/api/admin/admins`에서 계정 생성·조회·수정, 정지·활성화, 타인 비밀번호 초기화와 이력 조회를 제공한다. 본인 정지, 본인 잠금 해제와 본인 임시 비밀번호 발급은 금지한다.
+- 세션은 최대 8시간, 미활동 30분이다. 인증할 때 DB 시각으로 만료 여부를 확인하면서 마지막 활동 시각을 갱신한다. CSRF 검증에 실패한 요청은 세션을 연장하지 않는다.
+- 로그인과 비밀번호 변경은 연결 IP와 정규화한 아이디 조합별로 1분에 40회까지 허용한다. 여러 아이디에 걸친 요청은 연결 IP당 1분에 총 240회까지 허용한다. 두 한도는 프로세스별로 적용한다. 전달 헤더를 신뢰하지 않으며, 프록시를 경유하면 이력에는 프록시 IP가 남고 전체 한도는 공유한다.
+
 ### 관리자 관심사 마스터
 
 프로필 편집에 사용하는 관심사는 고정 UUID, 표시 이름, 표시 순서로 관리한다. 초기 스키마에는 시안의 10개 항목이 들어 있다.
 
-관리자 서버가 32바이트 이상의 무작위 `ADMIN_API_KEY`를 `X-Admin-Api-Key` 헤더로 전달한다. 브라우저 번들이나 공개 환경 변수에는 키를 넣지 않는다. Swagger에서는 `adminApiKey` 인증을 사용한다.
+관리자 세션과 CSRF 보호 헤더를 사용한다.
 
 | API                                | 동작                                                             |
 | ---------------------------------- | ---------------------------------------------------------------- |
@@ -205,7 +223,7 @@ if (!uploaded.ok) throw new Error('사진 업로드 실패');
 
 ## 관리자 상품 등록
 
-모든 요청은 `admin-api` 전용이며 서버에서 `X-Admin-Api-Key`를 전송한다.
+모든 요청은 `admin-api` 전용이며 관리자 세션이 필요하다.
 
 1. `GET /api/admin/product-categories`에서 `isActive`와 `isLeaf`가 모두 true인 ID를 고른다. 11개 대분류를 포함한 83개 분류가 최초 설치된다. `POST /api/admin/product-categories`에 `name`, 선택값 `parentId`와 `sortOrder`를 주면 새 분류를 만든다. 부모 생략 시 최상위다. 최대 3단계이며 같은 부모 아래 이름 중복 및 이미 상품이 있는 분류에 하위 추가는 409다.
 2. `POST /api/admin/products/image-upload-urls`에 `contentType`(image/jpeg, image/png, image/webp)과 `contentLength`(1~10485760바이트)를 보낸다. 반환된 `uploadUrl`에 300초 이내에 같은 형식과 크기로 PUT한 후 `objectKey`를 사용한다.
@@ -277,7 +295,7 @@ GitHub의 **Actions → Run workflow**에서 각 워크플로를 직접 실행�
 
 Backend CI와 Backend CD에서 `user-api`와 `admin-api` 체크박스로 실행할 모듈을 하나 이상 선택한다. 기본값은 `user-api`만 선택된 상태다. 공통 테스트와 통합 OpenAPI 검사는 항상 실행한다. CD에서 선택한 모듈의 이미지가 해당 CI 실행에 없으면 교체 전에 실패한다. 두 모듈을 모두 선택하면 관리자, 사용자 순서로 배포하며 복구도 모듈 단위로 진행한다. 두 서비스는 PostgreSQL을 공유하므로 이전 버전과 호환되는 마이그레이션을 작성한다.
 
-관리자 배포 전에 별도 Actions Secret `ADMIN_API_KEY`에 32바이트 난수의 소문자 16진수 문자열을 등록한다. 관리자 컨테이너에는 이 키와 DB 설정, WEB_ORIGINS 및 상품 전용 저장소 설정을 전달한다. 사용자 컨테이너는 관리자 키를 받지 않는다.
+관리자 인증에는 PostgreSQL 세션을 사용한다. 기존 공용 관리자 키는 사용하지 않는다.
 
 ### 백엔드 이미지 빌드
 

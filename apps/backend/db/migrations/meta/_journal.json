@@ -22,6 +22,13 @@
       "when": 1797342640795,
       "tag": "0002_product_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797389416292,
+      "tag": "0003_admin_auth",
+      "breakpoints": true
     }
   ]
 }

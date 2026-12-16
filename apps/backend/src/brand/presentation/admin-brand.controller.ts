@@ -23,7 +23,6 @@ import {
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
-import { AdminApiKeyGuard } from '../../app/admin-api-key.guard';
 import { DatabaseGuard } from '../../app/persistence.module';
 import {
   AdminBrandUseCase,
@@ -37,11 +36,11 @@ import { UpdateBrandRequest } from './dto/update-brand.request';
 import { BrandApiResponse } from './dto/brand.response';
 
 @ApiTags('admin-brands')
-@ApiSecurity('adminApiKey')
+@ApiSecurity('adminSession')
 @ApiUnauthorizedResponse({ description: '관리자 인증 실패' })
 @ApiBadRequestResponse({ description: '입력 오류' })
-@ApiServiceUnavailableResponse({ description: '관리자 키 또는 DB 미설정' })
-@UseGuards(AdminApiKeyGuard, DatabaseGuard)
+@ApiServiceUnavailableResponse({ description: 'DB 미설정' })
+@UseGuards(DatabaseGuard)
 @UseFilters(BrandErrorFilter)
 @Controller('admin/brands')
 export class AdminBrandController {

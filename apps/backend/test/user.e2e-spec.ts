@@ -1,3 +1,4 @@
+import { adminFixture } from './admin-fixture';
 import { ProfilePhotoCleanup } from '../src/user/application/profile-photo-cleanup';
 import { ObjectStoragePort } from '../src/storage/application';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
@@ -506,11 +507,10 @@ describe('POST /api/users/social-login', () => {
       .set(authentication)
       .expect(200, { data: [base] });
 
-    const adminKey = randomBytes(32).toString('hex');
-    process.env.ADMIN_API_KEY = adminKey;
+    const { headers: adminHeaders } = await adminFixture(app);
     await http
       .delete('/api/admin/brands/' + peach.id)
-      .set('X-Admin-Api-Key', adminKey)
+      .set(adminHeaders)
       .expect(409, {
         error: {
           code: 'BRAND_IN_USE',
@@ -545,7 +545,7 @@ describe('POST /api/users/social-login', () => {
     );
     await http
       .delete('/api/admin/interests/' + base.id)
-      .set('X-Admin-Api-Key', adminKey)
+      .set(adminHeaders)
       .expect(409);
     await http
       .get(mine)

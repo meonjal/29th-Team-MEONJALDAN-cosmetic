@@ -8,9 +8,10 @@ case "$TARGET" in
 esac
 COSMETIC_DB_PASSWORD=$(cat "$RUNNER_TEMP/service-password")
 export COSMETIC_DB_PASSWORD
-admin_key=$(openssl rand -hex 32)
+# The unprivileged node user must be able to read the copied bundle.
+umask 022
 export ADMIN_API_ENV_FILE="$RUNNER_TEMP/admin-ci.env"
-printf 'ADMIN_API_KEY=%s\n' "$admin_key" > "$ADMIN_API_ENV_FILE"
+: > "$ADMIN_API_ENV_FILE"
 mkdir -p verified-dist
 for service in "${services[@]}"; do
   pnpm nx run "backend:build-$service"
@@ -20,6 +21,7 @@ for service in "${services[@]}"; do
     --build-context "backend-dist=./verified-dist/$service" \
     --build-arg "BUILD_REVISION=$GITHUB_SHA" .
   docker run --rm "$image" node -e "
+    require('node:fs').accessSync('apps/backend/dist/main.js', require('node:fs').constants.R_OK)
     const packages = require('node:fs').readdirSync('node_modules/.pnpm')
     const unexpected = packages.filter(name => /^(nx|expo|next|react-native|@playwright\+test)@/.test(name))
     if (unexpected.length) throw Error('Unexpected runtime packages: ' + unexpected)
@@ -35,7 +37,24 @@ for service in "${services[@]}"; do
   grep -i "^X-Cosmetic-Service: $service" "$RUNNER_TEMP/headers"
   if [[ "$service" == admin-api ]]; then
     [[ $(curl -sS -o /dev/null -w '%{http_code}' "$url/brands") == 404 ]]
-    id=$(curl -fsS --max-time 10 -H "X-Admin-Api-Key: $admin_key" \
+    # Keep session data private without changing the build output permissions.
+    cookie=$(mktemp "$RUNNER_TEMP/admin.cookies.XXXXXXXX")
+    # curl accepts Secure cookies over HTTP on localhost for loopback tests.
+    url="http://localhost:$port/api"
+    trap 'rm -f "$cookie"' EXIT
+    csrf='X-CSRF-Protection: 1'
+    temporary=$(docker compose exec -T admin-api node apps/backend/dist/main.js admin:create ci_operator CI)
+    password=$(openssl rand -hex 24)
+    login() {
+      printf '{"loginId":"ci_operator","password":"%s"}' "$1" |
+        curl -fsS --max-time 10 -c "$cookie" -H "$csrf" --json @- "$url/admin/auth/login" >/dev/null
+    }
+    login "$temporary"
+    printf '{"currentPassword":"%s","newPassword":"%s"}' "$temporary" "$password" |
+      curl -fsS --max-time 10 -X PATCH -b "$cookie" -H "$csrf" --json @- "$url/admin/auth/password"
+    login "$password"
+    unset temporary password
+    id=$(curl -fsS --max-time 10 -b "$cookie" -H "$csrf" \
       --json '{"name":"CI Brand"}' "$url/admin/brands" | jq -er '.data.id')
   else
     [[ $(curl -sS -o /dev/null -w '%{http_code}' --json '{}' "$url/admin/brands") == 404 ]]

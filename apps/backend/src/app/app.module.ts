@@ -1,3 +1,4 @@
+import { AdminAuthModule } from '../admin-auth/admin-auth.module';
 import { ProductModule } from '../product/product.module';
 import { ProductCategoryModule } from '../product-category/product-category.module';
 import { Module } from '@nestjs/common';
@@ -30,5 +31,13 @@ import { InterestController } from '../interest/presentation/interest.controller
 })
 class CatalogHttpModule {}
 
-@Module({ imports: [ApiCoreModule, CatalogHttpModule, UserModule, AuthModule] })
+@Module({
+  imports: [
+    AdminAuthModule,
+    ApiCoreModule,
+    CatalogHttpModule,
+    UserModule,
+    AuthModule,
+  ],
+})
 export class AppModule {}

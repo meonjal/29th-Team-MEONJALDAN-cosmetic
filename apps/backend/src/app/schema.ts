@@ -329,3 +329,74 @@ export const productImages = pgTable(
     check('product_images_order_check', sql`${t.sortOrder} >= 0`),
   ],
 );
+
+export const admins = pgTable(
+  'admins',
+  {
+    id: uuid().primaryKey(),
+    loginId: text('login_id').notNull().unique(),
+    name: text().notNull(),
+    passwordHash: text('password_hash').notNull(),
+    status: text().notNull().default('ACTIVE'),
+    failedLoginCount: integer('failed_login_count').notNull().default(0),
+    mustChangePassword: boolean('must_change_password').notNull().default(true),
+    lastLoginAt: timestamp('last_login_at', { withTimezone: true }),
+    passwordChangedAt: timestamp('password_changed_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    check('admins_login_id_check', sql`${t.loginId} ~ '^[a-z0-9._-]{1,50}$'`),
+    check('admins_name_check', sql`length(trim(${t.name})) between 1 and 50`),
+    check(
+      'admins_state_check',
+      sql`(${t.status} = 'ACTIVE' AND ${t.failedLoginCount} BETWEEN 0 AND 4) OR (${t.status} = 'LOCKED' AND ${t.failedLoginCount} = 5) OR (${t.status} = 'DISABLED' AND ${t.failedLoginCount} = 0)`,
+    ),
+  ],
+);
+export const adminSessions = pgTable(
+  'admin_sessions',
+  {
+    id: uuid().primaryKey(),
+    adminId: uuid('admin_id')
+      .notNull()
+      .references(() => admins.id),
+    tokenHash: text('token_hash').notNull().unique(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    lastAccessedAt: timestamp('last_accessed_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
+    revokedAt: timestamp('revoked_at', { withTimezone: true }),
+  },
+  (t) => [
+    index('admin_sessions_admin_idx').on(t.adminId),
+    index('admin_sessions_expiry_idx').on(t.expiresAt),
+  ],
+);
+export const adminLoginHistories = pgTable(
+  'admin_login_histories',
+  {
+    id: uuid().primaryKey(),
+    adminId: uuid('admin_id').references(() => admins.id),
+    actorId: uuid('actor_id').references(() => admins.id),
+    result: text().notNull(),
+    ipAddress: text('ip_address'),
+    userAgent: text('user_agent'),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    index('admin_history_admin_idx').on(t.adminId, t.createdAt),
+    index('admin_history_created_idx').on(t.createdAt),
+  ],
+);

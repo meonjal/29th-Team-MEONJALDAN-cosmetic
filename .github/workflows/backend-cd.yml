@@ -81,7 +81,6 @@ jobs:
           IMAGE: ${{ matrix.image }}
           SERVICE: ${{ matrix.service }}
           R2_ENV: ${{ secrets.R2_ENV }}
-          ADMIN_API_KEY: ${{ matrix.service == 'admin-api' && secrets.ADMIN_API_KEY || '' }}
           GHCR_TOKEN: ${{ github.token }}
           DEPLOY_HOST: ${{ vars.COSMETIC_SSH_HOST }}
           BACKEND_ENV: ${{ secrets.BACKEND_ENV }}

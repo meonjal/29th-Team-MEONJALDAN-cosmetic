@@ -16,6 +16,12 @@ import {
   getCreateAdminInterestResponseMock,
   getCreateAdminProductCategoryResponseMock,
   getCreateAdminProductResponseMock,
+  getCreateAdminResponseMock,
+  getDisableAdminResponseMock,
+  getEnableAdminResponseMock,
+  getGetAdminHistoryResponseMock,
+  getGetAdminResponseMock,
+  getGetCurrentAdminResponseMock,
   getGetDeploymentStatusResponseMock,
   getGetHealthResponseMock,
   getGetMyProfileResponseMock,
@@ -23,17 +29,31 @@ import {
   getIssueAdminProductImageUploadResponseMock,
   getIssueStorageUploadUrlResponseMock,
   getListAdminProductCategoriesResponseMock,
+  getListAdminsResponseMock,
   getListInterestsResponseMock,
   getListMyInterestsResponseMock,
+  getLoginAdminResponseMock,
+  getRenameAdminResponseMock,
+  getResetAdminPasswordResponseMock,
   getSearchBrandsResponseMock,
   getSocialLoginResponseMock,
+  getUnlockAdminResponseMock,
   getUpdateAdminBrandResponseMock,
   getUpdateAdminInterestResponseMock,
 } from './api.faker';
 
 import type {
+  AdminCreatedResponse,
+  AdminHistoryResponse,
+  AdminListResponse,
+  AdminLoginRequest,
+  AdminNameRequest,
+  AdminPasswordRequest,
+  AdminResetResponse,
+  AdminResponse,
   BrandApiResponse,
   BrandPageResponse,
+  CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
   CreateProductCategoryRequest,
@@ -60,6 +80,17 @@ import type {
 } from './model';
 
 export {
+  getLoginAdminResponseMock,
+  getGetCurrentAdminResponseMock,
+  getCreateAdminResponseMock,
+  getListAdminsResponseMock,
+  getGetAdminResponseMock,
+  getRenameAdminResponseMock,
+  getUnlockAdminResponseMock,
+  getDisableAdminResponseMock,
+  getEnableAdminResponseMock,
+  getResetAdminPasswordResponseMock,
+  getGetAdminHistoryResponseMock,
   getGetHealthResponseMock,
   getGetDeploymentStatusResponseMock,
   getGetReadinessResponseMock,
@@ -78,6 +109,349 @@ export {
   getIssueStorageUploadUrlResponseMock,
   getSocialLoginResponseMock,
 } from './api.faker';
+
+export const getLoginAdminMockHandler = (
+  overrideResponse?:
+    | AdminResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, AdminLoginRequest>
+        >[0],
+      ) => Promise<AdminResponse> | AdminResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, AdminLoginRequest>(
+    '*/api/admin/auth/login',
+    async (
+      info: Parameters<HttpResponseResolver<PathParams, AdminLoginRequest>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getLoginAdminResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetCurrentAdminMockHandler = (
+  overrideResponse?:
+    | AdminResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<AdminResponse> | AdminResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/admin/auth/me',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetCurrentAdminResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getChangeAdminPasswordMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, AdminPasswordRequest>
+        >[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<PathParams, AdminPasswordRequest>(
+    '*/api/admin/auth/password',
+    async (
+      info: Parameters<
+        HttpResponseResolver<PathParams, AdminPasswordRequest>
+      >[0],
+    ) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getLogoutAdminMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    '*/api/admin/auth/logout',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getLogoutAllAdminSessionsMockHandler = (
+  overrideResponse?:
+    | void
+    | ((info: Parameters<HttpResponseResolver>[0]) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post(
+    '*/api/admin/auth/logout-all',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getCreateAdminMockHandler = (
+  overrideResponse?:
+    | AdminCreatedResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, CreateAdminRequest>
+        >[0],
+      ) => Promise<AdminCreatedResponse> | AdminCreatedResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<PathParams, CreateAdminRequest>(
+    '*/api/admin/admins',
+    async (
+      info: Parameters<HttpResponseResolver<PathParams, CreateAdminRequest>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCreateAdminResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListAdminsMockHandler = (
+  overrideResponse?:
+    | AdminListResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<AdminListResponse> | AdminListResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/admin/admins',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListAdminsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetAdminMockHandler = (
+  overrideResponse?:
+    | AdminResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<AdminResponse> | AdminResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ id: string }>(
+    '*/api/admin/admins/:id',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetAdminResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getRenameAdminMockHandler = (
+  overrideResponse?:
+    | AdminResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ id: string }, AdminNameRequest>
+        >[0],
+      ) => Promise<AdminResponse> | AdminResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<{ id: string }, AdminNameRequest>(
+    '*/api/admin/admins/:id',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ id: string }, AdminNameRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getRenameAdminResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getUnlockAdminMockHandler = (
+  overrideResponse?:
+    | AdminResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<AdminResponse> | AdminResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ id: string }>(
+    '*/api/admin/admins/:id/unlock',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUnlockAdminResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDisableAdminMockHandler = (
+  overrideResponse?:
+    | AdminResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<AdminResponse> | AdminResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ id: string }>(
+    '*/api/admin/admins/:id/disable',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getDisableAdminResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getEnableAdminMockHandler = (
+  overrideResponse?:
+    | AdminResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<AdminResponse> | AdminResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ id: string }>(
+    '*/api/admin/admins/:id/enable',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getEnableAdminResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getResetAdminPasswordMockHandler = (
+  overrideResponse?:
+    | AdminResetResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<AdminResetResponse> | AdminResetResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ id: string }>(
+    '*/api/admin/admins/:id/reset-password',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getResetAdminPasswordResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetAdminHistoryMockHandler = (
+  overrideResponse?:
+    | AdminHistoryResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<AdminHistoryResponse> | AdminHistoryResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ id: string }>(
+    '*/api/admin/admins/:id/login-histories',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetAdminHistoryResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
 
 export const getGetHealthMockHandler = (
   overrideResponse?:
@@ -623,6 +997,20 @@ export const getLogoutMockHandler = (
   );
 };
 export const getCosmeticAPIMock = () => [
+  getLoginAdminMockHandler(),
+  getGetCurrentAdminMockHandler(),
+  getChangeAdminPasswordMockHandler(),
+  getLogoutAdminMockHandler(),
+  getLogoutAllAdminSessionsMockHandler(),
+  getCreateAdminMockHandler(),
+  getListAdminsMockHandler(),
+  getGetAdminMockHandler(),
+  getRenameAdminMockHandler(),
+  getUnlockAdminMockHandler(),
+  getDisableAdminMockHandler(),
+  getEnableAdminMockHandler(),
+  getResetAdminPasswordMockHandler(),
+  getGetAdminHistoryMockHandler(),
   getGetHealthMockHandler(),
   getGetDeploymentStatusMockHandler(),
   getGetReadinessMockHandler(),

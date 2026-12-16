@@ -2,10 +2,7 @@
 # Read literal dotenv entries only. Never evaluate a secret as shell code.
 deployment_env() {
   case "$SERVICE" in
-    admin-api)
-      [[ "${ADMIN_API_KEY:-}" =~ ^[a-f0-9]{64}$ ]] || { echo 'Invalid ADMIN_API_KEY' >&2; return 1; }
-      ;;
-    user-api) ;;
+    admin-api|user-api) ;;
     *) return 64 ;;
   esac
 
@@ -27,8 +24,5 @@ deployment_env() {
       END { if (count != 4) exit 1 }
     ' || { echo 'Invalid R2_ENV' >&2; return 1; }
     echo STORAGE_PROVIDER=r2
-  fi
-  if [[ "$SERVICE" == admin-api ]]; then
-    printf 'ADMIN_API_KEY=%s\n' "$ADMIN_API_KEY"
   fi
 }
