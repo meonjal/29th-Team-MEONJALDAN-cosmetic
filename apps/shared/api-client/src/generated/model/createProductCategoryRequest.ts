@@ -4,8 +4,11 @@
  * Cosmetic API
  * OpenAPI spec version: 0.0.1
  */
+import type { ProductType } from './productType';
 
 export interface CreateProductCategoryRequest {
+  /** 최상위 분류는 필수입니다. 하위 분류는 생략하면 부모 종류를 상속하며 다른 종류를 지정할 수 없습니다. */
+  productType?: ProductType;
   /** @maxLength 100 */
   name: string;
   /**

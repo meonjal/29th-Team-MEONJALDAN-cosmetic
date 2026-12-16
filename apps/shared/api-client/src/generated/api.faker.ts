@@ -6,6 +6,7 @@
  */
 import { faker } from '@faker-js/faker';
 
+import { ProductType } from './model';
 import type {
   AdminCreatedResponse,
   AdminHistoryResponse,
@@ -414,6 +415,7 @@ export const getListAdminProductCategoriesResponseMock = (
   ).map(() => ({
     id: faker.string.uuid(),
     parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    productType: faker.helpers.arrayElement(Object.values(ProductType)),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     sortOrder: faker.number.float({ fractionDigits: 2 }),
     isActive: faker.datatype.boolean(),
@@ -429,6 +431,7 @@ export const getCreateAdminProductCategoryResponseMock = (
   data: {
     id: faker.string.uuid(),
     parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    productType: faker.helpers.arrayElement(Object.values(ProductType)),
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     sortOrder: faker.number.float({ fractionDigits: 2 }),
     isActive: faker.datatype.boolean(),

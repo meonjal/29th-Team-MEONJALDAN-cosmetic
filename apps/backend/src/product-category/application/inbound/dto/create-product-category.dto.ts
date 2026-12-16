@@ -1,9 +1,14 @@
-import { ProductCategory } from '../../../domain/product-category';
+import type {
+  ProductCategory,
+  ProductType,
+} from '../../../domain/product-category';
 export class CreateProductCategoryCommand {
-  readonly category: ProductCategory;
-  constructor(name: string, parentId?: string | null, sortOrder?: number) {
-    this.category = ProductCategory.register(name, parentId, sortOrder);
-  }
+  constructor(
+    readonly name: string,
+    readonly parentId: string | null = null,
+    readonly sortOrder?: number,
+    readonly productType?: ProductType,
+  ) {}
 }
 export type ProductCategoryResult = ProductCategory & {
   depth: number;

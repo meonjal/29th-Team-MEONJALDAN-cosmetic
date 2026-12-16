@@ -10,6 +10,7 @@ export class ProductCategoryQueryAdapter implements ProductCategoryQueryPort {
     const rows = await this.db.client
       .select({
         id: categories.id,
+        productType: categories.productType,
         parentId: categories.parentId,
         name: categories.name,
         sortOrder: categories.sortOrder,

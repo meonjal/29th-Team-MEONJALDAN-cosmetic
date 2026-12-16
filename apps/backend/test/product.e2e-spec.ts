@@ -68,17 +68,109 @@ describe('관리자 상품 카탈로그', () => {
     const {
       body: { data },
     } = await http().get(categories).set(auth).expect(200);
-    expect(data).toHaveLength(83);
+    expect(data).toHaveLength(108);
+    expect(
+      data.filter(
+        (row: { productType: string }) => row.productType === 'DEVICE',
+      ),
+    ).toHaveLength(25);
     expect(data).toContainEqual(
-      expect.objectContaining({ name: '틴트', depth: 3, isLeaf: true }),
+      expect.objectContaining({
+        name: 'LED 마스크',
+        depth: 3,
+        isLeaf: true,
+        productType: 'DEVICE',
+      }),
+    );
+    expect(data).toContainEqual(
+      expect.objectContaining({
+        name: '틴트',
+        productType: 'COSMETIC',
+        depth: 3,
+        isLeaf: true,
+      }),
     );
     expect(data).toContainEqual(
       expect.objectContaining({ id: rootId, depth: 1, isLeaf: false }),
     );
   });
+  it('최상위 종류를 검증하고 하위 두 단계에 상속한다', async () => {
+    for (const productType of [undefined, null, 'OTHER']) {
+      await post(categories, {
+        name: '오류',
+        parentId: null,
+        productType,
+      }).expect(400);
+    }
+    const root = (
+      await post(categories, {
+        name: '테스트 기기',
+        productType: 'DEVICE',
+      }).expect(201)
+    ).body.data;
+    expect(root.productType).toBe('DEVICE');
+    await post(categories, {
+      name: '기기',
+      parentId: root.id,
+      productType: 'COSMETIC',
+    }).expect(400);
+    const child = (
+      await post(categories, { name: '기기', parentId: root.id }).expect(201)
+    ).body.data;
+    const leaf = (
+      await post(categories, { name: '세부 기기', parentId: child.id }).expect(
+        201,
+      )
+    ).body.data;
+    expect(child.productType).toBe('DEVICE');
+    expect(leaf.productType).toBe('DEVICE');
+    const { body } = await http().get(categories).set(auth).expect(200);
+    expect(body.data).toContainEqual(leaf);
+    await expect(
+      db.query(
+        "UPDATE product_categories SET product_type='COSMETIC' WHERE id=$1",
+        [leaf.id],
+      ),
+    ).rejects.toMatchObject({
+      code: '23503',
+      constraint: 'product_categories_parent_type_fk',
+    });
+    await expect(
+      db.query(
+        "UPDATE product_categories SET product_type='UNKNOWN' WHERE id=$1",
+        [leaf.id],
+      ),
+    ).rejects.toMatchObject({
+      code: '23514',
+      constraint: 'product_categories_type_check',
+    });
+  });
+
+  it('디바이스 최하위 분류에 가격 미정인 기본 옵션 상품을 등록한다', async () => {
+    const [mask] = await db.query(
+      "SELECT id FROM product_categories WHERE name='LED 마스크' AND product_type='DEVICE'",
+    );
+    const { body } = await post(products, {
+      ...input,
+      categoryId: mask.id,
+      name: '홈 LED',
+      variants: [{}],
+      images: [{ objectKey: 'products/led.webp' }],
+    }).expect(201);
+    expect(body.data.variants[0]).toMatchObject({
+      name: '기본',
+      isDefault: true,
+      price: null,
+    });
+  });
+
   it('3단계 제한, 같은 부모의 이름 중복과 없는 부모를 검증한다', async () => {
     const create = (name: string, parentId?: string) =>
-      post(categories, { name, parentId });
+      post(categories, {
+        name,
+        parentId,
+        productType: parentId ? undefined : 'COSMETIC',
+      });
     const root = (await create('테스트').expect(201)).body.data;
     await create(' 테스트 ').expect(409);
     await create('없는 부모', randomUUID()).expect(404);
@@ -172,8 +264,12 @@ describe('관리자 상품 카탈로그', () => {
     ).toHaveLength(0);
   });
   it('같은 분류에 상품과 하위 카테고리가 동시에 생기지 않는다', async () => {
-    const category = (await post(categories, { name: '동시 등록' }).expect(201))
-      .body.data;
+    const category = (
+      await post(categories, {
+        name: '동시 등록',
+        productType: 'COSMETIC',
+      }).expect(201)
+    ).body.data;
     const results = await Promise.all([
       post(products, { ...input, name: '동시 상품', categoryId: category.id }),
       post(categories, { name: '동시 분류', parentId: category.id }),
