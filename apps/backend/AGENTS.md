@@ -31,6 +31,7 @@ src/
 - Service는 흐름과 외부 호출을 조율한다. 카카오 웹 로그인 시작·콜백과 인가 코드 교환은 auth에서 담당한다. 인가 코드 교환, 카카오·애플 공개 키 검증과 원격 프로필 조회는 Tx 진입 전에 마친다. 인증 정보와 개인정보를 로그에 남기지 않는다.
 - Domain은 Nest·ORM에 의존하지 않는다. private 생성자, 업무별 정적 팩토리, readonly 필드를 사용한다. 변경은 업무 메서드에서 불변식을 확인한 뒤 private apply로 반영한다. 복원은 reconstitute로 분리한다. DB 입력값 변환은 Mapper가 담당한다.
 - DB 연결과 트랜잭션 문맥은 app에서 조립한다. [Drizzle 테이블](src/app/schema.ts)과 [마이그레이션](db/migrations/0000_init.sql)을 함께 관리한다. 변경 시 `pnpm nx run backend:db-generate`로 새 SQL을 생성하고 메타데이터와 함께 커밋한다. 적용된 SQL은 수정하지 않는다. 자동 동기화는 끈다.
+- public 스키마의 업무 테이블과 컬럼을 추가할 때는 같은 마이그레이션에 한국어 설명을 작성한다. 테이블의 목적과 컬럼별 NULL 의미, 단위, 상태 값, 참조 및 보존 정책을 해당하는 경우 명시한다. 기존 설명은 적용된 SQL을 수정하지 않고 새 마이그레이션에서 변경한다. [영속성 E2E](test/persistence.e2e-spec.ts)가 설명 누락을 검사한다.
 
 ## 배포 이미지
 

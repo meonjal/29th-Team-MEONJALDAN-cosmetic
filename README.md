@@ -31,6 +31,8 @@ pnpm install
 
 [두 번째 마이그레이션](apps/backend/db/migrations/0001_rename_consents_storage_deletions_remove_samples.sql)은 `signup_consents`를 `user_consents`로, `retired_profile_photos`를 `storage_object_deletions`로 변경하고 빈 `samples` 테이블을 제거한다. 샘플 행이 남아 있으면 마이그레이션이 중단된다. 배포 전에 보관이 필요한 데이터를 백업하고 샘플 행을 정리한다. 서버 교체 및 롤백 중에도 이전 버전이 동의와 삭제 기록을 읽고 쓸 수 있도록 기존 이름의 뷰를 유지한다. 샘플 API는 마이그레이션부터 사용할 수 없다.
 
+[업무 테이블과 컬럼 설명](apps/backend/db/migrations/0008_schema_comments.sql)은 DB에 접속하지 않고도 읽을 수 있다. 이후 설명 변경은 후속 마이그레이션에 기록한다. 적용된 DB에서는 psql의 `\dt+ public.*`로 테이블 설명을 확인하고, `\d+ public.post_product_tags`처럼 테이블을 지정해 컬럼별 의미와 NULL 처리 기준을 확인한다. 새 테이블과 컬럼을 추가할 때는 같은 마이그레이션에 `COMMENT ON TABLE`과 `COMMENT ON COLUMN`을 포함한다.
+
 로컬 수동 실행 시 저장소 루트에서 마이그레이션 전용 환경에만 스키마 소유자(맥북은 `cosmetic_adm`)의 `MIGRATION_DATABASE_URL`을 설정한다. 앱 계정 `cosmetic_svc`에는 DDL 권한을 부여하지 않는다. Backend CD와 `connect-backend.sh`는 이미지 교체 전에 자동 적용한다. WAS 자체를 재시작할 때는 실행하지 않는다.
 
 ```sh

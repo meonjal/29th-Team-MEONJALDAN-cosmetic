@@ -57,6 +57,13 @@
       "when": 1797405385387,
       "tag": "0007_posts",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797408406373,
+      "tag": "0008_schema_comments",
+      "breakpoints": true
     }
   ]
 }
