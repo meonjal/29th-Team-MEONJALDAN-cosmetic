@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
+import { and, eq } from 'drizzle-orm';
 import {
   constraintName,
   type WriteAdapter,
@@ -25,5 +26,13 @@ export class PostBookmarkCommandAdapter implements PostBookmarkCommandPort {
         throw new PostError('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.');
       throw error;
     }
+  }
+
+  async remove(userId: string, postId: string) {
+    await this.host.tx
+      .delete(postBookmarks)
+      .where(
+        and(eq(postBookmarks.userId, userId), eq(postBookmarks.postId, postId)),
+      );
   }
 }

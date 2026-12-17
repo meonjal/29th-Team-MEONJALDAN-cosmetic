@@ -447,6 +447,11 @@ const operations: Record<string, Responses> = {
     404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
     503: database,
   },
+  unbookmarkPost: {
+    400: invalid('postId', '올바른 UUID가 필요합니다.'),
+    401: userAuth,
+    503: database,
+  },
   likePost: {
     400: invalid('postId', '올바른 UUID가 필요합니다.'),
     401: userAuth,

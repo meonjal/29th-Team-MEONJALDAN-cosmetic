@@ -4371,6 +4371,98 @@ export const useBookmarkPost = <
   return useMutation(getBookmarkPostMutationOptions(options), queryClient);
 };
 
+export const getUnbookmarkPostUrl = (postId: string) => {
+  return `/api/posts/${postId}/bookmark`;
+};
+
+/**
+ * 로그인한 회원의 북마크만 삭제합니다. 요청 본문은 필요하지 않습니다. 게시글이나 북마크가 없어도 성공하며, 다시 저장하면 새 저장 시각이 기록됩니다.
+ * @summary 게시글 북마크 취소
+ */
+export const unbookmarkPost = async (
+  postId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getUnbookmarkPostUrl(postId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getUnbookmarkPostMutationKey = () => ['unbookmarkPost'] as const;
+
+export const getUnbookmarkPostMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unbookmarkPost>>,
+    TError,
+    UnbookmarkPostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof unbookmarkPost>>,
+  TError,
+  UnbookmarkPostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUnbookmarkPostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof unbookmarkPost>>,
+    UnbookmarkPostMutationVariables
+  > = (props) => {
+    const { postId } = props ?? {};
+
+    return unbookmarkPost(postId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UnbookmarkPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof unbookmarkPost>>
+>;
+
+export type UnbookmarkPostMutationError = ErrorType<ApiFailureBody>;
+export type UnbookmarkPostMutationVariables = { postId: string };
+
+/**
+ * 로그인한 회원의 북마크만 삭제합니다. 요청 본문은 필요하지 않습니다. 게시글이나 북마크가 없어도 성공하며, 다시 저장하면 새 저장 시각이 기록됩니다.
+ * @summary 게시글 북마크 취소
+ */
+export const useUnbookmarkPost = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unbookmarkPost>>,
+      TError,
+      UnbookmarkPostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof unbookmarkPost>>,
+  TError,
+  UnbookmarkPostMutationVariables,
+  TContext
+> => {
+  return useMutation(getUnbookmarkPostMutationOptions(options), queryClient);
+};
+
 export const getCreatePostCommentUrl = (postId: string) => {
   return `/api/posts/${postId}/comments`;
 };

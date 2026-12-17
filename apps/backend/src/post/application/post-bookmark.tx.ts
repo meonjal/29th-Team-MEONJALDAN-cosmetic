@@ -14,4 +14,9 @@ export class PostBookmarkTx implements BookmarkPostUseCase {
   async bookmark({ postId, userId }: BookmarkPostCommand) {
     await this.bookmarks.add(userId, postId);
   }
+
+  @Transactional()
+  async unbookmark({ postId, userId }: BookmarkPostCommand) {
+    await this.bookmarks.remove(userId, postId);
+  }
 }

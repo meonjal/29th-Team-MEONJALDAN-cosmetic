@@ -134,4 +134,67 @@ describe('게시글 좋아요와 북마크', () => {
       expect(await rows(id)).toEqual([]);
     });
   });
+
+  describe('DELETE /api/posts/:postId/bookmark', () => {
+    const url = (id: string) => '/api/posts/' + id + '/bookmark';
+    function cancel(id: string, cookie = readerCookie) {
+      return request(app.getHttpServer())
+        .delete(url(id))
+        .set('Cookie', cookie)
+        .set('X-CSRF-Protection', '1');
+    }
+    async function save(id: string, cookie = readerCookie) {
+      await request(app.getHttpServer())
+        .put(url(id))
+        .set('Cookie', cookie)
+        .set('X-CSRF-Protection', '1')
+        .expect(204);
+    }
+    const owners = (id: string) =>
+      db.query('SELECT user_id FROM post_bookmarks WHERE post_id=$1', [id]);
+
+    it('본문의 회원 식별자를 무시하고 세션 회원의 해당 북마크만 취소한다', async () => {
+      const id = await publish();
+      const another = await publish();
+      await save(id);
+      await save(id, authorCookie);
+      await save(another);
+      await cancel(id).send({ userId: author }).expect(204, '');
+      await cancel(id).expect(204, '');
+      expect(await owners(id)).toEqual([{ user_id: author }]);
+      expect(await owners(another)).toEqual([{ user_id: reader }]);
+      await cancel(id, authorCookie).expect(204);
+      expect(await owners(id)).toEqual([]);
+    });
+    it('동시에 100번 취소해도 북마크가 남지 않는다', async () => {
+      const id = await publish();
+      await save(id);
+      await Promise.all(
+        Array.from({ length: 100 }, () => cancel(id).expect(204, '')),
+      );
+      expect(await owners(id)).toEqual([]);
+    }, 30000);
+    it('저장한 적 없거나 게시글이 없어도 성공하고 잘못된 식별자는 거부한다', async () => {
+      await cancel(await publish()).expect(204, '');
+      await cancel(randomUUID()).expect(204, '');
+      const invalid = await cancel('invalid').expect(400);
+      expect(invalid.body.error.code).toBe('VALIDATION_FAILED');
+    });
+    it('인증 또는 CSRF 검증 실패 시 북마크를 유지한다', async () => {
+      const id = await publish();
+      const user = randomUUID();
+      const cookie = await login(user);
+      await save(id, cookie);
+      const api = request(app.getHttpServer());
+      await api.delete(url(id)).set('X-CSRF-Protection', '1').expect(401);
+      await api.delete(url(id)).set('Cookie', cookie).expect(403);
+      await api
+        .post('/api/users/logout')
+        .set('Cookie', cookie)
+        .set('X-CSRF-Protection', '1')
+        .expect(204);
+      await cancel(id, cookie).expect(401);
+      expect(await owners(id)).toEqual([{ user_id: user }]);
+    });
+  });
 });

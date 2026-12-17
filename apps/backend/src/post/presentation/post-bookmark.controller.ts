@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   HttpCode,
   Param,
   Put,
@@ -72,5 +73,32 @@ export class PostBookmarkController {
         throw new ApiHttpException(404, error.code, error.message);
       throw error;
     }
+  }
+
+  @Delete(':postId/bookmark')
+  @HttpCode(204)
+  @ProtectMutation()
+  @ApiOperation({
+    summary: '게시글 북마크 취소',
+    description:
+      '로그인한 회원의 북마크만 삭제합니다. 요청 본문은 필요하지 않습니다. 게시글이나 북마크가 없어도 성공하며, 다시 저장하면 새 저장 시각이 기록됩니다.',
+  })
+  @ApiParam({
+    name: 'postId',
+    description: '북마크를 취소할 게시글 식별자',
+    format: 'uuid',
+    example: '28c229c8-87dd-4af3-a5a5-2e482a58a0db',
+  })
+  @ApiNoContentResponse({ description: '북마크 취소 완료. 응답 본문 없음' })
+  @ApiBadRequestResponse({ description: '잘못된 게시글 식별자' })
+  @ApiUnauthorizedResponse({ description: '로그인 필요' })
+  @ApiServiceUnavailableResponse({ description: 'DB 연결 필요' })
+  async unbookmarkPost(
+    @Req() req: UserRequest,
+    @Param('postId', uuidParam('postId')) postId: string,
+  ): Promise<void> {
+    await this.bookmarks.unbookmark(
+      new BookmarkPostCommand(postId, req.userId),
+    );
   }
 }
