@@ -1,8 +1,8 @@
-/dist
-/coverage
-/.nx/cache
-/.nx/workspace-data
-.nx/self-healing
+**/dist
+**/coverage
+/apps/.nx/cache
+/apps/.nx/workspace-data
+apps/.nx/self-healing
 pnpm-lock.yaml
 **/.next
 **/.expo

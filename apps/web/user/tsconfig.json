@@ -1,5 +1,5 @@
 {
-  "extends": "../../../tsconfig.base.json",
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "jsx": "preserve",
     "noEmit": true,
@@ -38,7 +38,7 @@
     "src/**/*.js",
     "src/**/*.jsx",
     ".next/types/**/*.ts",
-    "../../../dist/apps/web/user/.next/types/**/*.ts",
+    "../../dist/web/user/.next/types/**/*.ts",
     "index.d.ts",
     "next-env.d.ts"
   ],

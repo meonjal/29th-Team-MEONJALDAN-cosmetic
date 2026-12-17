@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 FROM node:24-bookworm-slim AS manifests
-WORKDIR /workspace
+WORKDIR /workspace/apps
 ENV CI=true NX_DAEMON=false
-COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-COPY apps/backend/package.json apps/backend/
+COPY apps/package.json apps/pnpm-lock.yaml apps/pnpm-workspace.yaml ./
+COPY apps/backend/package.json backend/
 RUN corepack enable && corepack install --global "$(node -p "require('./package.json').packageManager")"
 
 # Keep pnpm's symlink targets inside the node_modules copied to the runtime.
@@ -12,14 +12,14 @@ FROM manifests AS production-deps
 RUN rm package.json
 RUN --mount=type=cache,id=backend-pnpm,target=/pnpm/store \
     pnpm --filter @cosmetic/backend install --prod --frozen-lockfile \
-      --store-dir=/pnpm/store --virtual-store-dir=apps/backend/node_modules/.pnpm
+      --store-dir=/pnpm/store --virtual-store-dir=backend/node_modules/.pnpm
 
 # Local Compose builds compile from source. CI supplies the tested bundle instead.
 FROM manifests AS builder
 RUN --mount=type=cache,id=backend-pnpm,target=/pnpm/store \
     PNPM_MAX_WORKERS=2 pnpm install --frozen-lockfile --store-dir=/pnpm/store
-COPY nx.json tsconfig*.json ./
-COPY apps/backend/ apps/backend/
+COPY apps/nx.json apps/tsconfig*.json ./
+COPY apps/backend/ backend/
 ARG API_TARGET=user-api
 RUN pnpm nx run "backend:build-${API_TARGET}"
 

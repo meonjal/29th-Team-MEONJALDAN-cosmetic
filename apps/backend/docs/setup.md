@@ -2,7 +2,7 @@
 
 [문서 안내](../../../docs/README.md) · [인증 설정](authentication.md) · [미디어 저장소](storage.md) · [Docker 실행](../../../docs/deployment.md#docker-desktop에서-실행)
 
-명령은 저장소 루트에서 실행한다. 로컬 통합 서버는 사용자와 관리자 API를 함께 제공한다. PostgreSQL 17을 준비하고 사진·영상 검증을 위해 `ffmpeg`와 `ffprobe`를 PATH에 둔다.
+명령은 `apps/`에서 실행한다. 로컬 통합 서버는 사용자와 관리자 API를 함께 제공한다. PostgreSQL 17을 준비하고 사진·영상 검증을 위해 `ffmpeg`와 `ffprobe`를 PATH에 둔다.
 
 로컬은 [환경 변수 예시](../.env.example)를 참고해 `apps/backend/.env.local`에, 운영은 `BACKEND_ENV`에 앱 계정의 `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`를 설정한다. 로컬에서 Docker의 PostgreSQL에 접속할 때는 `PGHOST=127.0.0.1`과 호스트에 공개된 포트를 사용한다. `/health/readiness`는 업무 API와 같은 Drizzle 연결 풀에서 DB 상태를 확인한다.
 
@@ -14,7 +14,7 @@
 
 [업무 테이블과 컬럼 설명](../db/migrations/0008_schema_comments.sql)은 DB에 접속하지 않고도 읽을 수 있다. 이후 설명 변경은 후속 마이그레이션에 기록한다. 적용된 DB에서는 psql의 `\dt+ public.*`로 테이블 설명을 확인하고, `\d+ public.post_product_tags`처럼 테이블을 지정해 컬럼별 의미와 NULL 처리 기준을 확인한다. 새 테이블과 컬럼을 추가할 때는 같은 마이그레이션에 `COMMENT ON TABLE`과 `COMMENT ON COLUMN`을 포함한다.
 
-로컬 수동 실행 시 저장소 루트에서 마이그레이션 전용 환경에만 스키마 소유자(맥북은 `cosmetic_adm`)의 `MIGRATION_DATABASE_URL`을 설정한다. 앱 계정 `cosmetic_svc`에는 DDL 권한을 부여하지 않는다. Backend CD와 `connect-backend.sh`는 이미지 교체 전에 자동 적용한다. WAS 자체를 재시작할 때는 실행하지 않는다.
+로컬 수동 실행 시 `apps/`에서 마이그레이션 전용 환경에만 스키마 소유자(맥북은 `cosmetic_adm`)의 `MIGRATION_DATABASE_URL`을 설정한다. 앱 계정 `cosmetic_svc`에는 DDL 권한을 부여하지 않는다. Backend CD와 `connect-backend.sh`는 이미지 교체 전에 자동 적용한다. WAS 자체를 재시작할 때는 실행하지 않는다.
 
 ```sh
 pnpm nx run backend:db-check

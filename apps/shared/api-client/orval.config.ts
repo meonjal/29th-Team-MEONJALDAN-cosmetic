@@ -1,6 +1,6 @@
 import { defineConfig } from 'orval';
 
-// 원본: apps/backend/openapi.json (`nx run backend:openapi`로 생성)
+// 원본: backend/openapi.json (`nx run backend:openapi`로 생성)
 export default defineConfig({
   api: {
     input: { target: '../../backend/openapi.json' },
@@ -14,7 +14,7 @@ export default defineConfig({
       clean: true,
       formatter: 'prettier',
       tsconfig: './tsconfig.lib.json',
-      packageJson: '../../../package.json',
+      packageJson: '../../package.json',
       override: {
         // 공통 인증·오류 안내는 Swagger에 두고 각 타입에는 해당 DTO 설명만 남긴다.
         header: ({ title, version }) => [

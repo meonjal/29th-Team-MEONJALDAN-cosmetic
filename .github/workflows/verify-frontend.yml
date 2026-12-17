@@ -20,20 +20,23 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/package.json
       - uses: actions/setup-node@v5
         with:
-          node-version-file: .nvmrc
+          node-version-file: apps/.nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
+          cache-dependency-path: apps/pnpm-lock.yaml
+      - run: cd apps && pnpm install --frozen-lockfile
 
       - if: inputs.project != 'mobile'
-        run: pnpm nx run-many -t lint typecheck test build -p "$PROJECT" "$PROJECT-e2e"
+        run: cd apps && pnpm nx run-many -t lint typecheck test build -p "$PROJECT" "$PROJECT-e2e"
       - if: inputs.project != 'mobile'
-        run: pnpm exec playwright install --with-deps chromium
+        run: cd apps && pnpm exec playwright install --with-deps chromium
       - if: inputs.project != 'mobile'
-        run: pnpm nx e2e "$PROJECT-e2e"
+        run: cd apps && pnpm nx e2e "$PROJECT-e2e"
 
       - if: inputs.project == 'mobile'
-        run: pnpm nx run-many -t lint typecheck test -p mobile
+        run: cd apps && pnpm nx run-many -t lint typecheck test -p mobile
       - if: inputs.project == 'mobile'
-        run: pnpm nx export mobile
+        run: cd apps && pnpm nx export mobile

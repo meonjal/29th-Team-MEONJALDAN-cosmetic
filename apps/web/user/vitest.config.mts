@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: '../../../node_modules/.vite/apps/web/user',
+  cacheDir: '../../node_modules/.vite/web/user',
   resolve: {
     alias: {
       '@': join(import.meta.dirname, './src'),

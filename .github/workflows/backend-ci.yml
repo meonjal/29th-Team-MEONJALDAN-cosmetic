@@ -35,21 +35,24 @@ jobs:
         run: bash tools/scripts/deploy/select-backend-target.sh
 
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/package.json
 
       - uses: actions/setup-node@v5
         with:
-          node-version-file: .nvmrc
+          node-version-file: apps/.nvmrc
           cache: pnpm
+          cache-dependency-path: apps/pnpm-lock.yaml
 
-      - run: pnpm install --frozen-lockfile
+      - run: cd apps && pnpm install --frozen-lockfile
       - run: bash tools/scripts/deploy/test-select-backend-target.sh
       - run: bash tools/scripts/deploy/test-deployment-env.sh
       - run: bash tools/scripts/deploy/test-deploy-migration.sh
       - run: bash tools/scripts/deploy/test-cosmetic-ssh.sh
       - run: bash tools/scripts/deploy/test-compose.sh
-      - run: pnpm nx run backend:db-check
-      - run: pnpm nx run backend:lint-sql
-      - run: pnpm nx run-many -t lint typecheck test build -p backend
+      - run: cd apps && pnpm nx run backend:db-check
+      - run: cd apps && pnpm nx run backend:lint-sql
+      - run: cd apps && pnpm nx run-many -t lint typecheck test build -p backend
       - name: Install media test tools
         run: |
           if ! command -v ffmpeg || ! command -v ffprobe; then
@@ -64,7 +67,7 @@ jobs:
           COSMETIC_PG_SERVICE_PASSWORD_FILE: ${{ runner.temp }}/service-password
         run: |
           bash tools/scripts/database/start-postgres.sh
-          pnpm nx e2e backend
+          cd apps && pnpm nx e2e backend
       - name: Build and verify selected APIs
         env:
           TARGET: ${{ steps.modules.outputs.target }}
@@ -87,14 +90,17 @@ jobs:
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/package.json
       - uses: actions/setup-node@v5
         with:
-          node-version-file: .nvmrc
+          node-version-file: apps/.nvmrc
           cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm api:generate
-      - run: pnpm api:check
-      - run: pnpm docs:check
+          cache-dependency-path: apps/pnpm-lock.yaml
+      - run: cd apps && pnpm install --frozen-lockfile
+      - run: cd apps && pnpm api:generate
+      - run: cd apps && pnpm api:check
+      - run: cd apps && pnpm docs:check
       - run: git diff --exit-code -- apps/backend/openapi.json apps/shared/api-client/src/generated
 
   publish-backend:
