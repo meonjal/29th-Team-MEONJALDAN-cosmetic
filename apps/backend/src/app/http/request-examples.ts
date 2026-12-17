@@ -3,6 +3,7 @@ const brandId = '4d40a9fa-8833-4f30-ba31-000000000001';
 const categoryId = 'a180a1ac-7554-4e0f-ae3a-000000000005';
 const productVariantId = '44444444-4444-4444-8444-444444444444';
 const mediaUploadIds = ['22222222-2222-4222-8222-222222222222'];
+const topicIds = ['8344d1e2-4716-4ee1-a371-000000000001'];
 const profile = {
   nickname: '오늘의립',
   interestIds: ['8344d1e2-4716-4ee1-a371-000000000001'],
@@ -121,17 +122,20 @@ export const requestExamples: Record<
     }),
   },
   createPost: {
-    media: example('본문과 태그 생략', { mediaUploadIds }),
+    media: example('본문과 태그 생략', { mediaUploadIds, topicIds }),
     registered: example('등록된 상품 옵션 선택', {
       mediaUploadIds,
+      topicIds,
       productTags: [{ productVariantId }],
     }),
     custom: example('미등록 상품 직접 입력', {
       mediaUploadIds,
+      topicIds,
       productTags: [custom],
     }),
     mixed: example('여러 미디어와 두 가지 상품 태그', {
       content: '오늘 사용한 제품이에요.',
+      topicIds,
       mediaUploadIds: [
         ...mediaUploadIds,
         '11111111-1111-4111-8111-111111111111',

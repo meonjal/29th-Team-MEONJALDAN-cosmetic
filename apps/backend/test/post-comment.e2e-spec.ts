@@ -69,7 +69,7 @@ describe('POST /api/posts/:postId/comments', () => {
 
   it('같은 회원의 반복 작성과 여러 회원의 동시 작성을 모두 별개의 댓글로 저장한다', async () => {
     const id = await publish();
-    const content = '😊'.repeat(500);
+    const content = '😊'.repeat(200);
     const responses = await Promise.all(
       [readerCookie, readerCookie, authorCookie].map((cookie) =>
         comment(id, { content }, cookie).expect(201),
@@ -84,7 +84,17 @@ describe('POST /api/posts/:postId/comments', () => {
     );
     expect(stored.every((row) => row.content === content)).toBe(true);
   });
-  it.each(['', ' \n\t', 'a\0b', '😊'.repeat(501)])(
+  it('DB에서도 200자를 넘는 댓글을 거절한다', async () => {
+    const id = await publish();
+    const { body } = await comment(id, { content: '댓글' }).expect(201);
+    await expect(
+      db.query('UPDATE post_comments SET content=$1 WHERE id=$2', [
+        '가'.repeat(201),
+        body.data.id,
+      ]),
+    ).rejects.toMatchObject({ constraint: 'post_comments_content_check' });
+  });
+  it.each(['', ' \n\t', 'a\0b', '😊'.repeat(201)])(
     '유효하지 않은 본문을 저장하지 않는다 (%#)',
     async (content) => {
       const id = await publish();

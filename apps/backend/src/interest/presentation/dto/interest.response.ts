@@ -1,9 +1,12 @@
 import { ApiResponse } from '../../../app/http/success-response';
 import { ApiSchema, ApiProperty } from '@nestjs/swagger';
-@ApiSchema({ description: '프로필에서 선택할 수 있는 관심사 한 건입니다.' })
+@ApiSchema({
+  description: '프로필 관심사와 게시글 주제로 쓰이는 항목 한 건입니다.',
+})
 export class InterestResponse {
   @ApiProperty({
-    description: '프로필 저장 시 interestIds에 넣을 관심사 ID입니다.',
+    description:
+      '프로필의 interestIds 또는 게시글의 topicIds에 넣을 관심사 ID입니다.',
     format: 'uuid',
   })
   id!: string;

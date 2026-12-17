@@ -444,6 +444,31 @@ describe('POST /api/users/social-login', () => {
       read.mockRestore();
     }
   });
+  it('프로필에서 선택하지 않아도 게시글에 연결된 주제는 삭제할 수 없다', async () => {
+    const { headers } = await adminFixture(app);
+    const userId = randomUUID(),
+      postId = randomUUID(),
+      topicId = randomUUID();
+    await db.query('INSERT INTO users (id) VALUES ($1)', [userId]);
+    await db.query('INSERT INTO posts (id,user_id) VALUES ($1,$2)', [
+      postId,
+      userId,
+    ]);
+    await db.query(
+      "INSERT INTO interests (id,name,sort_order) VALUES ($1,'게시글 전용',100)",
+      [topicId],
+    );
+    await db.query(
+      'INSERT INTO post_topics (post_id,interest_id) VALUES ($1,$2)',
+      [postId, topicId],
+    );
+    const url = '/api/admin/interests/' + topicId;
+    const http = request(app.getHttpServer());
+    const rejected = await http.delete(url).set(headers).expect(409);
+    expect(rejected.body.error.code).toBe('INTEREST_IN_USE');
+    await db.query('DELETE FROM posts WHERE id=$1', [postId]);
+    await http.delete(url).set(headers).expect(204);
+  });
   it('공개 목록에서 선택한 항목과 프로필을 교체하고 본인 선택만 조회한다', async () => {
     const http = request(app.getHttpServer());
     const all = await http.get('/api/interests').expect(200);

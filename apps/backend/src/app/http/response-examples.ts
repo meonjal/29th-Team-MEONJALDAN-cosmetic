@@ -136,7 +136,7 @@ function adminExamples(
         kind + '_IN_USE',
         kind === 'BRAND'
           ? '사용자가 선택했거나 상품이 등록된 브랜드는 삭제할 수 없습니다.'
-          : '사용자가 선택한 ' + noun + '는 삭제할 수 없습니다.',
+          : '프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다.',
       ),
     },
   };
@@ -434,7 +434,7 @@ const operations: Record<string, Responses> = {
       ...invalid('content', 'content must be a string'),
       ...failure(
         'POST_COMMENT_INVALID_CONTENT',
-        '댓글은 공백을 제외한 내용이 있어야 하며 500자 이하여야 합니다.',
+        '댓글은 공백을 제외한 내용이 있어야 하며 200자 이하여야 합니다.',
       ),
     },
     401: userAuth,
@@ -469,9 +469,14 @@ const operations: Record<string, Responses> = {
       createdAt: '2026-12-16T06:30:00.000Z',
     }),
     400: {
+      ...failure('POST_INVALID_TOPIC', '주제를 1개 이상 선택하세요.'),
+      ...failure(
+        'POST_DUPLICATE_TOPIC',
+        '같은 주제를 중복 선택할 수 없습니다.',
+      ),
       ...failure(
         'POST_INVALID_CONTENT',
-        '본문은 최대 2,000자까지 작성할 수 있습니다.',
+        '본문은 최대 500자까지 작성할 수 있습니다.',
       ),
       ...failure(
         'POST_DUPLICATE_MEDIA',
@@ -485,7 +490,10 @@ const operations: Record<string, Responses> = {
         'POST_INVALID_PRODUCT_TAG_COUNT',
         '상품은 최대 20개까지 태그할 수 있습니다.',
       ),
-      ...failure('POST_INVALID_MEDIA_COUNT', '미디어는 1~10개가 필요합니다.'),
+      ...failure(
+        'POST_INVALID_MEDIA_COUNT',
+        '사진과 영상을 합쳐 1~5개까지 첨부할 수 있으며 영상은 최대 1개입니다.',
+      ),
       ...failure(
         'POST_DUPLICATE_PRODUCT_TAG',
         '같은 상품 옵션을 중복 태그할 수 없습니다.',
@@ -494,6 +502,7 @@ const operations: Record<string, Responses> = {
     401: userAuth,
     404: {
       ...failure('POST_MEDIA_NOT_FOUND', '미디어를 찾을 수 없습니다.'),
+      ...failure('POST_TOPIC_NOT_FOUND', '선택한 주제를 찾을 수 없습니다.'),
       ...failure(
         'POST_PRODUCT_VARIANT_NOT_FOUND',
         '선택 가능한 상품 옵션을 찾을 수 없습니다.',

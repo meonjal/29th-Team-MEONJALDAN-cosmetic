@@ -80,29 +80,34 @@ function normalizeTags(tags: readonly TagInput[]): Tag[] {
     return normalized;
   });
 }
+const invalidMediaCount = () =>
+  new PostError(
+    'POST_INVALID_MEDIA_COUNT',
+    '사진과 영상을 합쳐 1~5개까지 첨부할 수 있으며 영상은 최대 1개입니다.',
+  );
+
 export class PostDraft {
   readonly content: string | null;
+  readonly topicIds: readonly string[];
   readonly mediaUploadIds: readonly string[];
   readonly tags: readonly Tag[];
   constructor(
     content: string | undefined,
     ids: readonly string[],
+    topicIds: readonly string[],
     tags: readonly TagInput[] = [],
   ) {
     this.content = content?.trim() || null;
     if (
       this.content &&
-      (this.content.includes('\0') || Array.from(this.content).length > 2000)
+      (this.content.includes('\0') || Array.from(this.content).length > 500)
     )
       throw new PostError(
         'POST_INVALID_CONTENT',
-        '본문은 최대 2,000자까지 작성할 수 있습니다.',
+        '본문은 최대 500자까지 작성할 수 있습니다.',
       );
-    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 10)
-      throw new PostError(
-        'POST_INVALID_MEDIA_COUNT',
-        '미디어는 1~10개가 필요합니다.',
-      );
+    if (!Array.isArray(ids) || ids.length < 1 || ids.length > 5)
+      throw invalidMediaCount();
     if (!ids.every(uuid))
       throw new PostError('POST_INVALID_MEDIA', '미디어 ID를 확인하세요.');
     this.mediaUploadIds = ids.map((id) => id.toLowerCase());
@@ -111,7 +116,19 @@ export class PostDraft {
         'POST_DUPLICATE_MEDIA',
         '같은 미디어를 중복 첨부할 수 없습니다.',
       );
+    if (!Array.isArray(topicIds) || !topicIds.length || !topicIds.every(uuid))
+      throw new PostError('POST_INVALID_TOPIC', '주제를 1개 이상 선택하세요.');
+    this.topicIds = topicIds.map((id) => id.toLowerCase());
+    if (new Set(this.topicIds).size !== this.topicIds.length)
+      throw new PostError(
+        'POST_DUPLICATE_TOPIC',
+        '같은 주제를 중복 선택할 수 없습니다.',
+      );
     this.tags = normalizeTags(tags);
+  }
+  validateMediaTypes(media: readonly { mediaType: 'IMAGE' | 'VIDEO' }[]) {
+    if (media.filter((item) => item.mediaType === 'VIDEO').length > 1)
+      throw invalidMediaCount();
   }
   get variantIds() {
     return this.tags.flatMap((t) =>
@@ -124,6 +141,7 @@ export class Post {
   private constructor(
     readonly userId: string,
     readonly content: string | null,
+    readonly topicIds: readonly string[],
     readonly media: readonly PostMedia[],
     readonly productTags: readonly PostProductTag[],
   ) {}
@@ -146,6 +164,7 @@ export class Post {
     return new Post(
       userId,
       draft.content,
+      draft.topicIds,
       draft.mediaUploadIds.map((mediaUploadId, sortOrder) => ({
         id: randomUUID(),
         mediaUploadId,

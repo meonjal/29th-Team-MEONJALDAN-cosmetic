@@ -1969,7 +1969,7 @@ export const getDeleteAdminInterestUrl = (id: string) => {
 };
 
 /**
- * 사용자가 선택한 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
+ * 프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
  * @summary 관심사 삭제
  */
 export const deleteAdminInterest = async (
@@ -2031,7 +2031,7 @@ export type DeleteAdminInterestMutationError = ErrorType<ApiFailureBody>;
 export type DeleteAdminInterestMutationVariables = { id: string };
 
 /**
- * 사용자가 선택한 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
+ * 프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
  * @summary 관심사 삭제
  */
 export const useDeleteAdminInterest = <
@@ -2077,7 +2077,7 @@ export const getListInterestsUrl = (params?: ListInterestsParams) => {
 };
 
 /**
- * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * 로그인 없이 프로필 관심사와 게시글 주제 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로, 게시글 작성 시 topicIds로 보내세요. offset은 건너뛸 항목 수입니다.
  * @summary 관심사 목록 조회
  */
 export const listInterests = async (
@@ -2127,7 +2127,7 @@ export type ListInterestsQueryResult = NonNullable<
 export type ListInterestsQueryError = ErrorType<ApiFailureBody>;
 
 /**
- * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * 로그인 없이 프로필 관심사와 게시글 주제 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로, 게시글 작성 시 topicIds로 보내세요. offset은 건너뛸 항목 수입니다.
  * @summary 관심사 목록 조회
  */
 export function useListInterests<
@@ -2154,7 +2154,7 @@ export function useListInterests<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * 로그인 없이 프로필 관심사와 게시글 주제 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로, 게시글 작성 시 topicIds로 보내세요. offset은 건너뛸 항목 수입니다.
  * @summary 관심사 목록 조회
  */
 export function useListInterests<
@@ -2181,7 +2181,7 @@ export function useListInterests<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * 로그인 없이 프로필 관심사와 게시글 주제 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로, 게시글 작성 시 topicIds로 보내세요. offset은 건너뛸 항목 수입니다.
  * @summary 관심사 목록 조회
  */
 export function useListInterests<
@@ -2200,7 +2200,7 @@ export function useListInterests<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.
+ * 로그인 없이 프로필 관심사와 게시글 주제 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로, 게시글 작성 시 topicIds로 보내세요. offset은 건너뛸 항목 수입니다.
  * @summary 관심사 목록 조회
  */
 export function useListInterests<
@@ -3975,7 +3975,7 @@ export const getCompletePostMediaUploadUrl = (uploadId: string) => {
 };
 
 /**
- * PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.
+ * PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. 한 번에 최대 2건을 검증하고 나머지는 순서대로 대기합니다. 503 응답 시 같은 uploadId로 잠시 후 재시도하세요. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.
  * @summary 게시글 미디어 업로드 검증
  */
 export const completePostMediaUpload = async (
@@ -4037,7 +4037,7 @@ export type CompletePostMediaUploadMutationError = ErrorType<ApiFailureBody>;
 export type CompletePostMediaUploadMutationVariables = { uploadId: string };
 
 /**
- * PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.
+ * PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. 한 번에 최대 2건을 검증하고 나머지는 순서대로 대기합니다. 503 응답 시 같은 uploadId로 잠시 후 재시도하세요. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.
  * @summary 게시글 미디어 업로드 검증
  */
 export const useCompletePostMediaUpload = <
@@ -4075,7 +4075,11 @@ export const getCreatePostUrl = () => {
  *
  * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
  * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
- * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 1~10개를 순서대로 첨부합니다. 첫 항목이 대표입니다.
+ * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.
+ *
+ * **주제**
+ *
+ * GET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.
  *
  * **상품 태그**
  *
@@ -4153,7 +4157,11 @@ export type CreatePostMutationVariables = { data: CreatePostRequest };
  *
  * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
  * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
- * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 1~10개를 순서대로 첨부합니다. 첫 항목이 대표입니다.
+ * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.
+ *
+ * **주제**
+ *
+ * GET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.
  *
  * **상품 태그**
  *

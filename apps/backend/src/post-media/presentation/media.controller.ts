@@ -105,7 +105,7 @@ export class MediaController {
   @ApiOperation({
     summary: '게시글 미디어 업로드 검증',
     description:
-      'PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.',
+      'PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. 한 번에 최대 2건을 검증하고 나머지는 순서대로 대기합니다. 503 응답 시 같은 uploadId로 잠시 후 재시도하세요. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.',
   })
   completePostMediaUpload(
     @Req() req: UserRequest,
