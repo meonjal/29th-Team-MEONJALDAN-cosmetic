@@ -53,7 +53,8 @@ function sample(ext: string, seconds = 1) {
 describe('게시글 미디어 업로드', () => {
   const env = process.env,
     base = '/api/posts/media/',
-    owner = randomUUID();
+    owner = randomUUID(),
+    reader = randomUUID();
   let db: ReturnType<typeof testDatabase>,
     app: INestApplication,
     pg: StartedPostgreSqlContainer;
@@ -151,7 +152,7 @@ describe('게시글 미디어 업로드', () => {
       };
     };
     auth = await login(owner);
-    other = await login(randomUUID());
+    other = await login(reader);
   }, 120000);
   afterAll(async () => {
     await app?.close();
@@ -307,6 +308,30 @@ describe('게시글 미디어 업로드', () => {
     await done(uploadId).expect(200);
     return uploadId as string;
   };
+  it('사진 게시글을 작성한 뒤 독자가 좋아요를 재시도하고 작성자도 등록한다', async () => {
+    const post = await publish([await ready()], {
+      content: '발색 후기',
+    }).expect(201);
+    const postId = post.body.data.id;
+    const url = '/api/posts/' + postId + '/like';
+    const likes = () =>
+      db.query(
+        'SELECT user_id, created_at::text FROM post_likes WHERE post_id=$1',
+        [postId],
+      );
+    const api = request(app.getHttpServer());
+    await api.put(url).set(other).expect(204, '');
+    const first = await likes();
+    expect(first).toEqual([
+      { user_id: reader, created_at: expect.any(String) },
+    ]);
+    await api.put(url).set(other).expect(204, '');
+    expect(await likes()).toEqual(first);
+    await api.put(url).set(auth).expect(204, '');
+    expect((await likes()).map((row) => row.user_id).sort()).toEqual(
+      [owner, reader].sort(),
+    );
+  }, 30000);
   it('혼합 미디어와 상품 태그를 입력 순서대로 저장하고 마스터 변경 후에도 스냅샷을 유지한다', async () => {
     const brand = randomUUID(),
       product = randomUUID(),

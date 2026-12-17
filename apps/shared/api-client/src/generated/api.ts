@@ -4184,3 +4184,95 @@ export const useCreatePost = <
 > => {
   return useMutation(getCreatePostMutationOptions(options), queryClient);
 };
+
+export const getLikePostUrl = (postId: string) => {
+  return `/api/posts/${postId}/like`;
+};
+
+/**
+ * 로그인한 회원이 본인 또는 다른 회원의 게시글에 좋아요를 등록합니다. 요청 본문은 필요하지 않습니다. 이미 등록한 경우 최초 등록 시각을 유지하며 다시 요청해도 취소되지 않습니다.
+ * @summary 게시글 좋아요 등록
+ */
+export const likePost = async (
+  postId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getLikePostUrl(postId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getLikePostMutationKey = () => ['likePost'] as const;
+
+export const getLikePostMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof likePost>>,
+    TError,
+    LikePostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof likePost>>,
+  TError,
+  LikePostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getLikePostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof likePost>>,
+    LikePostMutationVariables
+  > = (props) => {
+    const { postId } = props ?? {};
+
+    return likePost(postId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type LikePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof likePost>>
+>;
+
+export type LikePostMutationError = ErrorType<ApiFailureBody>;
+export type LikePostMutationVariables = { postId: string };
+
+/**
+ * 로그인한 회원이 본인 또는 다른 회원의 게시글에 좋아요를 등록합니다. 요청 본문은 필요하지 않습니다. 이미 등록한 경우 최초 등록 시각을 유지하며 다시 요청해도 취소되지 않습니다.
+ * @summary 게시글 좋아요 등록
+ */
+export const useLikePost = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof likePost>>,
+      TError,
+      LikePostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof likePost>>,
+  TError,
+  LikePostMutationVariables,
+  TContext
+> => {
+  return useMutation(getLikePostMutationOptions(options), queryClient);
+};

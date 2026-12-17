@@ -481,6 +481,26 @@ export const posts = pgTable(
     index('posts_recent_idx').on(t.createdAt.desc(), t.id.desc()),
   ],
 );
+export const postLikes = pgTable(
+  'post_likes',
+  {
+    postId: uuid('post_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.postId, t.userId] }),
+    foreignKey({
+      name: 'post_likes_post_fk',
+      columns: [t.postId],
+      foreignColumns: [posts.id],
+    }),
+  ],
+);
 const postChild = () => ({
   id: uuid().primaryKey(),
   postId: uuid('post_id')

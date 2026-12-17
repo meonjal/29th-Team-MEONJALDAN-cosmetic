@@ -11,8 +11,12 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
       await app.init();
       if (forbidden)
         await request(app.getHttpServer()).post(forbidden).expect(404);
-      if (root === AdminApiModule)
+      if (root === AdminApiModule) {
         await request(app.getHttpServer()).post('/api/posts').expect(404);
+        await request(app.getHttpServer())
+          .put('/api/posts/28c229c8-87dd-4af3-a5a5-2e482a58a0db/like')
+          .expect(404);
+      }
       await request(app.getHttpServer())
         .get('/health/liveness')
         .expect(200, { status: 'ok' });
