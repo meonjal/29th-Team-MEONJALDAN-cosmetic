@@ -90,12 +90,14 @@ export class AdminInterestController {
   @ApiParam({ name: 'id', format: 'uuid' })
   @HttpCode(204)
   @ApiNoContentResponse({ description: '삭제 완료' })
-  @ApiConflictResponse({ description: '사용자가 선택 중인 관심사' })
+  @ApiConflictResponse({
+    description: '프로필이나 게시글에서 사용 중인 관심사',
+  })
   @ApiNotFoundResponse({ description: '관심사 없음' })
   @ApiOperation({
     summary: '관심사 삭제',
     description:
-      '사용자가 선택한 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.',
+      '프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.',
   })
   deleteAdminInterest(@Param('id', uuidParam('id')) id: string): Promise<void> {
     return this.interests.remove(new DeleteInterestCommand(id));

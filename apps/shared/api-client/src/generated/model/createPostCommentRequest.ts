@@ -10,8 +10,9 @@
  */
 export interface CreatePostCommentRequest {
   /**
-   * 앞뒤 공백 제거 후 1~500자입니다. 이모지와 본문 내부 줄바꿈을 유지합니다.
+   * 앞뒤 공백 제거 후 1~200자입니다. 이모지와 본문 내부 줄바꿈을 유지합니다.
    * @minLength 1
+   * @maxLength 200
    */
   content: string;
 }

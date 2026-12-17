@@ -4173,7 +4173,7 @@
         ]
       },
       "delete": {
-        "description": "사용자가 선택한 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.",
+        "description": "프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.",
         "operationId": "deleteAdminInterest",
         "parameters": [
           {
@@ -4348,7 +4348,7 @@
             }
           },
           "409": {
-            "description": "사용자가 선택 중인 관심사 — 현재 상태와 충돌합니다. 중복 여부와 최신 상태를 확인한 뒤 요청을 수정하세요.",
+            "description": "프로필이나 게시글에서 사용 중인 관심사 — 현재 상태와 충돌합니다. 중복 여부와 최신 상태를 확인한 뒤 요청을 수정하세요.",
             "headers": {
               "X-Request-Id": {
                 "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
@@ -4365,11 +4365,11 @@
                 },
                 "examples": {
                   "INTEREST_IN_USE": {
-                    "summary": "INTEREST_IN_USE · 사용자가 선택한 관심사는 삭제할 수 없습니다.",
+                    "summary": "INTEREST_IN_USE · 프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다.",
                     "value": {
                       "error": {
                         "code": "INTEREST_IN_USE",
-                        "message": "사용자가 선택한 관심사는 삭제할 수 없습니다."
+                        "message": "프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다."
                       }
                     }
                   }
@@ -4451,7 +4451,7 @@
     },
     "/api/interests": {
       "get": {
-        "description": "로그인 없이 프로필 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로 보내세요. offset은 건너뛸 항목 수입니다.",
+        "description": "로그인 없이 프로필 관심사와 게시글 주제 선택지를 표시 순서와 ID 순으로 조회합니다. 선택한 id를 프로필 저장 시 interestIds로, 게시글 작성 시 topicIds로 보내세요. offset은 건너뛸 항목 수입니다.",
         "operationId": "listInterests",
         "parameters": [
           {
@@ -8578,7 +8578,7 @@
     },
     "/api/posts/media/{uploadId}/complete": {
       "post": {
-        "description": "PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.",
+        "description": "PUT 후 본인 uploadId로 본문 없이 호출합니다. 실제 파일 형식과 크기 등을 검사하고 영상은 썸네일을 만듭니다. 한 번에 최대 2건을 검증하고 나머지는 순서대로 대기합니다. 503 응답 시 같은 uploadId로 잠시 후 재시도하세요. READY 상태에서는 재호출할 수 있습니다. 검증 실패나 만료 시 새 URL을 발급받으세요.",
         "operationId": "completePostMediaUpload",
         "parameters": [
           {
@@ -8874,7 +8874,7 @@
     },
     "/api/posts": {
       "post": {
-        "description": "**첨부 순서**\n\n1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.\n2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.\n3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 1~10개를 순서대로 첨부합니다. 첫 항목이 대표입니다.\n\n**상품 태그**\n\n등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.\n\n**재시도**\n\n성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.",
+        "description": "**첨부 순서**\n\n1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.\n2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.\n3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.\n\n**주제**\n\nGET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.\n\n**상품 태그**\n\n등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.\n\n**재시도**\n\n성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.",
         "operationId": "createPost",
         "parameters": [
           {
@@ -8904,6 +8904,9 @@
                   "value": {
                     "mediaUploadIds": [
                       "22222222-2222-4222-8222-222222222222"
+                    ],
+                    "topicIds": [
+                      "8344d1e2-4716-4ee1-a371-000000000001"
                     ]
                   }
                 },
@@ -8912,6 +8915,9 @@
                   "value": {
                     "mediaUploadIds": [
                       "22222222-2222-4222-8222-222222222222"
+                    ],
+                    "topicIds": [
+                      "8344d1e2-4716-4ee1-a371-000000000001"
                     ],
                     "productTags": [
                       {
@@ -8926,6 +8932,9 @@
                     "mediaUploadIds": [
                       "22222222-2222-4222-8222-222222222222"
                     ],
+                    "topicIds": [
+                      "8344d1e2-4716-4ee1-a371-000000000001"
+                    ],
                     "productTags": [
                       {
                         "brandName": "예시 브랜드",
@@ -8939,6 +8948,9 @@
                   "summary": "여러 미디어와 두 가지 상품 태그",
                   "value": {
                     "content": "오늘 사용한 제품이에요.",
+                    "topicIds": [
+                      "8344d1e2-4716-4ee1-a371-000000000001"
+                    ],
                     "mediaUploadIds": [
                       "22222222-2222-4222-8222-222222222222",
                       "11111111-1111-4111-8111-111111111111"
@@ -8991,7 +9003,7 @@
             }
           },
           "400": {
-            "description": "본문, 미디어 또는 상품 태그 오류 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "description": "본문, 미디어, 주제 또는 상품 태그 오류 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
             "headers": {
               "X-Request-Id": {
                 "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
@@ -9007,12 +9019,30 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
+                  "POST_INVALID_TOPIC": {
+                    "summary": "POST_INVALID_TOPIC · 주제를 1개 이상 선택하세요.",
+                    "value": {
+                      "error": {
+                        "code": "POST_INVALID_TOPIC",
+                        "message": "주제를 1개 이상 선택하세요."
+                      }
+                    }
+                  },
+                  "POST_DUPLICATE_TOPIC": {
+                    "summary": "POST_DUPLICATE_TOPIC · 같은 주제를 중복 선택할 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_DUPLICATE_TOPIC",
+                        "message": "같은 주제를 중복 선택할 수 없습니다."
+                      }
+                    }
+                  },
                   "POST_INVALID_CONTENT": {
-                    "summary": "POST_INVALID_CONTENT · 본문은 최대 2,000자까지 작성할 수 있습니다.",
+                    "summary": "POST_INVALID_CONTENT · 본문은 최대 500자까지 작성할 수 있습니다.",
                     "value": {
                       "error": {
                         "code": "POST_INVALID_CONTENT",
-                        "message": "본문은 최대 2,000자까지 작성할 수 있습니다."
+                        "message": "본문은 최대 500자까지 작성할 수 있습니다."
                       }
                     }
                   },
@@ -9044,11 +9074,11 @@
                     }
                   },
                   "POST_INVALID_MEDIA_COUNT": {
-                    "summary": "POST_INVALID_MEDIA_COUNT · 미디어는 1~10개가 필요합니다.",
+                    "summary": "POST_INVALID_MEDIA_COUNT · 사진과 영상을 합쳐 1~5개까지 첨부할 수 있으며 영상은 최대 1개입니다.",
                     "value": {
                       "error": {
                         "code": "POST_INVALID_MEDIA_COUNT",
-                        "message": "미디어는 1~10개가 필요합니다."
+                        "message": "사진과 영상을 합쳐 1~5개까지 첨부할 수 있으며 영상은 최대 1개입니다."
                       }
                     }
                   },
@@ -9126,7 +9156,7 @@
             }
           },
           "404": {
-            "description": "본인 미디어 또는 활성 상품 옵션 없음 — 사용 가능한 대상을 찾지 못했습니다. ID와 접근 가능한 항목을 다시 확인하세요.",
+            "description": "본인 미디어, 주제 또는 활성 상품 옵션 없음 — 사용 가능한 대상을 찾지 못했습니다. ID와 접근 가능한 항목을 다시 확인하세요.",
             "headers": {
               "X-Request-Id": {
                 "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
@@ -9148,6 +9178,15 @@
                       "error": {
                         "code": "POST_MEDIA_NOT_FOUND",
                         "message": "미디어를 찾을 수 없습니다."
+                      }
+                    }
+                  },
+                  "POST_TOPIC_NOT_FOUND": {
+                    "summary": "POST_TOPIC_NOT_FOUND · 선택한 주제를 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_TOPIC_NOT_FOUND",
+                        "message": "선택한 주제를 찾을 수 없습니다."
                       }
                     }
                   },
@@ -10291,11 +10330,11 @@
                     }
                   },
                   "POST_COMMENT_INVALID_CONTENT": {
-                    "summary": "POST_COMMENT_INVALID_CONTENT · 댓글은 공백을 제외한 내용이 있어야 하며 500자 이하여야 합니다.",
+                    "summary": "POST_COMMENT_INVALID_CONTENT · 댓글은 공백을 제외한 내용이 있어야 하며 200자 이하여야 합니다.",
                     "value": {
                       "error": {
                         "code": "POST_COMMENT_INVALID_CONTENT",
-                        "message": "댓글은 공백을 제외한 내용이 있어야 하며 500자 이하여야 합니다."
+                        "message": "댓글은 공백을 제외한 내용이 있어야 하며 200자 이하여야 합니다."
                       }
                     }
                   }
@@ -10864,7 +10903,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "description": "프로필 저장 시 interestIds에 넣을 관심사 ID입니다.",
+            "description": "프로필의 interestIds 또는 게시글의 topicIds에 넣을 관심사 ID입니다.",
             "format": "uuid"
           },
           "name": {
@@ -10878,7 +10917,7 @@
             "example": 10
           }
         },
-        "description": "프로필에서 선택할 수 있는 관심사 한 건입니다.",
+        "description": "프로필 관심사와 게시글 주제로 쓰이는 항목 한 건입니다.",
         "required": [
           "id",
           "name",
@@ -11962,8 +12001,8 @@
         "properties": {
           "content": {
             "type": "string",
-            "description": "본문은 최대 2,000자입니다. 생략하거나 공백만 입력하면 본문 없이 작성합니다.",
-            "maxLength": 2000
+            "description": "본문은 앞뒤 공백 제거 후 최대 500자입니다. 생략하거나 공백만 입력하면 본문 없이 작성합니다.",
+            "maxLength": 500
           },
           "mediaUploadIds": {
             "type": "array",
@@ -11972,9 +12011,19 @@
               "format": "uuid"
             },
             "minItems": 1,
-            "maxItems": 10,
+            "maxItems": 5,
             "uniqueItems": true,
-            "description": "본인이 검증을 마친 READY 업로드 ID입니다. 입력 순서를 유지하며 첫 미디어가 대표입니다."
+            "description": "본인이 검증을 마친 READY 업로드 ID입니다. 영상은 10초 이내 1개까지 허용합니다. 입력 순서를 유지하며 첫 미디어가 대표입니다."
+          },
+          "topicIds": {
+            "type": "array",
+            "description": "관심사 목록에서 선택한 게시글 주제 ID입니다. 중복 없이 1개 이상 선택하세요.",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "minItems": 1,
+            "uniqueItems": true
           },
           "productTags": {
             "type": "array",
@@ -12032,7 +12081,8 @@
         },
         "description": "검증된 미디어와 선택적인 본문 및 상품 태그로 게시글을 작성합니다.",
         "required": [
-          "mediaUploadIds"
+          "mediaUploadIds",
+          "topicIds"
         ]
       },
       "CreatedPost": {
@@ -12077,8 +12127,9 @@
         "properties": {
           "content": {
             "type": "string",
-            "description": "앞뒤 공백 제거 후 1~500자입니다. 이모지와 본문 내부 줄바꿈을 유지합니다.",
+            "description": "앞뒤 공백 제거 후 1~200자입니다. 이모지와 본문 내부 줄바꿈을 유지합니다.",
             "minLength": 1,
+            "maxLength": 200,
             "example": "발색이 예뻐요! 😊"
           }
         },

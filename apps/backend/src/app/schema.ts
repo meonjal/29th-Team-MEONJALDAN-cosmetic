@@ -475,12 +475,34 @@ export const posts = pgTable(
   (t) => [
     check(
       'posts_content_check',
-      sql`length(btrim(${t.content})) between 1 and 2000`,
+      sql`length(btrim(${t.content})) between 1 and 500`,
     ),
     index('posts_author_idx').on(t.userId, t.createdAt.desc(), t.id.desc()),
     index('posts_recent_idx').on(t.createdAt.desc(), t.id.desc()),
   ],
 );
+export const postTopics = pgTable(
+  'post_topics',
+  {
+    postId: uuid('post_id').notNull(),
+    interestId: uuid('interest_id').notNull(),
+  },
+  (t) => [
+    primaryKey({ name: 'post_topics_pkey', columns: [t.postId, t.interestId] }),
+    foreignKey({
+      name: 'post_topics_post_fk',
+      columns: [t.postId],
+      foreignColumns: [posts.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'post_topics_interest_fk',
+      columns: [t.interestId],
+      foreignColumns: [interests.id],
+    }),
+    index('post_topics_interest_idx').on(t.interestId),
+  ],
+);
+
 export const postComments = pgTable(
   'post_comments',
   {
@@ -500,7 +522,7 @@ export const postComments = pgTable(
     }),
     check(
       'post_comments_content_check',
-      sql`char_length(${t.content}) between 1 and 500 and ${t.content} ~ '[^[:space:]]'`,
+      sql`char_length(${t.content}) between 1 and 200 and ${t.content} ~ '[^[:space:]]'`,
     ),
     index('post_comments_post_idx').on(
       t.postId,
@@ -573,7 +595,7 @@ export const postMedia = pgTable(
   },
   (t) => [
     unique('post_media_position').on(t.postId, t.sortOrder),
-    check('post_media_order_check', sql`${t.sortOrder} >= 0`),
+    check('post_media_order_check', sql`${t.sortOrder} between 0 and 4`),
   ],
 );
 export const postProductTags = pgTable(

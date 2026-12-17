@@ -11,16 +11,21 @@ import type { CreatePostRequestProductTagsItem } from './createPostRequestProduc
  */
 export interface CreatePostRequest {
   /**
-   * 본문은 최대 2,000자입니다. 생략하거나 공백만 입력하면 본문 없이 작성합니다.
-   * @maxLength 2000
+   * 본문은 앞뒤 공백 제거 후 최대 500자입니다. 생략하거나 공백만 입력하면 본문 없이 작성합니다.
+   * @maxLength 500
    */
   content?: string;
   /**
-   * 본인이 검증을 마친 READY 업로드 ID입니다. 입력 순서를 유지하며 첫 미디어가 대표입니다.
+   * 본인이 검증을 마친 READY 업로드 ID입니다. 영상은 10초 이내 1개까지 허용합니다. 입력 순서를 유지하며 첫 미디어가 대표입니다.
    * @minItems 1
-   * @maxItems 10
+   * @maxItems 5
    */
   mediaUploadIds: string[];
+  /**
+   * 관심사 목록에서 선택한 게시글 주제 ID입니다. 중복 없이 1개 이상 선택하세요.
+   * @minItems 1
+   */
+  topicIds: string[];
   /**
    * 표시 순서대로 최대 20개를 보냅니다. 등록 옵션 ID와 직접 입력한 명칭은 한 항목에 함께 보낼 수 없습니다.
    * @maxItems 20

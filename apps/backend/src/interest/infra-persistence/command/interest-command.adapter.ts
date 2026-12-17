@@ -12,7 +12,11 @@ import type { InterestCommandPort } from '../../application/outbound/interest-co
 import { interests } from '../../../app/schema';
 
 function translateWriteError(error: unknown): never {
-  if (constraintName(error, '23503') === 'user_interests_interest_fk')
+  const reference = constraintName(error, '23503');
+  if (
+    reference === 'user_interests_interest_fk' ||
+    reference === 'post_topics_interest_fk'
+  )
     throw new InterestInUse();
   if (constraintName(error, '23505') === 'interests_name_unique')
     throw new InterestNameConflict();

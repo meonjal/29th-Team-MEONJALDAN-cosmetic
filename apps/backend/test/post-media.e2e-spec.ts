@@ -58,6 +58,7 @@ describe('게시글 미디어 업로드', () => {
   let db: ReturnType<typeof testDatabase>,
     app: INestApplication,
     pg: StartedPostgreSqlContainer;
+  let topicIds: string[];
   let auth: Record<string, string>, other: Record<string, string>;
   const objects = new Map<string, { data: Buffer; mime: string }>();
   const bucket = createServer(async (req, res) => {
@@ -143,6 +144,12 @@ describe('게시글 미디어 업로드', () => {
     await app.init();
     db = testDatabase(app.get(Database));
     await db.migrate();
+    const choices = await request(app.getHttpServer())
+      .get('/api/interests')
+      .expect(200);
+    topicIds = choices.body.data
+      .slice(0, 2)
+      .map((topic: { id: string }) => topic.id);
     const login = async (id: string) => {
       await db.query('INSERT INTO users(id) VALUES ($1)', [id]);
       const { sessionId } = await app.get(SessionPort).issue(id);
@@ -275,7 +282,7 @@ describe('게시글 미디어 업로드', () => {
     await request(app.getHttpServer())
       .post('/api/posts')
       .set(auth)
-      .send({ mediaUploadIds: [used.uploadId] })
+      .send({ mediaUploadIds: [used.uploadId], topicIds })
       .expect(201);
     const attached = await row(used.uploadId);
     await db.query(
@@ -291,6 +298,53 @@ describe('게시글 미디어 업로드', () => {
     expect(objects.has(attached.thumbnail_object_key)).toBe(true);
     expect(objects.has(used.objectKey)).toBe(false);
   }, 30000);
+  it('주제 없이 게시글을 발행할 수 없다', async () => {
+    const id = await ready();
+    await request(app.getHttpServer())
+      .post('/api/posts')
+      .set(auth)
+      .send({ mediaUploadIds: [id] })
+      .expect(400);
+    expect((await row(id)).status).toBe('READY');
+  });
+  it('잘못된 주제를 거절한 뒤 같은 미디어와 등록된 주제로 재시도한다', async () => {
+    const id = await ready();
+    const topic = topicIds[0];
+    for (const invalid of [[], ['립'], [topic, topic.toUpperCase()]])
+      await publish([id], { topicIds: invalid }).expect(400);
+    const unknown = await publish([id], {
+      topicIds: [topic, randomUUID()],
+      content: '없는 주제',
+    }).expect(404);
+    expect(unknown.body.error.code).toBe('POST_TOPIC_NOT_FOUND');
+    expect(
+      await db.query("SELECT id FROM posts WHERE content='없는 주제'"),
+    ).toEqual([]);
+    expect((await row(id)).status).toBe('READY');
+    const { body } = await publish([id], { topicIds: [topic] }).expect(201);
+    expect(
+      await db.query('SELECT interest_id FROM post_topics WHERE post_id=$1', [
+        body.data.id,
+      ]),
+    ).toEqual([{ interest_id: topic }]);
+  });
+  it('사진 5장을 동시에 검증하고 재시도 없이 모두 발행한다', async () => {
+    const photo = sample('png');
+    const uploads = await Promise.all(
+      Array.from({ length: 5 }, () => grant('image/png', photo)),
+    );
+    const ids = uploads.map((file) => file.uploadId);
+    const results = await Promise.all(ids.map((id) => done(id)));
+    expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
+    const { body } = await publish(ids).expect(201);
+    const saved = await db.query(
+      'SELECT interest_id FROM post_topics WHERE post_id=$1',
+      [body.data.id],
+    );
+    expect(saved.map((r) => r.interest_id).sort()).toEqual(
+      [...topicIds].sort(),
+    );
+  }, 30000);
   const publish = (
     ids: string[],
     extra: Record<string, unknown> = {},
@@ -299,7 +353,7 @@ describe('게시글 미디어 업로드', () => {
     request(app.getHttpServer())
       .post('/api/posts')
       .set(headers)
-      .send({ mediaUploadIds: ids, ...extra });
+      .send({ mediaUploadIds: ids, topicIds, ...extra });
   const ready = async (video = false) => {
     const { uploadId } = await grant(
       video ? 'video/mp4' : 'image/png',
@@ -308,6 +362,40 @@ describe('게시글 미디어 업로드', () => {
     await done(uploadId).expect(200);
     return uploadId as string;
   };
+  it('영상 2개를 거절한 뒤 같은 영상과 사진 4장, 본문 500자로 다시 발행할 수 있다', async () => {
+    const first = await ready(true);
+    const second = await ready(true);
+    const rejected = await publish([first, second]).expect(400);
+    expect(rejected.body.error.code).toBe('POST_INVALID_MEDIA_COUNT');
+    expect((await row(first)).status).toBe('READY');
+    expect((await row(second)).status).toBe('READY');
+
+    const ids = [
+      first,
+      await ready(),
+      await ready(),
+      await ready(),
+      await ready(),
+    ];
+    const tooMany = await publish([...ids, randomUUID()]).expect(400);
+    expect(tooMany.body.error.code).toBe('POST_INVALID_MEDIA_COUNT');
+    const { body } = await publish(ids, { content: '😀'.repeat(500) }).expect(
+      201,
+    );
+    const postId = body.data.id;
+    await expect(
+      db.query('UPDATE posts SET content=$1 WHERE id=$2', [
+        '가'.repeat(501),
+        postId,
+      ]),
+    ).rejects.toMatchObject({ constraint: 'posts_content_check' });
+    await expect(
+      db.query(
+        'UPDATE post_media SET sort_order=5 WHERE post_id=$1 AND sort_order=4',
+        [postId],
+      ),
+    ).rejects.toMatchObject({ constraint: 'post_media_order_check' });
+  }, 30000);
   it('사진 게시글에 독자와 작성자가 텍스트 댓글을 남긴다', async () => {
     const post = await publish([await ready()], {
       content: '오늘의 메이크업',
@@ -527,10 +615,9 @@ describe('게시글 미디어 업로드', () => {
     await publish([id], {}, other).expect(404);
     await publish([randomUUID()]).expect(404);
     await publish([]).expect(400);
-    await publish(Array(11).fill(id)).expect(400);
     await publish([id, id]).expect(400);
     for (const extra of [
-      { content: 'a'.repeat(2001) },
+      { content: 'a'.repeat(501) },
       { userId: owner },
       { hashtags: ['a'] },
       { productTags: [tag, tag] },

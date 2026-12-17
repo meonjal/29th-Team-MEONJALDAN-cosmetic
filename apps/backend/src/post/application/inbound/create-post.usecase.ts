@@ -6,12 +6,14 @@ export class CreatePostCommand {
     input: {
       content?: string;
       mediaUploadIds: string[];
+      topicIds: string[];
       productTags?: TagInput[];
     },
   ) {
     this.draft = new PostDraft(
       input.content,
       input.mediaUploadIds,
+      input.topicIds,
       input.productTags,
     );
   }

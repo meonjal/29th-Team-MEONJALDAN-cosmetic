@@ -6,10 +6,10 @@
  */
 
 /**
- * 프로필에서 선택할 수 있는 관심사 한 건입니다.
+ * 프로필 관심사와 게시글 주제로 쓰이는 항목 한 건입니다.
  */
 export interface InterestResponse {
-  /** 프로필 저장 시 interestIds에 넣을 관심사 ID입니다. */
+  /** 프로필의 interestIds 또는 게시글의 topicIds에 넣을 관심사 ID입니다. */
   id: string;
   /** 회원에게 표시할 관심사 이름입니다. */
   name: string;

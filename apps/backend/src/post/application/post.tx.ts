@@ -27,6 +27,7 @@ export class PostTx implements CreatePostUseCase {
           '첨부할 수 없는 미디어입니다.',
         );
     }
+    draft.validateMediaTypes(rows);
     const post = Post.publish(
       userId,
       draft,

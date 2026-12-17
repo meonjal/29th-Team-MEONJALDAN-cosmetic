@@ -1,9 +1,9 @@
+import { MediaVerificationQueue } from './media-verification-queue';
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
 import { ObjectStoragePort, ObjectMismatch } from '../../storage/application';
 import {
   InvalidMedia,
-  MediaBusy,
   UploadConflict,
   UploadMissing,
 } from '../domain/media-upload';
@@ -20,7 +20,7 @@ import {
 
 @Injectable()
 export class MediaService implements MediaUseCase {
-  private running = 0;
+  private readonly queue = new MediaVerificationQueue();
   constructor(
     private readonly repo: MediaPort,
     private readonly storage: ObjectStoragePort,
@@ -73,13 +73,13 @@ export class MediaService implements MediaUseCase {
   async complete(userId: string, id: string) {
     const row = await this.current(userId, id);
     if (row.status === 'READY') return this.result(row);
-    if (this.running >= 2) throw new MediaBusy();
-    this.running++;
-    try {
-      return await this.verify(row);
-    } finally {
-      this.running--;
-    }
+    return this.queue.run(async () => {
+      // 대기 중 만료되거나 다른 요청에서 검증을 마쳤을 수 있다.
+      const current = await this.current(userId, id);
+      return current.status === 'READY'
+        ? this.result(current)
+        : this.verify(current);
+    });
   }
   private async verify(row: UploadRecord) {
     const { userId, id } = row;

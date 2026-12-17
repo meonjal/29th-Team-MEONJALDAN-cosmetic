@@ -1,9 +1,13 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
-import type { WriteAdapter } from '../../../app/persistence.module';
+import {
+  constraintName,
+  type WriteAdapter,
+} from '../../../app/persistence.module';
 import {
   posts,
+  postTopics,
   postMedia,
   postProductTags,
   mediaUploads as media,
@@ -12,7 +16,7 @@ import {
   productVariants as variants,
 } from '../../../app/schema';
 import type { PostCommandPort } from '../../application/outbound/post-command.port';
-import type { Post } from '../../domain/post';
+import { PostError, type Post } from '../../domain/post';
 
 @Injectable()
 export class PostCommandAdapter implements PostCommandPort {
@@ -22,6 +26,7 @@ export class PostCommandAdapter implements PostCommandPort {
     return this.host.tx
       .select({
         status: media.status,
+        mediaType: media.mediaType,
         expired: sql<boolean>`${media.expiresAt} <= clock_timestamp()`,
       })
       .from(media)
@@ -58,6 +63,20 @@ export class PostCommandAdapter implements PostCommandPort {
       .insert(posts)
       .values({ id: post.id, userId: post.userId, content: post.content })
       .returning({ id: posts.id, createdAt: posts.createdAt });
+    try {
+      await db
+        .insert(postTopics)
+        .values(
+          post.topicIds.map((interestId) => ({ postId: post.id, interestId })),
+        );
+    } catch (error) {
+      if (constraintName(error, '23503') === 'post_topics_interest_fk')
+        throw new PostError(
+          'POST_TOPIC_NOT_FOUND',
+          '선택한 주제를 찾을 수 없습니다.',
+        );
+      throw error;
+    }
     await db
       .insert(postMedia)
       .values(post.media.map((item) => ({ ...item, postId: post.id })));

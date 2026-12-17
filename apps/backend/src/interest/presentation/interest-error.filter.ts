@@ -25,7 +25,7 @@ export class InterestErrorFilter implements ExceptionFilter {
     if (error instanceof InterestInUse) {
       code = 'INTEREST_IN_USE';
       statusCode = HttpStatus.CONFLICT;
-      message = '사용자가 선택한 관심사는 삭제할 수 없습니다.';
+      message = '프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다.';
     }
     if (error instanceof InterestNameConflict) {
       code = 'INTEREST_NAME_CONFLICT';
