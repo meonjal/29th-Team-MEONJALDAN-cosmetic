@@ -115,6 +115,11 @@ export const requestExamples: Record<
       contentLength: 120000,
     }),
   },
+  createPostComment: {
+    text: example('이모지와 줄바꿈이 있는 댓글', {
+      content: '발색이 예뻐요! 😊\n지속력은 어떤가요?',
+    }),
+  },
   createPost: {
     media: example('본문과 태그 생략', { mediaUploadIds }),
     registered: example('등록된 상품 옵션 선택', {

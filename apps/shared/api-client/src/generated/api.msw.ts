@@ -18,6 +18,7 @@ import {
   getCreateAdminProductCategoryResponseMock,
   getCreateAdminProductResponseMock,
   getCreateAdminResponseMock,
+  getCreatePostCommentResponseMock,
   getCreatePostResponseMock,
   getDisableAdminResponseMock,
   getEnableAdminResponseMock,
@@ -56,6 +57,8 @@ import type {
   CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
+  CreatePostCommentRequest,
+  CreatePostCommentResponse,
   CreatePostRequest,
   CreatePostResponse,
   CreateProductCategoryRequest,
@@ -110,6 +113,7 @@ export {
   getIssuePostMediaUploadResponseMock,
   getCompletePostMediaUploadResponseMock,
   getCreatePostResponseMock,
+  getCreatePostCommentResponseMock,
 } from './api.faker';
 
 export const getLoginAdminMockHandler = (
@@ -1029,6 +1033,36 @@ export const getLikePostMockHandler = (
     options,
   );
 };
+
+export const getCreatePostCommentMockHandler = (
+  overrideResponse?:
+    | CreatePostCommentResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ postId: string }, CreatePostCommentRequest>
+        >[0],
+      ) => Promise<CreatePostCommentResponse> | CreatePostCommentResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.post<{ postId: string }, CreatePostCommentRequest>(
+    '*/api/posts/:postId/comments',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ postId: string }, CreatePostCommentRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getCreatePostCommentResponseMock(),
+        { status: 201 },
+      );
+    },
+    options,
+  );
+};
 export const getCosmeticAPIMock = () => [
   getLoginAdminMockHandler(),
   getGetCurrentAdminMockHandler(),
@@ -1066,4 +1100,5 @@ export const getCosmeticAPIMock = () => [
   getCompletePostMediaUploadMockHandler(),
   getCreatePostMockHandler(),
   getLikePostMockHandler(),
+  getCreatePostCommentMockHandler(),
 ];

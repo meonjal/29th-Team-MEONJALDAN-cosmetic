@@ -308,6 +308,32 @@ describe('게시글 미디어 업로드', () => {
     await done(uploadId).expect(200);
     return uploadId as string;
   };
+  it('사진 게시글에 독자와 작성자가 텍스트 댓글을 남긴다', async () => {
+    const post = await publish([await ready()], {
+      content: '오늘의 메이크업',
+    }).expect(201);
+    const postId = post.body.data.id;
+    const url = '/api/posts/' + postId + '/comments';
+    for (const [headers, userId, content] of [
+      [other, reader, '발색이 예뻐요 😊\n색상이 궁금해요!'],
+      [auth, owner, '저는  2호를 사용했어요.'],
+    ] as const) {
+      const {
+        body: { data },
+      } = await request(app.getHttpServer())
+        .post(url)
+        .set(headers)
+        .send({ content: '  ' + content + '  ' })
+        .expect(201);
+      const rows = await db.query(
+        'SELECT user_id, content, created_at FROM post_comments WHERE id=$1 AND post_id=$2',
+        [data.id, postId],
+      );
+      expect(rows).toEqual([
+        { user_id: userId, content, created_at: new Date(data.createdAt) },
+      ]);
+    }
+  }, 30000);
   it('사진 게시글을 작성한 뒤 독자가 좋아요를 재시도하고 작성자도 등록한다', async () => {
     const post = await publish([await ready()], {
       content: '발색 후기',

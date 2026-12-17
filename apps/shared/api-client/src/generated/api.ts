@@ -35,6 +35,8 @@ import type {
   CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
+  CreatePostCommentRequest,
+  CreatePostCommentResponse,
   CreatePostRequest,
   CreatePostResponse,
   CreateProductCategoryRequest,
@@ -4275,4 +4277,106 @@ export const useLikePost = <
   TContext
 > => {
   return useMutation(getLikePostMutationOptions(options), queryClient);
+};
+
+export const getCreatePostCommentUrl = (postId: string) => {
+  return `/api/posts/${postId}/comments`;
+};
+
+/**
+ * 로그인한 회원이 본인 또는 다른 회원의 게시글에 텍스트 댓글을 남깁니다. content만 전달하세요. 같은 내용을 다시 요청해도 새 댓글이 생성됩니다.
+ * @summary 게시글 댓글 작성
+ */
+export const createPostComment = async (
+  postId: string,
+  createPostCommentRequest: CreatePostCommentRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<CreatePostCommentResponse> => {
+  return http<CreatePostCommentResponse>(getCreatePostCommentUrl(postId), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createPostCommentRequest),
+  });
+};
+
+export const getCreatePostCommentMutationKey = () =>
+  ['createPostComment'] as const;
+
+export const getCreatePostCommentMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPostComment>>,
+    TError,
+    CreatePostCommentMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPostComment>>,
+  TError,
+  CreatePostCommentMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreatePostCommentMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPostComment>>,
+    CreatePostCommentMutationVariables
+  > = (props) => {
+    const { postId, data } = props ?? {};
+
+    return createPostComment(postId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePostCommentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPostComment>>
+>;
+export type CreatePostCommentMutationBody = CreatePostCommentRequest;
+export type CreatePostCommentMutationError = ErrorType<ApiFailureBody>;
+export type CreatePostCommentMutationVariables = {
+  postId: string;
+  data: CreatePostCommentRequest;
+};
+
+/**
+ * 로그인한 회원이 본인 또는 다른 회원의 게시글에 텍스트 댓글을 남깁니다. content만 전달하세요. 같은 내용을 다시 요청해도 새 댓글이 생성됩니다.
+ * @summary 게시글 댓글 작성
+ */
+export const useCreatePostComment = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPostComment>>,
+      TError,
+      CreatePostCommentMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createPostComment>>,
+  TError,
+  CreatePostCommentMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreatePostCommentMutationOptions(options), queryClient);
 };

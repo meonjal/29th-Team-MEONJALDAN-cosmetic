@@ -481,6 +481,34 @@ export const posts = pgTable(
     index('posts_recent_idx').on(t.createdAt.desc(), t.id.desc()),
   ],
 );
+export const postComments = pgTable(
+  'post_comments',
+  {
+    id: uuid().primaryKey(),
+    postId: uuid('post_id').notNull(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id),
+    content: text().notNull(),
+    ...auditColumns(),
+  },
+  (t) => [
+    foreignKey({
+      name: 'post_comments_post_fk',
+      columns: [t.postId],
+      foreignColumns: [posts.id],
+    }),
+    check(
+      'post_comments_content_check',
+      sql`char_length(${t.content}) between 1 and 500 and ${t.content} ~ '[^[:space:]]'`,
+    ),
+    index('post_comments_post_idx').on(
+      t.postId,
+      t.createdAt.desc(),
+      t.id.desc(),
+    ),
+  ],
+);
 export const postLikes = pgTable(
   'post_likes',
   {

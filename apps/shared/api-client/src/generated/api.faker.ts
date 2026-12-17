@@ -15,6 +15,7 @@ import type {
   AdminResponse,
   BrandApiResponse,
   BrandPageResponse,
+  CreatePostCommentResponse,
   CreatePostResponse,
   InterestApiResponse,
   InterestPageResponse,
@@ -654,6 +655,18 @@ export const getCompletePostMediaUploadResponseMock = (
 export const getCreatePostResponseMock = (
   overrideResponse: Partial<Extract<CreatePostResponse, object>> = {},
 ): CreatePostResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getCreatePostCommentResponseMock = (
+  overrideResponse: Partial<Extract<CreatePostCommentResponse, object>> = {},
+): CreatePostCommentResponse => ({
   data: {
     ...{
       id: faker.string.uuid(),
