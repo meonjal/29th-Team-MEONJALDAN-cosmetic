@@ -62,6 +62,10 @@ Backend CI와 Backend CD에서 `user-api`와 `admin-api` 체크박스로 실행�
 
 실행 이미지는 Node.js 24 Slim에 백엔드 운영 의존성, 빌드 결과, 마이그레이션 SQL·메타데이터와 실행기를 담는다. 새 런타임 패키지는 루트와 `apps/backend/package.json`에 함께 선언하고 잠금 파일을 갱신한다. CI와 CD 실행 방법은 위 표와 같다.
 
+### Slack 운영 알림
+
+Backend CD에서는 저장소 Actions Secrets에 `SLACK_NOTIFICATION_BOT_TOKEN`과 `SLACK_ALERT_CHANNEL_ID`를 각각 원문으로 등록한다. 두 값은 `BACKEND_ENV`에서 제외한다. 두 API가 같은 채널을 사용하며 배포 시 `SERVICE_NAME`을 대상 API 이름으로 지정한다. 두 값이 모두 없으면 알림을 끄고, 한 값만 있거나 형식이 잘못되면 배포를 중단한다. [봇 설정 및 알림 정책](../apps/backend/docs/setup.md#slack-운영-알림)을 참고한다.
+
 ### 맥 백엔드 배포
 
 GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선택한 CI의 이미지 다이제스트를 내려받아 다음 순서로 배포한다.

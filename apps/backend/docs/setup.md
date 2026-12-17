@@ -46,3 +46,18 @@ SELECT count(*) FROM (
 [준비 상태](http://localhost:3000/api/ready)에서 DB 연결을 확인한다. [Swagger UI](http://localhost:3000/docs)에서 요청과 응답 예시를 확인하고 실행 모듈별 경로는 [Swagger JSON](http://localhost:3000/docs-json)에서 비교한다.
 
 브랜드 등록과 검색은 [brand 모듈](../src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회는 하나의 PostgreSQL 연결 풀과 Drizzle 인스턴스를 공유한다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](../AGENTS.md)
+
+## Slack 운영 알림
+
+Slack 앱에 봇 권한 `chat:write`를 부여하고 워크스페이스에 설치한 뒤 대상 채널에 봇을 초대한다. 로컬은 `apps/backend/.env`, Docker Compose는 `.env.user-api`와 `.env.admin-api`에 [예시](../.env.example)를 참고해 `SLACK_NOTIFICATION_BOT_TOKEN`(봇 토큰)과 `SLACK_ALERT_CHANNEL_ID`(채널 ID)를 설정하고 백엔드를 재시작한다. Docker Compose에서는 환경 파일 변경 후 해당 API 컨테이너를 다시 생성한다. 토큰은 Git에 저장하지 않는다.
+
+두 값이 모두 있으면 로컬 실행을 포함해 Nest Logger의 WARN·ERROR와 HTTP 5xx를 같은 Slack 채널로 전송한다. OpenAPI 생성과 logger를 끈 테스트에서는 비활성화된다. HTTP 알림은 요청 원문 대신 라우트 패턴을 사용한다. 문자열 로그는 첫 줄을 최대 300자까지 사용하므로 민감 정보를 기록하지 않는다.
+
+Slack 공식 Node SDK(`@slack/web-api`)와 Block Kit 타입(`@slack/types`)을 사용한다. 제목은 환경(`NODE_ENV`), 서비스명(`SERVICE_NAME`, 기본값 `Cosmetic Backend`), 로그 레벨 순서로 표시한다. 메시지는 코드 블록, 상세 정보는 불릿 목록, 발생 시각은 한국 시각으로 표시한다.
+
+- [ERROR](../src/notification/infra-external/slack/templates/error.template.ts)는 요청, 상태, 코드 위치와 Trace ID를 표시한다. 예외 객체의 원문은 보내지 않고 예외 종류를 사용한다. 번들 환경에서는 빌드된 파일 위치가 표시될 수 있다.
+- [WARN](../src/notification/infra-external/slack/templates/warning.template.ts)은 요청과 Trace ID를 표시한다. `logger.warn({ message: '상품 목록 조회 지연', thresholdMs: 500, actualMs: 820 })`처럼 시간 값을 함께 전달하면 `500 ms → 820 ms`도 표시한다.
+
+HTTP 요청이 없으면 로그 출처를 Context로 표시한다. 서버 로그에서 Trace ID 값을 검색해 상세 내용을 확인한다. 같은 요청에서 발생한 경고와 에러는 동일한 ID를 사용하며, 알림이 활성화된 경우 응답 헤더 `X-Request-Id`에도 같은 값이 담긴다. 요청 외부의 로그는 건별 ID를 사용한다.
+
+프로세스별로 한 번에 한 건씩 전송하고 완료 후 1초를 기다린다. 전송 제한 시간은 3초이며 실패 시 로컬에만 기록한다. 처리 중인 건을 포함해 30건을 넘는 알림은 생략한다. 재시도나 영속 저장이 없어 재시작 시 대기 중인 알림이 유실될 수 있다.

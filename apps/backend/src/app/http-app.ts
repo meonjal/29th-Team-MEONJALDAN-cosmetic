@@ -1,3 +1,4 @@
+import { AlertLogger } from '../notification/infra-external/alert.logger';
 import { requestExamples } from './http/request-examples';
 import { adminErrorStatuses, responseExamples } from './http/response-examples';
 import { requestValidationPipe } from './http/validation';
@@ -32,8 +33,18 @@ export async function createModuleApp(
     allowedHeaders: ['Content-Type', 'X-CSRF-Protection'],
   });
   app.use(requestLog);
+  const alerts =
+    options.logger !== false &&
+    process.env.SLACK_NOTIFICATION_BOT_TOKEN?.trim() &&
+    process.env.SLACK_ALERT_CHANNEL_ID?.trim()
+      ? app.get(AlertLogger)
+      : undefined;
+  if (alerts) {
+    app.useLogger(alerts);
+    app.use(alerts.observeHttp);
+  }
   app.useGlobalPipes(requestValidationPipe());
-  app.useGlobalFilters(new HttpErrorFilter());
+  app.useGlobalFilters(new HttpErrorFilter(alerts?.captureException));
   app.setGlobalPrefix(GLOBAL_PREFIX);
   return app;
 }

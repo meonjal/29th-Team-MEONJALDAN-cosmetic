@@ -11,3 +11,13 @@ for invalid in 'R2_BUCKET=only' "$shared"$'\nNODE_OPTIONS=wrong' "$shared"$'\nR2
   if SERVICE=user-api R2_ENV="$invalid" deployment_env >/dev/null 2>&1; then exit 1; fi
 done
 echo 'Shared R2 and legacy key removal verified.'
+
+for target in admin-api user-api; do
+  result=$(SERVICE="$target" SLACK_NOTIFICATION_BOT_TOKEN=xoxb-test SLACK_ALERT_CHANNEL_ID=C123 deployment_env)
+  grep -qx 'SLACK_NOTIFICATION_BOT_TOKEN=xoxb-test' <<< "$result"
+  grep -qx 'SLACK_ALERT_CHANNEL_ID=C123' <<< "$result"
+  grep -qx "SERVICE_NAME=$target" <<< "$result"
+done
+if SERVICE=user-api SLACK_NOTIFICATION_BOT_TOKEN=xoxb-test SLACK_ALERT_CHANNEL_ID='' deployment_env >/dev/null 2>&1; then exit 1; fi
+if SERVICE=admin-api SLACK_NOTIFICATION_BOT_TOKEN=xoxb-test SLACK_ALERT_CHANNEL_ID=$'C123\nUNEXPECTED=1' deployment_env >/dev/null 2>&1; then exit 1; fi
+echo 'Slack delivery configuration verified.'
