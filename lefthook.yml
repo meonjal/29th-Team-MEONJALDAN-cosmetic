@@ -13,6 +13,9 @@ pre-commit:
       # CLAUDE.md는 같은 폴더의 AGENTS.md를 가리키는 심볼릭 링크다.
       exclude: '**/CLAUDE.md'
       glob: '*.{js,mjs,cjs,ts,tsx,jsx,json,css,yaml,yml,md}'
+      exclude:
+        - '**/CLAUDE.md' # AGENTS.md를 가리키는 심볼릭 링크. Prettier가 심볼릭 링크를 거부한다
+        - 'CLAUDE.md'
       run: pnpm exec prettier --write --ignore-unknown {staged_files}
       stage_fixed: true
     - name: docs
