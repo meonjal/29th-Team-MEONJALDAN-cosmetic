@@ -11,7 +11,7 @@ export class SlackSender implements AlertSender {
   ) {
     // SDK의 자동 재시도로 인해 다음 알림이 대기하지 않도록 한다.
     this.client = new WebClient(token, {
-      timeout: 3000,
+      timeout: 10_000,
       retryConfig: { retries: 0 },
       rejectRateLimitedCalls: true,
     });

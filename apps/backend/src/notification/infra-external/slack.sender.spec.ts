@@ -40,3 +40,19 @@ it('SDK의 전송 실패를 리스너로 전달한다', async () => {
     'rate_limited',
   );
 });
+
+it('Slack 전송 요청에 10초 제한을 적용한다', async () => {
+  const { signal } = new AbortController();
+  const timeout = jest.spyOn(AbortSignal, 'timeout').mockReturnValue(signal);
+  const request = jest
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(Response.json({ ok: true }));
+
+  await new SlackSender('test-bot', 'C123').send(alert);
+
+  expect(timeout).toHaveBeenCalledWith(10_000);
+  expect(request).toHaveBeenCalledWith(
+    expect.anything(),
+    expect.objectContaining({ signal }),
+  );
+});
