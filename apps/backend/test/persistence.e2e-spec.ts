@@ -63,6 +63,7 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
       'brands',
       'interests',
       'media_uploads',
+      'post_likes',
       'post_media',
       'post_product_tags',
       'posts',

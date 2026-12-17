@@ -1008,6 +1008,27 @@ export const getCreatePostMockHandler = (
     options,
   );
 };
+
+export const getLikePostMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put<{ postId: string }>(
+    '*/api/posts/:postId/like',
+    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
 export const getCosmeticAPIMock = () => [
   getLoginAdminMockHandler(),
   getGetCurrentAdminMockHandler(),
@@ -1044,4 +1065,5 @@ export const getCosmeticAPIMock = () => [
   getIssuePostMediaUploadMockHandler(),
   getCompletePostMediaUploadMockHandler(),
   getCreatePostMockHandler(),
+  getLikePostMockHandler(),
 ];
