@@ -12,6 +12,10 @@
 - 프론트 CD는 현재 `main` 커밋에서 성공한 프론트 CI와 선택한 웹 앱의 검사 결과를 확인한다. 각 Vercel 프로젝트를 배포하고, 브라우저의 `/api` 요청은 Next.js가 Cloudflare의 백엔드 주소로 전달한다. Vercel의 Git 변경 자동 배포를 끈다.
 - 백엔드 CD는 성공한 `main` 백엔드 CI의 이미지 다이제스트를 확인하고, Tailscale과 SSH를 통해 맥의 백엔드 컨테이너를 교체한다. 공개 헬스 체크에 실패하면 이전 이미지로 복구를 시도한다.
 
+### 배포 요청 경로
+
+GitHub Actions가 Tailscale을 통해 SSH 강제 명령으로 배포를 요청한다. 과거 GitHub Deployments와 OIDC를 사용한 HTTP 수신기 및 설치 스크립트는 제거했다. 맥의 SSH 수신기는 계속 사용한다. Cloudflare Worker는 API 요청 라우팅을 담당하므로 배포 수신기와 별도로 관리한다.
+
 ## 운영
 
 [GitHub Actions에서 수동 배포](../deployment.md#github-actions에서-수동-배포)에 설정과 실행 절차를 정리한다.
