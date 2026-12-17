@@ -3,7 +3,7 @@ set -euo pipefail
 
 : "${IMAGE:?Set the published image reference}"
 port=3000
-route=/api/health
+route=/health/liveness
 
 container=$(docker run -d --platform linux/arm64 -p "127.0.0.1::$port" "$IMAGE")
 cleanup() {
@@ -38,6 +38,6 @@ while true; do
   esac
 done
 
-jq -e '(.data.status // .status) == "ok"' <<< "$body" > /dev/null
+jq -e '.status == "ok"' <<< "$body" > /dev/null
 curl -fsS -D - -o /dev/null "http://$address$route" | grep -i "^X-Cosmetic-Service: $SERVICE"
 printf 'Published backend container responded successfully on %s.\n' "$route"

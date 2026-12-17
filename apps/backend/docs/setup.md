@@ -4,7 +4,7 @@
 
 명령은 저장소 루트에서 실행한다. 로컬 통합 서버는 사용자와 관리자 API를 함께 제공한다. PostgreSQL 17을 준비하고 사진·영상 검증을 위해 `ffmpeg`와 `ffprobe`를 PATH에 둔다.
 
-로컬은 [환경 변수 예시](../.env.example)를 참고해 `apps/backend/.env.local`에, 운영은 `BACKEND_ENV`에 앱 계정의 `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`를 설정한다. 로컬에서 Docker의 PostgreSQL에 접속할 때는 `PGHOST=127.0.0.1`과 호스트에 공개된 포트를 사용한다. `/api/ready`와 `/api/test`는 업무 API와 같은 Drizzle 연결 풀에서 DB 상태를 확인한다.
+로컬은 [환경 변수 예시](../.env.example)를 참고해 `apps/backend/.env.local`에, 운영은 `BACKEND_ENV`에 앱 계정의 `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`를 설정한다. 로컬에서 Docker의 PostgreSQL에 접속할 때는 `PGHOST=127.0.0.1`과 호스트에 공개된 포트를 사용한다. `/health/readiness`는 업무 API와 같은 Drizzle 연결 풀에서 DB 상태를 확인한다.
 
 ## PostgreSQL 17 마이그레이션
 
@@ -43,9 +43,13 @@ SELECT count(*) FROM (
 
 ## 실행 확인
 
-[준비 상태](http://localhost:3000/api/ready)에서 DB 연결을 확인한다. [Swagger UI](http://localhost:3000/docs)에서 요청과 응답 예시를 확인하고 실행 모듈별 경로는 [Swagger JSON](http://localhost:3000/docs-json)에서 비교한다.
+[준비 상태](http://localhost:3000/health/readiness)에서 DB 연결을 확인한다. [Swagger UI](http://localhost:3000/docs)에서 요청과 응답 예시를 확인하고 실행 모듈별 경로는 [Swagger JSON](http://localhost:3000/docs-json)에서 비교한다.
 
 브랜드 등록과 검색은 [brand 모듈](../src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회는 하나의 PostgreSQL 연결 풀과 Drizzle 인스턴스를 공유한다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](../AGENTS.md)
+
+## 운영 상태 점검
+
+두 API 모두 NestJS Terminus로 상태를 검사한다. `/health/liveness`는 DB에 접근하지 않고, `/health/readiness`는 기존 Drizzle 연결 풀에서 DB와 계정을 확인한다. 정상 응답은 HTTP 200과 `{"status":"ok"}`이며 DB 장애 시 준비 검사만 503을 반환한다. 두 경로는 Swagger와 생성 클라이언트에서 제외한다. 빌드 버전은 호스트에서 `docker compose exec -T user-api printenv BUILD_REVISION`으로 확인한다. 관리자 API는 `admin-api`를 지정한다.
 
 ## Slack 운영 알림
 

@@ -16,9 +16,6 @@ import type {
   BrandApiResponse,
   BrandPageResponse,
   CreatePostResponse,
-  DeploymentResponseDto,
-  HealthApiResponse,
-  HealthResponseDto,
   InterestApiResponse,
   InterestPageResponse,
   IssueUploadApiResponse,
@@ -355,28 +352,6 @@ export const getGetAdminHistoryResponseMock = (
       total: faker.number.float({ fractionDigits: 2 }),
     },
   },
-  ...overrideResponse,
-});
-
-export const getGetHealthResponseMock = (
-  overrideResponse: Partial<Extract<HealthApiResponse, object>> = {},
-): HealthApiResponse => ({
-  data: { ...{ status: faker.string.alpha({ length: { min: 10, max: 20 } }) } },
-  ...overrideResponse,
-});
-
-export const getGetDeploymentStatusResponseMock = (
-  overrideResponse: Partial<Extract<DeploymentResponseDto, object>> = {},
-): DeploymentResponseDto => ({
-  status: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  revision: faker.string.alpha({ length: { min: 10, max: 20 } }),
-  ...overrideResponse,
-});
-
-export const getGetReadinessResponseMock = (
-  overrideResponse: Partial<Extract<HealthResponseDto, object>> = {},
-): HealthResponseDto => ({
-  status: faker.string.alpha({ length: { min: 10, max: 20 } }),
   ...overrideResponse,
 });
 

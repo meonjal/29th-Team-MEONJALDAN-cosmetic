@@ -13,17 +13,33 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
         await request(app.getHttpServer()).post(forbidden).expect(404);
       if (root === AdminApiModule)
         await request(app.getHttpServer()).post('/api/posts').expect(404);
-      return Object.keys(createOpenApiDocument(app).paths).sort();
+      await request(app.getHttpServer())
+        .get('/health/liveness')
+        .expect(200, { status: 'ok' });
+      const readiness = await request(app.getHttpServer()).get(
+        '/health/readiness',
+      );
+      expect([200, 503]).toContain(readiness.status);
+      const documented = Object.keys(createOpenApiDocument(app).paths);
+      for (const url of [
+        '/health/liveness',
+        '/health/readiness',
+        '/api/test',
+        '/api/health',
+        '/api/ready',
+      ]) {
+        expect(documented).not.toContain(url);
+      }
+      return documented.sort();
     } finally {
       await app.close();
     }
   };
   const all = await paths(AppModule);
-  const common = ['/api/test', '/api/health', '/api/ready'];
   expect(await paths(UserApiModule, '/api/admin/brands')).toEqual(
     all.filter((p) => !p.startsWith('/api/admin/')),
   );
   expect(await paths(AdminApiModule, '/api/users/logout')).toEqual(
-    all.filter((p) => p.startsWith('/api/admin/') || common.includes(p)),
+    all.filter((p) => p.startsWith('/api/admin/')),
   );
 });

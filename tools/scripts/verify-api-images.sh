@@ -36,8 +36,9 @@ for service in "${services[@]}"; do
   port=8081
   if [[ "$service" == admin-api ]]; then port=8082; fi
   url="http://127.0.0.1:$port/api"
-  curl -fsS --max-time 10 -D "$RUNNER_TEMP/headers" "$url/test" |
-    jq -e --arg revision "$GITHUB_SHA" 'select(.status == "ok" and .revision == $revision)'
+  curl -fsS --max-time 10 -D "$RUNNER_TEMP/headers" "http://127.0.0.1:$port/health/readiness" |
+    jq -e '.status == "ok"'
+  [[ $(docker compose exec -T "$service" printenv BUILD_REVISION) == "$GITHUB_SHA" ]]
   grep -i "^X-Cosmetic-Service: $service" "$RUNNER_TEMP/headers"
   if [[ "$service" == admin-api ]]; then
     [[ $(curl -sS -o /dev/null -w '%{http_code}' "$url/brands") == 404 ]]

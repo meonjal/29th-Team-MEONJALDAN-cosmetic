@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { getHealth } from '../generated/api';
+import { listInterests } from '../generated/api';
 import { http } from './http';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -7,9 +7,17 @@ afterEach(() => vi.unstubAllGlobals());
 it('생성 클라이언트는 성공 본문의 data를 전달한다', async () => {
   vi.stubGlobal(
     'fetch',
-    vi.fn().mockResolvedValue(Response.json({ data: { status: 'ok' } })),
+    vi.fn().mockResolvedValue(
+      Response.json({
+        data: [],
+        pagination: { offset: 0, limit: 10, total: 0 },
+      }),
+    ),
   );
-  await expect(getHealth()).resolves.toEqual({ data: { status: 'ok' } });
+  await expect(listInterests()).resolves.toEqual({
+    data: [],
+    pagination: { offset: 0, limit: 10, total: 0 },
+  });
 });
 
 it('오류 본문과 상태는 ApiError를 통해 전달한다', async () => {
@@ -29,7 +37,7 @@ it('오류 본문과 상태는 ApiError를 통해 전달한다', async () => {
         ),
       ),
   );
-  await expect(getHealth()).rejects.toMatchObject({
+  await expect(listInterests()).rejects.toMatchObject({
     name: 'ApiError',
     status: 400,
     body: { error },

@@ -31,8 +31,11 @@ compose=("${docker_desktop[@]}" compose
   --file "$GITHUB_WORKSPACE/compose.yaml"
   --file "$GITHUB_WORKSPACE/infra/compose.deploy.yaml")
 
+export COSMETIC_LIVENESS_PATH=/health/liveness
+readiness_path=/health/readiness
 previous_container=$("${compose[@]}" ps --all --quiet "$SERVICE")
 if [[ -n "$previous_container" ]]; then
+  previous_probe=$("${docker_desktop[@]}" inspect --format '{{json .Config.Healthcheck.Test}}' "$previous_container")
   previous_id=$("${docker_desktop[@]}" inspect --format '{{.Image}}' "$previous_container")
   previous_image=cosmetic-onprem-$SERVICE-rollback:previous
   "${docker_desktop[@]}" image tag "$previous_id" "$previous_image"
@@ -67,15 +70,20 @@ start_image() {
 }
 
 verify_deployment() {
-  local base_url="http://127.0.0.1:$port/api"
+  local expected_image=$1 container image_id revision
   local headers="$GITHUB_WORKSPACE/headers"
   curl -fsS --max-time 10 --retry 5 --retry-all-errors --retry-delay 3 \
-    -D "$headers" "$base_url/ready" | jq -e '.status == "ok"' >/dev/null || return 1
+    -D "$headers" "http://127.0.0.1:$port$readiness_path" | jq -e '.status == "ok"' >/dev/null || return 1
   grep -iq "^X-Cosmetic-Service: $SERVICE" "$headers" || return 1
-  curl -fsS --max-time 10 "$base_url/test" | jq -e '{status, revision} | select(.status == "ok")'
+  container=$("${compose[@]}" ps --quiet "$SERVICE") || return 1
+  image_id=$("${docker_desktop[@]}" image inspect --format '{{.Id}}' "$expected_image") || return 1
+  [[ $("${docker_desktop[@]}" inspect --format '{{.Image}}' "$container") == "$image_id" ]] || return 1
+  revision=$("${docker_desktop[@]}" exec "$container" printenv BUILD_REVISION) || return 1
+  [[ "$revision" =~ ^[0-9a-f]{40}$ ]] || return 1
+  printf 'Verified %s revision %s\n' "$SERVICE" "$revision"
 }
 
-if start_image "$IMAGE" && verify_deployment && mv -f "$pending" "$active_env"; then
+if start_image "$IMAGE" && verify_deployment "$IMAGE" && mv -f "$pending" "$active_env"; then
   printf -v summary 'Deployed `%s` as `%s` and verified the local API health check.' "$SERVICE" "$IMAGE"
   if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     printf '%s\n' "$summary" >> "$GITHUB_STEP_SUMMARY"
@@ -91,7 +99,12 @@ if [[ -z "$previous_image" ]]; then
 fi
 printf 'Database changes remain applied. Restoring %s.\n' "$previous_image" >&2
 prepare_backend_env "$active_env" "$GITHUB_WORKSPACE/app.env"
-if start_image "$previous_image" && verify_deployment; then
+# 전환 직전 이미지는 기존 경로로만 복구 검증할 수 있다.
+if [[ "$previous_probe" == *"/api/health"* ]]; then
+  export COSMETIC_LIVENESS_PATH=/api/health
+  readiness_path=/api/ready
+fi
+if start_image "$previous_image" && verify_deployment "$previous_image"; then
   printf 'Previous image restored and routes verified.\n' >&2
 else
   printf 'Could not verify the previous image after rollback. Check Docker Desktop.\n' >&2
