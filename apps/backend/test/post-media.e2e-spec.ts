@@ -358,7 +358,7 @@ describe('게시글 미디어 업로드', () => {
       [owner, reader].sort(),
     );
   }, 30000);
-  it('사진 게시글의 북마크를 취소하고 다시 저장해도 좋아요와 작성자 북마크는 유지된다', async () => {
+  it('사진 게시글에서 독자가 좋아요와 북마크를 각각 취소하고 다시 등록해도 다른 기록은 유지된다', async () => {
     const post = await publish([await ready()], {
       content: '발색 후기',
     }).expect(201);
@@ -428,6 +428,21 @@ describe('게시글 미디어 업로드', () => {
     const savedAgain = restored.find((row) => row.user_id === reader);
     expect(savedAgain?.created_at).toEqual(expect.any(String));
     expect(savedAgain?.created_at).not.toBe(first[0].created_at);
+
+    await api
+      .delete(url + '/like')
+      .set(other)
+      .expect(204, '');
+    expect(await likes()).toEqual([{ user_id: owner }]);
+    expect(await bookmarks()).toEqual(expect.arrayContaining(restored));
+    await api
+      .put(url + '/like')
+      .set(other)
+      .expect(204);
+    expect((await likes()).map((row) => row.user_id).sort()).toEqual(
+      [owner, reader].sort(),
+    );
+    expect(await bookmarks()).toHaveLength(2);
   }, 30000);
   it('혼합 미디어와 상품 태그를 입력 순서대로 저장하고 마스터 변경 후에도 스냅샷을 유지한다', async () => {
     const brand = randomUUID(),

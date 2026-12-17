@@ -14,4 +14,9 @@ export class PostLikeTx implements LikePostUseCase {
   async like({ postId, userId }: LikePostCommand) {
     await this.likes.add(postId, userId);
   }
+
+  @Transactional()
+  async unlike({ postId, userId }: LikePostCommand) {
+    await this.likes.remove(postId, userId);
+  }
 }

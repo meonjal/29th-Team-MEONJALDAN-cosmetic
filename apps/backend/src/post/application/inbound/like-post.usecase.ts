@@ -6,4 +6,5 @@ export class LikePostCommand {
 }
 export abstract class LikePostUseCase {
   abstract like(command: LikePostCommand): Promise<void>;
+  abstract unlike(command: LikePostCommand): Promise<void>;
 }

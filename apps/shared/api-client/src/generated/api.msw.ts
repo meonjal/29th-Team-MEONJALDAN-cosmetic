@@ -1034,6 +1034,27 @@ export const getLikePostMockHandler = (
   );
 };
 
+export const getUnlikePostMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ postId: string }>(
+    '*/api/posts/:postId/like',
+    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getBookmarkPostMockHandler = (
   overrideResponse?:
     | void
@@ -1142,6 +1163,7 @@ export const getCosmeticAPIMock = () => [
   getCompletePostMediaUploadMockHandler(),
   getCreatePostMockHandler(),
   getLikePostMockHandler(),
+  getUnlikePostMockHandler(),
   getBookmarkPostMockHandler(),
   getUnbookmarkPostMockHandler(),
   getCreatePostCommentMockHandler(),
