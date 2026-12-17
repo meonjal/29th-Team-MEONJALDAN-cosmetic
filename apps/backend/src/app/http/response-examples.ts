@@ -258,20 +258,6 @@ const operations: Record<string, Responses> = {
     },
   },
 
-  getReadiness: {
-    200: { success: { summary: 'DB 연결 정상', value: { status: 'ok' } } },
-    503: database,
-  },
-  getDeploymentStatus: {
-    200: {
-      success: {
-        summary: '배포 확인',
-        value: { status: 'ok', revision: 'local' },
-      },
-    },
-    503: database,
-  },
-  getHealth: { 200: success('서버 정상', { status: 'ok' }) },
   listAdminProductCategories: {
     ...catalogAuth,
     200: success('카테고리 목록', [category]),

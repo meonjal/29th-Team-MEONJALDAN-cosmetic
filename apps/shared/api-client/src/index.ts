@@ -7,7 +7,6 @@ export type {
   CreateInterestRequest,
   UpdateBrandRequest,
   UpdateInterestRequest,
-  HealthResponseDto,
   MyProfileResponse,
   ReplaceProfileRequest,
   SignupConsentRequest,

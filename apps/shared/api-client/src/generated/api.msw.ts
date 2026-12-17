@@ -24,10 +24,7 @@ import {
   getGetAdminHistoryResponseMock,
   getGetAdminResponseMock,
   getGetCurrentAdminResponseMock,
-  getGetDeploymentStatusResponseMock,
-  getGetHealthResponseMock,
   getGetMyProfileResponseMock,
-  getGetReadinessResponseMock,
   getIssueAdminProductImageUploadResponseMock,
   getIssuePostMediaUploadResponseMock,
   getIssueStorageUploadUrlResponseMock,
@@ -63,9 +60,6 @@ import type {
   CreatePostResponse,
   CreateProductCategoryRequest,
   CreateProductRequest,
-  DeploymentResponseDto,
-  HealthApiResponse,
-  HealthResponseDto,
   InterestApiResponse,
   InterestPageResponse,
   IssuePostMediaRequest,
@@ -99,9 +93,6 @@ export {
   getEnableAdminResponseMock,
   getResetAdminPasswordResponseMock,
   getGetAdminHistoryResponseMock,
-  getGetHealthResponseMock,
-  getGetDeploymentStatusResponseMock,
-  getGetReadinessResponseMock,
   getCreateAdminInterestResponseMock,
   getUpdateAdminInterestResponseMock,
   getListInterestsResponseMock,
@@ -457,78 +448,6 @@ export const getGetAdminHistoryMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getGetAdminHistoryResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getGetHealthMockHandler = (
-  overrideResponse?:
-    | HealthApiResponse
-    | ((
-        info: Parameters<HttpResponseResolver>[0],
-      ) => Promise<HealthApiResponse> | HealthApiResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    '*/api/health',
-    async (info: Parameters<HttpResponseResolver>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getGetHealthResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getGetDeploymentStatusMockHandler = (
-  overrideResponse?:
-    | DeploymentResponseDto
-    | ((
-        info: Parameters<HttpResponseResolver>[0],
-      ) => Promise<DeploymentResponseDto> | DeploymentResponseDto),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    '*/api/test',
-    async (info: Parameters<HttpResponseResolver>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getGetDeploymentStatusResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getGetReadinessMockHandler = (
-  overrideResponse?:
-    | HealthResponseDto
-    | ((
-        info: Parameters<HttpResponseResolver>[0],
-      ) => Promise<HealthResponseDto> | HealthResponseDto),
-  options?: RequestHandlerOptions,
-) => {
-  return http.get(
-    '*/api/ready',
-    async (info: Parameters<HttpResponseResolver>[0]) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getGetReadinessResponseMock(),
         { status: 200 },
       );
     },
@@ -1104,9 +1023,6 @@ export const getCosmeticAPIMock = () => [
   getEnableAdminMockHandler(),
   getResetAdminPasswordMockHandler(),
   getGetAdminHistoryMockHandler(),
-  getGetHealthMockHandler(),
-  getGetDeploymentStatusMockHandler(),
-  getGetReadinessMockHandler(),
   getCreateAdminInterestMockHandler(),
   getUpdateAdminInterestMockHandler(),
   getDeleteAdminInterestMockHandler(),

@@ -30,7 +30,7 @@ src/
 
 ## 데이터
 
-- 서버 데이터는 `@cosmetic/api-client`가 생성한 React Query 훅을 그대로 쓴다. 예: `useGetHealth()`.
+- 서버 데이터는 `@cosmetic/api-client`가 생성한 React Query 훅을 그대로 쓴다. 예: `useListInterests()`.
 - 여러 쿼리를 조합하거나 가공할 때만 `features/*/api/`에 래퍼를 만든다.
 - 사용자 웹은 같은 Origin의 `/api` 경로를 호출하고, Next.js 서버가 `API_ORIGIN`으로 전달한다. 카카오 로그인 폼과 콜백은 같은 Origin의 `/auth/kakao`와 `/callback`을 사용한다. Next.js는 두 요청을 백엔드로 전달한다. 카카오 설정은 백엔드에서만 읽는다.
 

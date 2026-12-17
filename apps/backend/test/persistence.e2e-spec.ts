@@ -81,7 +81,7 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
     ]);
     expect(await db.query('SELECT id FROM interests')).toHaveLength(10);
     await request(app.getHttpServer())
-      .get('/api/ready')
+      .get('/health/readiness')
       .expect(200, { status: 'ok' });
   });
 
@@ -136,7 +136,7 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
   it('준비 상태는 공용 풀에서 한 번만 조회한다', async () => {
     const query = jest.spyOn(app.get(Database).client.$client, 'query');
     try {
-      await request(app.getHttpServer()).get('/api/ready').expect(200);
+      await request(app.getHttpServer()).get('/health/readiness').expect(200);
       expect(query).toHaveBeenCalledTimes(1);
     } finally {
       query.mockRestore();

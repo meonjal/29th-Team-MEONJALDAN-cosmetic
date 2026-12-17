@@ -10,12 +10,12 @@
 bash tools/scripts/start-postgres.sh
 bash tools/scripts/connect-backend.sh user-api
 bash tools/scripts/connect-backend.sh admin-api
-curl -fsS http://127.0.0.1:8081/api/health
+curl -fsS http://127.0.0.1:8081/health/liveness
 ```
 
-Docker Desktop은 백엔드를 실행한다. 호스트에서는 `127.0.0.1:8081/api/health`로 상태를 확인한다. 관리자 API는 `127.0.0.1:8082/api/health`에서 확인한다. Quick Tunnel은 사용자 API만 연결한다.
+Docker Desktop은 백엔드를 실행한다. 호스트에서는 `127.0.0.1:8081/health/liveness`로 상태를 확인한다. 관리자 API는 `127.0.0.1:8082/health/liveness`에서 확인한다. Quick Tunnel은 사용자 API만 연결한다.
 
-외부 접속을 시험할 때는 Quick Tunnel을 실행하고 로그에 표시된 `https://….trycloudflare.com`의 `/api/health`를 확인한다. 터널을 다시 만들면 주소가 바뀐다.
+외부 접속을 시험할 때는 Quick Tunnel을 실행하고 로그에 표시된 `https://….trycloudflare.com`의 `/health/liveness`를 확인한다. 터널을 다시 만들면 주소가 바뀐다.
 
 ```sh
 docker compose up -d quick-tunnel
@@ -37,7 +37,7 @@ docker compose --env-file .env.tunnel up -d --no-deps --wait managed-tunnel
 docker compose --env-file .env.tunnel logs managed-tunnel
 ```
 
-고정 HTTPS 주소에서 `/api/health`를 확인한 뒤 임시 터널이 더 이상 필요 없으면 `docker compose stop quick-tunnel`을 실행한다.
+고정 HTTPS 주소에서 `/health/liveness`를 확인한 뒤 임시 터널이 더 이상 필요 없으면 `docker compose stop quick-tunnel`을 실행한다.
 
 현재 workers.dev에서는 관리형 터널 하나에 VPC 서비스 두 개를 연결한다. Worker의 `COSMETIC_USER_API`는 `user-api:3000`, `COSMETIC_ADMIN_API`는 `admin-api:3000`에 바인딩한다. [Worker](../infra/cloudflare-worker.mjs)는 /api/admin 및 그 하위 경로만 관리자 API에 전달한다.
 
@@ -68,11 +68,13 @@ Backend CD에서는 저장소 Actions Secrets에 `SLACK_NOTIFICATION_BOT_TOKEN`�
 
 ### 맥 백엔드 배포
 
+**헬스 체크 경로 전환 시** 첫 배포 전에 아래 설치 절차에 따라 맥의 고정 수신기 파일 중 `compose.yaml`과 `tools/scripts/deploy-onprem.sh`를 함께 갱신한다. 새 이미지에 기존 수신기를 사용하면 배포 검증이 실패한다. 새 수신기는 배포 실패 시 직전 컨테이너의 헬스 체크 설정을 확인하고, 구버전으로 복구할 때만 기존 경로를 사용한다.
+
 GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선택한 CI의 이미지 다이제스트를 내려받아 다음 순서로 배포한다.
 
 1. 일회성 컨테이너가 같은 이미지의 `apps/backend/db/migrations`와 DB 이력을 대조한다. 맥의 `~/.config/cosmetic-onprem/postgres-password`를 표준 입력으로 전달하며 GitHub Secrets나 WAS에 관리자 비밀번호를 넣지 않는다.
 2. `cosmetic_adm`으로 미적용 SQL을 트랜잭션 안에서 실행한다. 적용 이력 불일치, 동시 실행 잠금 실패 또는 SQL 오류가 발생하면 기존 WAS를 교체하지 않는다.
-3. 성공하면 `cosmetic_svc`로 새 WAS를 시작하고 해당 컨테이너의 `/api/ready`와 `/api/test`를 확인한다. 검증 실패 시 이전 WAS로 복구하지만 이미 커밋한 DB 변경은 유지된다. 기존 WAS와 호환되는 변경부터 배포하고 열 삭제 같은 작업은 이후 릴리스로 분리한다.
+3. 성공하면 `cosmetic_svc`로 새 WAS를 시작하고 해당 서비스의 `/health/readiness`와 서비스 헤더를 확인한다. 실행 중인 컨테이너의 이미지 ID를 배포 대상과 대조하고 `BUILD_REVISION`을 컨테이너 내부에서 확인한다. 검증 실패 시 이전 WAS로 복구하지만 이미 커밋한 DB 변경은 유지된다. 기존 WAS와 호환되는 변경부터 배포하고 열 삭제 같은 작업은 이후 릴리스로 분리한다.
 
 `BACKEND_ENV`의 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 앱 계정의 `PGPASSWORD`는 배포 시 Docker Secret으로 전달한다. DB 연결 URL과 마이그레이션 계정은 포함하지 않는다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 

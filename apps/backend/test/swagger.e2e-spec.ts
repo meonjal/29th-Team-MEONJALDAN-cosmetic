@@ -147,12 +147,7 @@ describe('Swagger 응답 예시', () => {
                   message: expect.any(String),
                 }),
               });
-            else if (
-              path === body.paths['/api/ready'] ||
-              path === body.paths['/api/test']
-            ) {
-              expect(example.value).toHaveProperty('status', 'ok');
-            } else expect(example.value).toHaveProperty('data');
+            else expect(example.value).toHaveProperty('data');
           }
         }
       }
@@ -178,21 +173,11 @@ describe('Swagger 응답 예시', () => {
       'SOCIAL_LOGIN_INVALID',
     );
 
-    const cases = [
-      ['/api/health', '200', 'success', '/api/health'],
-      [
-        '/api/users/me/profile',
-        '401',
-        'USER_UNAUTHORIZED',
-        '/api/users/me/profile',
-      ],
-    ];
-    for (const [path, status, key, url] of cases) {
-      const actual = await http.get(url).expect(Number(status));
-      expect(
-        body.paths[path].get.responses[status].content['application/json']
-          .examples[key].value,
-      ).toEqual(actual.body);
-    }
+    const actual = await http.get('/api/users/me/profile').expect(401);
+    expect(
+      body.paths['/api/users/me/profile'].get.responses['401'].content[
+        'application/json'
+      ].examples.USER_UNAUTHORIZED.value,
+    ).toEqual(actual.body);
   });
 });

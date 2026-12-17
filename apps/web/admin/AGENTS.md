@@ -24,7 +24,7 @@ src/
 
 ## 데이터
 
-- 서버 데이터는 `@cosmetic/api-client`가 생성한 React Query 훅을 그대로 쓴다. 예: `useGetHealth()`.
+- 서버 데이터는 `@cosmetic/api-client`가 생성한 React Query 훅을 그대로 쓴다. 예: `useListAdminProductCategories()`.
 - 여러 쿼리를 조합하거나 가공할 때만 `features/*/api/`에 래퍼를 만든다.
 - API 주소는 `NEXT_PUBLIC_API_URL`([.env.example](.env.example)).
 - Vercel에서 브라우저는 같은 도메인의 `/api`를 호출한다. Next.js가 `COSMETIC_BACKEND_URL`로 전달한다.

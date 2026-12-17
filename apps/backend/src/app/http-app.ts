@@ -45,7 +45,9 @@ export async function createModuleApp(
   }
   app.useGlobalPipes(requestValidationPipe());
   app.useGlobalFilters(new HttpErrorFilter(alerts?.captureException));
-  app.setGlobalPrefix(GLOBAL_PREFIX);
+  app.setGlobalPrefix(GLOBAL_PREFIX, {
+    exclude: ['health/liveness', 'health/readiness'],
+  });
   return app;
 }
 

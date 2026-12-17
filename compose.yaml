@@ -12,7 +12,7 @@ x-api: &api
         'CMD',
         'node',
         '-e',
-        "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1))",
+        "fetch('http://127.0.0.1:3000${COSMETIC_LIVENESS_PATH:-/health/liveness}').then(r => process.exit(r.ok ? 0 : 1))",
       ]
     interval: 10s
     timeout: 5s

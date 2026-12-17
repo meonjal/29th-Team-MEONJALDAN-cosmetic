@@ -26,5 +26,6 @@ revision=$(git rev-parse HEAD)
 image=$("${compose[@]}" config --images "$SERVICE")
 migrate_backend "$image" "${COSMETIC_PG_PASSWORD_FILE:-$HOME/.config/cosmetic-onprem/postgres-password}" docker --context desktop-linux
 "${compose[@]}" up -d --force-recreate --no-deps --wait "$SERVICE"
-curl -fsS --retry 6 --retry-all-errors --retry-delay 2 --max-time 10 "http://127.0.0.1:$port/api/test" |
-  jq -e --arg revision "$revision" 'select(.status == "ok" and .revision == $revision)'
+curl -fsS --retry 6 --retry-all-errors --retry-delay 2 --max-time 10 "http://127.0.0.1:$port/health/readiness" |
+  jq -e '.status == "ok"'
+[[ $("${compose[@]}" exec -T "$SERVICE" printenv BUILD_REVISION) == "$revision" ]]

@@ -56,12 +56,12 @@ pnpm install --frozen-lockfile
 
 저장소 루트에서 필요한 앱을 각각 별도 터미널로 실행하세요. 로컬 백엔드 한 개로 사용자와 관리자 API를 모두 사용할 수 있습니다.
 
-| 앱        | 실행 명령               | 확인할 곳                                                                                  |
-| --------- | ----------------------- | ------------------------------------------------------------------------------------------ |
-| 백엔드    | `pnpm nx serve backend` | [Swagger UI](http://localhost:3000/docs) · [DB 준비 상태](http://localhost:3000/api/ready) |
-| 사용자 웹 | `pnpm nx dev user`      | [localhost:4200](http://localhost:4200)                                                    |
-| 관리자 웹 | `pnpm nx dev admin`     | [localhost:4300](http://localhost:4300)                                                    |
-| 모바일    | `pnpm nx start mobile`  | 사용자 웹을 먼저 실행한 뒤 [Expo 실행 안내](apps/mobile/AGENTS.md#실행테스트) 확인         |
+| 앱        | 실행 명령               | 확인할 곳                                                                                         |
+| --------- | ----------------------- | ------------------------------------------------------------------------------------------------- |
+| 백엔드    | `pnpm nx serve backend` | [Swagger UI](http://localhost:3000/docs) · [DB 준비 상태](http://localhost:3000/health/readiness) |
+| 사용자 웹 | `pnpm nx dev user`      | [localhost:4200](http://localhost:4200)                                                           |
+| 관리자 웹 | `pnpm nx dev admin`     | [localhost:4300](http://localhost:4300)                                                           |
+| 모바일    | `pnpm nx start mobile`  | 사용자 웹을 먼저 실행한 뒤 [Expo 실행 안내](apps/mobile/AGENTS.md#실행테스트) 확인                |
 
 처음에는 DB 준비 상태에서 `{"status":"ok"}`가 반환되는지 확인하세요. Swagger UI에서 공개 관심사 목록을 조회하면 로그인 없이 초기 데이터까지 확인할 수 있습니다.
 
