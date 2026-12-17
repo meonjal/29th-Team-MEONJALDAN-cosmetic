@@ -6,6 +6,8 @@
 
 ## Docker Desktop에서 실행
 
+기본 구성은 [infra/compose.yaml](../infra/compose.yaml)에 있다. `pnpm infra:ps`와 `pnpm infra:logs`로 상태와 로그를 확인한다. `pnpm infra:up`은 두 API를 실행하고 `pnpm infra:down`은 API를 내린다. PostgreSQL은 별도로 관리하며 처음 구성할 때는 아래 스크립트로 DB 설정과 마이그레이션을 먼저 처리한다. 환경 파일 기본 위치는 저장소 루트의 `.env.user-api`, `.env.admin-api`다. 경로를 환경 변수로 재정의할 때는 절대 경로를 사용한다.
+
 ```sh
 bash tools/scripts/start-postgres.sh
 bash tools/scripts/connect-backend.sh user-api
@@ -18,11 +20,11 @@ Docker Desktop은 백엔드를 실행한다. 호스트에서는 `127.0.0.1:8081/
 외부 접속을 시험할 때는 Quick Tunnel을 실행하고 로그에 표시된 `https://….trycloudflare.com`의 `/health/liveness`를 확인한다. 터널을 다시 만들면 주소가 바뀐다.
 
 ```sh
-docker compose up -d quick-tunnel
-docker compose logs -f quick-tunnel
+docker compose -f infra/compose.yaml up -d quick-tunnel
+docker compose -f infra/compose.yaml logs -f quick-tunnel
 ```
 
-외부 테스트를 끝내려면 `docker compose stop quick-tunnel`을 실행한다.
+외부 테스트를 끝내려면 `docker compose -f infra/compose.yaml stop quick-tunnel`을 실행한다.
 
 ### 고정 도메인 연결
 
@@ -33,11 +35,11 @@ Cloudflare에 등록된 도메인에서 사용할 호스트 이름을 정한다.
 백엔드가 이미 실행 중이라면 관리형 터널 컨테이너만 추가한다.
 
 ```sh
-docker compose --env-file .env.tunnel up -d --no-deps --wait managed-tunnel
-docker compose --env-file .env.tunnel logs managed-tunnel
+docker compose -f infra/compose.yaml --env-file .env.tunnel up -d --no-deps --wait managed-tunnel
+docker compose -f infra/compose.yaml --env-file .env.tunnel logs managed-tunnel
 ```
 
-고정 HTTPS 주소에서 `/health/liveness`를 확인한 뒤 임시 터널이 더 이상 필요 없으면 `docker compose stop quick-tunnel`을 실행한다.
+고정 HTTPS 주소에서 `/health/liveness`를 확인한 뒤 임시 터널이 더 이상 필요 없으면 `docker compose -f infra/compose.yaml stop quick-tunnel`을 실행한다.
 
 현재 workers.dev에서는 관리형 터널 하나에 VPC 서비스 두 개를 연결한다. Worker의 `COSMETIC_USER_API`는 `user-api:3000`, `COSMETIC_ADMIN_API`는 `admin-api:3000`에 바인딩한다. [Worker](../infra/cloudflare-worker.mjs)는 /api/admin 및 그 하위 경로만 관리자 API에 전달한다.
 
@@ -58,7 +60,7 @@ Backend CI와 Backend CD에서 `user-api`와 `admin-api` 체크박스로 실행�
 
 ### 백엔드 이미지 빌드
 
-로컬에서 `docker compose build user-api admin-api`를 실행하면 Docker가 소스에서 Nx 빌드를 수행한다. CI에서는 `verify`가 만든 `apps/backend/dist/<target>`를 BuildKit의 `backend-dist` 컨텍스트로 전달해 같은 코드를 다시 컴파일하지 않는다. PostgreSQL 마이그레이션과 API 검증을 통과하면 `main`에서만 같은 실행의 빌드 결과를 ARM64 러너로 전달한다. 발행한 이미지는 다이제스트로 다시 받아 헬스 체크를 통과해야 CD에서 사용할 수 있다.
+로컬에서 `docker compose -f infra/compose.yaml build user-api admin-api`를 실행하면 Docker가 소스에서 Nx 빌드를 수행한다. CI에서는 `verify`가 만든 `apps/backend/dist/<target>`를 BuildKit의 `backend-dist` 컨텍스트로 전달해 같은 코드를 다시 컴파일하지 않는다. PostgreSQL 마이그레이션과 API 검증을 통과하면 `main`에서만 같은 실행의 빌드 결과를 ARM64 러너로 전달한다. 발행한 이미지는 다이제스트로 다시 받아 헬스 체크를 통과해야 CD에서 사용할 수 있다.
 
 실행 이미지는 Node.js 24 Slim에 백엔드 운영 의존성, 빌드 결과, 마이그레이션 SQL·메타데이터와 실행기를 담는다. 새 런타임 패키지는 루트와 `apps/backend/package.json`에 함께 선언하고 잠금 파일을 갱신한다. CI와 CD 실행 방법은 위 표와 같다.
 
@@ -68,7 +70,7 @@ Backend CD에서는 저장소 Actions Secrets에 `SLACK_NOTIFICATION_BOT_TOKEN`�
 
 ### 맥 백엔드 배포
 
-**헬스 체크 경로 전환 시** 첫 배포 전에 아래 설치 절차에 따라 맥의 고정 수신기 파일 중 `compose.yaml`과 `tools/scripts/deploy-onprem.sh`를 함께 갱신한다. 새 이미지에 기존 수신기를 사용하면 배포 검증이 실패한다. 새 수신기는 배포 실패 시 직전 컨테이너의 헬스 체크 설정을 확인하고, 구버전으로 복구할 때만 기존 경로를 사용한다.
+**헬스 체크 경로 전환 시** 첫 배포 전에 아래 설치 절차에 따라 맥의 고정 수신기 파일 중 `infra/compose.yaml`과 `tools/scripts/deploy-onprem.sh`를 함께 갱신한다. 새 이미지에 기존 수신기를 사용하면 배포 검증이 실패한다. 새 수신기는 배포 실패 시 직전 컨테이너의 헬스 체크 설정을 확인하고, 구버전으로 복구할 때만 기존 경로를 사용한다.
 
 GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선택한 CI의 이미지 다이제스트를 내려받아 다음 순서로 배포한다.
 
@@ -78,7 +80,7 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 
 `BACKEND_ENV`의 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 앱 계정의 `PGPASSWORD`는 배포 시 Docker Secret으로 전달한다. DB 연결 URL과 마이그레이션 계정은 포함하지 않는다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 
-- 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
+- 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `infra/compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 기존 설치를 갱신할 때는 두 Compose 파일과 수신기 스크립트를 한 세트로 준비하고 배포가 진행되지 않을 때 함께 교체한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
 - `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/receive-cosmetic-ssh.sh"`를 지정한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.
 - 러너는 `cosmetic-check-v1` 응답을 확인한 뒤 `cosmetic-deploy-v1`으로 이미지 다이제스트와 인증·환경 데이터를 전달한다. 수신기는 고정된 Cosmetic GHCR 경로만 허용하고 임의 명령과 원격 Compose 파일을 받지 않는다. 검증 포트는 서비스별로 고정한다.
 - Tailscale OAuth 클라이언트에 tag:cosmetic-ci로 임시 기기를 등록할 권한을 주고 이 태그에서 배포 맥의 TCP 22번으로 접근을 허용한다.

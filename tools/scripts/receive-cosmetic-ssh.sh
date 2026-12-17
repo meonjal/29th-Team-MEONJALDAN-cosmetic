@@ -23,7 +23,7 @@ GITHUB_WORKSPACE=$(mktemp -d)
 trap 'rm -rf -- "$GITHUB_WORKSPACE"' EXIT
 cd "$GITHUB_WORKSPACE"
 mkdir infra
-cp "$root/compose.yaml" .
+cp "$root/infra/compose.yaml" infra/
 cp "$root/infra/compose.deploy.yaml" infra/
 if [[ "$(uname)" == Darwin ]]; then
   printf '%s' "$encoded" | /usr/bin/base64 -D > backend.env

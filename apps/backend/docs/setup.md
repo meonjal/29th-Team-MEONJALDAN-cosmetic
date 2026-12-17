@@ -57,7 +57,7 @@ SELECT count(*) FROM (
 
 ## 운영 상태 점검
 
-두 API 모두 NestJS Terminus로 상태를 검사한다. `/health/liveness`는 DB에 접근하지 않고, `/health/readiness`는 기존 Drizzle 연결 풀에서 DB와 계정을 확인한다. 정상 응답은 HTTP 200과 `{"status":"ok"}`이며 DB 장애 시 준비 검사만 503을 반환한다. 두 경로는 Swagger와 생성 클라이언트에서 제외한다. 빌드 버전은 호스트에서 `docker compose exec -T user-api printenv BUILD_REVISION`으로 확인한다. 관리자 API는 `admin-api`를 지정한다.
+두 API 모두 NestJS Terminus로 상태를 검사한다. `/health/liveness`는 DB에 접근하지 않고, `/health/readiness`는 기존 Drizzle 연결 풀에서 DB와 계정을 확인한다. 정상 응답은 HTTP 200과 `{"status":"ok"}`이며 DB 장애 시 준비 검사만 503을 반환한다. 두 경로는 Swagger와 생성 클라이언트에서 제외한다. 빌드 버전은 호스트에서 `docker compose -f infra/compose.yaml exec -T user-api printenv BUILD_REVISION`으로 확인한다. 관리자 API는 `admin-api`를 지정한다.
 
 ## Slack 운영 알림
 

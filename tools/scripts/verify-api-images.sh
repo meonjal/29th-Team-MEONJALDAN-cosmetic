@@ -16,8 +16,8 @@ mkdir -p verified-dist
 for service in "${services[@]}"; do
   pnpm nx run "backend:build-$service"
   cp -R "apps/backend/dist/$service" verified-dist/
-  image=$(docker compose config --images "$service")
-  docker buildx build --load --target backend --tag "$image" \
+  image=$(docker compose -f infra/compose.yaml config --images "$service")
+  docker buildx build --file apps/backend/Dockerfile --load --target backend --tag "$image" \
     --build-context "backend-dist=./verified-dist/$service" \
     --build-arg "API_TARGET=$service" --build-arg "BUILD_REVISION=$GITHUB_SHA" .
   if [[ "$service" == user-api ]]; then
@@ -32,13 +32,13 @@ for service in "${services[@]}"; do
   "
   migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker
   migrate_backend "$image" "$RUNNER_TEMP/migration-password" docker | grep -Fx 'Database migrations applied: 0'
-  docker compose up -d --no-build --no-deps --wait "$service"
+  docker compose -f infra/compose.yaml up -d --no-build --no-deps --wait "$service"
   port=8081
   if [[ "$service" == admin-api ]]; then port=8082; fi
   url="http://127.0.0.1:$port/api"
   curl -fsS --max-time 10 -D "$RUNNER_TEMP/headers" "http://127.0.0.1:$port/health/readiness" |
     jq -e '.status == "ok"'
-  [[ $(docker compose exec -T "$service" printenv BUILD_REVISION) == "$GITHUB_SHA" ]]
+  [[ $(docker compose -f infra/compose.yaml exec -T "$service" printenv BUILD_REVISION) == "$GITHUB_SHA" ]]
   grep -i "^X-Cosmetic-Service: $service" "$RUNNER_TEMP/headers"
   if [[ "$service" == admin-api ]]; then
     [[ $(curl -sS -o /dev/null -w '%{http_code}' "$url/brands") == 404 ]]
@@ -48,7 +48,7 @@ for service in "${services[@]}"; do
     url="http://localhost:$port/api"
     trap 'rm -f "$cookie"' EXIT
     csrf='X-CSRF-Protection: 1'
-    temporary=$(docker compose exec -T admin-api node apps/backend/dist/main.js admin:create ci_operator CI)
+    temporary=$(docker compose -f infra/compose.yaml exec -T admin-api node apps/backend/dist/main.js admin:create ci_operator CI)
     password=$(openssl rand -hex 24)
     login() {
       printf '{"loginId":"ci_operator","password":"%s"}' "$1" |

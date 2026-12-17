@@ -20,7 +20,7 @@ else
   : "${COSMETIC_DB_PASSWORD:?}"
   export COSMETIC_DB_PASSWORD
 fi
-compose=(docker --context desktop-linux compose)
+compose=(docker --context desktop-linux compose -f infra/compose.yaml)
 revision=$(git rev-parse HEAD)
 "${compose[@]}" build --build-arg "BUILD_REVISION=$revision" "$SERVICE"
 image=$("${compose[@]}" config --images "$SERVICE")
