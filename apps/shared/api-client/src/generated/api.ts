@@ -4279,6 +4279,98 @@ export const useLikePost = <
   return useMutation(getLikePostMutationOptions(options), queryClient);
 };
 
+export const getUnlikePostUrl = (postId: string) => {
+  return `/api/posts/${postId}/like`;
+};
+
+/**
+ * 로그인한 회원의 좋아요만 삭제합니다. 요청 본문은 필요하지 않습니다. 게시글이나 좋아요가 없어도 성공하며, 다시 등록하면 새 등록 시각이 기록됩니다.
+ * @summary 게시글 좋아요 취소
+ */
+export const unlikePost = async (
+  postId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getUnlikePostUrl(postId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getUnlikePostMutationKey = () => ['unlikePost'] as const;
+
+export const getUnlikePostMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unlikePost>>,
+    TError,
+    UnlikePostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof unlikePost>>,
+  TError,
+  UnlikePostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUnlikePostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof unlikePost>>,
+    UnlikePostMutationVariables
+  > = (props) => {
+    const { postId } = props ?? {};
+
+    return unlikePost(postId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UnlikePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof unlikePost>>
+>;
+
+export type UnlikePostMutationError = ErrorType<ApiFailureBody>;
+export type UnlikePostMutationVariables = { postId: string };
+
+/**
+ * 로그인한 회원의 좋아요만 삭제합니다. 요청 본문은 필요하지 않습니다. 게시글이나 좋아요가 없어도 성공하며, 다시 등록하면 새 등록 시각이 기록됩니다.
+ * @summary 게시글 좋아요 취소
+ */
+export const useUnlikePost = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unlikePost>>,
+      TError,
+      UnlikePostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof unlikePost>>,
+  TError,
+  UnlikePostMutationVariables,
+  TContext
+> => {
+  return useMutation(getUnlikePostMutationOptions(options), queryClient);
+};
+
 export const getBookmarkPostUrl = (postId: string) => {
   return `/api/posts/${postId}/bookmark`;
 };
