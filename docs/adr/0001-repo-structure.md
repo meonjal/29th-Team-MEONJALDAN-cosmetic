@@ -16,6 +16,11 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 - 린트·포맷: **ESLint + Prettier**. Nx 경계 규칙이 ESLint 플러그인이라 oxlint 단독 구성은 제외했다.
 - 공유 코드 폴더 이름: `apps/shared/`.
 
+### 테스트 설정
+
+- 루트의 Jest 설정은 Nx 프로젝트를 수집한다. 백엔드 단위 테스트와 E2E는 `apps/backend/jest.preset.js`를 공유한다.
+- 모바일은 `jest-expo`와 `apps/mobile/.babelrc.js`를 사용한다. 루트에는 별도 Babel 설정을 두지 않는다.
+
 ### 앱
 
 - 백엔드는 `apps/backend` 하나로 둔다.
