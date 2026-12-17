@@ -15,6 +15,7 @@
 | 공통   | [브랜드](requirements/brand.md)                       | 어떤 브랜드를 삭제할 수 있는가?                   |
 | 공통   | [관심사](requirements/interest.md)                    | 이름을 바꾸면 기존 선택은 어떻게 되는가?          |
 | 상품   | [분류와 상품 등록](requirements/product.md)           | 옵션이 없는 상품은 어떻게 등록하는가?             |
+| 댓글   | [게시글 댓글 작성](requirements/post-comment.md)      | 어떤 본문을 댓글로 등록할 수 있는가?              |
 | 게시글 | [게시글 작성](requirements/post.md)                   | 직접 입력한 상품과 등록 상품은 어떻게 구분하는가? |
 
 ## 변경 기준

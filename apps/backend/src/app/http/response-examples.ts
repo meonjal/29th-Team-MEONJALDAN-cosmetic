@@ -425,6 +425,22 @@ const operations: Record<string, Responses> = {
     401: userAuth,
     503: { ...database },
   },
+  createPostComment: {
+    201: success('댓글 작성 완료', {
+      id: 'b3c2562e-134c-4538-bffe-959e06f25063',
+      createdAt: '2026-12-17T03:30:00.000Z',
+    }),
+    400: {
+      ...invalid('content', 'content must be a string'),
+      ...failure(
+        'POST_COMMENT_INVALID_CONTENT',
+        '댓글은 공백을 제외한 내용이 있어야 하며 500자 이하여야 합니다.',
+      ),
+    },
+    401: userAuth,
+    404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
+    503: database,
+  },
   likePost: {
     400: invalid('postId', '올바른 UUID가 필요합니다.'),
     401: userAuth,

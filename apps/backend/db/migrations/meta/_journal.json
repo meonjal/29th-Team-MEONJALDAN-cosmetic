@@ -71,6 +71,13 @@
       "when": 1797474990144,
       "tag": "0009_post_likes",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797482162966,
+      "tag": "0010_post_comments",
+      "breakpoints": true
     }
   ]
 }

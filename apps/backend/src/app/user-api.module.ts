@@ -1,3 +1,4 @@
+import { PostCommentModule } from '../post-comment/post-comment.module';
 import { PostModule } from '../post/post.module';
 import { PostMediaModule } from '../post-media/post-media.module';
 import { PersistenceModule } from './persistence.module';
@@ -20,6 +21,7 @@ import { AuthModule } from '../auth/auth.module';
     AuthModule,
     PostMediaModule,
     PostModule,
+    PostCommentModule,
   ],
   controllers: [InterestController, BrandController],
 })
