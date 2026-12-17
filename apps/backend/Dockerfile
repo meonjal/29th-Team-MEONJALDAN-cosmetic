@@ -33,7 +33,8 @@ RUN if [ "$API_TARGET" = user-api ]; then apt-get update && apt-get install -y -
 WORKDIR /workspace
 COPY --from=production-deps /workspace/apps/backend/node_modules/ ./node_modules/
 COPY apps/backend/db/migrations/ apps/backend/db/migrations/
-COPY tools/scripts/migrate-backend.mjs tools/scripts/
+# Keep the image path compatible with previously installed SSH receivers.
+COPY tools/scripts/database/migrate-backend.mjs tools/scripts/
 COPY --from=backend-dist / apps/backend/dist/
 ARG BUILD_REVISION=local
 ENV NODE_ENV=production BUILD_REVISION=$BUILD_REVISION

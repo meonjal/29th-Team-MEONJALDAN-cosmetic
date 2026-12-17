@@ -30,8 +30,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: |
-            tools/scripts/resolve-deployment-images.sh
-            tools/scripts/select-backend-target.sh
+            tools/scripts/deploy/resolve-deployment-images.sh
+            tools/scripts/deploy/select-backend-target.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Select backend modules
@@ -39,13 +39,13 @@ jobs:
         env:
           USER_API: ${{ inputs.user_api }}
           ADMIN_API: ${{ inputs.admin_api }}
-        run: bash tools/scripts/select-backend-target.sh
+        run: bash tools/scripts/deploy/select-backend-target.sh
       - id: resolve
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET: ${{ steps.modules.outputs.target }}
           CI_RUN_ID: ${{ inputs.ci_run_id }}
-        run: bash tools/scripts/resolve-deployment-images.sh
+        run: bash tools/scripts/deploy/resolve-deployment-images.sh
 
   deploy:
     needs: resolve-image
@@ -66,8 +66,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           sparse-checkout: |
-            tools/scripts/deploy-via-ssh.sh
-            tools/scripts/deployment-env.sh
+            tools/scripts/deploy/deploy-via-ssh.sh
+            tools/scripts/deploy/deployment-env.sh
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - uses: tailscale/github-action@6cae46e2d796f265265cfcf628b72a32b4d7cade # v3
@@ -88,4 +88,4 @@ jobs:
           BACKEND_ENV: ${{ secrets.BACKEND_ENV }}
           SSH_KEY: ${{ secrets.COSMETIC_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.COSMETIC_SSH_KNOWN_HOSTS }}
-        run: bash tools/scripts/deploy-via-ssh.sh
+        run: bash tools/scripts/deploy/deploy-via-ssh.sh

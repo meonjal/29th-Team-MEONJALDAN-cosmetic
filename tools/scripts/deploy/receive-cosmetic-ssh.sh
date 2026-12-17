@@ -9,7 +9,7 @@ case "${SSH_ORIGINAL_COMMAND:-}" in
   *) echo 'This key permits Cosmetic deployment only.' >&2; exit 64 ;;
 esac
 
-root=$(cd "$(dirname "$0")/../.." && pwd)
+root=$(cd "$(dirname "$0")/../../.." && pwd)
 IFS= read -r IMAGE
 IFS= read -r GITHUB_ACTOR
 IFS= read -r GHCR_TOKEN
@@ -32,5 +32,5 @@ else
 fi
 unset encoded
 COSMETIC_DEPLOY_DIR=$GITHUB_WORKSPACE
-source "$root/tools/scripts/backend-env.sh"
-( source "$root/tools/scripts/deploy-onprem.sh" )
+source "$root/tools/scripts/deploy/backend-env.sh"
+( source "$root/tools/scripts/deploy/deploy-onprem.sh" )

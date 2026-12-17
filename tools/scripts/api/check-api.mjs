@@ -47,7 +47,7 @@ export function checkApi(spec) {
 }
 
 if (import.meta.main) {
-  const root = resolve(import.meta.dirname, '../..');
+  const root = resolve(import.meta.dirname, '../../..');
   const spec = JSON.parse(
     readFileSync(resolve(root, 'apps/backend/openapi.json'), 'utf8'),
   );

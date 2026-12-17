@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")/../.."
+cd "$(dirname "$0")/../../.."
 umask 077
-source tools/scripts/backend-env.sh
+source tools/scripts/deploy/backend-env.sh
 SERVICE=${1:-user-api}
 case "$SERVICE" in
   user-api) port=8081 ;;

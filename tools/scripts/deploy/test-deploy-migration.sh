@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Simulate a failed migration without touching Docker or a real database.
 set -euo pipefail
-source tools/scripts/backend-env.sh
+source tools/scripts/deploy/backend-env.sh
 scratch=$(mktemp -d)
 trap 'rm -rf "$scratch"' EXIT
 export HOME="$scratch" RUNNER_TEMP="$scratch" GITHUB_WORKSPACE="$scratch"
@@ -33,7 +33,7 @@ docker() {
 }
 
 set +e
-( source tools/scripts/deploy-onprem.sh )
+( source tools/scripts/deploy/deploy-onprem.sh )
 result=$?
 set -e
 [[ $result == 1 && -f "$scratch/migration-attempt" && ! -e "$scratch/unexpected-operation" ]]
@@ -56,7 +56,7 @@ for old_probe in /api/health /health/liveness; do
   : > "$scratch/probes"
   : > "$scratch/requests"
   set +e
-  ( source tools/scripts/deploy-onprem.sh ) > "$scratch/log" 2>&1
+  ( source tools/scripts/deploy/deploy-onprem.sh ) > "$scratch/log" 2>&1
   result=$?
   set -e
   [[ $result == 1 && ! -e "$scratch/unexpected-operation" ]]

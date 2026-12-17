@@ -9,9 +9,9 @@
 기본 구성은 [infra/compose.yaml](../infra/compose.yaml)에 있다. `pnpm infra:ps`와 `pnpm infra:logs`로 상태와 로그를 확인한다. `pnpm infra:up`은 두 API를 실행하고 `pnpm infra:down`은 API를 내린다. PostgreSQL은 별도로 관리하며 처음 구성할 때는 아래 스크립트로 DB 설정과 마이그레이션을 먼저 처리한다. 환경 파일 기본 위치는 저장소 루트의 `.env.user-api`, `.env.admin-api`다. 경로를 환경 변수로 재정의할 때는 절대 경로를 사용한다.
 
 ```sh
-bash tools/scripts/start-postgres.sh
-bash tools/scripts/connect-backend.sh user-api
-bash tools/scripts/connect-backend.sh admin-api
+bash tools/scripts/database/start-postgres.sh
+bash tools/scripts/deploy/connect-backend.sh user-api
+bash tools/scripts/deploy/connect-backend.sh admin-api
 curl -fsS http://127.0.0.1:8081/health/liveness
 ```
 
@@ -70,7 +70,7 @@ Backend CD에서는 저장소 Actions Secrets에 `SLACK_NOTIFICATION_BOT_TOKEN`�
 
 ### 맥 백엔드 배포
 
-**헬스 체크 경로 전환 시** 첫 배포 전에 아래 설치 절차에 따라 맥의 고정 수신기 파일 중 `infra/compose.yaml`과 `tools/scripts/deploy-onprem.sh`를 함께 갱신한다. 새 이미지에 기존 수신기를 사용하면 배포 검증이 실패한다. 새 수신기는 배포 실패 시 직전 컨테이너의 헬스 체크 설정을 확인하고, 구버전으로 복구할 때만 기존 경로를 사용한다.
+**헬스 체크 경로 전환 시** 첫 배포 전에 아래 설치 절차에 따라 맥의 고정 수신기 파일 중 `infra/compose.yaml`과 `tools/scripts/deploy/deploy-onprem.sh`를 함께 갱신한다. 새 이미지에 기존 수신기를 사용하면 배포 검증이 실패한다. 새 수신기는 배포 실패 시 직전 컨테이너의 헬스 체크 설정을 확인하고, 구버전으로 복구할 때만 기존 경로를 사용한다.
 
 GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선택한 CI의 이미지 다이제스트를 내려받아 다음 순서로 배포한다.
 
@@ -80,8 +80,8 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 
 `BACKEND_ENV`의 DB 설정은 `PGHOST=postgres`, `PGPORT=5432`, `PGDATABASE=cosmetic`, `PGUSER=cosmetic_svc`를 사용한다. 앱 계정의 `PGPASSWORD`는 배포 시 Docker Secret으로 전달한다. DB 연결 URL과 마이그레이션 계정은 포함하지 않는다. 마이그레이션 실행기가 포함된 이미지부터 배포할 수 있다.
 
-- 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `infra/compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 기존 설치를 갱신할 때는 두 Compose 파일과 수신기 스크립트를 한 세트로 준비하고 배포가 진행되지 않을 때 함께 교체한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
-- `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/receive-cosmetic-ssh.sh"`를 지정한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.
+- 맥에서 원격 로그인과 Docker Desktop을 켜고 Docker Desktop 사용자의 `~/.ssh/cosmetic-release-v1/` 아래에 검토한 `infra/compose.yaml`, `infra/compose.deploy.yaml`, `tools/scripts/deploy/{backend-env,deploy-onprem,receive-cosmetic-ssh}.sh`를 원래 상대 경로대로 설치한다. 기존 설치를 갱신할 때는 두 Compose 파일과 수신기 스크립트를 한 세트로 준비하고 배포가 진행되지 않을 때 함께 교체한다. 이 파일은 CD에서 덮어쓰지 않으며 변경 시 관리자가 다시 설치한다.
+- `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/deploy/receive-cosmetic-ssh.sh"`를 지정한다. 기존 설치에서 경로를 변경할 때는 새 파일을 먼저 배치하고 강제 명령의 경로도 함께 갱신한 뒤 `cosmetic-check-v1` 응답을 확인한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.
 - 러너는 `cosmetic-check-v1` 응답을 확인한 뒤 `cosmetic-deploy-v1`으로 이미지 다이제스트와 인증·환경 데이터를 전달한다. 수신기는 고정된 Cosmetic GHCR 경로만 허용하고 임의 명령과 원격 Compose 파일을 받지 않는다. 검증 포트는 서비스별로 고정한다.
 - Tailscale OAuth 클라이언트에 tag:cosmetic-ci로 임시 기기를 등록할 권한을 주고 이 태그에서 배포 맥의 TCP 22번으로 접근을 허용한다.
 - Actions Variables에 TS_OAUTH_CLIENT_ID, COSMETIC_SSH_HOST (사용자@MagicDNS이름), COSMETIC_SSH_KNOWN_HOSTS (맥에서 지문을 확인한 호스트 키), COSMETIC_PUBLIC_URL을 등록한다. Secrets에 TS_OAUTH_SECRET과 COSMETIC_SSH_KEY를 넣는다.

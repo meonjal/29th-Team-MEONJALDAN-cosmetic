@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-root=$(cd "$(dirname "$0")/../.." && pwd)
+root=$(cd "$(dirname "$0")/../../.." && pwd)
 compose=(docker --context "${COSMETIC_DOCKER_CONTEXT:-desktop-linux}" compose -f "$root/infra/compose.postgres.yaml")
 docker --context "${COSMETIC_DOCKER_CONTEXT:-desktop-linux}" info --format '{{.ServerVersion}}' >/dev/null
 export COSMETIC_PG_PASSWORD_FILE="${COSMETIC_PG_PASSWORD_FILE:-$HOME/.config/cosmetic-onprem/postgres-password}"

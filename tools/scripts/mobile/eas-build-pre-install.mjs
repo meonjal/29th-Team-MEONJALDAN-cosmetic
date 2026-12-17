@@ -1,7 +1,7 @@
 /**
  * This script prepares an Expo app for EAS Build in a workspace without package manager workspaces.
  * It is run as a eas-build-pre-install script in the 'package.json' of expo app.
- * It is executed as 'node tools/scripts/eas-build-pre-install.mjs <workspace root> <project root>'
+ * It is executed as 'node tools/scripts/mobile/eas-build-pre-install.mjs <workspace root> <project root>'
  * It copies the root dependencies, overrides or resolutions, and lock file into the project,
  * so EAS installs the versions pinned at the workspace root.
  */

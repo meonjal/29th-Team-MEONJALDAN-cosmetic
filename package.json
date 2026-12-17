@@ -20,10 +20,10 @@
     "format:check": "prettier --check .",
     "admin:create": "node apps/backend/dist/admin-api/main.js admin:create",
     "admin:unlock": "node apps/backend/dist/admin-api/main.js admin:unlock",
-    "api:check": "node --test tools/scripts/check-api.test.mjs && node tools/scripts/check-api.mjs",
+    "api:check": "node --test tools/scripts/api/check-api.test.mjs && node tools/scripts/api/check-api.mjs",
     "api:generate": "nx run api-client:generate",
     "graph": "nx graph",
-    "docs:check": "node tools/scripts/check-docs.mjs",
+    "docs:check": "node tools/scripts/docs/check-docs.mjs",
     "prepare": "[ -e .git ] && lefthook install || true"
   },
   "dependencies": {
