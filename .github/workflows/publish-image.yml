@@ -60,7 +60,7 @@ jobs:
         shell: bash
         env:
           IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
-        run: bash tools/scripts/smoke-published-image.sh
+        run: bash tools/scripts/deploy/smoke-published-image.sh
 
       - name: Record exact image reference
         env:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source tools/scripts/backend-env.sh
+source tools/scripts/deploy/backend-env.sh
 case "$TARGET" in
   all) services=(admin-api user-api) ;;
   user-api|admin-api) services=("$TARGET") ;;

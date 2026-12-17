@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-receiver=tools/scripts/receive-cosmetic-ssh.sh
+receiver=tools/scripts/deploy/receive-cosmetic-ssh.sh
 [[ "$(SSH_ORIGINAL_COMMAND=cosmetic-check-v1 bash "$receiver")" == cosmetic-receiver-v1 ]]
 for cmd in '' 'bash -s' 'couple-deploy-v1' 'cosmetic-deploy-v1; id'; do
   result=0
@@ -9,11 +9,11 @@ for cmd in '' 'bash -s' 'couple-deploy-v1' 'cosmetic-deploy-v1; id'; do
 done
 scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
-mkdir -p "$scratch/tools/scripts" "$scratch/infra"
-cp "$receiver" tools/scripts/backend-env.sh "$scratch/tools/scripts/"
+mkdir -p "$scratch/tools/scripts/deploy" "$scratch/infra"
+cp "$receiver" tools/scripts/deploy/backend-env.sh "$scratch/tools/scripts/deploy/"
 cp infra/compose.yaml "$scratch/infra/"
 cp infra/compose.deploy.yaml "$scratch/infra/"
-cat > "$scratch/tools/scripts/deploy-onprem.sh" <<'MOCK'
+cat > "$scratch/tools/scripts/deploy/deploy-onprem.sh" <<'MOCK'
 [[ "$IMAGE" == *"cosmetic-$SERVICE@"* && "$GHCR_TOKEN" == example && "$GITHUB_ACTOR" == ci ]]
 [[ "$(cat backend.env)" == PGUSER=cosmetic_svc ]]
 [[ -s infra/compose.deploy.yaml && -s infra/compose.yaml ]]

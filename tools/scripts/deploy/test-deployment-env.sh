@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-source tools/scripts/deployment-env.sh
+source tools/scripts/deploy/deployment-env.sh
 BACKEND_ENV=$(printf '%s\n' PGUSER=cosmetic_svc R2_BUCKET=old PRODUCT_R2_BUCKET=legacy ADMIN_API_KEY=unexpected USER_ONLY=value | base64 | tr -d '\n')
 shared=$'R2_ACCOUNT_ID=test\nR2_BUCKET=cosmetic\nR2_ACCESS_KEY_ID=test\nR2_SECRET_ACCESS_KEY=literal=value'
 R2_ENV="$shared"$'\r\n'

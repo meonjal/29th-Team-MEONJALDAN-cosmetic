@@ -40,7 +40,7 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           claude_args: >-
             --max-turns 40
-            --allowedTools "Read,Glob,Grep,Edit,Bash(node tools/scripts/check-docs.mjs),Bash(git:*),Bash(gh pr list:*),Bash(gh pr create:*)"
+            --allowedTools "Read,Glob,Grep,Edit,Bash(node tools/scripts/docs/check-docs.mjs),Bash(git:*),Bash(gh pr list:*),Bash(gh pr create:*)"
           prompt: |
             이 레포의 문서가 실제 코드와 맞는지 점검하고, 어긋난 부분만 고치는 PR을 연다.
 
@@ -55,7 +55,7 @@ jobs:
             규칙:
             - 코드는 고치지 않는다. 문서만 고친다. 코드와 문서가 다르면 코드가 사실이다.
             - 결정의 이유나 의도(ADR의 배경·결정)는 바꾸지 않는다. 사실이 달라졌으면 PR 본문에 "ADR 갱신 필요"로 적는다.
-            - 수정 후 `node tools/scripts/check-docs.mjs`가 통과해야 한다.
+            - 수정 후 `node tools/scripts/docs/check-docs.mjs`가 통과해야 한다.
             - 이미 열린 doc-gardening PR이 있으면(`gh pr list --label doc-gardening`) 새 PR을 만들지 않는다.
             - 고칠 것이 없으면 아무것도 만들지 않고 끝낸다.
             - 브랜치 이름은 `docs/gardening-<YYYYMMDD>`, 커밋은 `docs: 코드와 어긋난 문서를 바로잡는다`,

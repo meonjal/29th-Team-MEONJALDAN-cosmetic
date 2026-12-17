@@ -16,6 +16,10 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 - 린트·포맷: **ESLint + Prettier**. Nx 경계 규칙이 ESLint 플러그인이라 oxlint 단독 구성은 제외했다.
 - 공유 코드 폴더 이름: `apps/shared/`.
 
+### 자동화 스크립트
+
+`tools/scripts/` 아래에 API 계약(`api`), DB 초기화와 마이그레이션(`database`), 빌드와 배포(`deploy`), 문서 검사(`docs`), EAS 설치(`mobile`)를 구분한다. 각 스크립트의 테스트는 해당 스크립트와 함께 둔다. 기존 SSH 수신기도 새 이미지를 사용할 수 있도록 이미지 내부의 마이그레이션 실행 경로는 `tools/scripts/migrate-backend.mjs`로 유지한다.
+
 ### 테스트 설정
 
 - 루트의 Jest 설정은 Nx 프로젝트를 수집한다. 백엔드 단위 테스트와 E2E는 `apps/backend/jest.preset.js`를 공유한다.
