@@ -1034,6 +1034,48 @@ export const getLikePostMockHandler = (
   );
 };
 
+export const getBookmarkPostMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put<{ postId: string }>(
+    '*/api/posts/:postId/bookmark',
+    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getUnbookmarkPostMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ postId: string }>(
+    '*/api/posts/:postId/bookmark',
+    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getCreatePostCommentMockHandler = (
   overrideResponse?:
     | CreatePostCommentResponse
@@ -1100,5 +1142,7 @@ export const getCosmeticAPIMock = () => [
   getCompletePostMediaUploadMockHandler(),
   getCreatePostMockHandler(),
   getLikePostMockHandler(),
+  getBookmarkPostMockHandler(),
+  getUnbookmarkPostMockHandler(),
   getCreatePostCommentMockHandler(),
 ];

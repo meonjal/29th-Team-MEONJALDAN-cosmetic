@@ -509,6 +509,29 @@ export const postComments = pgTable(
     ),
   ],
 );
+export const postBookmarks = pgTable(
+  'post_bookmarks',
+  {
+    userId: uuid('user_id').notNull(),
+    postId: uuid('post_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({ name: 'post_bookmarks_pk', columns: [t.userId, t.postId] }),
+    foreignKey({
+      name: 'post_bookmarks_user_fk',
+      columns: [t.userId],
+      foreignColumns: [users.id],
+    }),
+    foreignKey({
+      name: 'post_bookmarks_post_fk',
+      columns: [t.postId],
+      foreignColumns: [posts.id],
+    }),
+  ],
+);
 export const postLikes = pgTable(
   'post_likes',
   {

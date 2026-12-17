@@ -78,6 +78,13 @@
       "when": 1797482162966,
       "tag": "0010_post_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797493561041,
+      "tag": "0011_post_bookmarks",
+      "breakpoints": true
     }
   ]
 }
