@@ -358,6 +358,55 @@ describe('게시글 미디어 업로드', () => {
       [owner, reader].sort(),
     );
   }, 30000);
+  it('사진 게시글의 좋아요와 북마크는 등록 순서와 관계없이 독립적으로 저장된다', async () => {
+    const post = await publish([await ready()], {
+      content: '발색 후기',
+    }).expect(201);
+    const id = post.body.data.id;
+    const url = '/api/posts/' + id;
+    const api = request(app.getHttpServer());
+    const bookmarks = () =>
+      db.query(
+        'SELECT user_id, created_at::text FROM post_bookmarks WHERE post_id=$1',
+        [id],
+      );
+    const likes = () =>
+      db.query('SELECT user_id FROM post_likes WHERE post_id=$1', [id]);
+
+    await api
+      .put(url + '/like')
+      .set(other)
+      .expect(204);
+    expect(await bookmarks()).toEqual([]);
+    await api
+      .put(url + '/bookmark')
+      .set(other)
+      .expect(204, '');
+    const first = await bookmarks();
+    expect(first).toEqual([
+      { user_id: reader, created_at: expect.any(String) },
+    ]);
+    await api
+      .put(url + '/bookmark')
+      .set(other)
+      .expect(204, '');
+    expect(await bookmarks()).toEqual(first);
+
+    await api
+      .put(url + '/bookmark')
+      .set(auth)
+      .expect(204);
+    expect(await likes()).toEqual([{ user_id: reader }]);
+    await api
+      .put(url + '/like')
+      .set(auth)
+      .expect(204);
+    for (const rows of [await bookmarks(), await likes()]) {
+      expect(rows.map((row) => row.user_id).sort()).toEqual(
+        [owner, reader].sort(),
+      );
+    }
+  }, 30000);
   it('혼합 미디어와 상품 태그를 입력 순서대로 저장하고 마스터 변경 후에도 스냅샷을 유지한다', async () => {
     const brand = randomUUID(),
       product = randomUUID(),

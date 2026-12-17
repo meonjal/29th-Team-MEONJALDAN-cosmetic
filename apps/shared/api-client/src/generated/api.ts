@@ -4279,6 +4279,98 @@ export const useLikePost = <
   return useMutation(getLikePostMutationOptions(options), queryClient);
 };
 
+export const getBookmarkPostUrl = (postId: string) => {
+  return `/api/posts/${postId}/bookmark`;
+};
+
+/**
+ * 로그인한 회원이 본인 또는 다른 회원의 게시글을 비공개로 저장합니다. 요청 본문은 필요하지 않습니다. 다시 요청해도 최초 저장 시각이 유지되며 작성자에게 알림을 보내지 않습니다.
+ * @summary 게시글 북마크 등록
+ */
+export const bookmarkPost = async (
+  postId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getBookmarkPostUrl(postId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getBookmarkPostMutationKey = () => ['bookmarkPost'] as const;
+
+export const getBookmarkPostMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bookmarkPost>>,
+    TError,
+    BookmarkPostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bookmarkPost>>,
+  TError,
+  BookmarkPostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getBookmarkPostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bookmarkPost>>,
+    BookmarkPostMutationVariables
+  > = (props) => {
+    const { postId } = props ?? {};
+
+    return bookmarkPost(postId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type BookmarkPostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof bookmarkPost>>
+>;
+
+export type BookmarkPostMutationError = ErrorType<ApiFailureBody>;
+export type BookmarkPostMutationVariables = { postId: string };
+
+/**
+ * 로그인한 회원이 본인 또는 다른 회원의 게시글을 비공개로 저장합니다. 요청 본문은 필요하지 않습니다. 다시 요청해도 최초 저장 시각이 유지되며 작성자에게 알림을 보내지 않습니다.
+ * @summary 게시글 북마크 등록
+ */
+export const useBookmarkPost = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof bookmarkPost>>,
+      TError,
+      BookmarkPostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof bookmarkPost>>,
+  TError,
+  BookmarkPostMutationVariables,
+  TContext
+> => {
+  return useMutation(getBookmarkPostMutationOptions(options), queryClient);
+};
+
 export const getCreatePostCommentUrl = (postId: string) => {
   return `/api/posts/${postId}/comments`;
 };
