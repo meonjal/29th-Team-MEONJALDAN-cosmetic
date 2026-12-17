@@ -5,6 +5,7 @@
       "type": "node",
       "request": "launch",
       "name": "Debug backend with Nx",
+      "cwd": "${workspaceFolder}/apps",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["exec", "nx", "serve", "backend"],
       "env": {
