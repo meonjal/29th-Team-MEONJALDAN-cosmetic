@@ -32,16 +32,19 @@ jobs:
           persist-credentials: false
 
       - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: apps/package.json
 
       - uses: actions/setup-node@v5
         with:
-          node-version-file: .nvmrc
+          node-version-file: apps/.nvmrc
           cache: pnpm
+          cache-dependency-path: apps/pnpm-lock.yaml
 
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm format:check
-      - run: pnpm docs:check
-      - run: pnpm nx run-many -t lint typecheck test build -p 'apps/shared/*'
+      - run: cd apps && pnpm install --frozen-lockfile
+      - run: cd apps && pnpm format:check
+      - run: cd apps && pnpm docs:check
+      - run: cd apps && pnpm nx run-many -t lint typecheck test build -p 'shared/*'
 
   user:
     if: inputs.user

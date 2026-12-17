@@ -2,5 +2,5 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "git": { "deploymentEnabled": false },
-  "buildCommand": "cd ../../.. && pnpm nx build admin"
+  "buildCommand": "cd ../.. && pnpm nx build admin"
 }

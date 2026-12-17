@@ -17,7 +17,7 @@ Cosmetic은 사진과 영상으로 뷰티 경험을 기록하고 공유하는 �
 
 ## 기술 스택과 프로젝트 구조
 
-Nx와 pnpm으로 TypeScript 모노레포를 관리합니다. 모바일 앱은 사용자 웹을 WebView로 표시합니다.
+`apps/`를 워크스페이스 루트로 사용하며 Nx와 pnpm으로 TypeScript 모노레포를 관리합니다. 모바일 앱은 사용자 웹을 WebView로 표시합니다.
 
 | 경로                                                              | 역할과 기술                                                                                                   |
 | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
@@ -34,11 +34,11 @@ GitHub Actions로 웹은 Vercel에, 백엔드는 Docker Desktop에 배포합니�
 
 ### 1. 저장소와 의존성 준비
 
-Git과 Node.js 24를 준비하세요. 아래 예시는 nvm과 Corepack을 사용합니다. pnpm 버전은 [package.json](package.json)의 `packageManager`에 지정되어 있습니다.
+Git과 Node.js 24를 준비하세요. 아래 예시는 nvm과 Corepack을 사용합니다. pnpm 버전은 [apps/package.json](apps/package.json)의 `packageManager`에 지정되어 있습니다.
 
 ```sh
 git clone https://github.com/meonjal/29th-Team-MEONJALDAN-cosmetic.git
-cd 29th-Team-MEONJALDAN-cosmetic
+cd 29th-Team-MEONJALDAN-cosmetic/apps
 nvm use
 corepack enable
 pnpm install --frozen-lockfile
@@ -54,7 +54,7 @@ pnpm install --frozen-lockfile
 
 ### 3. 앱 실행 및 확인
 
-저장소 루트에서 필요한 앱을 각각 별도 터미널로 실행하세요. 로컬 백엔드 한 개로 사용자와 관리자 API를 모두 사용할 수 있습니다.
+`apps/`에서 필요한 앱을 각각 별도 터미널로 실행하세요. 로컬 백엔드 한 개로 사용자와 관리자 API를 모두 사용할 수 있습니다.
 
 | 앱        | 실행 명령               | 확인할 곳                                                                                         |
 | --------- | ----------------------- | ------------------------------------------------------------------------------------------------- |

@@ -1,7 +1,7 @@
 import nx from '@nx/eslint-plugin';
 import nextVitals from 'eslint-config-next/core-web-vitals';
-import baseConfig from '../../../eslint.config.mjs';
-import { frontendBoundaries } from '../../../tools/eslint/frontend-boundaries.mjs';
+import baseConfig from '../../eslint.config.mjs';
+import { frontendBoundaries } from '../../tools/eslint/frontend-boundaries.mjs';
 
 const eslintConfig = [
   ...nextVitals,

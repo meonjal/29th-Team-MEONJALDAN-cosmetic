@@ -49,7 +49,7 @@ export function checkApi(spec) {
 if (import.meta.main) {
   const root = resolve(import.meta.dirname, '../../..');
   const spec = JSON.parse(
-    readFileSync(resolve(root, 'apps/backend/openapi.json'), 'utf8'),
+    readFileSync(resolve(root, 'backend/openapi.json'), 'utf8'),
   );
   const { operations, examples } = checkApi(spec);
   console.log(`API ${operations}개, 요청·응답 예시 ${examples}개 검증 완료`);

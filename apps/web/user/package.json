@@ -4,7 +4,7 @@
   "private": true,
   "nx": {
     "name": "user",
-    "sourceRoot": "apps/web/user/src",
+    "sourceRoot": "web/user/src",
     "tags": [
       "scope:user",
       "type:app"
@@ -32,7 +32,7 @@
           "^default"
         ],
         "options": {
-          "cwd": "apps/web/user",
+          "cwd": "web/user",
           "commands": [
             "tsc -p tsconfig.spec.json --noEmit"
           ],

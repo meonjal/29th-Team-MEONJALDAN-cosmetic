@@ -1,0 +1,32 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compileOnSave": false,
+  "files": [],
+  "references": [
+    {
+      "path": "./web/user-e2e"
+    },
+    {
+      "path": "./web/user"
+    },
+    {
+      "path": "./web/admin-e2e"
+    },
+    {
+      "path": "./web/admin"
+    },
+    {
+      "path": "./backend"
+    },
+    {
+      "path": "./mobile"
+    },
+    {
+      "path": "./shared/api-client"
+    },
+    {
+      "path": "./shared/native-bridge"
+    }
+  ],
+  "compilerOptions": {}
+}

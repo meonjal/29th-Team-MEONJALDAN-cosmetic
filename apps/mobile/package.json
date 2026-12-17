@@ -3,8 +3,8 @@
   "version": "0.0.1",
   "private": true,
   "scripts": {
-    "eas-build-pre-install": "cd ../../ && node tools/scripts/mobile/eas-build-pre-install.mjs . apps/mobile",
-    "eas-build-post-install": "cd ../../ && node tools/scripts/mobile/eas-build-post-install.mjs . apps/mobile"
+    "eas-build-pre-install": "cd .. && node tools/scripts/mobile/eas-build-pre-install.mjs . mobile",
+    "eas-build-post-install": "cd .. && node tools/scripts/mobile/eas-build-post-install.mjs . mobile"
   },
   "nx": {
     "name": "mobile",

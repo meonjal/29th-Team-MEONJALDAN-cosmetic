@@ -12,17 +12,19 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 
 ### 도구
 
+`apps/`가 Nx와 pnpm의 워크스페이스 루트다. Node 버전, 의존성, TypeScript, ESLint, 테스트 설정은 여기에 둔다. 저장소 전체에 적용하는 Prettier, Git 훅과 배포 구성은 저장소 루트에서 관리한다.
+
 - 모노레포: **Nx + pnpm**. 태그 기반 경계 규칙, `nx affected`, 생성기, `nx graph`를 쓰기 위해 선택했다. Turborepo는 경계 강제가 약해 제외했다.
 - 린트·포맷: **ESLint + Prettier**. Nx 경계 규칙이 ESLint 플러그인이라 oxlint 단독 구성은 제외했다.
 - 공유 코드 폴더 이름: `apps/shared/`.
 
 ### 자동화 스크립트
 
-`tools/scripts/` 아래에 API 계약(`api`), DB 초기화와 마이그레이션(`database`), 빌드와 배포(`deploy`), 문서 검사(`docs`), EAS 설치(`mobile`)를 구분한다. 각 스크립트의 테스트는 해당 스크립트와 함께 둔다. 기존 SSH 수신기도 새 이미지를 사용할 수 있도록 이미지 내부의 마이그레이션 실행 경로는 `tools/scripts/migrate-backend.mjs`로 유지한다.
+`apps/tools/scripts/`에는 API 계약(`api`)과 EAS 설치(`mobile`)를 둔다. `tools/scripts/`에는 DB 초기화와 마이그레이션(`database`), 빌드와 배포(`deploy`), 문서 검사(`docs`)를 둔다. 각 스크립트의 테스트는 해당 스크립트와 함께 둔다. 기존 SSH 수신기도 새 이미지를 사용할 수 있도록 이미지 내부의 마이그레이션 실행 경로는 `tools/scripts/migrate-backend.mjs`로 유지한다.
 
 ### 테스트 설정
 
-- 루트의 Jest 설정은 Nx 프로젝트를 수집한다. 백엔드 단위 테스트와 E2E는 `apps/backend/jest.preset.js`를 공유한다.
+- `apps/`의 Jest 설정은 Nx 프로젝트를 수집한다. 백엔드 단위 테스트와 E2E는 `apps/backend/jest.preset.js`를 공유한다.
 - 모바일은 `jest-expo`와 `apps/mobile/.babelrc.js`를 사용한다. 루트에는 별도 Babel 설정을 두지 않는다.
 
 ### 앱
@@ -52,7 +54,7 @@ cosmetic(웹 + WebView 앱)과 couple(네이티브 앱) 두 서비스를 각각 
 | `type:e2e`                                    | E2E 프로젝트               | 없음                         |
 
 추가 금지: backend → ui·api-client·bridge, admin → bridge, mobile → ui.
-정의 원본은 루트 `eslint.config.mjs`다.
+정의 원본은 `apps/eslint.config.mjs`다.
 
 ### 백엔드 내부 구조
 
@@ -102,7 +104,7 @@ src/
 - import 방향은 `공용 → features → app` 한쪽으로만 흐른다. feature끼리는 import하지 않는다.
 - 한 페이지에서만 쓰는 코드는 라우트 옆 `_components/`에 둔다 (Next).
 - 컴포넌트는 폴더 하나에 묶는다: `Button/{Button.tsx, Button.test.tsx, index.ts}`. hooks·utils는 파일 두 개(`useX.ts`, `useX.test.ts`)로 둔다.
-- 강제 수단: `tools/eslint/frontend-boundaries.mjs` (`app-boundaries/no-restricted-paths`).
+- 강제 수단: `apps/tools/eslint/frontend-boundaries.mjs` (`app-boundaries/no-restricted-paths`).
 - cosmetic mobile은 WebView 셸이라 이 구조를 적용하지 않는다.
 
 ### 테스트

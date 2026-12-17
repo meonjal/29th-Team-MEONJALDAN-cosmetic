@@ -376,7 +376,7 @@ importers:
         specifier: ^5.2.1
         version: 5.2.7(webpack-cli@7.3.3)(webpack@5.110.3)
 
-  apps/backend:
+  backend:
     dependencies:
       '@aws-sdk/client-s3':
         specifier: ^3.1189.0
@@ -446,7 +446,7 @@ importers:
         specifier: ^12.0.0
         version: 12.6.3(@nestjs/common@12.6.3(class-transformer@0.5.1)(class-validator@0.15.1)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(@nestjs/platform-express@12.6.3)
 
-  apps/mobile:
+  mobile:
     dependencies:
       '@cosmetic/native-bridge':
         specifier: workspace:*
@@ -509,11 +509,11 @@ importers:
         specifier: '*'
         version: 13.16.1(react-native@0.85.3(@babel/core@7.29.17)(@react-native/jest-preset@0.85.3(@babel/core@7.29.17)(react@19.2.3))(@react-native/metro-config@0.89.0(@babel/core@7.29.17))(@types/react@19.3.3)(react@19.2.3))(react@19.2.3)
 
-  apps/shared/api-client: {}
+  shared/api-client: {}
 
-  apps/shared/native-bridge: {}
+  shared/native-bridge: {}
 
-  apps/web/admin:
+  web/admin:
     dependencies:
       '@cosmetic/api-client':
         specifier: workspace:*
@@ -528,9 +528,9 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
 
-  apps/web/admin-e2e: {}
+  web/admin-e2e: {}
 
-  apps/web/user:
+  web/user:
     dependencies:
       '@cosmetic/api-client':
         specifier: workspace:*
@@ -545,7 +545,7 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1(react@19.3.1)
 
-  apps/web/user-e2e: {}
+  web/user-e2e: {}
 
 packages:
 

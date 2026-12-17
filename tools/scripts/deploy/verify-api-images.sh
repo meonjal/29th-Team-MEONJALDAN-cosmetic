@@ -14,7 +14,7 @@ export ADMIN_API_ENV_FILE="$RUNNER_TEMP/admin-ci.env"
 : > "$ADMIN_API_ENV_FILE"
 mkdir -p verified-dist
 for service in "${services[@]}"; do
-  pnpm nx run "backend:build-$service"
+  (cd apps && pnpm nx run "backend:build-$service")
   cp -R "apps/backend/dist/$service" verified-dist/
   image=$(docker compose -f infra/compose.yaml config --images "$service")
   docker buildx build --file apps/backend/Dockerfile --load --target backend --tag "$image" \

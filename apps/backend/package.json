@@ -9,28 +9,28 @@
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
-          "command": "drizzle-kit generate --config=apps/backend/drizzle.config.ts"
+          "command": "drizzle-kit generate --config=backend/drizzle.config.ts"
         }
       },
       "db-check": {
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
-          "command": "drizzle-kit check --config=apps/backend/drizzle.config.ts"
+          "command": "drizzle-kit check --config=backend/drizzle.config.ts"
         }
       },
       "db-migrate": {
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
-          "command": "test -n \"$MIGRATION_DATABASE_URL\" && drizzle-kit migrate --config=apps/backend/drizzle.config.ts"
+          "command": "test -n \"$MIGRATION_DATABASE_URL\" && drizzle-kit migrate --config=backend/drizzle.config.ts"
         }
       },
       "lint-sql": {
         "executor": "nx:run-commands",
         "cache": false,
         "options": {
-          "command": "squawk --assume-in-transaction --pg-version=17.0 apps/backend/db/migrations/*.sql"
+          "command": "squawk --assume-in-transaction --pg-version=17.0 backend/db/migrations/*.sql"
         }
       },
       "prune-lockfile": {
@@ -49,11 +49,11 @@
           }
         ],
         "outputs": [
-          "{workspaceRoot}/apps/backend/dist/package.json",
-          "{workspaceRoot}/apps/backend/dist/pnpm-lock.yaml",
-          "{workspaceRoot}/apps/backend/dist/pnpm-workspace.yaml",
-          "{workspaceRoot}/apps/backend/dist/patches",
-          "{workspaceRoot}/apps/backend/dist/local_path_modules"
+          "{workspaceRoot}/backend/dist/package.json",
+          "{workspaceRoot}/backend/dist/pnpm-lock.yaml",
+          "{workspaceRoot}/backend/dist/pnpm-workspace.yaml",
+          "{workspaceRoot}/backend/dist/patches",
+          "{workspaceRoot}/backend/dist/local_path_modules"
         ],
         "options": {
           "buildTarget": "build"
@@ -65,7 +65,7 @@
         ],
         "cache": true,
         "outputs": [
-          "{workspaceRoot}/apps/backend/dist/workspace_modules"
+          "{workspaceRoot}/backend/dist/workspace_modules"
         ],
         "executor": "@nx/js:copy-workspace-modules",
         "options": {
@@ -115,7 +115,7 @@
         "cache": false,
         "executor": "nx:run-commands",
         "options": {
-          "command": "jest --config apps/backend/test/jest-e2e.config.cts",
+          "command": "jest --config backend/test/jest-e2e.config.cts",
           "env": {
             "NODE_OPTIONS": "--experimental-vm-modules"
           }
@@ -135,9 +135,9 @@
         ],
         "executor": "nx:run-commands",
         "options": {
-          "command": "node apps/backend/dist/main.js",
+          "command": "node backend/dist/main.js",
           "env": {
-            "OPENAPI_OUTPUT": "apps/backend/openapi.json"
+            "OPENAPI_OUTPUT": "backend/openapi.json"
           }
         }
       },
@@ -153,7 +153,7 @@
           "{projectRoot}/dist/user-api"
         ],
         "options": {
-          "cwd": "apps/backend",
+          "cwd": "backend",
           "env": {
             "NODE_ENV": "production",
             "COSMETIC_BUILD_TARGET": "user-api"
@@ -173,7 +173,7 @@
           "{projectRoot}/dist/admin-api"
         ],
         "options": {
-          "cwd": "apps/backend",
+          "cwd": "backend",
           "env": {
             "NODE_ENV": "production",
             "COSMETIC_BUILD_TARGET": "admin-api"

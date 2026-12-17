@@ -2,7 +2,7 @@
 
 [문서 안내](README.md) · [배포 설계](adr/0002-onprem-deployment.md) · [인증 설정](../apps/backend/docs/authentication.md) · [R2 환경 변수](../apps/backend/docs/storage.md)
 
-모든 명령은 저장소 루트에서 실행한다. 기존 환경에 배포할 때는 [수동 워크플로](#github-actions에서-수동-배포)에서 시작한다. 새 환경을 구성할 때는 아래 Docker 설정과 [Vercel 설정](#vercel-배포)을 확인한다.
+pnpm 명령은 `apps/`에서, 나머지 명령은 저장소 루트에서 실행한다. 기존 환경에 배포할 때는 [수동 워크플로](#github-actions에서-수동-배포)에서 시작한다. 새 환경을 구성할 때는 아래 Docker 설정과 [Vercel 설정](#vercel-배포)을 확인한다.
 
 ## Docker Desktop에서 실행
 
@@ -62,7 +62,7 @@ Backend CI와 Backend CD에서 `user-api`와 `admin-api` 체크박스로 실행�
 
 로컬에서 `docker compose -f infra/compose.yaml build user-api admin-api`를 실행하면 Docker가 소스에서 Nx 빌드를 수행한다. CI에서는 `verify`가 만든 `apps/backend/dist/<target>`를 BuildKit의 `backend-dist` 컨텍스트로 전달해 같은 코드를 다시 컴파일하지 않는다. PostgreSQL 마이그레이션과 API 검증을 통과하면 `main`에서만 같은 실행의 빌드 결과를 ARM64 러너로 전달한다. 발행한 이미지는 다이제스트로 다시 받아 헬스 체크를 통과해야 CD에서 사용할 수 있다.
 
-실행 이미지는 Node.js 24 Slim에 백엔드 운영 의존성, 빌드 결과, 마이그레이션 SQL·메타데이터와 실행기를 담는다. 새 런타임 패키지는 루트와 `apps/backend/package.json`에 함께 선언하고 잠금 파일을 갱신한다. CI와 CD 실행 방법은 위 표와 같다.
+실행 이미지는 Node.js 24 Slim에 백엔드 운영 의존성, 빌드 결과, 마이그레이션 SQL·메타데이터와 실행기를 담는다. 새 런타임 패키지는 `apps/package.json`과 `apps/backend/package.json`에 함께 선언하고 잠금 파일을 갱신한다. CI와 CD 실행 방법은 위 표와 같다.
 
 ### Slack 운영 알림
 
@@ -98,7 +98,7 @@ Backend CD에 배포할 이미지의 성공한 CI 실행 ID를 입력한다. SSH
 
 ## Vercel 배포
 
-`user`와 `admin`은 Vercel 프로젝트를 하나씩 둔다. 각 프로젝트의 **Settings → Build and Deployment → Root Directory**를 `apps/web/user`, `apps/web/admin`으로 지정한다. 빌드 명령은 앱 폴더의 `vercel.json`이 정한다. `pnpm nx build <앱>`으로 빌드해야 `apps/shared/api-client` 같은 의존 패키지가 먼저 빌드된다. 앱 폴더에서 `next build`만 실행하면 타입 검사에서 실패한다.
+`user`와 `admin`은 Vercel 프로젝트를 하나씩 둔다. 각 프로젝트의 **Settings → Build and Deployment → Root Directory**를 `apps/web/user`, `apps/web/admin`으로 지정한다. 빌드 시 상위 워크스페이스 파일을 포함하도록 설정한다. 빌드 명령은 앱 폴더의 `vercel.json`이 정한다. `pnpm nx build <앱>`으로 빌드해야 `apps/shared/api-client` 같은 의존 패키지가 먼저 빌드된다. 앱 폴더에서 `next build`만 실행하면 타입 검사에서 실패한다.
 
 Vercel 프로젝트의 Git 연동은 연결해 둔다. 앱별 `vercel.json`의 `git.deploymentEnabled` 설정이 PR과 푸시에서 자동 배포를 막는다. GitHub 저장소의 **Settings → Secrets and variables → Actions**에 다음 값을 등록한다.
 

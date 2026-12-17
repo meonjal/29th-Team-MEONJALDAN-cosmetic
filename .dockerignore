@@ -1,5 +1,5 @@
 .git
-.nx
+**/.nx
 **/node_modules
 **/.next
 **/.expo

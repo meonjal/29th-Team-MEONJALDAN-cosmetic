@@ -2,7 +2,7 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig(() => ({
   root: import.meta.dirname,
-  cacheDir: '../../../node_modules/.vite/apps/shared/native-bridge',
+  cacheDir: '../../node_modules/.vite/shared/native-bridge',
   test: {
     name: 'native-bridge',
     watch: false,
