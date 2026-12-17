@@ -66,17 +66,49 @@ const errorGuidance: Record<string, string> = {
   500: '서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.',
   503: 'DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.',
 };
-export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
-  const config = new DocumentBuilder()
-    .setTitle('Cosmetic API')
+const swaggerProfiles = {
+  local: {
+    title: 'Cosmetic API',
+    introduction:
+      '사용자와 관리자는 각각 별도의 HttpOnly 세션 쿠키를 사용합니다.',
+  },
+  'user-api': {
+    title: 'Cosmetic User API',
+    introduction:
+      '회원 프로필, 게시글, 댓글 등 일반 사용자용 API입니다. 로그인하면 브라우저가 HttpOnly 쿠키 cosmetic_session을 사용합니다.',
+  },
+  'admin-api': {
+    title: 'Cosmetic Admin API',
+    introduction:
+      '관리자 계정, 브랜드, 상품 등을 관리하는 관리자 전용 API입니다. 관리자 로그인 후 브라우저가 /api/admin 경로에서 HttpOnly 쿠키 cosmetic_admin_session을 사용합니다.',
+  },
+};
+export type ApiService = keyof typeof swaggerProfiles;
+
+export function setupSwagger(app: INestApplication, service: ApiService) {
+  const document = createOpenApiDocument(app, service);
+  SwaggerModule.setup('docs', app, document, {
+    customSiteTitle: document.info.title,
+  });
+}
+
+export function createOpenApiDocument(
+  app: INestApplication,
+  service: ApiService,
+): OpenAPIObject {
+  const { title, introduction } = swaggerProfiles[service];
+  const builder = new DocumentBuilder()
+    .setTitle(title)
     .setDescription(
       [
-        '사용자와 관리자는 각각 별도의 HttpOnly 세션 쿠키를 사용합니다. 브라우저에서 다른 출처로 호출할 때는 허용된 출처에서 credentials를 include로 설정하세요.',
+        introduction +
+          ' 브라우저에서 다른 출처로 호출할 때는 허용된 출처에서 credentials를 include로 설정하세요.',
         '변경 요청에는 X-CSRF-Protection 헤더를 1로 설정하세요. 스토리지 PUT은 서명 URL에 파일 본문과 발급 시 선언한 Content-Type을 전송하고 서비스 쿠키는 보내지 마세요.',
         '예시의 ID, 파일 키, 토큰, 비밀번호는 실제 발급값으로 교체하세요. 오류는 error.code로 분기하고 입력 위치는 error.fields에서 확인하세요. 장애 문의 시 X-Request-Id를 전달하세요.',
       ].join('\n\n'),
-    )
-    .addCookieAuth(
+    );
+  if (service !== 'admin-api') {
+    builder.addCookieAuth(
       'cosmetic_session',
       {
         type: 'apiKey',
@@ -85,8 +117,10 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
           '회원 로그인 성공 시 발급하는 cosmetic_session 쿠키입니다.',
       },
       'session',
-    )
-    .addCookieAuth(
+    );
+  }
+  if (service !== 'user-api') {
+    builder.addCookieAuth(
       'cosmetic_admin_session',
       {
         type: 'apiKey',
@@ -95,9 +129,9 @@ export function createOpenApiDocument(app: INestApplication): OpenAPIObject {
           '관리자 전용 cosmetic_admin_session 쿠키입니다. 30분 미사용 또는 발급 후 8시간 경과 시 만료됩니다.',
       },
       'adminSession',
-    )
-    .setVersion('0.0.1')
-    .build();
+    );
+  }
+  const config = builder.setVersion('0.0.1').build();
   // operationId를 메서드 이름으로 둬서 생성되는 훅 이름을 짧게 유지한다. (예: useGetHealth)
   const document = SwaggerModule.createDocument(app, config, {
     extraModels: [ApiErrorDetail],

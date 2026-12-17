@@ -10,7 +10,7 @@ import { createApp, createOpenApiDocument } from './app/create-app';
  */
 async function writeOpenApi(outputPath: string) {
   const app = await createApp({ logger: false });
-  const document = createOpenApiDocument(app);
+  const document = createOpenApiDocument(app, 'local');
   writeFileSync(outputPath, `${JSON.stringify(document, null, 2)}\n`);
   await app.close();
   Logger.log(`OpenAPI 명세를 ${outputPath}에 저장했습니다.`);

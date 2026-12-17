@@ -45,6 +45,14 @@ SELECT count(*) FROM (
 
 [준비 상태](http://localhost:3000/health/readiness)에서 DB 연결을 확인한다. [Swagger UI](http://localhost:3000/docs)에서 요청과 응답 예시를 확인하고 실행 모듈별 경로는 [Swagger JSON](http://localhost:3000/docs-json)에서 비교한다.
 
+| 실행 모듈     | Swagger 제목       | 세션 쿠키                |
+| ------------- | ------------------ | ------------------------ |
+| user-api      | Cosmetic User API  | `cosmetic_session`       |
+| admin-api     | Cosmetic Admin API | `cosmetic_admin_session` |
+| 로컬 통합 API | Cosmetic API       | 두 쿠키 모두             |
+
+각 서버의 `/docs`와 `/docs-json`은 해당 모듈의 API만 제공한다. 공용 클라이언트는 로컬 통합 API에서 생성한 명세를 사용한다.
+
 브랜드 등록과 검색은 [brand 모듈](../src/brand/brand.module.ts)에서 쓰기와 조회를 분리한다. 쓰기와 조회는 하나의 PostgreSQL 연결 풀과 Drizzle 인스턴스를 공유한다. SQL 변경 시 `pnpm nx run backend:lint-sql`로 Squawk 검사를 실행한 뒤 `pnpm nx e2e backend`로 빈 PostgreSQL에 마이그레이션을 적용해 검증한다. [업무 모듈 작성 규칙](../AGENTS.md)
 
 ## 운영 상태 점검

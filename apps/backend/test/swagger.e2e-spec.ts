@@ -7,7 +7,7 @@ describe('Swagger 응답 예시', () => {
   let app: INestApplication;
   beforeAll(async () => {
     app = await createApp({ logger: false });
-    SwaggerModule.setup('docs', app, createOpenApiDocument(app));
+    SwaggerModule.setup('docs', app, createOpenApiDocument(app, 'local'));
     await app.init();
   });
   afterAll(async () => {
@@ -15,7 +15,7 @@ describe('Swagger 응답 예시', () => {
   });
 
   it('Swagger 문서에 호출 조건, 요청 예시와 모델 설명을 제공한다', async () => {
-    const document = createOpenApiDocument(app);
+    const document = createOpenApiDocument(app, 'local');
     for (const [url, path] of Object.entries(document.paths)) {
       for (const method of ['get', 'post', 'patch', 'put', 'delete'] as const) {
         const operation = path[method];

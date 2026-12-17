@@ -1,12 +1,12 @@
 import { Logger, type Type } from '@nestjs/common';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import { SwaggerModule } from '@nestjs/swagger';
 import {
   createModuleApp,
-  createOpenApiDocument,
+  setupSwagger,
+  type ApiService,
   GLOBAL_PREFIX,
 } from './http-app';
-export async function bootstrap(root: Type<unknown>, service: string) {
+export async function bootstrap(root: Type<unknown>, service: ApiService) {
   const app = await createModuleApp(root);
   app
     .getHttpAdapter()
@@ -16,7 +16,7 @@ export async function bootstrap(root: Type<unknown>, service: string) {
       next();
     });
   app.enableShutdownHooks();
-  SwaggerModule.setup('docs', app, createOpenApiDocument(app));
+  setupSwagger(app, service);
 
   const port = process.env.PORT || 3000;
   await app.listen(port);
