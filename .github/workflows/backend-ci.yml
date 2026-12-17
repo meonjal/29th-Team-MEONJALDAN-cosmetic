@@ -15,6 +15,9 @@ on:
 permissions:
   contents: read
 
+env:
+  NX_NO_CLOUD: 'true'
+
 jobs:
   verify:
     outputs:
