@@ -27,8 +27,8 @@ prepare_backend_env "$candidate" "$GITHUB_WORKSPACE/app.env" || {
 unset DOCKER_HOST DOCKER_CONTEXT
 docker_desktop=(docker --context desktop-linux)
 compose=("${docker_desktop[@]}" compose
-  --project-directory "$COSMETIC_DEPLOY_DIR"
-  --file "$GITHUB_WORKSPACE/compose.yaml"
+  --project-directory "$COSMETIC_DEPLOY_DIR/infra"
+  --file "$GITHUB_WORKSPACE/infra/compose.yaml"
   --file "$GITHUB_WORKSPACE/infra/compose.deploy.yaml")
 
 export COSMETIC_LIVENESS_PATH=/health/liveness

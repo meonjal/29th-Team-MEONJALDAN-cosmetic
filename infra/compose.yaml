@@ -22,12 +22,13 @@ services:
   user-api:
     <<: *api
     build:
-      context: .
+      context: ..
+      dockerfile: apps/backend/Dockerfile
       target: backend
       args:
         API_TARGET: user-api
     env_file:
-      - path: ${USER_API_ENV_FILE:-.env.user-api}
+      - path: ${USER_API_ENV_FILE:-../.env.user-api}
         required: false
         format: raw
     ports:
@@ -36,12 +37,13 @@ services:
   admin-api:
     <<: *api
     build:
-      context: .
+      context: ..
+      dockerfile: apps/backend/Dockerfile
       target: backend
       args:
         API_TARGET: admin-api
     env_file:
-      - path: ${ADMIN_API_ENV_FILE:-.env.admin-api}
+      - path: ${ADMIN_API_ENV_FILE:-../.env.admin-api}
         required: false
         format: raw
     ports:

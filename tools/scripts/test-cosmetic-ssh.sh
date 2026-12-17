@@ -11,12 +11,12 @@ scratch=$(mktemp -d)
 trap 'rm -rf -- "$scratch"' EXIT
 mkdir -p "$scratch/tools/scripts" "$scratch/infra"
 cp "$receiver" tools/scripts/backend-env.sh "$scratch/tools/scripts/"
-cp compose.yaml "$scratch/"
+cp infra/compose.yaml "$scratch/infra/"
 cp infra/compose.deploy.yaml "$scratch/infra/"
 cat > "$scratch/tools/scripts/deploy-onprem.sh" <<'MOCK'
 [[ "$IMAGE" == *"cosmetic-$SERVICE@"* && "$GHCR_TOKEN" == example && "$GITHUB_ACTOR" == ci ]]
 [[ "$(cat backend.env)" == PGUSER=cosmetic_svc ]]
-[[ -s infra/compose.deploy.yaml && -s compose.yaml ]]
+[[ -s infra/compose.deploy.yaml && -s infra/compose.yaml ]]
 echo received
 MOCK
 request() {

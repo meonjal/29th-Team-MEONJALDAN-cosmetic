@@ -43,6 +43,7 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          file: apps/backend/Dockerfile
           target: backend
           build-contexts: backend-dist=./apps/backend/dist/${{ matrix.service }}
           platforms: linux/arm64
