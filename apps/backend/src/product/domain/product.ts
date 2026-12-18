@@ -62,12 +62,7 @@ export class Product {
     });
     const keys = new Set<string>();
     const images = input.images.map(({ objectKey }, sortOrder) => {
-      if (
-        typeof objectKey !== 'string' ||
-        objectKey.length > 1024 ||
-        !/^products\/(?:[\w-]+\/)*[\w-]+\.(?:jpg|png|webp)$/.test(objectKey) ||
-        keys.has(objectKey)
-      )
+      if (!validProductImageKey(objectKey) || keys.has(objectKey))
         throw new InvalidProduct(
           '상품 이미지 키가 올바르지 않거나 중복됩니다.',
         );
@@ -106,4 +101,12 @@ export function productImageUpload(contentType: string, contentLength: number) {
     contentType,
     contentLength,
   };
+}
+
+export function validProductImageKey(objectKey: string) {
+  return (
+    typeof objectKey === 'string' &&
+    objectKey.length <= 1024 &&
+    /^products\/(?:[\w-]+\/)*[\w-]+\.(?:jpg|png|webp)$/.test(objectKey)
+  );
 }

@@ -24,6 +24,7 @@ import {
   getEnableAdminResponseMock,
   getGetAdminHistoryResponseMock,
   getGetAdminResponseMock,
+  getGetCatalogProductResponseMock,
   getGetCurrentAdminResponseMock,
   getGetMyAccountResponseMock,
   getGetMyProfileResponseMock,
@@ -37,6 +38,9 @@ import {
   getListAdminProductCategoriesResponseMock,
   getListAdminsResponseMock,
   getListBrandPostsResponseMock,
+  getListCatalogProductCategoriesResponseMock,
+  getListCatalogProductVariantsResponseMock,
+  getListCatalogProductsResponseMock,
   getListFollowersResponseMock,
   getListFollowingsResponseMock,
   getListInterestsResponseMock,
@@ -69,6 +73,10 @@ import type {
   AdminResponse,
   BrandApiResponse,
   BrandPageResponse,
+  CatalogCategoriesResponse,
+  CatalogProductPage,
+  CatalogProductResponse,
+  CatalogVariantPage,
   CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
@@ -157,6 +165,10 @@ export {
   getListPostCommentsResponseMock,
   getCreatePostCommentResponseMock,
   getUpdatePostCommentResponseMock,
+  getListCatalogProductsResponseMock,
+  getGetCatalogProductResponseMock,
+  getListCatalogProductVariantsResponseMock,
+  getListCatalogProductCategoriesResponseMock,
 } from './api.faker';
 
 export const getLoginAdminMockHandler = (
@@ -1650,6 +1662,106 @@ export const getDeletePostCommentMockHandler = (
     options,
   );
 };
+
+export const getListCatalogProductsMockHandler = (
+  overrideResponse?:
+    | CatalogProductPage
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<CatalogProductPage> | CatalogProductPage),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/catalog/products',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListCatalogProductsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetCatalogProductMockHandler = (
+  overrideResponse?:
+    | CatalogProductResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ productId: string }>>[0],
+      ) => Promise<CatalogProductResponse> | CatalogProductResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ productId: string }>(
+    '*/api/catalog/products/:productId',
+    async (
+      info: Parameters<HttpResponseResolver<{ productId: string }>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetCatalogProductResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListCatalogProductVariantsMockHandler = (
+  overrideResponse?:
+    | CatalogVariantPage
+    | ((
+        info: Parameters<HttpResponseResolver<{ productId: string }>>[0],
+      ) => Promise<CatalogVariantPage> | CatalogVariantPage),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ productId: string }>(
+    '*/api/catalog/products/:productId/variants',
+    async (
+      info: Parameters<HttpResponseResolver<{ productId: string }>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListCatalogProductVariantsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListCatalogProductCategoriesMockHandler = (
+  overrideResponse?:
+    | CatalogCategoriesResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<CatalogCategoriesResponse> | CatalogCategoriesResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/catalog/product-categories',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListCatalogProductCategoriesResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
 export const getCosmeticAPIMock = () => [
   getLoginAdminMockHandler(),
   getGetCurrentAdminMockHandler(),
@@ -1710,4 +1822,8 @@ export const getCosmeticAPIMock = () => [
   getCreatePostCommentMockHandler(),
   getUpdatePostCommentMockHandler(),
   getDeletePostCommentMockHandler(),
+  getListCatalogProductsMockHandler(),
+  getGetCatalogProductMockHandler(),
+  getListCatalogProductVariantsMockHandler(),
+  getListCatalogProductCategoriesMockHandler(),
 ];

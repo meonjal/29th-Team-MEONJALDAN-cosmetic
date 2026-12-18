@@ -270,3 +270,34 @@ test('comment routes and preflights reach only the user service', async () => {
     }
   }
 });
+
+test('member catalog reads and preflights only reach the user API', async () => {
+  for (const path of [
+    '/api/catalog/products',
+    '/api/catalog/products/id',
+    '/api/catalog/products/id/variants',
+    '/api/catalog/product-categories',
+  ]) {
+    for (const init of [
+      { method: 'GET' },
+      {
+        method: 'OPTIONS',
+        headers: { 'Access-Control-Request-Method': 'GET' },
+      },
+    ]) {
+      const url = origin + path + '?limit=1';
+      const response = await user.fetch(new Request(url, init), {
+        COSMETIC_USER_API: {
+          fetch(req) {
+            assert.equal(new URL(req.url).pathname, path);
+            assert.equal(new URL(req.url).search, '?limit=1');
+            assert.equal(req.method, init.method);
+            return new Response(null, { status: 204 });
+          },
+        },
+      });
+      assert.equal(response.status, 204);
+      assert.equal((await admin.fetch(new Request(url, init), {})).status, 404);
+    }
+  }
+});

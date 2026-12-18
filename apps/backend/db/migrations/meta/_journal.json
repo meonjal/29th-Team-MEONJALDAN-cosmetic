@@ -148,6 +148,13 @@
       "when": 1797583693109,
       "tag": "0020_post_comment_lifecycle",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797586532549,
+      "tag": "0021_catalog_search",
+      "breakpoints": true
     }
   ]
 }

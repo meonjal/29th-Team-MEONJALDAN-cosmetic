@@ -239,6 +239,12 @@ export const products = pgTable(
   (t) => [
     unique('products_brand_name').on(t.brandId, t.name),
     index('products_category_idx').on(t.categoryId),
+    index('products_active_recent_idx')
+      .on(t.createdAt.desc(), t.id.desc())
+      .where(sql`${t.status} = 'ACTIVE'`),
+    index('products_active_brand_recent_idx')
+      .on(t.brandId, t.createdAt.desc(), t.id.desc())
+      .where(sql`${t.status} = 'ACTIVE'`),
     check(
       'products_name_check',
       sql`length(btrim(${t.name})) between 1 and 200`,
