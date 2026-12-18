@@ -1,6 +1,11 @@
+import { TransactionHost } from '@nestjs-cls/transactional';
 import { Injectable } from '@nestjs/common';
 import { and, eq, gt, inArray, isNull, lte, sql } from 'drizzle-orm';
-import { Database } from '../../../app/persistence.module';
+import {
+  Database,
+  requireUser,
+  type WriteAdapter,
+} from '../../../app/persistence.module';
 import { mediaUploads as uploads } from '../../../app/schema';
 import type {
   MediaPort,
@@ -10,9 +15,13 @@ import type {
 import type { MediaUpload } from '../../domain/media-upload';
 @Injectable()
 export class MediaAdapter implements MediaPort {
-  constructor(private readonly db: Database) {}
+  constructor(
+    private readonly db: Database,
+    private readonly host: TransactionHost<WriteAdapter>,
+  ) {}
   async insert(upload: MediaUpload) {
-    await this.db.client.insert(uploads).values({ ...upload });
+    await requireUser(this.host.tx, upload.userId);
+    await this.host.tx.insert(uploads).values({ ...upload });
   }
   async find(userId: string, id: string) {
     const [row] = await this.db.client

@@ -1,3 +1,4 @@
+import { IntegrityMonitor } from './integrity-monitor';
 import { PostCommentModule } from '../post-comment/post-comment.module';
 import { PostModule } from '../post/post.module';
 import { PostMediaModule } from '../post-media/post-media.module';
@@ -23,6 +24,7 @@ import { AuthModule } from '../auth/auth.module';
     PostModule,
     PostCommentModule,
   ],
+  providers: [IntegrityMonitor],
   controllers: [InterestController, BrandController],
 })
 export class UserApiModule {}

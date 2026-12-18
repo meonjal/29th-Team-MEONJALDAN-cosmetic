@@ -1,3 +1,4 @@
+import { removeParent } from '../src/app/integrity';
 import type { StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { join } from 'node:path';
 import { migrate } from 'drizzle-orm/node-postgres/migrator';
@@ -17,6 +18,7 @@ export function postgresEnv(postgres: StartedPostgreSqlContainer) {
 export function testDatabase(database: Database) {
   const pool = database.client.$client;
   return {
+    removeParent: (table: string, id: string) => removeParent(pool, table, id),
     migrate: () =>
       migrate(database.client, {
         migrationsFolder: join(__dirname, '../db/migrations'),

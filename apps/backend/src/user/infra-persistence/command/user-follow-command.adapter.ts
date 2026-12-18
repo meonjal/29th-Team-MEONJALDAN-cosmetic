@@ -1,11 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import { and, eq } from 'drizzle-orm';
-import {
-  constraintName,
-  type WriteAdapter,
-} from '../../../app/persistence.module';
-import { userFollows } from '../../../app/schema';
+import { and, eq, inArray } from 'drizzle-orm';
+import type { WriteAdapter } from '../../../app/persistence.module';
+import { userFollows, users } from '../../../app/schema';
 import {
   FollowerNotFound,
   FollowTargetNotFound,
@@ -18,25 +15,25 @@ export class UserFollowCommandAdapter implements UserFollowCommandPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
 
   async add({ followerId, followeeId }: FollowPair) {
-    try {
-      const rows = await this.host.tx
-        .insert(userFollows)
-        .values({ followerId, followeeId })
-        .onConflictDoNothing({
-          target: [userFollows.followerId, userFollows.followeeId],
-        })
-        .returning({ id: userFollows.followerId });
-      return rows.length > 0;
-    } catch (error) {
-      switch (constraintName(error, '23503')) {
-        case 'user_follows_followee_fk':
-          throw new FollowTargetNotFound();
-        case 'user_follows_follower_fk':
-          throw new FollowerNotFound();
-        default:
-          throw error;
-      }
-    }
+    const tx = this.host.tx;
+    const members = await tx
+      .select({ id: users.id })
+      .from(users)
+      .where(inArray(users.id, [followerId, followeeId]))
+      .orderBy(users.id)
+      .for('share');
+    if (!members.some(({ id }) => id === followerId))
+      throw new FollowerNotFound();
+    if (!members.some(({ id }) => id === followeeId))
+      throw new FollowTargetNotFound();
+    const rows = await tx
+      .insert(userFollows)
+      .values({ followerId, followeeId })
+      .onConflictDoNothing({
+        target: [userFollows.followerId, userFollows.followeeId],
+      })
+      .returning({ id: userFollows.followerId });
+    return rows.length > 0;
   }
 
   async remove({ followerId, followeeId }: FollowPair) {

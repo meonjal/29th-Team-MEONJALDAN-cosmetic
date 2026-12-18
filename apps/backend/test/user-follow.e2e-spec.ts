@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import {
   FollowUserCommand,
@@ -13,7 +14,8 @@ import {
 import request from 'supertest';
 import { createModuleApp } from '../src/app/http-app';
 import { UserApiModule } from '../src/app/user-api.module';
-import { Database } from '../src/app/persistence.module';
+import { Database, type WriteAdapter } from '../src/app/persistence.module';
+import { InvalidSocialCredential } from '../src/auth/application';
 import { SessionPort } from '../src/auth/application/outbound/session.port';
 import { postgresEnv, testDatabase } from './test-database';
 
@@ -259,6 +261,45 @@ describe('회원 팔로우 관계', () => {
     expect(await rows(target.id)).toEqual([]);
   });
 
+  it('교차 팔로우를 동시에 등록해도 양방향 관계를 모두 저장한다', async () => {
+    const a = await member();
+    const b = await member();
+    await Promise.all([
+      change('put', a, b.id).expect(204),
+      change('put', b, a.id).expect(204),
+    ]);
+    expect(await rows(a.id)).toEqual([
+      expect.objectContaining({ follower_id: b.id }),
+    ]);
+    expect(await rows(b.id)).toEqual([
+      expect.objectContaining({ follower_id: a.id }),
+    ]);
+  });
+
+  it('없는 회원의 세션을 발급하지 않고 고아 세션도 인증하지 않는다', async () => {
+    const sessions = app.get(SessionPort);
+    await expect(sessions.issue(randomUUID())).rejects.toThrow(
+      InvalidSocialCredential,
+    );
+    const a = await member();
+    const token = a.cookie.split('=')[1];
+    expect(await sessions.findUser(token)).toBe(a.id);
+    const host = app.get<TransactionHost<WriteAdapter>>(TransactionHost);
+    await expect(
+      host.withTransaction(async () => {
+        // FK가 있는 테스트 DB에서도 이 트랜잭션 안에서만 고아 세션을 재현한다.
+        await host.tx.execute(
+          sql`SET LOCAL session_replication_role = replica`,
+        );
+        await host.tx.execute(
+          sql`UPDATE user_sessions SET user_id=${randomUUID()} WHERE user_id=${a.id}`,
+        );
+        expect(await sessions.findUser(token)).toBeUndefined();
+        throw new Error('롤백');
+      }),
+    ).rejects.toThrow('롤백');
+  });
+
   it('DB가 자기 관계를 차단하고 회원 물리 삭제 시 양방향 관계만 지운다', async () => {
     const a = await member(),
       b = await member(),
@@ -272,7 +313,7 @@ describe('회원 팔로우 관계', () => {
     await change('put', a, b.id).expect(204);
     await change('put', b, a.id).expect(204);
     await change('put', c, b.id).expect(204);
-    await db.query('DELETE FROM users WHERE id=$1', [a.id]);
+    await db.removeParent('users', a.id);
     expect(await rows(a.id)).toEqual([]);
     expect((await rows(b.id)).map((r) => r.follower_id)).toEqual([c.id]);
     await change('put', a, b.id).expect(401);

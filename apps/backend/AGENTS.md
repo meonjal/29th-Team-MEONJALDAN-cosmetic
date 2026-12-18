@@ -91,3 +91,7 @@
 ## Slack 운영 알림
 
 [설정과 전송 정책](docs/setup.md#slack-운영-알림)을 따른다. 요청 본문, 인증 정보, 개인 정보를 로그에 남기지 않는다. Slack 전송 실패는 전역 Logger로 다시 보내지 않는다.
+
+## 참조 무결성
+
+[ADR 0004](../../docs/adr/0004-referential-integrity.md)를 따른다. 참조 변경 시 쓰기 트랜잭션, 역참조 삭제 검사, 감사 목록과 E2E를 같이 수정한다. DB 접속 정보를 명시한 뒤 apps에서 `pnpm nx run backend:db-audit`로 검사한다.

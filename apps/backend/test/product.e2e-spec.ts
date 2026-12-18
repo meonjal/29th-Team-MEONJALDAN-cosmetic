@@ -128,15 +128,6 @@ describe('관리자 상품 카탈로그', () => {
     expect(body.data).toContainEqual(leaf);
     await expect(
       db.query(
-        "UPDATE product_categories SET product_type='COSMETIC' WHERE id=$1",
-        [leaf.id],
-      ),
-    ).rejects.toMatchObject({
-      code: '23503',
-      constraint: 'product_categories_parent_type_fk',
-    });
-    await expect(
-      db.query(
         "UPDATE product_categories SET product_type='UNKNOWN' WHERE id=$1",
         [leaf.id],
       ),
@@ -226,8 +217,17 @@ describe('관리자 상품 카탈로그', () => {
     ])
       await post(products, { ...input, ...change }).expect(400);
     await post(products, { ...input, categoryId: rootId }).expect(409);
-    await post(products, { ...input, categoryId: randomUUID() }).expect(404);
-    await post(products, { ...input, brandId: randomUUID() }).expect(404);
+    const missingCategory = await post(products, {
+      ...input,
+      categoryId: randomUUID(),
+      brandId: randomUUID(),
+    }).expect(404);
+    expect(missingCategory.body.error.code).toBe('PRODUCT_CATEGORY_NOT_FOUND');
+    const missingBrand = await post(products, {
+      ...input,
+      brandId: randomUUID(),
+    }).expect(404);
+    expect(missingBrand.body.error.code).toBe('BRAND_NOT_FOUND');
   });
   it('여러 옵션과 대표 이미지 순서를 유지하며 마지막 저장 실패 시 전체를 롤백한다', async () => {
     const multi = {

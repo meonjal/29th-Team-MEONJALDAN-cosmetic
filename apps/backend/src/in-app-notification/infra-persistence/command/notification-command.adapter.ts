@@ -1,11 +1,16 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, eq, sql } from 'drizzle-orm';
-import { type WriteAdapter } from '../../../app/persistence.module';
+import {
+  requireUser,
+  type WriteAdapter,
+} from '../../../app/persistence.module';
 import {
   notificationSettings as settings,
   inAppNotifications as notifications,
   posts,
+  postComments,
+  users,
   userFollows,
 } from '../../../app/schema';
 import type {
@@ -25,6 +30,7 @@ import {
 export class NotificationCommandAdapter implements NotificationCommandPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
   async initialize(userId: string, initial: Settings) {
+    await requireUser(this.host.tx, userId);
     await this.host.tx.insert(settings).values({ userId, ...initial });
   }
   async lockSettings(userId: string) {
@@ -46,20 +52,43 @@ export class NotificationCommandAdapter implements NotificationCommandPort {
     const { type, actorUserId } = activity;
     const postId = type === 'NEW_FOLLOWER' ? null : activity.postId;
     const commentId = type === 'POST_COMMENTED' ? activity.commentId : null;
-    // 수신자와 수신 설정을 같은 스냅샷에서 판정한다. 팔로워별 쿼리는 실행하지 않는다.
-    const recipient =
+    const candidates =
       type === 'NEW_FOLLOWER'
-        ? sql`${settings.userId} = ${activity.recipientUserId}`
+        ? sql`SELECT ${activity.recipientUserId}::uuid AS recipient`
         : type === 'FOLLOWED_USER_POST_PUBLISHED'
-          ? sql`${settings.userId} IN (SELECT ${userFollows.followerId} FROM ${userFollows} WHERE ${userFollows.followeeId} = ${actorUserId})`
-          : sql`${settings.userId} = (SELECT ${posts.userId} FROM ${posts} WHERE ${posts.id} = ${postId})`;
-    await this.host.tx.execute(sql`
-    INSERT INTO ${notifications} (recipient_user_id,actor_user_id,type,post_id,comment_id)
-    SELECT ${settings.userId}, ${actorUserId}::uuid, ${type}, ${postId}::uuid, ${commentId}::uuid
-    FROM ${settings}
-    WHERE ${recipient} AND ${settings.userId} <> ${actorUserId}
-      AND ${settings.inAppEnabled} AND ${settings[switchFor[type]]}
-    ON CONFLICT DO NOTHING`);
+          ? sql`SELECT follower_id AS recipient FROM ${userFollows} WHERE followee_id=${actorUserId}`
+          : sql`SELECT user_id AS recipient FROM ${posts} WHERE id=${postId}`;
+    const source =
+      type === 'NEW_FOLLOWER'
+        ? sql`TRUE`
+        : type === 'POST_COMMENTED'
+          ? sql`EXISTS (SELECT FROM ${postComments} WHERE id=${commentId} AND post_id=${postId} AND user_id=${actorUserId}) AND EXISTS (SELECT FROM ${posts} WHERE id=${postId})`
+          : sql`EXISTS (SELECT FROM ${posts} WHERE id=${postId} ${type === 'FOLLOWED_USER_POST_PUBLISHED' ? sql`AND user_id=${actorUserId}` : sql``})`;
+    // Validate and fan out from one snapshot, even for a post with many followers.
+    const {
+      rows: [result],
+    } = await this.host.tx.execute<{ valid: boolean; missing: number }>(sql`
+      WITH source AS (
+        SELECT EXISTS (SELECT FROM ${users} WHERE id=${actorUserId}) AND ${source} AS valid
+      ), candidates AS (${candidates}), recipients AS (
+        SELECT recipient, ${users.id} IS NULL OR ${settings.userId} IS NULL AS missing,
+               ${settings.inAppEnabled} AND ${settings[switchFor[type]]} AS enabled
+        FROM candidates LEFT JOIN ${users} ON ${users.id}=recipient
+        LEFT JOIN ${settings} ON ${settings.userId}=recipient
+        WHERE recipient<>${actorUserId}
+      ), saved AS (
+        INSERT INTO ${notifications} (recipient_user_id,actor_user_id,type,post_id,comment_id)
+        SELECT recipient,${actorUserId}::uuid,${type},${postId}::uuid,${commentId}::uuid
+        FROM recipients,source WHERE valid AND NOT missing AND enabled
+        ON CONFLICT DO NOTHING
+      )
+      SELECT valid,(SELECT count(*)::int FROM recipients WHERE missing) AS missing FROM source`);
+    if (!result.valid) throw new Error('알림 활동의 참조가 올바르지 않습니다.');
+    if (result.missing)
+      Logger.error(
+        `알림 수신 회원 또는 설정 누락 ${result.missing}건`,
+        'NotificationCommandAdapter',
+      );
   }
   async withdraw(activity: Withdrawal) {
     await this.host.tx
