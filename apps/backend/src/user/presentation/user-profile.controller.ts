@@ -57,7 +57,7 @@ export class UserProfileController {
   @ApiOperation({
     summary: '내 프로필 조회',
     description:
-      '현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.',
+      '현재 회원의 ID, 게시글·팔로워·팔로잉 수, 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.',
   })
   async getMyProfile(@Req() req: UserRequest): Promise<MyProfileApiResponse> {
     try {

@@ -1,3 +1,5 @@
+import { maskEmail } from '../domain/masked-email';
+import { AccountNotFound, type FollowQuery } from './index';
 import type { InitialProfile } from '../domain/user.props';
 import { ProfilePhotosUseCase } from './inbound/profile-photos.usecase';
 import { ProfilePhotoCleanup } from './profile-photo-cleanup';
@@ -31,17 +33,71 @@ export class UserService implements UserUseCase {
   listMyInterests(userId: string) {
     return this.queries.listInterests(userId);
   }
+
+  async getMyAccount(userId: string) {
+    const account = await this.queries.findAccount(userId);
+    if (!account) throw new AccountNotFound();
+    return {
+      provider: account.provider,
+      maskedEmail: maskEmail(account.email),
+    };
+  }
   async getMyProfile(userId: string) {
-    const profile = await this.queries.findProfile(userId);
-    if (!profile) throw new ProfileUserNotFound();
+    const { profile, keys } = await this.profile(userId, userId);
+    return { ...profile, profileImageObjectKeys: keys };
+  }
+  async getPublicProfile(userId: string, viewerId: string) {
+    const { profile, viewer } = await this.profile(userId, viewerId);
+    return { ...profile, viewer };
+  }
+  private async profile(userId: string, viewerId: string) {
+    const row = await this.queries.findProfile(userId, viewerId);
+    if (!row) throw new ProfileUserNotFound();
+    const { profileImageObjectKeys: keys, viewer } = row;
     const urls = [
-      ...profile.profileImageUrls,
-      ...(await this.photos.readUrls(userId, profile.profileImageObjectKeys)),
+      ...row.profileImageUrls,
+      ...(await this.photos.readUrls(row.userId, keys)),
     ];
     return {
-      ...profile,
-      profileImageUrls: urls,
-      profileImageUrl: urls[0] ?? null,
+      keys,
+      viewer,
+      profile: {
+        userId: row.userId,
+        nickname: row.nickname,
+        profileImageUrl: urls[0] ?? null,
+        profileImageUrls: urls,
+        interests: row.interests,
+        preferredBrands: row.preferredBrands,
+        postCount: row.postCount,
+        followerCount: row.followerCount,
+        followingCount: row.followingCount,
+      },
     };
+  }
+  async listFollows(query: FollowQuery) {
+    const rows = await this.queries.listFollows(query);
+    if (!rows) throw new ProfileUserNotFound();
+    const last = rows[query.limit - 1];
+    const next =
+      rows.length > query.limit
+        ? { createdAt: last.createdAt, userId: last.userId }
+        : null;
+    const items = await Promise.all(
+      rows
+        .slice(0, query.limit)
+        .map(
+          async ({ userId, nickname, profileImageUrl, photoKey, viewer }) => ({
+            userId,
+            nickname,
+            viewer,
+            profileImageUrl:
+              profileImageUrl ??
+              (photoKey
+                ? (await this.photos.readUrls(userId, [photoKey]))[0]
+                : null),
+          }),
+        ),
+    );
+    return { items, next };
   }
 }

@@ -1,6 +1,9 @@
 import { adminFixture } from './admin-fixture';
 import { ProfilePhotoCleanup } from '../src/user/application/profile-photo-cleanup';
-import { ObjectStoragePort } from '../src/storage/application';
+import {
+  ObjectStoragePort,
+  StorageUnavailable,
+} from '../src/storage/application';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import {
@@ -391,6 +394,20 @@ describe('POST /api/users/social-login', () => {
       await put({ profileImageObjectKeys: keys }).expect(204);
       const snapshot = (await get()).body.data;
       expect(snapshot.profileImageObjectKeys).toEqual(keys);
+      const { headers: visitor } = await login(
+        await loginBody('apple', 'profile-viewer'),
+      ).expect(200);
+      const view = () =>
+        http
+          .get('/api/users/' + me.userId.toUpperCase() + '/profile')
+          .set(sessionHeaders(visitor));
+      const publicData = (await view().expect(200)).body.data;
+      expect(publicData).not.toHaveProperty('profileImageObjectKeys');
+      expect(publicData.profileImageUrls).toHaveLength(5);
+      expect(publicData.profileImageUrl).toBe(publicData.profileImageUrls[0]);
+      read.mockRejectedValueOnce(new StorageUnavailable());
+      await view().expect(503);
+
       expect(snapshot.profileImageUrl).toBe(snapshot.profileImageUrls[0]);
       expect(
         snapshot.profileImageUrls.map((v: string) =>
@@ -524,6 +541,10 @@ describe('POST /api/users/social-login', () => {
           nickname: form.nickname,
           profileImageUrl: form.profileImageUrl,
           profileImageUrls: [form.profileImageUrl],
+          userId: me.userId,
+          postCount: 0,
+          followerCount: 0,
+          followingCount: 0,
           profileImageObjectKeys: [],
           interests: [lip, eye],
           preferredBrands: [peach, lumi],
@@ -537,6 +558,10 @@ describe('POST /api/users/social-login', () => {
           nickname: null,
           profileImageUrl: null,
           profileImageUrls: [],
+          userId: other.userId,
+          postCount: 0,
+          followerCount: 0,
+          followingCount: 0,
           profileImageObjectKeys: [],
           interests: [],
           preferredBrands: [],
@@ -618,6 +643,10 @@ describe('POST /api/users/social-login', () => {
       nickname: replacement.nickname,
       profileImageUrl: replacement.profileImageUrl,
       profileImageUrls: [replacement.profileImageUrl],
+      userId: me.userId,
+      postCount: 0,
+      followerCount: 0,
+      followingCount: 0,
       profileImageObjectKeys: [],
       interests: [base],
       preferredBrands: [peach, lumi],
@@ -820,10 +849,20 @@ describe('POST /api/users/social-login', () => {
           nickname: null,
           profileImageUrl: 'https://example.org/profile.png',
           profileImageUrls: ['https://example.org/profile.png'],
+          userId: result.userId,
+          postCount: 0,
+          followerCount: 0,
+          followingCount: 0,
           profileImageObjectKeys: [],
           interests: [],
           preferredBrands: [],
         },
+      });
+    await request(app.getHttpServer())
+      .get('/api/users/me/account')
+      .set(sessionHeaders(loginHeaders))
+      .expect(200, {
+        data: { provider: 'kakao', maskedEmail: 'use***@example.org' },
       });
     expect(
       await db.query(

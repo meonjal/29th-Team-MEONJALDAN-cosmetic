@@ -1,4 +1,5 @@
 export * from './inbound/user.errors';
+export type * from './inbound/dto/member-query.dto';
 export * from './inbound/user.usecase';
 export * from './inbound/dto/replace-profile.dto';
 export type { MyProfileResult } from './inbound/dto/get-my-profile.dto';

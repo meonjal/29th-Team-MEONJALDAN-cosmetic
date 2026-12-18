@@ -11,6 +11,23 @@ import type { InterestResponse } from './interestResponse';
  * 현재 회원의 편집 가능한 프로필과 선택 정보입니다.
  */
 export interface MyProfileResponse {
+  /** 회원 ID */
+  userId: string;
+  /**
+   * 작성한 게시글 수
+   * @minimum 0
+   */
+  postCount: number;
+  /**
+   * 대상 회원을 팔로우하는 회원 수
+   * @minimum 0
+   */
+  followerCount: number;
+  /**
+   * 대상 회원이 팔로우하는 회원 수
+   * @minimum 0
+   */
+  followingCount: number;
   /**
    * 회원 별명입니다. 아직 설정하지 않았으면 null입니다.
    * @nullable
@@ -26,13 +43,13 @@ export interface MyProfileResponse {
    * @maxItems 5
    */
   profileImageUrls: string[];
+  /** 선택한 관심사입니다. 미선택 시 빈 배열입니다. */
+  interests: InterestResponse[];
+  /** 선호 브랜드 목록입니다. 미선택 시 빈 배열입니다. */
+  preferredBrands: BrandResponse[];
   /**
    * 다시 편집할 때 사용할 비공개 사진 키. 기존 외부 URL 사진에는 키가 없다.
    * @maxItems 5
    */
   profileImageObjectKeys: string[];
-  /** 선택한 관심사입니다. 미선택 시 빈 배열입니다. */
-  interests: InterestResponse[];
-  /** 선호 브랜드 목록입니다. 미선택 시 빈 배열입니다. */
-  preferredBrands: BrandResponse[];
 }

@@ -1,3 +1,4 @@
+import { ObjectStoragePort } from '../src/storage/application';
 import { sql } from 'drizzle-orm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import {
@@ -317,5 +318,261 @@ describe('회원 팔로우 관계', () => {
     expect(await rows(a.id)).toEqual([]);
     expect((await rows(b.id)).map((r) => r.follower_id)).toEqual([c.id]);
     await change('put', a, b.id).expect(401);
+  });
+  function get(actor: { cookie: string }, route: string) {
+    return request(app.getHttpServer())
+      .get('/api/users/' + route)
+      .set('Cookie', actor.cookie);
+  }
+  it('본인과 상대의 활동 수, 관계 방향과 공개 필드를 구분한다', async () => {
+    const a = await member(),
+      b = await member(),
+      c = await member();
+    await db.query(
+      'INSERT INTO posts(id,user_id) SELECT gen_random_uuid(),$1 FROM generate_series(1,3)',
+      [b.id],
+    );
+    await change('put', a, b.id).expect(204);
+    await change('put', c, b.id).expect(204);
+    await change('put', b, a.id).expect(204);
+    await change('put', a, c.id).expect(204);
+    const profile = {
+      userId: b.id,
+      postCount: 3,
+      followerCount: 2,
+      followingCount: 1,
+      nickname: null,
+      profileImageUrl: null,
+      profileImageUrls: [],
+      interests: [],
+      preferredBrands: [],
+    };
+    await get(b, 'me/profile').expect(200, {
+      data: { ...profile, profileImageObjectKeys: [] },
+    });
+    await get(a, b.id.toUpperCase() + '/profile')
+      .expect('Cache-Control', 'private, no-store')
+      .expect(200, {
+        data: { ...profile, viewer: { isMe: false, isFollowing: true } },
+      });
+    await get(b, b.id + '/profile').expect(200, {
+      data: { ...profile, viewer: { isMe: true, isFollowing: false } },
+    });
+    const item = (userId: string, isMe: boolean, isFollowing: boolean) => ({
+      userId,
+      nickname: null,
+      profileImageUrl: null,
+      viewer: { isMe, isFollowing },
+    });
+    await get(a, b.id + '/followers').expect(200, {
+      data: [item(c.id, false, true), item(a.id, true, false)],
+      pagination: { nextCursor: null },
+    });
+    await get(c, b.id + '/followings').expect(200, {
+      data: [item(a.id, false, false)],
+      pagination: { nextCursor: null },
+    });
+    await change('delete', a, b.id).expect(204);
+    expect(
+      (await get(a, b.id + '/profile').expect(200)).body.data,
+    ).toMatchObject({ followerCount: 1, viewer: { isFollowing: false } });
+    await change('put', a, b.id).expect(204);
+    expect(
+      (await get(a, b.id + '/followers?limit=1').expect(200)).body.data,
+    ).toEqual([item(a.id, true, false)]);
+  });
+  it('본인 계정만 조회하고 소셜 식별자와 원본 이메일은 반환하지 않는다', async () => {
+    const a = await member(),
+      b = await member();
+    await get(a, 'me/account').expect(404);
+    await db.query(
+      "INSERT INTO social_accounts(provider,subject,user_id) VALUES ('kakao','hidden',$1),('apple','other',$2)",
+      [a.id, b.id],
+    );
+    await db.query("UPDATE users SET email='beauty@example.com' WHERE id=$1", [
+      a.id,
+    ]);
+    await get(a, 'me/account')
+      .expect('Cache-Control', 'private, no-store')
+      .expect(200, {
+        data: { provider: 'kakao', maskedEmail: 'bea***@example.com' },
+      });
+    await get(b, 'me/account').expect(200, {
+      data: { provider: 'apple', maskedEmail: null },
+    });
+    await get(a, b.id + '/account').expect(404);
+  });
+  it('회원 조회의 인증, 없는 회원, 빈 목록과 잘못된 입력을 구분한다', async () => {
+    const a = await member();
+    for (const route of ['profile', 'followers', 'followings']) {
+      await request(app.getHttpServer())
+        .get('/api/users/' + a.id + '/' + route)
+        .expect(401);
+      await get(a, 'abc/' + route).expect(400);
+      await get(a, randomUUID() + '/' + route).expect(404);
+    }
+    await request(app.getHttpServer()).get('/api/users/me/account').expect(401);
+    for (const dir of ['followers', 'followings']) {
+      const route = a.id + '/' + dir;
+      await get(a, route).expect(200, {
+        data: [],
+        pagination: { nextCursor: null },
+      });
+      for (const q of [
+        'limit=0',
+        'limit=51',
+        'limit=-1',
+        'limit=1.5',
+        'limit=2&limit=3',
+        'cursor=',
+        'cursor=junk',
+        'extra=1',
+      ])
+        await get(a, route + '?' + q).expect(400);
+    }
+  });
+  it.each([19, 20, 21, 50, 51])(
+    '팔로워 %i명, 같은 시각과 마이크로초 차이에서도 누락 없이 조회한다',
+    async (n) => {
+      const a = await member(),
+        b = await member();
+      const ids = Array.from({ length: n }, () => randomUUID())
+        .sort()
+        .reverse();
+      await db.query('insert into users(id) select unnest($1::uuid[])', [ids]);
+      await db.query(
+        `insert into user_follows(follower_id,followee_id,created_at)
+ select id,$1,'2026-01-01 00:00:00.000001Z'::timestamptz + case when id=$3 then interval '1 microsecond' else interval '0' end
+ from unnest($2::uuid[]) id`,
+        [a.id, ids, ids[n - 1]],
+      );
+      const expected = [ids[n - 1], ...ids.slice(0, -1)];
+      const route = a.id + '/followers';
+      const first = (await get(a, route).expect(200)).body;
+      expect(first.data).toHaveLength(Math.min(20, n));
+      expect(!!first.pagination.nextCursor).toBe(n > 20);
+      const page = (await get(a, route + '?limit=50').expect(200)).body;
+      expect(page.data).toHaveLength(Math.min(50, n));
+      expect(!!page.pagination.nextCursor).toBe(n > 50);
+      const single = (await get(a, route + '?limit=1').expect(200)).body;
+      const cursor = single.pagination.nextCursor;
+      const next = (
+        await get(a, route + '?limit=50&cursor=' + cursor).expect(200)
+      ).body;
+      expect(next.pagination.nextCursor).toBeNull();
+      expect([...single.data, ...next.data].map((x) => x.userId)).toEqual(
+        expected,
+      );
+      await get(a, b.id + '/followers?cursor=' + cursor).expect(400);
+      await get(a, a.id + '/followings?cursor=' + cursor).expect(400);
+    },
+  );
+  it('목록 첫 페이지 이후 관계가 추가되거나 커서 행이 사라져도 다음 페이지는 유지된다', async () => {
+    const a = await member(),
+      b = await member(),
+      c = await member(),
+      d = await member();
+    await change('put', a, b.id).expect(204);
+    await change('put', a, c.id).expect(204);
+    const route = a.id + '/followings?limit=1';
+    const first = (await get(a, route).expect(200)).body;
+    expect(first.data[0].userId).toBe(c.id);
+    await Promise.all([
+      change('delete', a, c.id).expect(204),
+      change('put', a, d.id).expect(204),
+    ]);
+    const next = (
+      await get(a, route + '&cursor=' + first.pagination.nextCursor).expect(200)
+    ).body;
+    expect(next.data.map((x: { userId: string }) => x.userId)).toEqual([b.id]);
+    expect(next.pagination.nextCursor).toBeNull();
+  });
+  it('팔로우와 해제를 동시에 반복해도 조회자 상태와 관계 수의 스냅샷이 일치한다', async () => {
+    const a = await member(),
+      b = await member();
+    for (let i = 0; i < 5; i++) {
+      const [, , ...reads] = await Promise.all([
+        change('put', a, b.id).expect(204),
+        change('delete', a, b.id).expect(204),
+        ...Array.from({ length: 5 }, () =>
+          get(a, b.id + '/profile').expect(200),
+        ),
+      ]);
+      for (const {
+        body: { data },
+      } of reads)
+        expect(data.followerCount).toBe(Number(data.viewer.isFollowing));
+    }
+    const actors = await Promise.all(
+      Array.from({ length: 12 }, () => member()),
+    );
+    await Promise.all([
+      change('delete', a, b.id).expect(204),
+      ...actors.map((x) => change('put', x, b.id).expect(204)),
+    ]);
+    expect(
+      (await get(b, 'me/profile').expect(200)).body.data.followerCount,
+    ).toBe(12);
+  });
+
+  it('관계 목록은 대표 사진만 서명하고 소유자가 다른 키는 서명하지 않는다', async () => {
+    const a = await member(),
+      b = await member();
+    await change('put', a, b.id).expect(204);
+    const read = jest
+      .spyOn(app.get(ObjectStoragePort), 'presignGet')
+      .mockResolvedValue('https://test.invalid/signed');
+    try {
+      const key = (id: string) =>
+        'users/' + id + '/profile/' + randomUUID() + '.jpg';
+      const update = (keys: string[]) =>
+        db.query('UPDATE users SET profile_image_object_keys=$1 WHERE id=$2', [
+          keys,
+          b.id,
+        ]);
+      const first = key(b.id);
+      await update([first, key(b.id)]);
+      const route = a.id + '/followings';
+      const item = (await get(a, route).expect(200)).body.data[0];
+      expect(item).toEqual({
+        userId: b.id,
+        nickname: null,
+        profileImageUrl: 'https://test.invalid/signed',
+        viewer: { isMe: false, isFollowing: true },
+      });
+      expect(read).toHaveBeenCalledWith(first, 300);
+      await update([key(a.id)]);
+      await get(a, route).expect(503);
+      await get(a, b.id + '/profile').expect(503);
+      expect(read).toHaveBeenCalledTimes(1);
+    } finally {
+      read.mockRestore();
+    }
+  });
+  it('커밋하지 않은 프로필 변경과 신규 게시글은 조회되지 않는다', async () => {
+    const a = await member(),
+      b = await member();
+    const client = await app.get(Database).client.$client.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query("UPDATE users SET nickname='처음별명' WHERE id=$1", [
+        b.id,
+      ]);
+      await client.query(
+        'INSERT INTO posts(id,user_id) VALUES(gen_random_uuid(),$1)',
+        [b.id],
+      );
+      const load = async () =>
+        (await get(a, b.id + '/profile').expect(200)).body.data;
+      expect(await load()).toMatchObject({ nickname: null, postCount: 0 });
+      await client.query('COMMIT');
+      expect(await load()).toMatchObject({
+        nickname: '처음별명',
+        postCount: 1,
+      });
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
   });
 });

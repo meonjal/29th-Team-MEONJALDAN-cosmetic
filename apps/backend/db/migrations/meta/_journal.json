@@ -127,6 +127,13 @@
       "when": 1797571191316,
       "tag": "0017_post_tag_placement",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797573262884,
+      "tag": "0018_member_lists",
+      "breakpoints": true
     }
   ]
 }
