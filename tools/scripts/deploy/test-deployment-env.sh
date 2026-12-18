@@ -33,3 +33,13 @@ for invalid in missing-password $'cosmetic-backend:test\nUNEXPECTED=1'; do
   if SERVICE=user-api LOG_INGEST_AUTH="$invalid" deployment_env >/dev/null 2>&1; then exit 1; fi
 done
 echo 'Log ingest configuration verified.'
+
+for target in admin-api user-api; do
+  result=$(SERVICE="$target" SENTRY_DSN=https://0a1b@errors.meonjal.app/1 deployment_env)
+  grep -qx 'SENTRY_DSN=https://0a1b@errors.meonjal.app/1' <<< "$result"
+  grep -qx "SERVICE_NAME=$target" <<< "$result"
+done
+for invalid in https://0a1b@example.com/1 $'https://0a1b@errors.meonjal.app/1\nUNEXPECTED=1'; do
+  if SERVICE=user-api SENTRY_DSN="$invalid" deployment_env >/dev/null 2>&1; then exit 1; fi
+done
+echo 'Error reporting configuration verified.'

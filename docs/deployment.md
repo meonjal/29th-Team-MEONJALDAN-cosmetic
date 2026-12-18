@@ -127,6 +127,10 @@ Backend CD에서는 저장소 Actions Secrets에 `SLACK_NOTIFICATION_BOT_TOKEN`�
 
 저장소 Actions Secret `LOG_INGEST_AUTH`에 쓰기 전용 계정을 `계정:비밀번호` 원문으로 등록하면 두 API가 `https://logs.meonjal.app/api/v1/ingest`로 로그를 보낸다. 이 주소는 쓰기 경로만 공개한다. Secret이 없으면 전송을 끄고, 형식이 잘못되면 배포를 중단한다. [저장 항목과 장애 시 동작](../apps/backend/docs/setup.md#로그-저장소-전송)을 참고한다.
 
+### 에러 저장소
+
+저장소 Actions Secret `SENTRY_DSN`을 등록하면 두 API의 서버 오류를 `errors.meonjal.app`으로 보낸다. 이 주소는 수신 경로만 공개한다. Secret이 없으면 전송을 끄고, 형식이 잘못되면 배포를 중단한다. [전송 항목과 이슈 묶음 기준](../apps/backend/docs/setup.md#에러-저장소-전송)을 참고한다.
+
 ### 맥 백엔드 배포
 
 **헬스 체크 경로 전환 시** 첫 배포 전에 아래 설치 절차에 따라 맥의 고정 수신기 파일 중 `infra/compose.yaml`과 `tools/scripts/deploy/deploy-onprem.sh`를 함께 갱신한다. 새 이미지에 기존 수신기를 사용하면 배포 검증이 실패한다. 새 수신기는 배포 실패 시 직전 컨테이너의 헬스 체크 설정을 확인하고, 구버전으로 복구할 때만 기존 경로를 사용한다.

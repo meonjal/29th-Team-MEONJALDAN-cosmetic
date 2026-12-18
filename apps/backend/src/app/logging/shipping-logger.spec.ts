@@ -1,6 +1,7 @@
 import { BadRequestException, type LoggerService } from '@nestjs/common';
 import { IncomingMessage, ServerResponse } from 'node:http';
 import { Socket } from 'node:net';
+import type { ErrorReport, ErrorShipper } from './error-shipper';
 import type { LogRow, LogShipper } from './log-shipper';
 import { ShippingLogger } from './shipping-logger';
 
@@ -13,10 +14,17 @@ function setup() {
   } satisfies LoggerService;
   const sent: LogRow[] = [];
   const shipper = { push: (row: LogRow) => void sent.push(row) };
+  const reports: ErrorReport[] = [];
+  const errors = { report: (report: ErrorReport) => void reports.push(report) };
   return {
     inner,
     sent,
-    logger: new ShippingLogger(inner, shipper as unknown as LogShipper),
+    reports,
+    logger: new ShippingLogger(
+      inner,
+      shipper as unknown as LogShipper,
+      errors as unknown as ErrorShipper,
+    ),
   };
 }
 
@@ -112,7 +120,64 @@ it('전송 준비가 실패해도 호출한 코드에 예외를 던지지 않는
   const push = () => {
     throw new Error('full');
   };
-  const logger = new ShippingLogger(inner, { push } as unknown as LogShipper);
+  const logger = new ShippingLogger(
+    inner,
+    { push } as unknown as LogShipper,
+    {} as ErrorShipper,
+  );
   expect(() => logger.log('계속')).not.toThrow();
   expect(inner.log).toHaveBeenCalled();
+});
+
+it('요청 로그를 뺀 오류를 요청 경로와 함께 에러 저장소에 넘긴다', () => {
+  const { reports, logger } = setup();
+  const req = Object.assign(new IncomingMessage(new Socket()), {
+    method: 'GET',
+    route: { path: '/api/posts/:id' },
+  });
+  const res = new ServerResponse(req);
+  res.setHeader('X-Request-Id', 'id-1');
+  const failure = new TypeError('private');
+  logger.trackRequest(req, res, () => {
+    logger.captureException(new BadRequestException());
+    logger.captureException(failure);
+    logger.warn('경고', 'Test');
+    logger.error({ '요청 ID': 'id-1', '상태 코드': 500 }, 'HTTP 요청');
+  });
+  expect(reports).toEqual([
+    expect.objectContaining({
+      level: 'error',
+      error: failure,
+      source: 'HttpErrorFilter',
+      traceId: 'id-1',
+      transaction: 'GET /api/posts/:id',
+    }),
+  ]);
+});
+
+it('전용 필터가 처리한 5xx는 응답이 끝날 때 한 번만 기록한다', () => {
+  const { reports, logger } = setup();
+  const respond = (status: number, capture: boolean) => {
+    const req = Object.assign(new IncomingMessage(new Socket()), {
+      method: 'POST',
+      route: { path: '/api/products' },
+    });
+    const res = new ServerResponse(req);
+    res.setHeader('X-Request-Id', `id-${status}`);
+    logger.trackRequest(req, res, () => {
+      if (capture) logger.captureException(new TypeError());
+      res.statusCode = status;
+    });
+    res.emit('finish');
+  };
+  respond(503, false);
+  respond(500, true);
+  respond(404, false);
+  expect(reports).toHaveLength(2);
+  expect(reports[0]).toMatchObject({
+    error: 'HTTP 503',
+    traceId: 'id-503',
+    transaction: 'POST /api/products',
+  });
+  expect(reports[1].error).toBeInstanceOf(TypeError);
 });
