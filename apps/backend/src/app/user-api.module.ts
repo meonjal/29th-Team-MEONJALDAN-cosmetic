@@ -1,4 +1,6 @@
 import { IntegrityMonitor } from './integrity-monitor';
+import { ProductCatalogModule } from '../product/product-catalog.module';
+import { CatalogCategoryModule } from '../product-category/catalog-category.module';
 import { PostCommentModule } from '../post-comment/post-comment.module';
 import { PostModule } from '../post/post.module';
 import { PostMediaModule } from '../post-media/post-media.module';
@@ -23,6 +25,8 @@ import { AuthModule } from '../auth/auth.module';
     PostMediaModule,
     PostModule,
     PostCommentModule,
+    ProductCatalogModule,
+    CatalogCategoryModule,
   ],
   providers: [IntegrityMonitor],
   controllers: [InterestController, BrandController],

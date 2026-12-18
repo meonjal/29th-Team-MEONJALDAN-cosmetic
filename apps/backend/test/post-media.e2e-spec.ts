@@ -965,11 +965,11 @@ describe('게시글 미디어 업로드', () => {
       '시연',
     ]);
     await db.query(
-      'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories limit 1',
+      'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories c where c.is_active and not exists(select from product_categories k where k.parent_id=c.id) limit 1',
       [product, brand, '틴트'],
     );
     await db.query(
-      'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories limit 1',
+      'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories c where c.is_active and not exists(select from product_categories k where k.parent_id=c.id) limit 1',
       [basic, brand, '토너'],
     );
     await db.query(

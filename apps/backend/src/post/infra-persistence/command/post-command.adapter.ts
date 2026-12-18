@@ -1,3 +1,4 @@
+import { catalogCategories } from '../../../app/catalog-categories';
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
@@ -15,6 +16,7 @@ import {
   mediaUploads as media,
   brands,
   products,
+  productCategories,
   productVariants as variants,
 } from '../../../app/schema';
 import type { PostCommandPort } from '../../application/outbound/post-command.port';
@@ -45,15 +47,28 @@ export class PostCommandAdapter implements PostCommandPort {
     if (!ids.length) return [];
     const db = this.host.tx;
     // 상위 ID를 먼저 찾고 종류별로 잠근 뒤 연결과 활성 상태를 다시 확인한다.
-    const links = await db
-      .select({
-        id: variants.id,
-        productId: variants.productId,
-        brandId: products.brandId,
-      })
-      .from(variants)
-      .innerJoin(products, eq(products.id, variants.productId))
-      .where(inArray(variants.id, [...ids]));
+    const readLinks = async () =>
+      (
+        await db.execute<{
+          productVariantId: string;
+          productId: string;
+          brandId: string;
+          path: string[];
+          brandName: string;
+          productName: string;
+          variantName: string | null;
+        }>(sql`${catalogCategories}
+      SELECT v.id AS "productVariantId", p.id AS "productId", p.brand_id AS "brandId", c.ids AS path,
+        b.name AS "brandName", p.name AS "productName",
+        CASE WHEN NOT v.is_default THEN v.name END AS "variantName"
+      FROM product_variants v
+      JOIN products p ON p.id=v.product_id
+      JOIN brands b ON b.id=p.brand_id
+      JOIN catalog_categories c ON c.id=p.category_id AND c.leaf
+      WHERE v.id=ANY(${sql.param(ids)}::uuid[]) AND v.is_active AND p.status='ACTIVE'
+      ORDER BY v.id`)
+      ).rows;
+    const links = await readLinks();
     if (
       links.length !== ids.length ||
       !(await lockReferences(
@@ -63,42 +78,39 @@ export class PostCommandAdapter implements PostCommandPort {
       )) ||
       !(await lockReferences(
         db,
+        productCategories,
+        links.flatMap((link) => link.path),
+      )) ||
+      !(await lockReferences(
+        db,
         products,
         links.map((link) => link.productId),
       )) ||
       !(await lockReferences(db, variants, ids))
     )
       return [];
-    const rows = await db
-      .select({
-        productId: variants.productId,
-        brandId: products.brandId,
-        productVariantId: variants.id,
-        brandName: brands.name,
-        productName: products.name,
-        variantName: sql<
-          string | null
-        >`case when ${variants.isDefault} then null else ${variants.name} end`,
+    // 잠금을 기다리는 동안 분류 경로가 바뀌거나 비활성화된 경우 발행을 중단한다.
+    const locked = await readLinks();
+    if (
+      locked.length !== links.length ||
+      locked.some((row, i) => {
+        const prev = links[i];
+        return (
+          row.productVariantId !== prev.productVariantId ||
+          row.brandId !== prev.brandId ||
+          row.productId !== prev.productId ||
+          row.path.join() !== prev.path.join()
+        );
       })
-      .from(variants)
-      .innerJoin(products, eq(products.id, variants.productId))
-      .innerJoin(brands, eq(brands.id, products.brandId))
-      .where(
-        and(
-          inArray(variants.id, [...ids]),
-          eq(variants.isActive, true),
-          eq(products.status, 'ACTIVE'),
-        ),
-      );
-    return rows.flatMap(({ productId, brandId, ...snapshot }) =>
-      links.some(
-        (link) =>
-          link.id === snapshot.productVariantId &&
-          link.productId === productId &&
-          link.brandId === brandId,
-      )
-        ? [snapshot]
-        : [],
+    )
+      return [];
+    return locked.map(
+      ({ productVariantId, brandName, productName, variantName }) => ({
+        productVariantId,
+        brandName,
+        productName,
+        variantName,
+      }),
     );
   }
   async save(post: Post) {

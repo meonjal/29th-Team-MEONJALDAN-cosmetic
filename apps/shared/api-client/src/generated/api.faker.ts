@@ -15,6 +15,10 @@ import type {
   AdminResponse,
   BrandApiResponse,
   BrandPageResponse,
+  CatalogCategoriesResponse,
+  CatalogProductPage,
+  CatalogProductResponse,
+  CatalogVariantPage,
   CreatePostCommentResponse,
   CreatePostResponse,
   FollowPageResponse,
@@ -1295,5 +1299,169 @@ export const getUpdatePostCommentResponseMock = (
       ]),
     },
   },
+  ...overrideResponse,
+});
+
+export const getListCatalogProductsResponseMock = (
+  overrideResponse: Partial<Extract<CatalogProductPage, object>> = {},
+): CatalogProductPage => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    brand: {
+      ...{
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      },
+    },
+    category: {
+      ...{
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      },
+    },
+    productType: faker.helpers.arrayElement(['COSMETIC', 'DEVICE'] as const),
+    coverImageUrl: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    variantCount: faker.number.float({ min: 1, fractionDigits: 2 }),
+    soleVariant: {
+      ...{
+        id: faker.string.uuid(),
+        name: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        isDefault: faker.datatype.boolean(),
+        price: faker.helpers.arrayElement([
+          faker.number.float({ min: 0, fractionDigits: 2 }),
+          null,
+        ]),
+      },
+    },
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getGetCatalogProductResponseMock = (
+  overrideResponse: Partial<Extract<CatalogProductResponse, object>> = {},
+): CatalogProductResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      brand: {
+        ...{
+          id: faker.string.uuid(),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        },
+      },
+      category: {
+        ...{
+          id: faker.string.uuid(),
+          name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        },
+      },
+      productType: faker.helpers.arrayElement(['COSMETIC', 'DEVICE'] as const),
+      coverImageUrl: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      variantCount: faker.number.float({ min: 1, fractionDigits: 2 }),
+      soleVariant: {
+        ...{
+          id: faker.string.uuid(),
+          name: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          isDefault: faker.datatype.boolean(),
+          price: faker.helpers.arrayElement([
+            faker.number.float({ min: 0, fractionDigits: 2 }),
+            null,
+          ]),
+        },
+      },
+      description: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      categoryPath: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      })),
+      images: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        url: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      })),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListCatalogProductVariantsResponseMock = (
+  overrideResponse: Partial<Extract<CatalogVariantPage, object>> = {},
+): CatalogVariantPage => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    name: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    isDefault: faker.datatype.boolean(),
+    price: faker.helpers.arrayElement([
+      faker.number.float({ min: 0, fractionDigits: 2 }),
+      null,
+    ]),
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListCatalogProductCategoriesResponseMock = (
+  overrideResponse: Partial<Extract<CatalogCategoriesResponse, object>> = {},
+): CatalogCategoriesResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    productType: faker.helpers.arrayElement(['COSMETIC', 'DEVICE'] as const),
+    depth: faker.number.float({ min: 1, max: 3, fractionDigits: 2 }),
+    isLeaf: faker.datatype.boolean(),
+  })),
   ...overrideResponse,
 });

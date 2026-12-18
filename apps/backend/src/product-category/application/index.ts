@@ -6,3 +6,4 @@ export {
   PRODUCT_TYPES,
   type ProductType,
 } from '../domain/product-category';
+export * from './inbound/catalog-categories.usecase';

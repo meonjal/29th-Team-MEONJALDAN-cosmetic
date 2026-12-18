@@ -323,7 +323,103 @@ const commentErrors = {
   },
   503: database,
 };
+const catalogCategory = {
+  id: 'a180a1ac-7554-4e0f-ae3a-000000000005',
+  name: '립스틱',
+};
+const catalogOption = {
+  id: '94be24ab-3c31-49f7-8749-d0d4b65a4020',
+  name: '02 코랄',
+  isDefault: false,
+  price: 18000,
+};
+const catalogItem = {
+  id: '6e1bded6-e419-4eb2-a0b6-0259adb8ab13',
+  name: '글로우 립',
+  brand: { id: brand.id, name: brand.name },
+  category: catalogCategory,
+  productType: 'COSMETIC',
+  variantCount: 1,
+  soleVariant: catalogOption,
+  coverImageUrl: photo,
+};
+const catalogUnavailable = failure(
+  'CATALOG_PRODUCT_NOT_FOUND',
+  '선택 가능한 상품을 찾을 수 없습니다.',
+);
+const catalogStorage = {
+  ...database,
+  ...failure('STORAGE_UNAVAILABLE', '상품 사진 주소를 발급할 수 없습니다.'),
+};
+const catalogCursorError = {
+  ...invalid('limit', 'limit must not be greater than 50'),
+  ...failure('CATALOG_CURSOR_INVALID', '상품 조회 커서가 올바르지 않습니다.'),
+};
+function catalogPage(item: unknown) {
+  return {
+    last: {
+      summary: '마지막 페이지',
+      value: { data: [item], pagination: { nextCursor: null } },
+    },
+    empty: {
+      summary: '조회 결과 없음',
+      value: { data: [], pagination: { nextCursor: null } },
+    },
+  };
+}
 const operations: Record<string, Responses> = {
+  listCatalogProducts: {
+    200: catalogPage(catalogItem),
+    400: {
+      ...catalogCursorError,
+      ...failure(
+        'CATALOG_FILTER_MISMATCH',
+        '상품 종류와 분류가 일치하지 않습니다.',
+      ),
+    },
+    401: userAuth,
+    404: {
+      ...failure('CATALOG_BRAND_NOT_FOUND', '브랜드를 찾을 수 없습니다.'),
+      ...failure('CATALOG_CATEGORY_NOT_FOUND', '분류를 찾을 수 없습니다.'),
+    },
+    503: catalogStorage,
+  },
+  getCatalogProduct: {
+    200: success('상품 상세', {
+      ...catalogItem,
+      description: null,
+      categoryPath: [catalogCategory],
+      images: [{ id: '21d553c1-17cd-4d80-ac4b-bab123d47567', url: photo }],
+    }),
+    400: invalid('productId', '올바른 UUID가 필요합니다.'),
+    401: userAuth,
+    404: catalogUnavailable,
+    503: catalogStorage,
+  },
+  listCatalogProductVariants: {
+    200: catalogPage(catalogOption),
+    400: catalogCursorError,
+    401: userAuth,
+    404: catalogUnavailable,
+    503: database,
+  },
+  listCatalogProductCategories: {
+    200: success('회원 분류 목록', [
+      {
+        ...catalogCategory,
+        parentId: null,
+        depth: 1,
+        isLeaf: true,
+        productType: 'COSMETIC',
+      },
+    ]),
+    400: invalid(
+      'productType',
+      'productType must be one of the following values: COSMETIC, DEVICE',
+    ),
+    401: userAuth,
+    503: database,
+  },
   listPostComments: {
     200: {
       last: {

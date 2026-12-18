@@ -32,6 +32,10 @@ import type {
   ApiFailureBody,
   BrandApiResponse,
   BrandPageResponse,
+  CatalogCategoriesResponse,
+  CatalogProductPage,
+  CatalogProductResponse,
+  CatalogVariantPage,
   CreateAdminRequest,
   CreateBrandRequest,
   CreateInterestRequest,
@@ -49,6 +53,9 @@ import type {
   IssueUploadApiResponse,
   IssueUploadRequest,
   ListBrandPostsParams,
+  ListCatalogProductCategoriesParams,
+  ListCatalogProductVariantsParams,
+  ListCatalogProductsParams,
   ListFollowersParams,
   ListFollowingsParams,
   ListInterestsParams,
@@ -7615,3 +7622,804 @@ export const useDeletePostComment = <
 > => {
   return useMutation(getDeletePostCommentMutationOptions(options), queryClient);
 };
+
+export const getListCatalogProductsUrl = (
+  params?: ListCatalogProductsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/catalog/products?${stringifiedParams}`
+    : `/api/catalog/products`;
+};
+
+/**
+ * 회원이 상품명·브랜드명과 종류·분류·브랜드 조건으로 활성 상품을 최신 등록순으로 조회합니다. 다음 요청에는 같은 조건과 nextCursor를 전달합니다.
+ * @summary 상품 검색 및 브랜드별 목록 조회
+ */
+export const listCatalogProducts = async (
+  params?: ListCatalogProductsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<CatalogProductPage> => {
+  return http<CatalogProductPage>(getListCatalogProductsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListCatalogProductsQueryKey = (
+  params?: ListCatalogProductsParams,
+) => {
+  return [`/api/catalog/products`, ...(params ? [params] : [])] as const;
+};
+
+export const getListCatalogProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCatalogProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProducts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCatalogProductsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCatalogProducts>>
+  > = ({ signal }) =>
+    listCatalogProducts(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCatalogProducts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCatalogProductsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCatalogProducts>>
+>;
+export type ListCatalogProductsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 회원이 상품명·브랜드명과 종류·분류·브랜드 조건으로 활성 상품을 최신 등록순으로 조회합니다. 다음 요청에는 같은 조건과 nextCursor를 전달합니다.
+ * @summary 상품 검색 및 브랜드별 목록 조회
+ */
+export function useListCatalogProducts<
+  TData = Awaited<ReturnType<typeof listCatalogProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListCatalogProductsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogProducts>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogProducts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 상품명·브랜드명과 종류·분류·브랜드 조건으로 활성 상품을 최신 등록순으로 조회합니다. 다음 요청에는 같은 조건과 nextCursor를 전달합니다.
+ * @summary 상품 검색 및 브랜드별 목록 조회
+ */
+export function useListCatalogProducts<
+  TData = Awaited<ReturnType<typeof listCatalogProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogProducts>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogProducts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 상품명·브랜드명과 종류·분류·브랜드 조건으로 활성 상품을 최신 등록순으로 조회합니다. 다음 요청에는 같은 조건과 nextCursor를 전달합니다.
+ * @summary 상품 검색 및 브랜드별 목록 조회
+ */
+export function useListCatalogProducts<
+  TData = Awaited<ReturnType<typeof listCatalogProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProducts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 상품명·브랜드명과 종류·분류·브랜드 조건으로 활성 상품을 최신 등록순으로 조회합니다. 다음 요청에는 같은 조건과 nextCursor를 전달합니다.
+ * @summary 상품 검색 및 브랜드별 목록 조회
+ */
+export function useListCatalogProducts<
+  TData = Awaited<ReturnType<typeof listCatalogProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProducts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListCatalogProductsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetCatalogProductUrl = (productId: string) => {
+  return `/api/catalog/products/${productId}`;
+};
+
+/**
+ * 회원이 태그할 상품의 사진과 설명, 분류 경로를 확인합니다.
+ * @summary 상품 상세 조회
+ */
+export const getCatalogProduct = async (
+  productId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<CatalogProductResponse> => {
+  return http<CatalogProductResponse>(getGetCatalogProductUrl(productId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetCatalogProductQueryKey = (productId: string) => {
+  return [`/api/catalog/products/${productId}`] as const;
+};
+
+export const getGetCatalogProductQueryOptions = <
+  TData = Awaited<ReturnType<typeof getCatalogProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCatalogProduct>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetCatalogProductQueryKey(productId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getCatalogProduct>>
+  > = ({ signal }) =>
+    getCatalogProduct(productId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: productId !== null && productId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getCatalogProduct>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetCatalogProductQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getCatalogProduct>>
+>;
+export type GetCatalogProductQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 회원이 태그할 상품의 사진과 설명, 분류 경로를 확인합니다.
+ * @summary 상품 상세 조회
+ */
+export function useGetCatalogProduct<
+  TData = Awaited<ReturnType<typeof getCatalogProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCatalogProduct>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCatalogProduct>>,
+          TError,
+          Awaited<ReturnType<typeof getCatalogProduct>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 태그할 상품의 사진과 설명, 분류 경로를 확인합니다.
+ * @summary 상품 상세 조회
+ */
+export function useGetCatalogProduct<
+  TData = Awaited<ReturnType<typeof getCatalogProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCatalogProduct>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getCatalogProduct>>,
+          TError,
+          Awaited<ReturnType<typeof getCatalogProduct>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 태그할 상품의 사진과 설명, 분류 경로를 확인합니다.
+ * @summary 상품 상세 조회
+ */
+export function useGetCatalogProduct<
+  TData = Awaited<ReturnType<typeof getCatalogProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCatalogProduct>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 태그할 상품의 사진과 설명, 분류 경로를 확인합니다.
+ * @summary 상품 상세 조회
+ */
+export function useGetCatalogProduct<
+  TData = Awaited<ReturnType<typeof getCatalogProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getCatalogProduct>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetCatalogProductQueryOptions(productId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListCatalogProductVariantsUrl = (
+  productId: string,
+  params?: ListCatalogProductVariantsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/catalog/products/${productId}/variants?${stringifiedParams}`
+    : `/api/catalog/products/${productId}/variants`;
+};
+
+/**
+ * 회원이 등록 순서대로 활성 옵션을 조회합니다. 선택한 옵션 ID를 게시글 태그에 사용하세요.
+ * @summary 상품 옵션 조회
+ */
+export const listCatalogProductVariants = async (
+  productId: string,
+  params?: ListCatalogProductVariantsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<CatalogVariantPage> => {
+  return http<CatalogVariantPage>(
+    getListCatalogProductVariantsUrl(productId, params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  );
+};
+
+export const getListCatalogProductVariantsQueryKey = (
+  productId: string,
+  params?: ListCatalogProductVariantsParams,
+) => {
+  return [
+    `/api/catalog/products/${productId}/variants`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListCatalogProductVariantsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCatalogProductVariants>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  params?: ListCatalogProductVariantsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductVariants>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ??
+    getListCatalogProductVariantsQueryKey(productId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCatalogProductVariants>>
+  > = ({ signal }) =>
+    listCatalogProductVariants(productId, params, {
+      signal,
+      ...requestOptions,
+    });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: productId !== null && productId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCatalogProductVariants>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCatalogProductVariantsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCatalogProductVariants>>
+>;
+export type ListCatalogProductVariantsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 회원이 등록 순서대로 활성 옵션을 조회합니다. 선택한 옵션 ID를 게시글 태그에 사용하세요.
+ * @summary 상품 옵션 조회
+ */
+export function useListCatalogProductVariants<
+  TData = Awaited<ReturnType<typeof listCatalogProductVariants>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  params: undefined | ListCatalogProductVariantsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductVariants>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogProductVariants>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogProductVariants>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 등록 순서대로 활성 옵션을 조회합니다. 선택한 옵션 ID를 게시글 태그에 사용하세요.
+ * @summary 상품 옵션 조회
+ */
+export function useListCatalogProductVariants<
+  TData = Awaited<ReturnType<typeof listCatalogProductVariants>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  params?: ListCatalogProductVariantsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductVariants>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogProductVariants>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogProductVariants>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 등록 순서대로 활성 옵션을 조회합니다. 선택한 옵션 ID를 게시글 태그에 사용하세요.
+ * @summary 상품 옵션 조회
+ */
+export function useListCatalogProductVariants<
+  TData = Awaited<ReturnType<typeof listCatalogProductVariants>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  params?: ListCatalogProductVariantsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductVariants>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원이 등록 순서대로 활성 옵션을 조회합니다. 선택한 옵션 ID를 게시글 태그에 사용하세요.
+ * @summary 상품 옵션 조회
+ */
+export function useListCatalogProductVariants<
+  TData = Awaited<ReturnType<typeof listCatalogProductVariants>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  params?: ListCatalogProductVariantsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductVariants>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListCatalogProductVariantsQueryOptions(
+    productId,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListCatalogProductCategoriesUrl = (
+  params?: ListCatalogProductCategoriesParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/catalog/product-categories?${stringifiedParams}`
+    : `/api/catalog/product-categories`;
+};
+
+/**
+ * 로그인한 회원이 상품 종류별로 활성 분류를 한 번에 조회합니다. 상위 분류로 검색하면 하위 분류 상품도 포함됩니다.
+ * @summary 회원 상품 분류 조회
+ */
+export const listCatalogProductCategories = async (
+  params?: ListCatalogProductCategoriesParams,
+  options?: Parameters<typeof http>[1],
+): Promise<CatalogCategoriesResponse> => {
+  return http<CatalogCategoriesResponse>(
+    getListCatalogProductCategoriesUrl(params),
+    {
+      ...options,
+      method: 'GET',
+    },
+  );
+};
+
+export const getListCatalogProductCategoriesQueryKey = (
+  params?: ListCatalogProductCategoriesParams,
+) => {
+  return [
+    `/api/catalog/product-categories`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListCatalogProductCategoriesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listCatalogProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductCategoriesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductCategories>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListCatalogProductCategoriesQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listCatalogProductCategories>>
+  > = ({ signal }) =>
+    listCatalogProductCategories(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listCatalogProductCategories>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListCatalogProductCategoriesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listCatalogProductCategories>>
+>;
+export type ListCatalogProductCategoriesQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 로그인한 회원이 상품 종류별로 활성 분류를 한 번에 조회합니다. 상위 분류로 검색하면 하위 분류 상품도 포함됩니다.
+ * @summary 회원 상품 분류 조회
+ */
+export function useListCatalogProductCategories<
+  TData = Awaited<ReturnType<typeof listCatalogProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListCatalogProductCategoriesParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductCategories>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogProductCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogProductCategories>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 상품 종류별로 활성 분류를 한 번에 조회합니다. 상위 분류로 검색하면 하위 분류 상품도 포함됩니다.
+ * @summary 회원 상품 분류 조회
+ */
+export function useListCatalogProductCategories<
+  TData = Awaited<ReturnType<typeof listCatalogProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductCategoriesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductCategories>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listCatalogProductCategories>>,
+          TError,
+          Awaited<ReturnType<typeof listCatalogProductCategories>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 상품 종류별로 활성 분류를 한 번에 조회합니다. 상위 분류로 검색하면 하위 분류 상품도 포함됩니다.
+ * @summary 회원 상품 분류 조회
+ */
+export function useListCatalogProductCategories<
+  TData = Awaited<ReturnType<typeof listCatalogProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductCategoriesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductCategories>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 상품 종류별로 활성 분류를 한 번에 조회합니다. 상위 분류로 검색하면 하위 분류 상품도 포함됩니다.
+ * @summary 회원 상품 분류 조회
+ */
+export function useListCatalogProductCategories<
+  TData = Awaited<ReturnType<typeof listCatalogProductCategories>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListCatalogProductCategoriesParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listCatalogProductCategories>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListCatalogProductCategoriesQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
