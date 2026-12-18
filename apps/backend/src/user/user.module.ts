@@ -1,3 +1,7 @@
+import { UserFollowTx } from './application/user-follow.tx';
+import { UserFollowCommandPort } from './application/outbound/user-follow-command.port';
+import { UserFollowCommandAdapter } from './infra-persistence/command/user-follow-command.adapter';
+import { UserFollowController } from './presentation/user-follow.controller';
 import { PhotoDeletionPort } from './application/outbound/photo-deletion.port';
 import { ProfilePhotoCleanup } from './application/profile-photo-cleanup';
 import { PhotoDeletionAdapter } from './infra-persistence/command/photo-deletion.adapter';
@@ -8,6 +12,7 @@ import { PersistenceModule } from '../app/persistence.module';
 import { ProfilePhotoService } from './application/profile-photo.service';
 import { ProfilePhotoUploadController } from './presentation/profile-photo-upload.controller';
 import {
+  UserFollowUseCase,
   UserUseCase,
   IssueProfilePhotoUploadUrlUseCase,
   ProfilePhotosUseCase,
@@ -22,8 +27,14 @@ import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
 
 @Module({
   imports: [PersistenceModule, StorageModule, SessionModule],
-  controllers: [UserProfileController, ProfilePhotoUploadController],
+  controllers: [
+    UserFollowController,
+    UserProfileController,
+    ProfilePhotoUploadController,
+  ],
   providers: [
+    { provide: UserFollowUseCase, useClass: UserFollowTx },
+    { provide: UserFollowCommandPort, useClass: UserFollowCommandAdapter },
     UserTx,
     ProfilePhotoService,
     { provide: ProfilePhotosUseCase, useExisting: ProfilePhotoService },

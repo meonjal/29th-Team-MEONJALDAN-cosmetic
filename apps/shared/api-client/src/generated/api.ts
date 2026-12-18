@@ -3169,6 +3169,190 @@ export const useCreateAdminProduct = <
   );
 };
 
+export const getFollowUserUrl = (targetUserId: string) => {
+  return `/api/users/${targetUserId}/follow`;
+};
+
+/**
+ * 로그인한 회원이 다른 회원을 즉시 팔로우합니다. 본문은 필요하지 않으며 반복 요청 시 최초 등록 시각을 유지합니다.
+ * @summary 회원 팔로우
+ */
+export const followUser = async (
+  targetUserId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getFollowUserUrl(targetUserId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getFollowUserMutationKey = () => ['followUser'] as const;
+
+export const getFollowUserMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof followUser>>,
+    TError,
+    FollowUserMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof followUser>>,
+  TError,
+  FollowUserMutationVariables,
+  TContext
+> => {
+  const mutationKey = getFollowUserMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof followUser>>,
+    FollowUserMutationVariables
+  > = (props) => {
+    const { targetUserId } = props ?? {};
+
+    return followUser(targetUserId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type FollowUserMutationResult = NonNullable<
+  Awaited<ReturnType<typeof followUser>>
+>;
+
+export type FollowUserMutationError = ErrorType<ApiFailureBody>;
+export type FollowUserMutationVariables = { targetUserId: string };
+
+/**
+ * 로그인한 회원이 다른 회원을 즉시 팔로우합니다. 본문은 필요하지 않으며 반복 요청 시 최초 등록 시각을 유지합니다.
+ * @summary 회원 팔로우
+ */
+export const useFollowUser = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof followUser>>,
+      TError,
+      FollowUserMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof followUser>>,
+  TError,
+  FollowUserMutationVariables,
+  TContext
+> => {
+  return useMutation(getFollowUserMutationOptions(options), queryClient);
+};
+
+export const getUnfollowUserUrl = (targetUserId: string) => {
+  return `/api/users/${targetUserId}/follow`;
+};
+
+/**
+ * 로그인한 회원이 지정한 상대에게 등록한 팔로우만 해제합니다. 본문은 필요하지 않으며 관계나 대상이 없어도 성공합니다.
+ * @summary 회원 언팔로우
+ */
+export const unfollowUser = async (
+  targetUserId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getUnfollowUserUrl(targetUserId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getUnfollowUserMutationKey = () => ['unfollowUser'] as const;
+
+export const getUnfollowUserMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof unfollowUser>>,
+    TError,
+    UnfollowUserMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof unfollowUser>>,
+  TError,
+  UnfollowUserMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUnfollowUserMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof unfollowUser>>,
+    UnfollowUserMutationVariables
+  > = (props) => {
+    const { targetUserId } = props ?? {};
+
+    return unfollowUser(targetUserId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UnfollowUserMutationResult = NonNullable<
+  Awaited<ReturnType<typeof unfollowUser>>
+>;
+
+export type UnfollowUserMutationError = ErrorType<ApiFailureBody>;
+export type UnfollowUserMutationVariables = { targetUserId: string };
+
+/**
+ * 로그인한 회원이 지정한 상대에게 등록한 팔로우만 해제합니다. 본문은 필요하지 않으며 관계나 대상이 없어도 성공합니다.
+ * @summary 회원 언팔로우
+ */
+export const useUnfollowUser = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof unfollowUser>>,
+      TError,
+      UnfollowUserMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof unfollowUser>>,
+  TError,
+  UnfollowUserMutationVariables,
+  TContext
+> => {
+  return useMutation(getUnfollowUserMutationOptions(options), queryClient);
+};
+
 export const getGetMyProfileUrl = () => {
   return `/api/users/me/profile`;
 };

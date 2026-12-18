@@ -60,6 +60,17 @@ const invalidName = invalid('name', 'name must be a string');
 const invalidLimit = invalid('limit', 'limit must not be greater than 100');
 const database = failure('DATABASE_UNAVAILABLE', 'DB 연결이 필요합니다.');
 const userAuth = failure('USER_UNAUTHORIZED', '사용자 인증이 필요합니다.');
+const followErrors = {
+  400: {
+    ...invalid('targetUserId', '올바른 UUID가 필요합니다.'),
+    ...failure(
+      'SELF_FOLLOW_NOT_ALLOWED',
+      '자기 자신을 대상으로 지정할 수 없습니다.',
+    ),
+  },
+  401: userAuth,
+  503: database,
+};
 const profileMissing = failure(
   'PROFILE_NOT_FOUND',
   '사용자를 찾을 수 없습니다.',
@@ -441,6 +452,11 @@ const operations: Record<string, Responses> = {
     404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
     503: database,
   },
+  followUser: {
+    ...followErrors,
+    404: failure('FOLLOW_TARGET_NOT_FOUND', '대상 회원을 찾을 수 없습니다.'),
+  },
+  unfollowUser: followErrors,
   bookmarkPost: {
     400: invalid('postId', '올바른 UUID가 필요합니다.'),
     401: userAuth,

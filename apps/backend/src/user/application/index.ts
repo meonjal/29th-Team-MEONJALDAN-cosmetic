@@ -11,3 +11,5 @@ export {
   IMAGE_EXTENSIONS,
   MAX_UPLOAD_BYTES,
 } from '../domain/profile-photo-upload';
+export * from './inbound/follow-user.usecase';
+export { SelfFollowNotAllowed } from '../domain/follow-pair';

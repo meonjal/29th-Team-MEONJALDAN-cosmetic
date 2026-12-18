@@ -781,6 +781,52 @@ export const getCreateAdminProductMockHandler = (
   );
 };
 
+export const getFollowUserMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ targetUserId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put<{ targetUserId: string }>(
+    '*/api/users/:targetUserId/follow',
+    async (
+      info: Parameters<HttpResponseResolver<{ targetUserId: string }>>[0],
+    ) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
+export const getUnfollowUserMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ targetUserId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ targetUserId: string }>(
+    '*/api/users/:targetUserId/follow',
+    async (
+      info: Parameters<HttpResponseResolver<{ targetUserId: string }>>[0],
+    ) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getGetMyProfileMockHandler = (
   overrideResponse?:
     | MyProfileApiResponse
@@ -1153,6 +1199,8 @@ export const getCosmeticAPIMock = () => [
   getCreateAdminProductCategoryMockHandler(),
   getIssueAdminProductImageUploadMockHandler(),
   getCreateAdminProductMockHandler(),
+  getFollowUserMockHandler(),
+  getUnfollowUserMockHandler(),
   getGetMyProfileMockHandler(),
   getReplaceMyProfileMockHandler(),
   getListMyInterestsMockHandler(),

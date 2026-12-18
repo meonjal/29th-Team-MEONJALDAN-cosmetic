@@ -78,6 +78,7 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
       'social_login_nonces',
       'storage_object_deletions',
       'user_consents',
+      'user_follows',
       'user_interests',
       'user_preferred_brands',
       'user_sessions',
