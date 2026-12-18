@@ -48,7 +48,7 @@ export class PostDetailQueryAdapter implements PostDetailQueryPort {
           WHERE t.post_id = p.id
         ), '[]') AS "productTags",
         (SELECT count(*)::int FROM post_likes WHERE post_id = p.id) AS "likeCount",
-        (SELECT count(*)::int FROM post_comments WHERE post_id = p.id) AS "commentCount",
+        (SELECT count(*)::int FROM post_comments pc JOIN users cu ON cu.id=pc.user_id WHERE pc.deleted_at IS NULL AND pc.post_id = p.id) AS "commentCount",
         jsonb_build_object(
           'isAuthor', p.user_id = ${viewerId},
           'hasLiked', EXISTS(SELECT FROM post_likes WHERE post_id = p.id AND user_id = ${viewerId}),

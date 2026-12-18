@@ -114,7 +114,7 @@ export function postListSql({ scope, viewerId, limit, after }: PostListQuery) {
             WHERE m.post_id = c.id
           ), '[]') AS media,
           (SELECT count(*)::int FROM post_likes WHERE post_id = c.id) AS "likeCount",
-          (SELECT count(*)::int FROM post_comments WHERE post_id = c.id) AS "commentCount",
+          (SELECT count(*)::int FROM post_comments pc JOIN users cu ON cu.id=pc.user_id WHERE pc.deleted_at IS NULL AND pc.post_id = c.id) AS "commentCount",
           jsonb_build_object(
             'isAuthor', p.user_id = ${viewerId},
             'hasLiked', EXISTS(SELECT FROM post_likes WHERE post_id = c.id AND user_id = ${viewerId}),

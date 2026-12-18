@@ -54,6 +54,7 @@ import type {
   ListInterestsParams,
   ListMyBookmarksParams,
   ListNotificationsParams,
+  ListPostCommentsParams,
   ListPostsParams,
   ListUserPostsParams,
   MyAccountApiResponse,
@@ -62,6 +63,7 @@ import type {
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
+  PostCommentPage,
   PostDetailResponse,
   PostListResponse,
   PostMediaGrantResponse,
@@ -80,6 +82,8 @@ import type {
   UpdateBrandRequest,
   UpdateInterestRequest,
   UpdateNotificationSettingsRequest,
+  UpdatePostCommentRequest,
+  UpdatePostCommentResponse,
 } from './model';
 
 import { http } from '../lib/http';
@@ -7096,6 +7100,216 @@ export const useUnbookmarkPost = <
   return useMutation(getUnbookmarkPostMutationOptions(options), queryClient);
 };
 
+export const getListPostCommentsUrl = (
+  postId: string,
+  params?: ListPostCommentsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/posts/${postId}/comments?${stringifiedParams}`
+    : `/api/posts/${postId}/comments`;
+};
+
+/**
+ * 로그인한 회원이 작성 순서대로 댓글을 읽습니다. 다음 페이지는 같은 글의 nextCursor로 조회합니다.
+ * @summary 댓글 목록 조회
+ */
+export const listPostComments = async (
+  postId: string,
+  params?: ListPostCommentsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<PostCommentPage> => {
+  return http<PostCommentPage>(getListPostCommentsUrl(postId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPostCommentsQueryKey = (
+  postId: string,
+  params?: ListPostCommentsParams,
+) => {
+  return [
+    `/api/posts/${postId}/comments`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListPostCommentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPostComments>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  params?: ListPostCommentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPostComments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListPostCommentsQueryKey(postId, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listPostComments>>
+  > = ({ signal }) =>
+    listPostComments(postId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: postId !== null && postId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPostComments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPostCommentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPostComments>>
+>;
+export type ListPostCommentsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 로그인한 회원이 작성 순서대로 댓글을 읽습니다. 다음 페이지는 같은 글의 nextCursor로 조회합니다.
+ * @summary 댓글 목록 조회
+ */
+export function useListPostComments<
+  TData = Awaited<ReturnType<typeof listPostComments>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  params: undefined | ListPostCommentsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPostComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPostComments>>,
+          TError,
+          Awaited<ReturnType<typeof listPostComments>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 작성 순서대로 댓글을 읽습니다. 다음 페이지는 같은 글의 nextCursor로 조회합니다.
+ * @summary 댓글 목록 조회
+ */
+export function useListPostComments<
+  TData = Awaited<ReturnType<typeof listPostComments>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  params?: ListPostCommentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPostComments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPostComments>>,
+          TError,
+          Awaited<ReturnType<typeof listPostComments>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 작성 순서대로 댓글을 읽습니다. 다음 페이지는 같은 글의 nextCursor로 조회합니다.
+ * @summary 댓글 목록 조회
+ */
+export function useListPostComments<
+  TData = Awaited<ReturnType<typeof listPostComments>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  params?: ListPostCommentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPostComments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 작성 순서대로 댓글을 읽습니다. 다음 페이지는 같은 글의 nextCursor로 조회합니다.
+ * @summary 댓글 목록 조회
+ */
+export function useListPostComments<
+  TData = Awaited<ReturnType<typeof listPostComments>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  params?: ListPostCommentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listPostComments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListPostCommentsQueryOptions(postId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getCreatePostCommentUrl = (postId: string) => {
   return `/api/posts/${postId}/comments`;
 };
@@ -7196,4 +7410,208 @@ export const useCreatePostComment = <
   TContext
 > => {
   return useMutation(getCreatePostCommentMutationOptions(options), queryClient);
+};
+
+export const getUpdatePostCommentUrl = (postId: string, commentId: string) => {
+  return `/api/posts/${postId}/comments/${commentId}`;
+};
+
+/**
+ * 본인 댓글만 수정합니다. 버전 충돌 시 목록을 다시 조회하세요.
+ * @summary 댓글 수정
+ */
+export const updatePostComment = async (
+  postId: string,
+  commentId: string,
+  updatePostCommentRequest: UpdatePostCommentRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<UpdatePostCommentResponse> => {
+  return http<UpdatePostCommentResponse>(
+    getUpdatePostCommentUrl(postId, commentId),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: getHeaders(
+        { 'Content-Type': 'application/json' },
+        options?.headers,
+      ),
+      body: JSON.stringify(updatePostCommentRequest),
+    },
+  );
+};
+
+export const getUpdatePostCommentMutationKey = () =>
+  ['updatePostComment'] as const;
+
+export const getUpdatePostCommentMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updatePostComment>>,
+    TError,
+    UpdatePostCommentMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updatePostComment>>,
+  TError,
+  UpdatePostCommentMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdatePostCommentMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updatePostComment>>,
+    UpdatePostCommentMutationVariables
+  > = (props) => {
+    const { postId, commentId, data } = props ?? {};
+
+    return updatePostComment(postId, commentId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdatePostCommentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updatePostComment>>
+>;
+export type UpdatePostCommentMutationBody = UpdatePostCommentRequest;
+export type UpdatePostCommentMutationError = ErrorType<ApiFailureBody>;
+export type UpdatePostCommentMutationVariables = {
+  postId: string;
+  commentId: string;
+  data: UpdatePostCommentRequest;
+};
+
+/**
+ * 본인 댓글만 수정합니다. 버전 충돌 시 목록을 다시 조회하세요.
+ * @summary 댓글 수정
+ */
+export const useUpdatePostComment = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updatePostComment>>,
+      TError,
+      UpdatePostCommentMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updatePostComment>>,
+  TError,
+  UpdatePostCommentMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdatePostCommentMutationOptions(options), queryClient);
+};
+
+export const getDeletePostCommentUrl = (postId: string, commentId: string) => {
+  return `/api/posts/${postId}/comments/${commentId}`;
+};
+
+/**
+ * 본인 댓글의 본문과 관련 알림을 삭제합니다. 같은 댓글의 재삭제도 성공합니다.
+ * @summary 댓글 삭제
+ */
+export const deletePostComment = async (
+  postId: string,
+  commentId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getDeletePostCommentUrl(postId, commentId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeletePostCommentMutationKey = () =>
+  ['deletePostComment'] as const;
+
+export const getDeletePostCommentMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePostComment>>,
+    TError,
+    DeletePostCommentMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePostComment>>,
+  TError,
+  DeletePostCommentMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeletePostCommentMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePostComment>>,
+    DeletePostCommentMutationVariables
+  > = (props) => {
+    const { postId, commentId } = props ?? {};
+
+    return deletePostComment(postId, commentId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePostCommentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePostComment>>
+>;
+
+export type DeletePostCommentMutationError = ErrorType<ApiFailureBody>;
+export type DeletePostCommentMutationVariables = {
+  postId: string;
+  commentId: string;
+};
+
+/**
+ * 본인 댓글의 본문과 관련 알림을 삭제합니다. 같은 댓글의 재삭제도 성공합니다.
+ * @summary 댓글 삭제
+ */
+export const useDeletePostComment = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deletePostComment>>,
+      TError,
+      DeletePostCommentMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deletePostComment>>,
+  TError,
+  DeletePostCommentMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeletePostCommentMutationOptions(options), queryClient);
 };

@@ -442,14 +442,24 @@ export const postComments = pgTable(
     id: uuid().primaryKey(),
     postId: uuid('post_id').notNull(),
     userId: uuid('user_id').notNull(),
-    content: text().notNull(),
+    content: text(),
+    version: integer().notNull().default(1),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
     ...auditColumns(),
   },
   (t) => [
+    check('post_comments_version_check', sql`${t.version} >= 1`),
+    check(
+      'post_comments_state_check',
+      sql`(${t.deletedAt} IS NULL) = (${t.content} IS NOT NULL)`,
+    ),
     check(
       'post_comments_content_check',
       sql`char_length(${t.content}) between 1 and 200 and ${t.content} ~ '[^[:space:]]'`,
     ),
+    index('post_comments_active_idx')
+      .on(t.postId, t.createdAt, t.id)
+      .where(sql`${t.deletedAt} IS NULL`),
     index('post_comments_post_idx').on(
       t.postId,
       t.createdAt.desc(),

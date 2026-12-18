@@ -43,6 +43,7 @@ import {
   getListMyBookmarksResponseMock,
   getListMyInterestsResponseMock,
   getListNotificationsResponseMock,
+  getListPostCommentsResponseMock,
   getListPostsResponseMock,
   getListUserPostsResponseMock,
   getLoginAdminResponseMock,
@@ -54,6 +55,7 @@ import {
   getUpdateAdminBrandResponseMock,
   getUpdateAdminInterestResponseMock,
   getUpdateNotificationSettingsResponseMock,
+  getUpdatePostCommentResponseMock,
 } from './api.faker';
 
 import type {
@@ -88,6 +90,7 @@ import type {
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
+  PostCommentPage,
   PostDetailResponse,
   PostListResponse,
   PostMediaGrantResponse,
@@ -105,6 +108,8 @@ import type {
   UpdateBrandRequest,
   UpdateInterestRequest,
   UpdateNotificationSettingsRequest,
+  UpdatePostCommentRequest,
+  UpdatePostCommentResponse,
 } from './model';
 
 export {
@@ -149,7 +154,9 @@ export {
   getListBrandPostsResponseMock,
   getListMyBookmarksResponseMock,
   getGetPostDetailResponseMock,
+  getListPostCommentsResponseMock,
   getCreatePostCommentResponseMock,
+  getUpdatePostCommentResponseMock,
 } from './api.faker';
 
 export const getLoginAdminMockHandler = (
@@ -1524,6 +1531,30 @@ export const getUnbookmarkPostMockHandler = (
   );
 };
 
+export const getListPostCommentsMockHandler = (
+  overrideResponse?:
+    | PostCommentPage
+    | ((
+        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
+      ) => Promise<PostCommentPage> | PostCommentPage),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ postId: string }>(
+    '*/api/posts/:postId/comments',
+    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListPostCommentsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getCreatePostCommentMockHandler = (
   overrideResponse?:
     | CreatePostCommentResponse
@@ -1549,6 +1580,72 @@ export const getCreatePostCommentMockHandler = (
           : getCreatePostCommentResponseMock(),
         { status: 201 },
       );
+    },
+    options,
+  );
+};
+
+export const getUpdatePostCommentMockHandler = (
+  overrideResponse?:
+    | UpdatePostCommentResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<
+            { postId: string; commentId: string },
+            UpdatePostCommentRequest
+          >
+        >[0],
+      ) => Promise<UpdatePostCommentResponse> | UpdatePostCommentResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<
+    { postId: string; commentId: string },
+    UpdatePostCommentRequest
+  >(
+    '*/api/posts/:postId/comments/:commentId',
+    async (
+      info: Parameters<
+        HttpResponseResolver<
+          { postId: string; commentId: string },
+          UpdatePostCommentRequest
+        >
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdatePostCommentResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeletePostCommentMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ postId: string; commentId: string }>
+        >[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ postId: string; commentId: string }>(
+    '*/api/posts/:postId/comments/:commentId',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ postId: string; commentId: string }>
+      >[0],
+    ) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
     },
     options,
   );
@@ -1609,5 +1706,8 @@ export const getCosmeticAPIMock = () => [
   getUnlikePostMockHandler(),
   getBookmarkPostMockHandler(),
   getUnbookmarkPostMockHandler(),
+  getListPostCommentsMockHandler(),
   getCreatePostCommentMockHandler(),
+  getUpdatePostCommentMockHandler(),
+  getDeletePostCommentMockHandler(),
 ];

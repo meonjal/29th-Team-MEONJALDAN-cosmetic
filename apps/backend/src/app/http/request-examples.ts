@@ -122,6 +122,9 @@ export const requestExamples: Record<
       contentLength: 120000,
     }),
   },
+  updatePostComment: {
+    edit: example('본문 수정', { content: '03호예요.', expectedVersion: 1 }),
+  },
   createPostComment: {
     text: example('이모지와 줄바꿈이 있는 댓글', {
       content: '발색이 예뻐요! 😊\n지속력은 어떤가요?',

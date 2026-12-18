@@ -62,7 +62,7 @@ export class NotificationCommandAdapter implements NotificationCommandPort {
       type === 'NEW_FOLLOWER'
         ? sql`TRUE`
         : type === 'POST_COMMENTED'
-          ? sql`EXISTS (SELECT FROM ${postComments} WHERE id=${commentId} AND post_id=${postId} AND user_id=${actorUserId}) AND EXISTS (SELECT FROM ${posts} WHERE id=${postId})`
+          ? sql`EXISTS (SELECT FROM ${postComments} WHERE deleted_at IS NULL AND id=${commentId} AND post_id=${postId} AND user_id=${actorUserId}) AND EXISTS (SELECT FROM ${posts} WHERE id=${postId})`
           : sql`EXISTS (SELECT FROM ${posts} WHERE id=${postId} ${type === 'FOLLOWED_USER_POST_PUBLISHED' ? sql`AND user_id=${actorUserId}` : sql``})`;
     // Validate and fan out from one snapshot, even for a post with many followers.
     const {
@@ -97,6 +97,12 @@ export class NotificationCommandAdapter implements NotificationCommandPort {
         and(
           eq(notifications.type, activity.type),
           eq(notifications.actorUserId, activity.actorUserId),
+          activity.type === 'POST_COMMENTED'
+            ? and(
+                eq(notifications.commentId, activity.commentId),
+                eq(notifications.recipientUserId, activity.recipientUserId),
+              )
+            : undefined,
           activity.type === 'NEW_FOLLOWER'
             ? eq(notifications.recipientUserId, activity.recipientUserId)
             : eq(notifications.postId, activity.postId),

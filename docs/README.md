@@ -8,21 +8,21 @@
 
 ## 기능별 요구사항
 
-| 영역   | 문서                                                       | 결정할 수 있는 질문                                  |
-| ------ | ---------------------------------------------------------- | ---------------------------------------------------- |
-| 회원   | [가입과 로그인](requirements/user/authentication.md)       | 신규 가입과 기존 로그인의 차이는 무엇인가?           |
-| 회원   | [프로필](requirements/user/profile.md)                     | 사진 순서와 선호 브랜드를 어떻게 변경하는가?         |
-| 회원   | [팔로우와 언팔로우](requirements/user/follow.md)           | 중복 요청이나 맞팔로우 해제 시 어떤 관계가 남는가?   |
-| 회원   | [인앱 알림과 수신 설정](requirements/user/notification.md) | 가입 시 어떤 설정을 만들고 누구에게 알리는가?        |
-| 관리자 | [로그인과 잠금](requirements/admin/authentication.md)      | 언제 잠기고 누가 해제하는가?                         |
-| 관리자 | [계정 관리](requirements/admin/admin-management.md)        | 초기화와 재활성화의 효과는 어떻게 다른가?            |
-| 공통   | [브랜드](requirements/brand.md)                            | 어떤 브랜드를 삭제할 수 있는가?                      |
-| 공통   | [관심사](requirements/interest.md)                         | 이름을 바꾸면 기존 선택은 어떻게 되는가?             |
-| 상품   | [분류와 상품 등록](requirements/product.md)                | 옵션이 없는 상품은 어떻게 등록하는가?                |
-| 댓글   | [게시글 댓글 작성](requirements/post-comment.md)           | 어떤 본문을 댓글로 등록할 수 있는가?                 |
-| 게시글 | [게시글 작성](requirements/post.md)                        | 직접 입력한 상품과 등록 상품은 어떻게 구분하는가?    |
-| 게시글 | [게시글 목록 조회](requirements/post-list.md)              | 홈·주제·회원·북마크·브랜드에서 어떤 글을 조회하는가? |
-| 게시글 | [게시글 상세 조회](requirements/post-detail.md)            | 원글을 열면 어떤 정보와 내 반응 상태를 볼 수 있는가? |
+| 영역   | 문서                                                       | 결정할 수 있는 질문                                   |
+| ------ | ---------------------------------------------------------- | ----------------------------------------------------- |
+| 회원   | [가입과 로그인](requirements/user/authentication.md)       | 신규 가입과 기존 로그인의 차이는 무엇인가?            |
+| 회원   | [프로필](requirements/user/profile.md)                     | 사진 순서와 선호 브랜드를 어떻게 변경하는가?          |
+| 회원   | [팔로우와 언팔로우](requirements/user/follow.md)           | 중복 요청이나 맞팔로우 해제 시 어떤 관계가 남는가?    |
+| 회원   | [인앱 알림과 수신 설정](requirements/user/notification.md) | 가입 시 어떤 설정을 만들고 누구에게 알리는가?         |
+| 관리자 | [로그인과 잠금](requirements/admin/authentication.md)      | 언제 잠기고 누가 해제하는가?                          |
+| 관리자 | [계정 관리](requirements/admin/admin-management.md)        | 초기화와 재활성화의 효과는 어떻게 다른가?             |
+| 공통   | [브랜드](requirements/brand.md)                            | 어떤 브랜드를 삭제할 수 있는가?                       |
+| 공통   | [관심사](requirements/interest.md)                         | 이름을 바꾸면 기존 선택은 어떻게 되는가?              |
+| 상품   | [분류와 상품 등록](requirements/product.md)                | 옵션이 없는 상품은 어떻게 등록하는가?                 |
+| 댓글   | [게시글 댓글](requirements/post-comment.md)                | 댓글은 어떤 순서로 보이며 누가 수정·삭제할 수 있는가? |
+| 게시글 | [게시글 작성](requirements/post.md)                        | 직접 입력한 상품과 등록 상품은 어떻게 구분하는가?     |
+| 게시글 | [게시글 목록 조회](requirements/post-list.md)              | 홈·주제·회원·북마크·브랜드에서 어떤 글을 조회하는가?  |
+| 게시글 | [게시글 상세 조회](requirements/post-detail.md)            | 원글을 열면 어떤 정보와 내 반응 상태를 볼 수 있는가?  |
 
 ## 변경 기준
 
