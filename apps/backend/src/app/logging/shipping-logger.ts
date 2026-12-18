@@ -11,12 +11,15 @@ import type { LogRow, LogShipper } from './log-shipper';
 
 type Level = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 
+interface TrackedRequest {
+  id: string;
+  req: IncomingMessage & { route?: { path?: unknown } };
+  captured?: boolean;
+}
+
 /** 기존 로거의 출력은 그대로 두고, 민감 정보를 뺀 사본을 로그·에러 저장소로 보낸다. */
 export class ShippingLogger implements LoggerService {
-  private readonly requests = new AsyncLocalStorage<{
-    id: string;
-    req: IncomingMessage & { route?: { path?: unknown } };
-  }>();
+  private readonly requests = new AsyncLocalStorage<TrackedRequest>();
 
   constructor(
     private readonly inner: LoggerService,
@@ -60,8 +63,20 @@ export class ShippingLogger implements LoggerService {
     next: () => void,
   ) => {
     const id = res.getHeader('X-Request-Id');
-    if (typeof id === 'string') this.requests.run({ id, req }, next);
-    else next();
+    if (typeof id !== 'string') return next();
+    const request: TrackedRequest = { id, req };
+    // 컨트롤러 전용 필터가 처리한 5xx는 captureException을 거치지 않는다.
+    res.once('finish', () => {
+      if (res.statusCode < 500 || request.captured) return;
+      this.errors.report({
+        level: 'error',
+        error: `HTTP ${res.statusCode}`,
+        source: 'HTTP',
+        traceId: id,
+        transaction: transaction(request),
+      });
+    });
+    this.requests.run(request, next);
   };
 
   /** 응답으로 바뀌어 로그에 남지 않는 예외를 기록한다. 4xx는 요청 로그로 충분하다. */
@@ -73,6 +88,8 @@ export class ShippingLogger implements LoggerService {
           ? error.statusCode
           : undefined;
     if (typeof status === 'number' && status < 500) return;
+    const request = this.requests.getStore();
+    if (request) request.captured = true;
     this.ship('error', error, ['HttpErrorFilter']);
   };
 
@@ -97,23 +114,25 @@ export class ShippingLogger implements LoggerService {
       });
       // 요청 로그의 5xx는 원인 예외가 따로 기록되므로 제외한다.
       if ((level === 'error' || level === 'fatal') && !http) {
-        const path = request?.req.route?.path;
         this.errors.report({
           level,
           error: message,
           stack: params[0],
           source,
           traceId: request?.id,
-          transaction:
-            typeof path === 'string'
-              ? `${request?.req.method} ${path}`
-              : undefined,
+          transaction: request && transaction(request),
         });
       }
     } catch {
       // 전송 준비가 실패해도 요청 처리는 계속한다.
     }
   }
+}
+
+/** 실제 URL 대신 경로 패턴을 사용한다. */
+function transaction({ req }: TrackedRequest) {
+  const path = req.route?.path;
+  return typeof path === 'string' ? `${req.method} ${path}` : undefined;
 }
 
 /** SQL로 바로 조회할 수 있게 requestLog의 항목을 고정된 열로 바꾼다. */

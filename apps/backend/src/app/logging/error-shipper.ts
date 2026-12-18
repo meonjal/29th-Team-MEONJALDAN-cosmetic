@@ -3,6 +3,7 @@ import {
   errorDetails,
   summarize,
 } from '../../notification/infra-external/alert.logger';
+import { ApiHttpException } from '../http/error-response';
 import { BatchShipper, secureUrl, type ShipTarget } from './batch-shipper';
 
 export interface ErrorReport {
@@ -75,7 +76,12 @@ function errorEvent(report: ErrorReport): ErrorEvent {
       source,
       trace_id: traceId,
     },
-    fingerprint: [summary, code ?? '', cause ?? '', origin],
+    fingerprint: [
+      error instanceof Error ? summary : template(summary),
+      code ?? '',
+      cause ?? '',
+      origin,
+    ],
     ...(error instanceof Error
       ? {
           exception: {
@@ -87,6 +93,14 @@ function errorEvent(report: ErrorReport): ErrorEvent {
         }
       : { message: summary }),
   };
+}
+
+/** 문자열 오류에 섞인 식별자와 건수를 빼서 대상 데이터가 달라도 한 이슈로 묶는다. */
+function template(message: string) {
+  if (/^HTTP \d{3}$/.test(message)) return message;
+  return message
+    .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f-]{22}/gi, '<id>')
+    .replace(/\d+/g, '<n>');
 }
 
 function stackFrame({ call, location }: { call?: string; location: string }) {
@@ -102,6 +116,7 @@ function stackFrame({ call, location }: { call?: string; location: string }) {
 
 /** 예외 메시지는 보내지 않으므로 23505, ECONNREFUSED 같은 코드로 원인을 구분한다. */
 function errorCode(error: unknown): string | undefined {
+  if (error instanceof ApiHttpException) return summarize(error.detail.code);
   for (const value of [error, error instanceof Error && error.cause]) {
     if (!(value instanceof Error) || !('code' in value)) continue;
     const { code } = value;

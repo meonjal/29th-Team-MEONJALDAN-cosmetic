@@ -154,3 +154,30 @@ it('요청 로그를 뺀 오류를 요청 경로와 함께 에러 저장소에 �
     }),
   ]);
 });
+
+it('전용 필터가 처리한 5xx는 응답이 끝날 때 한 번만 기록한다', () => {
+  const { reports, logger } = setup();
+  const respond = (status: number, capture: boolean) => {
+    const req = Object.assign(new IncomingMessage(new Socket()), {
+      method: 'POST',
+      route: { path: '/api/products' },
+    });
+    const res = new ServerResponse(req);
+    res.setHeader('X-Request-Id', `id-${status}`);
+    logger.trackRequest(req, res, () => {
+      if (capture) logger.captureException(new TypeError());
+      res.statusCode = status;
+    });
+    res.emit('finish');
+  };
+  respond(503, false);
+  respond(500, true);
+  respond(404, false);
+  expect(reports).toHaveLength(2);
+  expect(reports[0]).toMatchObject({
+    error: 'HTTP 503',
+    traceId: 'id-503',
+    transaction: 'POST /api/products',
+  });
+  expect(reports[1].error).toBeInstanceOf(TypeError);
+});

@@ -1,3 +1,4 @@
+import { ApiHttpException } from '../http/error-response';
 import { ErrorShipper, errorTarget, type ErrorReport } from './error-shipper';
 
 const env = (SENTRY_DSN?: string) =>
@@ -101,4 +102,29 @@ it('줄 번호만 다른 오류는 묶고 다른 원인은 나눈다', async () 
   const [a, b, c] = sent.map(({ event }) => event.fingerprint.join('|'));
   expect(a).toBe(b);
   expect(a).not.toBe(c);
+});
+
+it('API 오류 코드를 기록하고 식별자만 다른 문자열 오류를 묶는다', async () => {
+  const missing = (id: string) => ({
+    level: 'error' as const,
+    error: `상품 사진 키 오류: ${id}`,
+    source: 'CatalogService',
+  });
+  const sent = await send(
+    {
+      level: 'error',
+      error: new ApiHttpException(503, 'SERVICE_UNAVAILABLE', '원문'),
+    },
+    missing('0a86f2ec-b40c-40da-bb26-811b1280e869'),
+    missing('be677934-c01d-428a-9c39-99634fffc1b9'),
+    { level: 'error', error: '설정 누락 2건' },
+    { level: 'error', error: '설정 누락 13건' },
+    { level: 'error', error: 'HTTP 500' },
+    { level: 'error', error: 'HTTP 503' },
+  );
+  expect(sent[0].event.exception.values[0].value).toBe('SERVICE_UNAVAILABLE');
+  expect(sent[3].event.fingerprint).toEqual(sent[4].event.fingerprint);
+  expect(sent[5].event.fingerprint).not.toEqual(sent[6].event.fingerprint);
+  expect(sent[1].event.message).toContain('0a86f2ec');
+  expect(sent[1].event.fingerprint).toEqual(sent[2].event.fingerprint);
 });
