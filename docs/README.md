@@ -21,6 +21,7 @@
 | 상품   | [분류와 상품 등록](requirements/product.md)                | 옵션이 없는 상품은 어떻게 등록하는가?                |
 | 댓글   | [게시글 댓글 작성](requirements/post-comment.md)           | 어떤 본문을 댓글로 등록할 수 있는가?                 |
 | 게시글 | [게시글 작성](requirements/post.md)                        | 직접 입력한 상품과 등록 상품은 어떻게 구분하는가?    |
+| 게시글 | [게시글 목록 조회](requirements/post-list.md)              | 홈·주제·회원·북마크·브랜드에서 어떤 글을 조회하는가? |
 | 게시글 | [게시글 상세 조회](requirements/post-detail.md)            | 원글을 열면 어떤 정보와 내 반응 상태를 볼 수 있는가? |
 
 ## 변경 기준

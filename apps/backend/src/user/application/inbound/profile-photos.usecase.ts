@@ -1,3 +1,5 @@
+import { ProfilePhotoUpload } from '../../domain/profile-photo-upload';
+export const requireProfilePhotoOwner = ProfilePhotoUpload.requireOwned;
 export abstract class ReadProfilePhotosUseCase {
   abstract readUrls(userId: string, keys: readonly string[]): Promise<string[]>;
 }

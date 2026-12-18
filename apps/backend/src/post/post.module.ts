@@ -1,4 +1,9 @@
 import { InAppNotificationModule } from '../in-app-notification/in-app-notification.module';
+import { PostListController } from './presentation/post-list.controller';
+import { ListPostsUseCase } from './application';
+import { PostListService } from './application/post-list.service';
+import { PostListQueryPort } from './application/outbound/post-list-query.port';
+import { PostListQueryAdapter } from './infra-persistence/query/post-list-query.adapter';
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '../app/persistence.module';
 import { SessionModule } from '../auth/session.module';
@@ -33,8 +38,15 @@ import { PostController } from './presentation/post.controller';
     PersistenceModule,
     SessionModule,
   ],
-  controllers: [PostController, PostLikeController, PostBookmarkController],
+  controllers: [
+    PostListController,
+    PostController,
+    PostLikeController,
+    PostBookmarkController,
+  ],
   providers: [
+    { provide: ListPostsUseCase, useClass: PostListService },
+    { provide: PostListQueryPort, useClass: PostListQueryAdapter },
     { provide: GetPostDetailUseCase, useClass: PostDetailService },
     { provide: PostDetailQueryPort, useClass: PostDetailQueryAdapter },
     { provide: BookmarkPostUseCase, useClass: PostBookmarkTx },

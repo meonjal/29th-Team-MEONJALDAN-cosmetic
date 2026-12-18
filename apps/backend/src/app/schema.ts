@@ -497,6 +497,11 @@ export const postBookmarks = pgTable(
   },
   (t) => [
     primaryKey({ name: 'post_bookmarks_pk', columns: [t.userId, t.postId] }),
+    index('post_bookmarks_recent_idx').on(
+      t.userId,
+      t.createdAt.desc(),
+      t.postId.desc(),
+    ),
   ],
 );
 export const postLikes = pgTable(

@@ -416,6 +416,15 @@ describe('게시글 미디어 업로드', () => {
     const results = await Promise.all(ids.map((id) => done(id)));
     expect(results.map((r) => r.status)).toEqual([200, 200, 200, 200, 200]);
     const { body } = await publish(ids).expect(201);
+    const home = await request(app.getHttpServer())
+      .get('/api/posts?limit=1')
+      .set(auth)
+      .expect(200);
+    expect(home.body.data[0]).toMatchObject({
+      id: body.data.id,
+      mediaCount: 5,
+      coverMedia: { mediaType: 'IMAGE' },
+    });
     const saved = await db.query(
       'SELECT interest_id FROM post_topics WHERE post_id=$1',
       [body.data.id],
@@ -572,7 +581,12 @@ describe('게시글 미디어 업로드', () => {
     expect(new URL(data.media[0].url).searchParams.get('X-Amz-Expires')).toBe(
       '300',
     );
-    const address = data.media[0].url;
+    const firstPage = async () =>
+      (await api.get('/api/posts?limit=1').set(auth).expect(200)).body.data[0];
+    const newest = await firstPage();
+    expect(newest.id).toBe(data.id);
+    expect(newest.coverMedia.id).toBe(data.media[0].id);
+    const address = newest.coverMedia.url;
     const stamp = new URL(address).searchParams.get('X-Amz-Date') as string;
     const start = Date.UTC(
       +stamp.slice(0, 4),
@@ -589,6 +603,8 @@ describe('게시글 미디어 업로드', () => {
       expect((await fetch(address)).status).toBe(403);
       // 다음 초에 재발급한 주소는 기존 주소의 만료 시각에도 유효하다.
       await new Promise((resolve) => setTimeout(resolve, 1050));
+      const freshCover = (await firstPage()).coverMedia;
+      expect((await fetch(freshCover.url)).status).toBe(200);
       const refreshed = await api.get(url).set(auth).expect(200);
       expect((await fetch(refreshed.body.data.media[0].url)).status).toBe(200);
     } finally {
@@ -1018,6 +1034,34 @@ describe('게시글 미디어 업로드', () => {
       .set(other)
       .expect(200);
     const { media, productTags } = detail.body.data;
+    const list = (
+      await api
+        .get('/api/brands/' + brand + '/posts')
+        .set(other)
+        .expect(200)
+    ).body;
+    expect(list.data).toHaveLength(1);
+    expect(list.data[0]).toMatchObject({
+      id: data.id,
+      mediaCount: 2,
+      coverMedia: {
+        id: media[0].id,
+        mediaType: 'VIDEO',
+        thumbnailUrl: expect.any(String),
+      },
+    });
+    expect((await fetch(list.data[0].coverMedia.thumbnailUrl)).status).toBe(
+      200,
+    );
+    expect(
+      (
+        await api
+          .get('/api/posts?topicId=' + topicIds[0] + '&limit=1')
+          .set(other)
+          .expect(200)
+      ).body.data[0].id,
+    ).toBe(data.id);
+
     expect(media[0]).toMatchObject({
       mediaType: 'VIDEO',
       durationMs: expect.any(Number),

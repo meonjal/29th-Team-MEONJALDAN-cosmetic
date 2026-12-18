@@ -238,6 +238,75 @@ const followPageExamples = {
   404: profileMissing,
   503: profileDependencies,
 };
+const summaryPost = {
+  id: 'bb101ed0-0c36-4ae3-8516-e03291876849',
+  createdAt: '2026-12-18T03:30:00.000Z',
+  author: { id: userId, nickname: '민지', profileImageUrl: photo },
+  coverMedia: {
+    id: '71601acf-690f-4cc0-b5ca-845639309aee',
+    mediaType: 'IMAGE',
+    width: 1080,
+    height: 1440,
+    url: 'https://images.example.com/post.jpg',
+    durationMs: null,
+    thumbnailUrl: null,
+  },
+  mediaCount: 3,
+  likeCount: 1,
+  commentCount: 0,
+  viewer: { isAuthor: false, hasLiked: true, hasBookmarked: true },
+};
+function postPageExamples(field?: string): Responses {
+  return {
+    200: {
+      last: {
+        summary: '마지막 페이지',
+        value: {
+          data: field
+            ? [summaryPost]
+            : [
+                {
+                  postId: summaryPost.id,
+                  bookmarkedAt: '2026-12-18T04:30:00.000Z',
+                  status: 'AVAILABLE',
+                  post: summaryPost,
+                },
+              ],
+          pagination: { nextCursor: null },
+        },
+      },
+      empty: {
+        summary: '게시글 없음',
+        value: { data: [], pagination: { nextCursor: null } },
+      },
+    },
+    400: {
+      ...(field &&
+        invalid(
+          field,
+          field === 'topicId'
+            ? 'topicId must be a UUID'
+            : '올바른 UUID가 필요합니다.',
+        )),
+      ...invalid('limit', 'limit must not be greater than 50'),
+      ...failure(
+        'POST_LIST_CURSOR_INVALID',
+        '게시글 목록 커서가 올바르지 않습니다.',
+      ),
+    },
+    401: userAuth,
+    ...(field && {
+      404: failure(
+        'POST_LIST_TARGET_NOT_FOUND',
+        '게시글 목록의 조회 대상을 찾을 수 없습니다.',
+      ),
+    }),
+    503: {
+      ...database,
+      ...failure('STORAGE_UNAVAILABLE', '미디어 주소를 발급할 수 없습니다.'),
+    },
+  };
+}
 const operations: Record<string, Responses> = {
   loginAdmin: {
     ...adminDetail,
@@ -608,6 +677,10 @@ const operations: Record<string, Responses> = {
     404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
     503: database,
   },
+  listPosts: postPageExamples('topicId'),
+  listUserPosts: postPageExamples('userId'),
+  listBrandPosts: postPageExamples('brandId'),
+  listMyBookmarks: postPageExamples(),
   getPostDetail: {
     200: success('사진에 상품이 표시된 게시글', {
       id: 'bb101ed0-0c36-4ae3-8516-e03291876849',
