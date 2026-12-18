@@ -68,6 +68,17 @@ async function run() {
         'Database history differs from image. Check migration order and checksums.',
       );
     }
+    // Never upgrade an existing deployment with an old writer still connected.
+    const cutover = entries.findIndex(
+      (entry) => entry.tag === '0016_logical_references',
+    );
+    if (applied.length > 0 && applied.length <= cutover) {
+      if (applied.length !== cutover)
+        throw new Error('Deploy release 0015 first');
+      const { verifyCutover } =
+        await import('../../apps/backend/src/app/integrity.ts');
+      await verifyCutover(client);
+    }
     await migrate(drizzle(client), config);
     console.log(
       `Database migrations applied: ${migrations.length - applied.length}`,

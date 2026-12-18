@@ -103,6 +103,24 @@ describe('회원 인앱 알림', () => {
     await count(b, 0);
   });
 
+  it('설정 누락 수신자만 건너뛰고 나머지 팔로워에게 새 글을 알린다', async () => {
+    const author = await member(),
+      a = await member(),
+      b = await member();
+    await follow(a, author);
+    await follow(b, author);
+    await db.query('DELETE FROM notification_settings WHERE user_id=$1', [
+      a.id,
+    ]);
+    await app.get(ActivityNotificationUseCase).record({
+      type: 'FOLLOWED_USER_POST_PUBLISHED',
+      actorUserId: author.id,
+      postId: await post(author),
+    });
+    await count(a, 0);
+    await count(b, 1);
+  });
+
   it('전체와 유형별 스위치 32개 조합을 실제 활동별 수신 결과와 대조한다', async () => {
     const actor = await member();
     const recipients = [];

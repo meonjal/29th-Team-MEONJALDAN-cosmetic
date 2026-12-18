@@ -3,7 +3,6 @@ import {
   pgTable,
   check,
   primaryKey,
-  foreignKey,
   index,
   uniqueIndex,
   unique,
@@ -82,20 +81,10 @@ export const userInterests = pgTable(
     interestId: uuid('interest_id').notNull(),
   },
   (t) => [
-    foreignKey({
-      name: 'user_interests_user_id_fkey',
-      columns: [t.userId],
-      foreignColumns: [users.id],
-    }).onDelete('cascade'),
     primaryKey({
       name: 'user_interests_pkey',
       columns: [t.userId, t.interestId],
     }),
-    foreignKey({
-      name: 'user_interests_interest_fk',
-      columns: [t.interestId],
-      foreignColumns: [interests.id],
-    }).onDelete('restrict'),
     index('user_interests_interest_id').on(t.interestId),
   ],
 );
@@ -106,20 +95,10 @@ export const userPreferredBrands = pgTable(
     brandId: uuid('brand_id').notNull(),
   },
   (t) => [
-    foreignKey({
-      name: 'user_preferred_brands_user_id_fkey',
-      columns: [t.userId],
-      foreignColumns: [users.id],
-    }).onDelete('cascade'),
     primaryKey({
       name: 'user_preferred_brands_pkey',
       columns: [t.userId, t.brandId],
     }),
-    foreignKey({
-      name: 'user_preferred_brands_brand_fk',
-      columns: [t.brandId],
-      foreignColumns: [brands.id],
-    }).onDelete('restrict'),
     index('user_preferred_brands_brand_id').on(t.brandId),
   ],
 );
@@ -142,11 +121,6 @@ export const socialAccounts = pgTable(
     userId: uuid('user_id').notNull().unique('social_accounts_user_id_key'),
   },
   (t) => [
-    foreignKey({
-      name: 'social_accounts_user_id_fkey',
-      columns: [t.userId],
-      foreignColumns: [users.id],
-    }).onDelete('cascade'),
     primaryKey({
       name: 'social_accounts_pkey',
       columns: [t.provider, t.subject],
@@ -171,11 +145,6 @@ export const userConsents = pgTable(
       .notNull(),
   },
   (t) => [
-    foreignKey({
-      name: 'user_consents_user_id_fkey',
-      columns: [t.userId],
-      foreignColumns: [users.id],
-    }).onDelete('cascade'),
     check(
       'user_consents_policy_version_check',
       sql`length(${t.policyVersion}) > 0`,
@@ -192,11 +161,6 @@ export const sessions = pgTable(
     expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   },
   (t) => [
-    foreignKey({
-      name: 'user_sessions_user_id_fkey',
-      columns: [t.userId],
-      foreignColumns: [users.id],
-    }).onDelete('cascade'),
     check('user_sessions_token_hash_check', sql`length(${t.tokenHash}) = 64`),
     index('user_sessions_expiry').on(t.expiresAt),
   ],
@@ -243,11 +207,6 @@ export const productCategories = pgTable(
     ...auditColumns(),
   },
   (t) => [
-    foreignKey({
-      name: 'product_categories_parent_type_fk',
-      columns: [t.parentId, t.productType],
-      foreignColumns: [t.id, t.productType],
-    }),
     unique('product_categories_id_type').on(t.id, t.productType),
     check(
       'product_categories_type_check',
@@ -270,20 +229,13 @@ export const products = pgTable(
   {
     id: uuid().primaryKey(),
     brandId: uuid('brand_id').notNull(),
-    categoryId: uuid('category_id')
-      .notNull()
-      .references(() => productCategories.id),
+    categoryId: uuid('category_id').notNull(),
     name: text().notNull(),
     description: text(),
     status: text().notNull().default('ACTIVE'),
     ...auditColumns(),
   },
   (t) => [
-    foreignKey({
-      name: 'products_brand_fk',
-      columns: [t.brandId],
-      foreignColumns: [brands.id],
-    }),
     unique('products_brand_name').on(t.brandId, t.name),
     index('products_category_idx').on(t.categoryId),
     check(
@@ -301,9 +253,7 @@ export const productVariants = pgTable(
   'product_variants',
   {
     id: uuid().primaryKey(),
-    productId: uuid('product_id')
-      .notNull()
-      .references(() => products.id),
+    productId: uuid('product_id').notNull(),
     name: text().notNull(),
     price: integer(),
     isDefault: boolean('is_default').notNull(),
@@ -329,9 +279,7 @@ export const productImages = pgTable(
   'product_images',
   {
     id: uuid().primaryKey(),
-    productId: uuid('product_id')
-      .notNull()
-      .references(() => products.id),
+    productId: uuid('product_id').notNull(),
     objectKey: text('object_key').notNull(),
     sortOrder: integer('sort_order').notNull(),
   },
@@ -376,9 +324,7 @@ export const adminSessions = pgTable(
   'admin_sessions',
   {
     id: uuid().primaryKey(),
-    adminId: uuid('admin_id')
-      .notNull()
-      .references(() => admins.id),
+    adminId: uuid('admin_id').notNull(),
     tokenHash: text('token_hash').notNull().unique(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
@@ -398,8 +344,8 @@ export const adminLoginHistories = pgTable(
   'admin_login_histories',
   {
     id: uuid().primaryKey(),
-    adminId: uuid('admin_id').references(() => admins.id),
-    actorId: uuid('actor_id').references(() => admins.id),
+    adminId: uuid('admin_id'),
+    actorId: uuid('actor_id'),
     result: text().notNull(),
     ipAddress: text('ip_address'),
     userAgent: text('user_agent'),
@@ -417,9 +363,7 @@ export const mediaUploads = pgTable(
   'media_uploads',
   {
     id: uuid().primaryKey(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: uuid('user_id').notNull(),
     mediaType: text('media_type', { enum: ['IMAGE', 'VIDEO'] }).notNull(),
     contentType: text('content_type').notNull(),
     fileSize: bigint('file_size', { mode: 'number' }).notNull(),
@@ -466,9 +410,7 @@ export const posts = pgTable(
   'posts',
   {
     id: uuid().primaryKey(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: uuid('user_id').notNull(),
     content: text(),
     ...auditColumns(),
   },
@@ -489,16 +431,6 @@ export const postTopics = pgTable(
   },
   (t) => [
     primaryKey({ name: 'post_topics_pkey', columns: [t.postId, t.interestId] }),
-    foreignKey({
-      name: 'post_topics_post_fk',
-      columns: [t.postId],
-      foreignColumns: [posts.id],
-    }).onDelete('cascade'),
-    foreignKey({
-      name: 'post_topics_interest_fk',
-      columns: [t.interestId],
-      foreignColumns: [interests.id],
-    }),
     index('post_topics_interest_idx').on(t.interestId),
   ],
 );
@@ -508,18 +440,11 @@ export const postComments = pgTable(
   {
     id: uuid().primaryKey(),
     postId: uuid('post_id').notNull(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: uuid('user_id').notNull(),
     content: text().notNull(),
     ...auditColumns(),
   },
   (t) => [
-    foreignKey({
-      name: 'post_comments_post_fk',
-      columns: [t.postId],
-      foreignColumns: [posts.id],
-    }),
     check(
       'post_comments_content_check',
       sql`char_length(${t.content}) between 1 and 200 and ${t.content} ~ '[^[:space:]]'`,
@@ -546,16 +471,6 @@ export const userFollows = pgTable(
       columns: [t.followerId, t.followeeId],
     }),
     check('user_follows_not_self', sql`${t.followerId} <> ${t.followeeId}`),
-    foreignKey({
-      name: 'user_follows_follower_fk',
-      columns: [t.followerId],
-      foreignColumns: [users.id],
-    }).onDelete('cascade'),
-    foreignKey({
-      name: 'user_follows_followee_fk',
-      columns: [t.followeeId],
-      foreignColumns: [users.id],
-    }).onDelete('cascade'),
     index('user_follows_followee_idx').on(t.followeeId, t.followerId),
   ],
 );
@@ -571,43 +486,22 @@ export const postBookmarks = pgTable(
   },
   (t) => [
     primaryKey({ name: 'post_bookmarks_pk', columns: [t.userId, t.postId] }),
-    foreignKey({
-      name: 'post_bookmarks_user_fk',
-      columns: [t.userId],
-      foreignColumns: [users.id],
-    }),
-    foreignKey({
-      name: 'post_bookmarks_post_fk',
-      columns: [t.postId],
-      foreignColumns: [posts.id],
-    }),
   ],
 );
 export const postLikes = pgTable(
   'post_likes',
   {
     postId: uuid('post_id').notNull(),
-    userId: uuid('user_id')
-      .notNull()
-      .references(() => users.id),
+    userId: uuid('user_id').notNull(),
     createdAt: timestamp('created_at', { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
-  (t) => [
-    primaryKey({ columns: [t.postId, t.userId] }),
-    foreignKey({
-      name: 'post_likes_post_fk',
-      columns: [t.postId],
-      foreignColumns: [posts.id],
-    }),
-  ],
+  (t) => [primaryKey({ columns: [t.postId, t.userId] })],
 );
 const postChild = () => ({
   id: uuid().primaryKey(),
-  postId: uuid('post_id')
-    .notNull()
-    .references(() => posts.id),
+  postId: uuid('post_id').notNull(),
   sortOrder: bigint('sort_order', { mode: 'number' }).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true })
     .notNull()
@@ -617,10 +511,7 @@ export const postMedia = pgTable(
   'post_media',
   {
     ...postChild(),
-    mediaUploadId: uuid('media_upload_id')
-      .notNull()
-      .unique()
-      .references(() => mediaUploads.id),
+    mediaUploadId: uuid('media_upload_id').notNull().unique(),
   },
   (t) => [
     unique('post_media_position').on(t.postId, t.sortOrder),
@@ -631,10 +522,7 @@ export const postProductTags = pgTable(
   'post_product_tags',
   {
     ...postChild(),
-    productVariantId: uuid('product_variant_id').references(
-      () => productVariants.id,
-      { onDelete: 'restrict' },
-    ),
+    productVariantId: uuid('product_variant_id'),
     brandName: text('brand_name').notNull(),
     productName: text('product_name').notNull(),
     variantName: text('variant_name'),
@@ -654,9 +542,7 @@ export const postProductTags = pgTable(
 export const notificationSettings = pgTable(
   'notification_settings',
   {
-    userId: uuid('user_id')
-      .primaryKey()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    userId: uuid('user_id').primaryKey(),
     inAppEnabled: boolean('in_app_enabled').notNull().default(true),
     postLikeEnabled: boolean('post_like_enabled').notNull().default(true),
     postCommentEnabled: boolean('post_comment_enabled').notNull().default(true),
@@ -674,12 +560,8 @@ export const inAppNotifications = pgTable(
   'in_app_notifications',
   {
     id: uuid().primaryKey().defaultRandom(),
-    recipientUserId: uuid('recipient_user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
-    actorUserId: uuid('actor_user_id')
-      .notNull()
-      .references(() => users.id, { onDelete: 'cascade' }),
+    recipientUserId: uuid('recipient_user_id').notNull(),
+    actorUserId: uuid('actor_user_id').notNull(),
     type: text({
       enum: [
         'POST_LIKED',
@@ -688,10 +570,8 @@ export const inAppNotifications = pgTable(
         'FOLLOWED_USER_POST_PUBLISHED',
       ],
     }).notNull(),
-    postId: uuid('post_id').references(() => posts.id, { onDelete: 'cascade' }),
-    commentId: uuid('comment_id').references(() => postComments.id, {
-      onDelete: 'cascade',
-    }),
+    postId: uuid('post_id'),
+    commentId: uuid('comment_id'),
     createdAt: timestamp('created_at', { withTimezone: true, precision: 3 })
       .notNull()
       .defaultNow(),

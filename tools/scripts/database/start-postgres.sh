@@ -62,7 +62,16 @@ ALTER ROLE cosmetic_svc PASSWORD :'service_password';
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT CONNECT ON DATABASE cosmetic TO cosmetic_svc;
 GRANT USAGE ON SCHEMA public TO cosmetic_svc;
-GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO cosmetic_svc;
+-- Do not reinstate parent DELETE or key UPDATE grants restricted by 0016.
+DO $bootstrap$
+BEGIN
+  IF to_regclass('public.notification_settings') IS NULL OR EXISTS (
+    SELECT FROM pg_constraint WHERE contype='f' AND conname='notification_settings_user_id_users_id_fk'
+  ) THEN
+    GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO cosmetic_svc;
+  END IF;
+END
+$bootstrap$;
 GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO cosmetic_svc;
 ALTER DEFAULT PRIVILEGES FOR ROLE cosmetic_adm IN SCHEMA public
   GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cosmetic_svc;

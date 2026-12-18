@@ -319,3 +319,18 @@ export async function removeParent(pool: Pool, table: string, id: string) {
     client.release();
   }
 }
+
+// The production runner opens a single administrator session before migrating.
+export async function verifyCutover(
+  client: Pick<import('pg').Client, 'query'>,
+) {
+  const ready = await client.query(`SELECT
+    current_setting('cosmetic.logical_references',true) = '0016-ready'
+    AND NOT EXISTS (SELECT FROM pg_stat_activity
+      WHERE datname=current_database() AND usename='cosmetic_svc') AS ready`);
+  if (!ready.rows[0].ready)
+    throw new Error('Drain both APIs and acknowledge 0016 first');
+  const audit = await client.query(auditSql);
+  if (audit.rows.some((row) => row.violations !== 0))
+    throw new Error('Reference audit failed');
+}
