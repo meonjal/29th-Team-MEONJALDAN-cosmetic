@@ -3,6 +3,7 @@ import { AsyncLocalStorage } from 'node:async_hooks';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   errorDetails,
+  summarize,
   warningDetails,
 } from '../../notification/infra-external/alert.logger';
 import type { LogRow, LogShipper } from './log-shipper';
@@ -74,8 +75,8 @@ export class ShippingLogger implements LoggerService {
     try {
       const context = params.at(-1);
       const source =
-        typeof context === 'string' && !context.includes('\n')
-          ? context.slice(0, 80)
+        typeof context === 'string' && /^[\p{L}\p{N}_. -]{1,80}$/u.test(context)
+          ? summarize(context)
           : undefined;
       this.shipper.push({
         occurred_at: new Date().toISOString(),

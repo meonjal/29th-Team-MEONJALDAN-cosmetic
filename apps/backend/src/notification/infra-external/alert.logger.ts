@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AlertPublisher, type Alert } from '../application/alert';
 
-function summarize(message: unknown): string {
+export function summarize(message: unknown): string {
   if (message instanceof Error) {
     return typeof message.name === 'string' &&
       /^[A-Za-z]{1,60}Error$/.test(message.name)

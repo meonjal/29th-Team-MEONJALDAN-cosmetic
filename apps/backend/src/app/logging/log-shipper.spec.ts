@@ -118,3 +118,33 @@ it('종료할 때 남은 로그를 보내고, 저장소가 멈춰 있으면 한 
   await jest.advanceTimersByTimeAsync(120_000);
   expect(request).toHaveBeenCalledTimes(1);
 });
+
+it('묶음이 차면 호출이 끝난 뒤 바로 보내고, 밀린 묶음도 이어서 보낸다', async () => {
+  const shipper = new LogShipper(config);
+  for (let n = 0; n < 1_500; n++) shipper.push({ n });
+  expect(request).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(10);
+  expect(request).toHaveBeenCalledTimes(3);
+  expect(rows(2).at(-1)).toEqual({ n: 1_499 });
+});
+
+it('종료 제한 시간 3초가 이미 보내던 요청에도 적용된다', async () => {
+  request.mockImplementation(
+    (_url, init) =>
+      new Promise((_, reject) => {
+        init?.signal?.addEventListener('abort', () =>
+          reject(new Error('aborted')),
+        );
+      }),
+  );
+  const shipper = new LogShipper(config);
+  shipper.push({ n: 1 });
+  await jest.advanceTimersByTimeAsync(2_000);
+  const done = jest.fn();
+  void shipper.onApplicationShutdown().then(done);
+  await jest.advanceTimersByTimeAsync(2_999);
+  expect(done).not.toHaveBeenCalled();
+  await jest.advanceTimersByTimeAsync(1);
+  expect(done).toHaveBeenCalled();
+  expect(request).toHaveBeenCalledTimes(1);
+});

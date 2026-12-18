@@ -40,6 +40,8 @@ export class LogShipper implements OnApplicationShutdown {
   private failures = 0;
   private dropped = 0;
   private closed = false;
+  private urgent = false;
+  private readonly stop = new AbortController();
 
   constructor(private readonly config?: LogIngestConfig) {}
 
@@ -54,45 +56,45 @@ export class LogShipper implements OnApplicationShutdown {
       this.pending.shift();
       this.dropped++;
     }
-    if (this.failures === 0 && this.pending.length >= BATCH_SIZE)
-      void this.flush();
-    else this.schedule();
+    this.schedule();
   }
 
   async onApplicationShutdown() {
     this.closed = true;
     clearTimeout(this.timer);
-    const deadline = Date.now() + SHUTDOWN_LIMIT_MS;
-    await this.sending;
-    while (this.pending.length > 0 && Date.now() < deadline) {
-      if (!(await this.flush(deadline - Date.now()))) break;
-    }
+    const limit = setTimeout(() => this.stop.abort(), SHUTDOWN_LIMIT_MS);
+    let sent = (await this.sending) ?? true;
+    while (sent && this.pending.length > 0 && !this.stop.signal.aborted)
+      sent = await this.flush();
+    clearTimeout(limit);
   }
 
+  /** 로그를 남긴 코드의 트랜잭션 안에서 전송하지 않도록 항상 타이머로 넘긴다. */
   private schedule() {
-    if (this.timer || this.sending || this.closed) return;
-    const wait = Math.min(
-      FLUSH_INTERVAL_MS * 2 ** this.failures,
-      MAX_BACKOFF_MS,
-    );
+    if (this.sending || this.closed) return;
+    const full = this.failures === 0 && this.pending.length >= BATCH_SIZE;
+    if (this.timer && (!full || this.urgent)) return;
+    clearTimeout(this.timer);
+    this.urgent = full;
+    const wait = full
+      ? 0
+      : Math.min(FLUSH_INTERVAL_MS * 2 ** this.failures, MAX_BACKOFF_MS);
     this.timer = setTimeout(() => void this.flush(), wait);
     this.timer.unref();
   }
 
-  private flush(timeout = TIMEOUT_MS): Promise<boolean> {
-    if (this.sending) return this.sending;
+  private flush(): Promise<boolean> {
     clearTimeout(this.timer);
     this.timer = undefined;
     const batch = this.pending.splice(0, BATCH_SIZE);
-    if (batch.length === 0) return Promise.resolve(true);
-    this.sending = this.send(batch, Math.max(1, timeout)).finally(() => {
+    this.sending = this.send(batch).finally(() => {
       this.sending = undefined;
       if (this.pending.length > 0) this.schedule();
     });
     return this.sending;
   }
 
-  private async send(batch: LogRow[], timeout: number): Promise<boolean> {
+  private async send(batch: LogRow[]): Promise<boolean> {
     const { url, auth } = this.config as LogIngestConfig;
     let reason: string;
     try {
@@ -105,7 +107,10 @@ export class LogShipper implements OnApplicationShutdown {
         },
         body: JSON.stringify(batch),
         redirect: 'error',
-        signal: AbortSignal.timeout(timeout),
+        signal: AbortSignal.any([
+          AbortSignal.timeout(TIMEOUT_MS),
+          this.stop.signal,
+        ]),
       });
       await response.body?.cancel();
       if (response.ok) {

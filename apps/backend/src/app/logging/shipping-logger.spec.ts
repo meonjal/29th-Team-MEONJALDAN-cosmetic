@@ -31,9 +31,10 @@ it('기존 로거에는 원문을 넘기고 저장소에는 민감 정보를 뺀
   logger.error(failure, undefined, 'Catalog');
   logger.error('실패 token=private-token', 'stack\n  at x', 'Catalog');
   logger.debug('private-debug');
+  logger.error(new Error('x'), 'token=private');
   expect(inner.error).toHaveBeenCalledWith(failure, undefined, 'Catalog');
   expect(inner.debug).toHaveBeenCalledTimes(1);
-  expect(sent).toHaveLength(5);
+  expect(sent).toHaveLength(6);
   expect(sent[0]).toMatchObject({
     level: 'info',
     source: 'Auth',
@@ -46,6 +47,7 @@ it('기존 로거에는 원문을 넘기고 저장소에는 민감 정보를 뺀
     error_cause: 'TypeError',
     error_frames: 'Catalog.load catalog.service.ts:31:9',
   });
+  expect(sent[5].source).toBeUndefined();
   expect(JSON.stringify(sent)).not.toMatch(/private|example\.com/);
 });
 
