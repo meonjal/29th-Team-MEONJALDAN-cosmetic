@@ -58,7 +58,7 @@ bash tools/scripts/deploy/deploy-worker.sh user
 bash tools/scripts/deploy/deploy-worker.sh admin
 ```
 
-관리자 Worker는 `/api/admin`과 그 하위 경로 및 두 상태 검사만 허용한다. 사용자 Worker는 관리자 경로를 차단한다. 두 주소에서 각각 `/health/liveness`와 `/health/readiness`를 확인한다. 인증이 없는 관리자 정보 요청은 401, 교차 요청은 원본 서버에 도달하지 않고 404가 나와야 한다.
+관리자 Worker는 `/api/admin`과 그 하위 경로, 두 상태 검사를 허용한다. [관리자 Swagger](https://cosmetic-admin-api.meonjaldan.workers.dev/docs)와 화면에 필요한 정적 파일, `/docs-json` 및 `/docs-yaml`은 GET·HEAD로 공개한다. 문서에서 관리자 API를 실행할 때도 기존 세션과 CSRF 검증을 적용한다. Swagger UI 업그레이드 시 정적 파일 경로를 Worker 허용 목록과 대조한다. 사용자 Worker는 관리자 경로를 차단한다. 두 주소에서 각각 `/health/liveness`와 `/health/readiness`를 확인한다. 인증이 없는 관리자 정보 요청은 401, 교차 요청은 원본 서버에 도달하지 않고 404가 나와야 한다.
 
 Worker 변경을 되돌리려면 해당 Worker의 이전 배포 버전을 복원하고 같은 검사를 반복한다. 최초 전환 시 양쪽 Vercel 웹에서 경로 차단과 세션을 확인한 뒤 기존 cosmetic-onprem의 공개 주소를 비활성화한다. 이전 웹 빌드로 되돌릴 때는 먼저 기존 주소를 복구한다. [설계 결정](adr/0005-api-workers.md)
 

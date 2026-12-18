@@ -94,3 +94,63 @@ for (const [worker, paths] of [
       );
     });
 }
+
+const swaggerPaths = [
+  '/docs',
+  '/docs/',
+  '/docs-json',
+  '/docs-yaml',
+  '/docs/swagger-ui.css',
+  '/docs/swagger-ui-bundle.js',
+  '/docs/swagger-ui-standalone-preset.js',
+  '/docs/swagger-ui-init.js',
+  '/docs/favicon-16x16.png',
+  '/docs/favicon-32x32.png',
+];
+for (const method of ['GET', 'HEAD']) {
+  test(
+    'admin Swagger ' + method + ' forwards UI, assets and specifications',
+    async () => {
+      for (const path of swaggerPaths) {
+        const response = await admin.fetch(
+          new Request(origin + path + '?v=1', { method }),
+          {
+            COSMETIC_ADMIN_API: {
+              fetch(req) {
+                assert.equal(req.method, method);
+                assert.equal(
+                  req.url,
+                  'http://example.workers.dev' + path + '?v=1',
+                );
+                return new Response(null, { status: 200 });
+              },
+            },
+          },
+        );
+        assert.equal(response.status, 200, path);
+      }
+    },
+  );
+}
+test('admin Swagger rejects writes and unrelated paths', async () => {
+  for (const path of swaggerPaths) {
+    for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+      assert.equal(
+        (await admin.fetch(new Request(origin + path, { method }), {})).status,
+        404,
+      );
+    }
+  }
+  for (const path of [
+    '/docs-admin',
+    '/docs-json/other',
+    '/docs/private',
+    '/docs/../api/users',
+    '/docs/swagger-ui-init.js.map',
+  ]) {
+    assert.equal(
+      (await admin.fetch(new Request(origin + path), {})).status,
+      404,
+    );
+  }
+});
