@@ -48,7 +48,7 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 
 ## 협업
 
-최신 `main`에서 짧게 분기해 PR로 병합한다. 커밋은 Conventional Commits를 따르고 scope는 프로젝트 이름으로 한다. [브랜치·커밋·PR 절차](docs/contributing.md)와 [PR 템플릿](.github/pull_request_template.md)을 따른다.
+최신 `main`에서 짧게 분기해 PR로 병합한다. 병합 후 남은 작업이 없으면 로컬과 원격의 작업 브랜치를 삭제한다. 커밋은 Conventional Commits를 따르고 scope는 프로젝트 이름으로 한다. [브랜치·커밋·PR 절차](docs/contributing.md)와 [PR 템플릿](.github/pull_request_template.md)을 따른다.
 
 <!-- nx configuration start-->
 <!-- Leave the start & end comments to automatically receive updates. -->
