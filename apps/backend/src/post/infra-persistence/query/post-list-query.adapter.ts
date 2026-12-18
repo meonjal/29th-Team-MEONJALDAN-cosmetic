@@ -48,11 +48,11 @@ function brandCandidates(brandId: string, boundary: SQL, take: number) {
     ), candidates AS MATERIALIZED (
       (SELECT p.id, p.created_at AS sort_at
        FROM (SELECT DISTINCT post_id FROM sample) s JOIN posts p ON p.id = s.post_id
-       WHERE (SELECT count(*) FROM sample) <= ${threshold} ${boundary}
+       WHERE p.deleted_at IS NULL AND (SELECT count(*) FROM sample) <= ${threshold} ${boundary}
        ORDER BY p.created_at DESC NULLS LAST, p.id DESC NULLS LAST LIMIT ${take})
       UNION ALL
       (SELECT p.id, p.created_at AS sort_at FROM posts p
-       WHERE (SELECT count(*) FROM sample) > ${threshold} ${boundary}
+       WHERE p.deleted_at IS NULL AND (SELECT count(*) FROM sample) > ${threshold} ${boundary}
          AND EXISTS (
            SELECT FROM post_product_tags t
            WHERE t.post_id = p.id AND t.product_variant_id IN (SELECT id FROM variants)
@@ -70,7 +70,9 @@ export function postListSql({ scope, viewerId, limit, after }: PostListQuery) {
   const source = saved ? sql`post_bookmarks b` : sql`posts p`;
   const key = saved ? sql`b.post_id` : sql`p.id`;
   const time = saved ? sql`b.created_at` : sql`p.created_at`;
-  const filter = saved ? sql`b.user_id = ${viewerId}` : where;
+  const filter = saved
+    ? sql`b.user_id = ${viewerId}`
+    : sql`p.deleted_at IS NULL AND ${where}`;
   const boundary = after
     ? sql`AND (${time}, ${key}) < (${after.at}::timestamptz, ${after.postId}::uuid)`
     : sql.empty();
@@ -88,8 +90,10 @@ export function postListSql({ scope, viewerId, limit, after }: PostListQuery) {
     SELECT COALESCE((
       SELECT jsonb_agg(item ORDER BY item.at DESC, item.id DESC)
       FROM (
-        SELECT c.id, to_char(p.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt",
-          to_char(c.sort_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at,
+        SELECT c.id, to_char(c.sort_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at,
+        CASE WHEN p.deleted_at IS NOT NULL AND a.id IS NOT NULL THEN NULL
+        ELSE (SELECT to_jsonb(summary) FROM (SELECT
+          to_char(p.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') AS "createdAt",
           CASE WHEN a.id IS NOT NULL THEN jsonb_build_object(
             'id', a.id, 'nickname', a.nickname, 'profileImageUrl', a.profile_image_url
           ) END AS author, a.profile_image_object_keys[1] AS "profileKey",
@@ -120,6 +124,7 @@ export function postListSql({ scope, viewerId, limit, after }: PostListQuery) {
             'hasLiked', EXISTS(SELECT FROM post_likes WHERE post_id = c.id AND user_id = ${viewerId}),
             'hasBookmarked', EXISTS(SELECT FROM post_bookmarks WHERE user_id = ${viewerId} AND post_id = c.id)
           ) AS viewer
+        ) summary) END AS post
         FROM candidates c LEFT JOIN posts p ON p.id = c.id
         LEFT JOIN users a ON a.id = p.user_id
       ) item

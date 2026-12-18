@@ -1,8 +1,8 @@
-import { and, eq, sql } from 'drizzle-orm';
+import { and, eq, isNull, sql } from 'drizzle-orm';
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import {
-  lockReferences,
+  lockPublicPost,
   requireUser,
   type WriteAdapter,
 } from '../../../app/persistence.module';
@@ -15,7 +15,7 @@ export class PostCommentCommandAdapter implements PostCommentCommandPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
   async save(comment: PostComment) {
     await requireUser(this.host.tx, comment.userId);
-    if (!(await lockReferences(this.host.tx, posts, [comment.postId])))
+    if (!(await lockPublicPost(this.host.tx, comment.postId)))
       throw new PostCommentError(
         'POST_NOT_FOUND',
         '게시글을 찾을 수 없습니다.',
@@ -33,8 +33,8 @@ export class PostCommentCommandAdapter implements PostCommentCommandPort {
     const [post] = await tx
       .select({ postAuthorId: posts.userId })
       .from(posts)
-      .where(eq(posts.id, postId))
-      .for('key share');
+      .where(and(eq(posts.id, postId), isNull(posts.deletedAt)))
+      .for('share');
     if (!post)
       throw new PostCommentError(
         'POST_NOT_FOUND',

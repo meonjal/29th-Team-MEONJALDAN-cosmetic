@@ -1,4 +1,9 @@
-import { ApiProperty, ApiPropertyOptional, ApiSchema } from '@nestjs/swagger';
+import {
+  getSchemaPath,
+  ApiProperty,
+  ApiPropertyOptional,
+  ApiSchema,
+} from '@nestjs/swagger';
 import { IsInt, Min, Max, IsUUID, ValidateIf } from 'class-validator';
 import { CursorPageQuery } from '../../app/http/pagination.dto';
 import { CursorPageResponse } from '../../app/http/success-response';
@@ -86,12 +91,17 @@ export class PostBookmarkSummaryDto {
   @ApiProperty({
     enum: ['AVAILABLE', 'DELETED'],
     description:
-      '현재 조회 가능한 글은 AVAILABLE입니다. DELETED는 향후 삭제 표시용입니다.',
+      '조회 가능한 글은 AVAILABLE, 작성자가 삭제한 글은 DELETED입니다.',
   })
   status!: 'AVAILABLE' | 'DELETED';
   @ApiProperty({
-    type: PostSummaryDto,
+    type: 'object',
+    additionalProperties: true,
     nullable: true,
+    oneOf: [
+      { $ref: getSchemaPath(PostSummaryDto) },
+      { type: 'object', nullable: true, enum: [null] },
+    ],
     description: '저장한 글의 요약. 삭제된 경우 null입니다.',
   })
   post!: PostSummaryDto | null;

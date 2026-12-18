@@ -264,6 +264,76 @@ describe('게시글 목록', () => {
       [product, count, post, offset],
     );
   }
+  const markDeleted = (id: string) =>
+    db.query('UPDATE posts SET deleted_at=now(), content=NULL WHERE id=$1', [
+      id,
+    ]);
+
+  it('삭제한 글은 상세와 목록, 프로필 집계에서 빠지고 기존 커서는 이어진다', async () => {
+    const [first, second, last] = await seed(3);
+    for (const id of [first, second, last]) await tag(brand, id, 1);
+    const page = await list('posts?limit=1');
+    await markDeleted(first);
+    await markDeleted(second);
+    for (const cookie of [owner, guest])
+      await get('posts/' + first, cookie).expect(404);
+    expect(sign).toHaveBeenCalledTimes(1);
+    for (const path of [
+      'posts',
+      byTopic(topic),
+      idPath(author),
+      brandPath(brand),
+      'posts?cursor=' + page.pagination.nextCursor,
+    ]) {
+      const result = await list(
+        path + (path.includes('?') ? '&' : '?') + 'limit=1',
+      );
+      expect(ids(result)).toEqual([last]);
+      expect(result.pagination.nextCursor).toBeNull();
+    }
+    expect(
+      (await get('users/' + author + '/profile').expect(200)).body.data
+        .postCount,
+    ).toBe(1);
+    await markDeleted(last);
+    expect(
+      (await get('users/me/profile', owner).expect(200)).body.data.postCount,
+    ).toBe(0);
+  });
+
+  it.each([19, 20, 21])(
+    '북마크 %i개 중 삭제된 글은 서명 없이 저장 위치와 커서를 유지한다',
+    async (count) => {
+      const posts = await seed(count);
+      await db.query(
+        'INSERT INTO post_bookmarks(user_id,post_id) SELECT $1,id FROM posts',
+        [reader],
+      );
+      const before = await list(saved);
+      const { postId, bookmarkedAt } = before.data.at(-1);
+      await change(postId, 'bookmark', 'put', owner);
+      await markDeleted(postId);
+      sign.mockClear();
+      const after = await list(saved);
+      expect(ids(after)).toEqual(posts.slice(0, 20));
+      expect(after.data.at(-1)).toEqual({
+        postId,
+        bookmarkedAt,
+        status: 'DELETED',
+        post: null,
+      });
+      expect(after.pagination).toEqual(before.pagination);
+      expect((await list(saved, owner)).data).toMatchObject([
+        { postId, status: 'DELETED', post: null },
+      ]);
+      expect(sign).toHaveBeenCalledTimes(after.data.length - 1);
+      if (count === 21)
+        expect(
+          ids(await list(saved + '?cursor=' + before.pagination.nextCursor)),
+        ).toEqual(posts.slice(20));
+    },
+  );
+
   it('댓글 삭제 후 상세와 다섯 목록의 표시 개수를 함께 갱신한다', async () => {
     const [post] = await seed(1);
     await tag(brand, post, 1);
@@ -490,6 +560,8 @@ describe('게시글 목록', () => {
       cursor = page.pagination.nextCursor;
     }
     expect(all).toEqual(posts);
+    await markDeleted(posts[0]);
+    expect(ids(await list(path))).toEqual(posts.slice(1, 51));
     expect(cursor).toBeNull();
   }, 30000);
   it('좋아요와 댓글이 각각 만 건이어도 글과 수가 중복되지 않는다', async () => {

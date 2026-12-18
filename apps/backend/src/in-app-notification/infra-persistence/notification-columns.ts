@@ -1,5 +1,6 @@
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt, isNull, or, sql } from 'drizzle-orm';
 import {
+  posts,
   notificationSettings as settings,
   inAppNotifications as notifications,
 } from '../../app/schema';
@@ -22,5 +23,12 @@ export function visibleTo(userId: string) {
   return and(
     eq(notifications.recipientUserId, userId),
     gt(notifications.createdAt, cutoff),
+    or(
+      isNull(notifications.postId),
+      sql`EXISTS (
+        SELECT FROM ${posts}
+        WHERE ${posts.id} = ${notifications.postId} AND ${posts.deletedAt} IS NULL
+      )`,
+    ),
   );
 }

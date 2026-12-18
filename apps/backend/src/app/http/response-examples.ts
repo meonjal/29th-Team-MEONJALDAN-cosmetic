@@ -271,6 +271,12 @@ function postPageExamples(field?: string): Responses {
                   status: 'AVAILABLE',
                   post: summaryPost,
                 },
+                {
+                  postId: 'ec86f45f-e756-4175-9816-289b9bb11536',
+                  bookmarkedAt: '2026-12-17T00:00:00.000Z',
+                  status: 'DELETED',
+                  post: null,
+                },
               ],
           pagination: { nextCursor: null },
         },

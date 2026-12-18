@@ -33,6 +33,8 @@ export abstract class MediaPort {
     upload: UploadRecord,
     verified: Verified | null,
   ): Promise<UploadRecord | undefined>;
+  abstract claimRetired(): Promise<{ key: string; userId: string }[]>;
+  abstract finishRetired(key: string): Promise<void>;
   abstract due(): Promise<UploadRecord[]>;
   abstract cleaned(id: string): Promise<void>;
 }

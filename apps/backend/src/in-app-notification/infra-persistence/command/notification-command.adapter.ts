@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, eq, sql } from 'drizzle-orm';
 import {
+  lockPublicPost,
   requireUser,
   type WriteAdapter,
 } from '../../../app/persistence.module';
@@ -52,6 +53,8 @@ export class NotificationCommandAdapter implements NotificationCommandPort {
     const { type, actorUserId } = activity;
     const postId = type === 'NEW_FOLLOWER' ? null : activity.postId;
     const commentId = type === 'POST_COMMENTED' ? activity.commentId : null;
+    if (postId !== null && !(await lockPublicPost(this.host.tx, postId)))
+      throw new Error('알림 활동의 참조가 올바르지 않습니다.');
     const candidates =
       type === 'NEW_FOLLOWER'
         ? sql`SELECT ${activity.recipientUserId}::uuid AS recipient`
@@ -59,11 +62,11 @@ export class NotificationCommandAdapter implements NotificationCommandPort {
           ? sql`SELECT follower_id AS recipient FROM ${userFollows} WHERE followee_id=${actorUserId}`
           : sql`SELECT user_id AS recipient FROM ${posts} WHERE id=${postId}`;
     const source =
-      type === 'NEW_FOLLOWER'
-        ? sql`TRUE`
-        : type === 'POST_COMMENTED'
-          ? sql`EXISTS (SELECT FROM ${postComments} WHERE deleted_at IS NULL AND id=${commentId} AND post_id=${postId} AND user_id=${actorUserId}) AND EXISTS (SELECT FROM ${posts} WHERE id=${postId})`
-          : sql`EXISTS (SELECT FROM ${posts} WHERE id=${postId} ${type === 'FOLLOWED_USER_POST_PUBLISHED' ? sql`AND user_id=${actorUserId}` : sql``})`;
+      type === 'POST_COMMENTED'
+        ? sql`EXISTS (SELECT FROM ${postComments} WHERE deleted_at IS NULL AND id=${commentId} AND post_id=${postId} AND user_id=${actorUserId})`
+        : type === 'FOLLOWED_USER_POST_PUBLISHED'
+          ? sql`EXISTS (SELECT FROM ${posts} WHERE id=${postId} AND user_id=${actorUserId})`
+          : sql`TRUE`;
     // Validate and fan out from one snapshot, even for a post with many followers.
     const {
       rows: [result],
@@ -110,12 +113,24 @@ export class NotificationCommandAdapter implements NotificationCommandPort {
       );
   }
   async read(userId: string, id: string) {
+    const target = and(visibleTo(userId), eq(notifications.id, id));
+    const [item] = await this.host.tx
+      .select({ postId: notifications.postId })
+      .from(notifications)
+      .where(target);
+    if (!item) return false;
+    if (
+      item.postId !== null &&
+      !(await lockPublicPost(this.host.tx, item.postId))
+    )
+      return false;
+
     const rows = await this.host.tx
       .update(notifications)
       .set({
         readAt: sql`coalesce(${notifications.readAt},statement_timestamp())`,
       })
-      .where(and(visibleTo(userId), eq(notifications.id, id)))
+      .where(target)
       .returning({ id: notifications.id });
     return rows.length === 1;
   }

@@ -6,7 +6,7 @@
  */
 
 /**
- * 현재 조회 가능한 글은 AVAILABLE입니다. DELETED는 향후 삭제 표시용입니다.
+ * 조회 가능한 글은 AVAILABLE, 작성자가 삭제한 글은 DELETED입니다.
  */
 export type PostBookmarkSummaryDtoStatus =
   (typeof PostBookmarkSummaryDtoStatus)[keyof typeof PostBookmarkSummaryDtoStatus];

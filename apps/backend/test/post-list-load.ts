@@ -8,6 +8,22 @@ import { SessionPort } from '../src/auth/application/outbound/session.port';
 import { postgresEnv, testDatabase } from './test-database';
 import { postListSql } from '../src/post/infra-persistence/query/post-list-query.adapter';
 import { encodePostCursor } from '../src/post/presentation/post-list-cursor';
+
+type PlanNode = {
+  'Actual Loops': number;
+  'Index Name'?: string;
+  Plans?: PlanNode[];
+};
+
+function executedIndexes(node: PlanNode): string[] {
+  if (!node['Actual Loops']) return [];
+  const index = node['Index Name'];
+  return [
+    ...(index ? [index] : []),
+    ...(node.Plans ?? []).flatMap(executedIndexes),
+  ];
+}
+
 export async function runPostListLoad() {
   const pg = await new PostgreSqlContainer('postgres:17-alpine').start();
   const env = process.env;
@@ -45,115 +61,155 @@ export async function runPostListLoad() {
           const { sessionId } = await app.get(SessionPort).issue(ids.viewer);
           const get = read(sessionId);
           const cases = [
-            ['latest', 'posts', { kind: 'LATEST' }, 90000],
+            ['latest', 'posts', { kind: 'LATEST' }, 90001],
             [
               'topic',
               'posts?topicId=' + ids.hot,
               { kind: 'TOPIC', id: ids.hot },
-              90000,
+              90001,
             ],
             [
               'rareTopic',
               'posts?topicId=' + ids.rare,
               { kind: 'TOPIC', id: ids.rare },
-              80000,
+              45500,
             ],
             [
               'author',
               'users/' + ids.viewer + '/posts',
               { kind: 'AUTHOR', id: ids.viewer },
-              9000,
+              9001,
             ],
-            ['saved', 'users/me/bookmarks', { kind: 'BOOKMARK' }, 90000],
+            ['saved', 'users/me/bookmarks', { kind: 'BOOKMARK' }, 90001],
             [
               'brand',
               'brands/' + ids.brand + '/posts',
               { kind: 'BRAND', id: ids.brand },
-              90000,
+              90002,
             ],
             [
               'rareBrand',
               'brands/' + ids.sparse + '/posts',
               { kind: 'BRAND', id: ids.sparse },
-              80000,
+              45500,
             ],
           ] as const;
-          for (const [name, path, scope, n] of cases) {
-            const [pos] = (
-              await client.query(
-                `select id as "postId",to_char(stamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') at from looks where n=$1`,
-                [n],
-              )
-            ).rows;
-            for (const after of [undefined, pos]) {
-              const cursorScope =
-                scope.kind === 'BOOKMARK'
-                  ? { ...scope, id: ids.viewer }
-                  : scope;
-              const url =
-                path +
-                (after
-                  ? (path.includes('?') ? '&' : '?') +
-                    'cursor=' +
-                    encodePostCursor(cursorScope, after)
-                  : '');
-              const { sql, params } = new PgDialect().sqlToQuery(
-                postListSql({ scope, viewerId: ids.viewer, limit: 20, after }),
-              );
-              const run = async () =>
-                (
-                  await client.query(
-                    'EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) ' + sql,
-                    params,
+          for (const deleted of [false, true]) {
+            if (deleted) {
+              // 희소 주제·브랜드도 500번째마다 등장하므로 별도 순번으로 80%를 지운다.
+              const result = await client.query(`
+                UPDATE posts p SET deleted_at = now(), content = NULL
+                FROM looks l WHERE p.id = l.id AND
+                  (CASE WHEN l.n % 500 = 0 THEN l.n / 500 ELSE l.n END) % 5 <> 0
+              `);
+              expect(result.rowCount).toBe(80160);
+              await client.query('ANALYZE posts');
+            }
+            for (const [name, path, scope, n] of cases) {
+              const [pos] = (
+                await client.query(
+                  `select id as "postId",to_char(stamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') at from looks where n=$1`,
+                  [n],
+                )
+              ).rows;
+              for (const after of [undefined, pos]) {
+                const cursorScope =
+                  scope.kind === 'BOOKMARK'
+                    ? { ...scope, id: ids.viewer }
+                    : scope;
+                const url =
+                  path +
+                  (after
+                    ? (path.includes('?') ? '&' : '?') +
+                      'cursor=' +
+                      encodePostCursor(cursorScope, after)
+                    : '');
+                const expected = (
+                  await client.query<{ id: string; removed: boolean }>(
+                    `
+                SELECT l.id, p.deleted_at IS NOT NULL AS removed FROM looks l
+                JOIN posts p ON p.id = l.id
+                WHERE l.n > $1 AND ($2 = 'saved' OR p.deleted_at IS NULL)
+                  AND CASE $2
+                    WHEN 'author' THEN l.n <= 10000
+                    WHEN 'topic' THEN l.n % 500 <> 0
+                    WHEN 'brand' THEN l.n % 500 <> 0 AND l.n % 2 = 0
+                    WHEN 'rareTopic' THEN l.n % 500 = 0
+                    WHEN 'rareBrand' THEN l.n % 500 = 0
+                    ELSE true END
+                ORDER BY l.n LIMIT 20
+              `,
+                    [after ? n : 0, name],
                   )
-                ).rows[0]['QUERY PLAN'][0];
-              const plan = await run();
-              const sqlTimes: number[] = [];
-              const times = [];
-              for (let i = 0; i < 6; i++) {
-                const start = performance.now();
-                const { body } = await get(url);
-                if (i) {
-                  times.push(performance.now() - start);
-                  sqlTimes.push((await run())['Execution Time']);
-                }
-                expect(body.data.length).toBe(20);
-                if (after)
+                ).rows;
+                expect(expected).toHaveLength(20);
+                const { sql, params } = new PgDialect().sqlToQuery(
+                  postListSql({
+                    scope,
+                    viewerId: ids.viewer,
+                    limit: 20,
+                    after,
+                  }),
+                );
+                const run = async () =>
+                  (
+                    await client.query(
+                      'EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) ' + sql,
+                      params,
+                    )
+                  ).rows[0]['QUERY PLAN'][0];
+                const plan = await run();
+                const sqlTimes: number[] = [];
+                const times = [];
+                for (let i = 0; i <= 20; i++) {
+                  const start = performance.now();
+                  const { body } = await get(url);
+                  if (i) {
+                    times.push(performance.now() - start);
+                    if (i <= 5) sqlTimes.push((await run())['Execution Time']);
+                  }
                   expect(
-                    Date.parse(
-                      body.data[0].bookmarkedAt ?? body.data[0].createdAt,
-                    ),
-                  ).toBeLessThan(Date.parse(after.at));
-                expect(
-                  new Set(
                     body.data.map(
                       (r: { postId?: string; id?: string }) => r.postId ?? r.id,
                     ),
-                  ).size,
-                ).toBe(20);
-                const item = body.data[0].post ?? body.data[0];
-                expect([
-                  item.likeCount,
-                  item.commentCount,
-                  item.mediaCount,
-                  item.viewer.hasBookmarked,
-                ]).toEqual([10, 5, 2, true]);
+                  ).toEqual(expected.map((r) => r.id));
+                  if (scope.kind === 'BOOKMARK') {
+                    expected.forEach(({ id, removed }, index) => {
+                      const row = body.data[index];
+                      expect(row.status).toBe(
+                        removed ? 'DELETED' : 'AVAILABLE',
+                      );
+                      if (removed) expect(row.post).toBeNull();
+                      else expect(row.post.id).toBe(id);
+                    });
+                  }
+                  const first =
+                    body.data[expected.findIndex((row) => !row.removed)];
+                  const item = first.post ?? first;
+                  expect([
+                    item.likeCount,
+                    item.commentCount,
+                    item.mediaCount,
+                    item.viewer.hasBookmarked,
+                  ]).toEqual([10, 5, 2, true]);
+                }
+                console.log(
+                  '목록 측정',
+                  deleted ? '삭제 후' : '삭제 전',
+                  name,
+                  after ? 'deep' : 'first',
+                  'SQL(ms)',
+                  sqlTimes.sort((a, b) => a - b)[2],
+                  'HTTP p50(ms)',
+                  times.sort((a, b) => a - b)[9].toFixed(1),
+                  'HTTP p95(ms)',
+                  times[18].toFixed(1),
+                  '공유 버퍼 적중 블록',
+                  plan.Plan['Shared Hit Blocks'],
+                  '실행한 인덱스',
+                  [...new Set(executedIndexes(plan.Plan))].join(','),
+                );
               }
-              console.log(
-                '목록 측정',
-                name,
-                after ? 'deep' : 'first',
-                'SQL(ms)',
-                sqlTimes.sort((a, b) => a - b)[2],
-                'HTTP(ms)',
-                times.sort((a, b) => a - b)[2].toFixed(1),
-                'indexes',
-                [
-                  ...new Set(
-                    JSON.stringify(plan).match(/"Index Name":"[^"]+"/g),
-                  ),
-                ].join(','),
-              );
             }
           }
           // 풀의 다섯 연결을 모두 반환한 상태에서 서로 다른 목록을 섞어 요청한다.

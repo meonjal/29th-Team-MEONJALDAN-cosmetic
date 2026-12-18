@@ -23,9 +23,9 @@ export type PostSummary = Pick<
 export type PostBookmarkSummary = {
   postId: string;
   bookmarkedAt: string;
-  status: 'AVAILABLE';
-  post: PostSummary;
-};
+} & (
+  { status: 'AVAILABLE'; post: PostSummary } | { status: 'DELETED'; post: null }
+);
 export type PostPage<T> = { items: T[]; next: PostListPosition | null };
 export abstract class ListPostsUseCase {
   abstract list(

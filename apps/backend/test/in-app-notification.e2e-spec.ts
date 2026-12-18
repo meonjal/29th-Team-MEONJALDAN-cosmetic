@@ -1,4 +1,4 @@
-import { TransactionHost } from '@nestjs-cls/transactional';
+import { Propagation, TransactionHost } from '@nestjs-cls/transactional';
 import { sql } from 'drizzle-orm';
 import type { WriteAdapter } from '../src/app/persistence.module';
 import { NotificationCommandPort } from '../src/in-app-notification/application/outbound/notification-command.port';
@@ -88,6 +88,106 @@ describe('회원 인앱 알림', () => {
     ]);
     return id;
   }
+
+  it('삭제된 글의 반응과 새 글 알림만 숨기고 읽음과 추가 기록을 거절한다', async () => {
+    const author = await member();
+    const actor = await member();
+    await follow(actor, author);
+    const [follower] = await list(author);
+    const postId = await post(author);
+    const published = {
+      type: 'FOLLOWED_USER_POST_PUBLISHED' as const,
+      actorUserId: author.id,
+      postId,
+    };
+    await app.get(ActivityNotificationUseCase).record(published);
+    await http()
+      .put('/api/posts/' + postId + '/like')
+      .set(actor.headers)
+      .expect(204);
+    await http()
+      .post('/api/posts/' + postId + '/comments')
+      .set(actor.headers)
+      .send({ content: '댓글' })
+      .expect(201);
+    const reactions = (await list(author)).filter(
+      (item: { postId: string | null }) => item.postId === postId,
+    );
+    expect(reactions).toHaveLength(2);
+    const [publication] = await list(actor);
+    await count(author, 3);
+    await count(actor, 1);
+
+    await db.query('UPDATE posts SET deleted_at=now() WHERE id=$1', [postId]);
+
+    expect(await list(author)).toEqual([follower]);
+    expect(await list(actor)).toEqual([]);
+    await count(author, 1);
+    await count(actor, 0);
+    for (const item of reactions) await read(author, item.id).expect(404);
+    await read(actor, publication.id).expect(404);
+    await read(author, follower.id).expect(204);
+    await expect(
+      app.get(ActivityNotificationUseCase).record(published),
+    ).rejects.toThrow('알림 활동의 참조가 올바르지 않습니다.');
+    expect(
+      await db.query(
+        'SELECT id FROM in_app_notifications WHERE post_id=$1 AND read_at IS NULL',
+        [postId],
+      ),
+    ).toHaveLength(3);
+  });
+
+  it.each([true, false])(
+    '알림 읽음과 원글 삭제는 먼저 잠근 순서로 처리한다 (삭제 먼저 %s)',
+    async (deleteFirst) => {
+      const author = await member();
+      const actor = await member();
+      const postId = await post(author);
+      await http()
+        .put('/api/posts/' + postId + '/like')
+        .set(actor.headers)
+        .expect(204);
+      const [item] = await list(author);
+      const host = app.get<TransactionHost<WriteAdapter>>(TransactionHost);
+      let waiting!: Promise<unknown>;
+      await host.withTransaction(async () => {
+        if (deleteFirst) {
+          await host.tx.execute(
+            sql`UPDATE posts SET deleted_at=now() WHERE id=${postId}`,
+          );
+          waiting = host.withTransaction(Propagation.RequiresNew, () =>
+            app.get(NotificationCommandPort).read(author.id, item.id),
+          );
+        } else {
+          expect(
+            await app.get(NotificationCommandPort).read(author.id, item.id),
+          ).toBe(true);
+          waiting = db.query('UPDATE posts SET deleted_at=now() WHERE id=$1', [
+            postId,
+          ]);
+        }
+        const deadline = Date.now() + 3500;
+        while (Date.now() < deadline) {
+          const result = await host.tx.execute(
+            sql`SELECT 1 FROM pg_locks WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid))`,
+          );
+          if (result.rows.length) return;
+        }
+        throw new Error('두 번째 작업의 잠금 대기 없음');
+      });
+      const result = await waiting;
+      if (deleteFirst) expect(result).toBe(false);
+      await count(author, 0);
+      expect(
+        await db.query(
+          'SELECT read_at IS NULL AS unread FROM in_app_notifications WHERE id=$1',
+          [item.id],
+        ),
+      ).toEqual([{ unread: deleteFirst }]);
+    },
+    10000,
+  );
 
   it('다른 회원의 글을 행위자 본인 글로 전달해도 알림을 만들지 않는다', async () => {
     const a = await member(),
