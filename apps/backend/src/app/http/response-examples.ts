@@ -204,6 +204,14 @@ const stateChange = {
 };
 const adminName = failure('ADMIN_INVALID', '이름을 확인하세요.');
 const adminDetail = { 200: success('관리자 정보', admin) };
+const settings = {
+  version: 1,
+  inAppEnabled: true,
+  postLikeEnabled: true,
+  postCommentEnabled: true,
+  newFollowerEnabled: true,
+  followedUserPostEnabled: true,
+};
 const operations: Record<string, Responses> = {
   loginAdmin: {
     ...adminDetail,
@@ -451,6 +459,68 @@ const operations: Record<string, Responses> = {
     401: userAuth,
     404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
     503: database,
+  },
+  getNotificationSettings: {
+    200: success('초기 설정', settings),
+    401: userAuth,
+  },
+  updateNotificationSettings: {
+    200: success('댓글 알림 해제', {
+      ...settings,
+      version: 2,
+      postCommentEnabled: false,
+    }),
+    400: {
+      ...invalid('version', 'version must not be less than 1'),
+      ...failure(
+        'NOTIFICATION_SETTINGS_INVALID',
+        '변경할 수신 설정을 하나 이상 선택하세요.',
+      ),
+    },
+    401: userAuth,
+    409: failure(
+      'NOTIFICATION_SETTINGS_CONFLICT',
+      '최신 수신 설정을 다시 조회하세요.',
+    ),
+  },
+  listNotifications: {
+    200: {
+      last: {
+        summary: '새 팔로워 알림',
+        value: {
+          data: [
+            {
+              id: '33333333-3333-4333-8333-333333333333',
+              type: 'NEW_FOLLOWER',
+              actorUserId: userId,
+              actorNickname: '봄빛',
+              postId: null,
+              commentId: null,
+              createdAt: '2026-12-18T03:30:00.000Z',
+              readAt: null,
+            },
+          ],
+          pagination: { nextCursor: null },
+        },
+      },
+    },
+    400: {
+      ...invalidLimit,
+      ...failure(
+        'NOTIFICATION_CURSOR_INVALID',
+        '알림 커서가 올바르지 않습니다.',
+      ),
+    },
+    401: userAuth,
+  },
+  getUnreadNotificationCount: {
+    200: success('미읽음 수', { count: 1 }),
+    401: userAuth,
+  },
+  markNotificationRead: {
+    400: invalid('notificationId', '올바른 UUID가 필요합니다.'),
+    401: userAuth,
+    404: failure('NOTIFICATION_NOT_FOUND', '알림을 찾을 수 없습니다.'),
   },
   followUser: {
     ...followErrors,

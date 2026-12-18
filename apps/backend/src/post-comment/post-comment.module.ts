@@ -1,3 +1,4 @@
+import { InAppNotificationModule } from '../in-app-notification/in-app-notification.module';
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '../app/persistence.module';
 import { SessionModule } from '../auth/session.module';
@@ -8,7 +9,7 @@ import { PostCommentCommandAdapter } from './infra-persistence/command/post-comm
 import { PostCommentController } from './presentation/post-comment.controller';
 
 @Module({
-  imports: [PersistenceModule, SessionModule],
+  imports: [InAppNotificationModule, PersistenceModule, SessionModule],
   controllers: [PostCommentController],
   providers: [
     { provide: CreatePostCommentUseCase, useClass: PostCommentTx },

@@ -19,12 +19,14 @@ export class UserFollowCommandAdapter implements UserFollowCommandPort {
 
   async add({ followerId, followeeId }: FollowPair) {
     try {
-      await this.host.tx
+      const rows = await this.host.tx
         .insert(userFollows)
         .values({ followerId, followeeId })
         .onConflictDoNothing({
           target: [userFollows.followerId, userFollows.followeeId],
-        });
+        })
+        .returning({ id: userFollows.followerId });
+      return rows.length > 0;
     } catch (error) {
       switch (constraintName(error, '23503')) {
         case 'user_follows_followee_fk':
@@ -38,13 +40,15 @@ export class UserFollowCommandAdapter implements UserFollowCommandPort {
   }
 
   async remove({ followerId, followeeId }: FollowPair) {
-    await this.host.tx
+    const rows = await this.host.tx
       .delete(userFollows)
       .where(
         and(
           eq(userFollows.followerId, followerId),
           eq(userFollows.followeeId, followeeId),
         ),
-      );
+      )
+      .returning({ id: userFollows.followerId });
+    return rows.length > 0;
   }
 }

@@ -1,3 +1,4 @@
+import { InitializeNotificationSettingsUseCase } from '../../in-app-notification/application';
 import {
   SignupConsent,
   type SignupConsentInput,
@@ -12,6 +13,7 @@ import { InvalidSocialCredential } from './inbound/auth.errors';
 @Injectable()
 export class AuthTx {
   constructor(
+    private readonly notifications: InitializeNotificationSettingsUseCase,
     private readonly accounts: SocialAccountPort,
     private readonly profiles: UserUseCase,
     private readonly sessions: SessionPort,
@@ -41,6 +43,7 @@ export class AuthTx {
       });
       await this.accounts.link(provider, subject, userId);
       await this.accounts.recordSignupConsent(userId, consent);
+      await this.notifications.initialize(userId);
     }
     return { userId, ...(await this.sessions.issue(userId)) };
   }

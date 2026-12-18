@@ -396,6 +396,36 @@ describe('게시글 미디어 업로드', () => {
       ),
     ).rejects.toMatchObject({ constraint: 'post_media_order_check' });
   }, 30000);
+  it('실제 발행 시 전체·새 글 수신 설정을 모두 켠 기존 팔로워에게만 알린다', async () => {
+    const api = request(app.getHttpServer());
+    const url = '/api/users/' + owner + '/follow';
+    const before = await publish([await ready()]).expect(201);
+    await db.query('INSERT INTO notification_settings(user_id) VALUES ($1)', [
+      reader,
+    ]);
+    await api.put(url).set(other).expect(204);
+    const recipients = async (postId: string) =>
+      db.query(
+        "SELECT recipient_user_id FROM in_app_notifications WHERE type='FOLLOWED_USER_POST_PUBLISHED' AND post_id=$1",
+        [postId],
+      );
+    expect(await recipients(before.body.data.id)).toEqual([]);
+    const first = await publish([await ready()]).expect(201);
+    expect(await recipients(first.body.data.id)).toEqual([
+      { recipient_user_id: reader },
+    ]);
+    await api
+      .patch('/api/users/me/notification-settings')
+      .set(other)
+      .send({ version: 1, followedUserPostEnabled: false })
+      .expect(200);
+    const muted = await publish([await ready()]).expect(201);
+    expect(await recipients(muted.body.data.id)).toEqual([]);
+    await api.delete(url).set(other).expect(204);
+    expect(await recipients(first.body.data.id)).toEqual([
+      { recipient_user_id: reader },
+    ]);
+  }, 30000);
   it('사진 게시글에 독자와 작성자가 텍스트 댓글을 남긴다', async () => {
     const post = await publish([await ready()], {
       content: '오늘의 메이크업',

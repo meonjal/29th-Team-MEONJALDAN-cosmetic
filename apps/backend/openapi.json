@@ -8334,6 +8334,1019 @@
         ]
       }
     },
+    "/api/users/me/notification-settings": {
+      "get": {
+        "description": "로그인한 회원의 전체 및 유형별 선택과 변경에 필요한 버전을 조회합니다.",
+        "operationId": "getNotificationSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "내 인앱 알림 설정 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "초기 설정",
+                    "value": {
+                      "data": {
+                        "version": 1,
+                        "inAppEnabled": true,
+                        "postLikeEnabled": true,
+                        "postCommentEnabled": true,
+                        "newFollowerEnabled": true,
+                        "followedUserPostEnabled": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "회원 로그인 필요 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다. 회원 로그인 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 연결 필요 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "내 인앱 알림 설정 조회",
+        "tags": [
+          "in-app-notifications"
+        ]
+      },
+      "patch": {
+        "description": "조회한 버전과 변경할 항목을 하나 이상 보냅니다. 전체 수신을 꺼도 개별 선택과 기존 알림은 유지합니다.",
+        "operationId": "updateNotificationSettings",
+        "parameters": [
+          {
+            "name": "X-CSRF-Protection",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "변경 요청을 보낼 때 문자열 1을 전달하세요."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateNotificationSettingsRequest"
+              },
+              "examples": {
+                "comment": {
+                  "summary": "댓글 알림 끄기",
+                  "value": {
+                    "version": 1,
+                    "postCommentEnabled": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "인앱 알림 수신 설정 변경 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationSettingsResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "댓글 알림 해제",
+                    "value": {
+                      "data": {
+                        "version": 2,
+                        "inAppEnabled": true,
+                        "postLikeEnabled": true,
+                        "postCommentEnabled": false,
+                        "newFollowerEnabled": true,
+                        "followedUserPostEnabled": true
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 설정 또는 변경 항목 누락 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_version": {
+                    "summary": "version 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "version": [
+                            "version must not be less than 1"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "NOTIFICATION_SETTINGS_INVALID": {
+                    "summary": "NOTIFICATION_SETTINGS_INVALID · 변경할 수신 설정을 하나 이상 선택하세요.",
+                    "value": {
+                      "error": {
+                        "code": "NOTIFICATION_SETTINGS_INVALID",
+                        "message": "변경할 수신 설정을 하나 이상 선택하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "회원 로그인 필요 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다. 회원 로그인 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF 방어 헤더 누락 또는 불일치 — 요청 권한 또는 필수 조건을 확인하세요. 오류 코드에 따라 헤더나 계정 상태를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "설정 버전 충돌 — 현재 상태와 충돌합니다. 중복 여부와 최신 상태를 확인한 뒤 요청을 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "NOTIFICATION_SETTINGS_CONFLICT": {
+                    "summary": "NOTIFICATION_SETTINGS_CONFLICT · 최신 수신 설정을 다시 조회하세요.",
+                    "value": {
+                      "error": {
+                        "code": "NOTIFICATION_SETTINGS_CONFLICT",
+                        "message": "최신 수신 설정을 다시 조회하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 연결 필요 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "인앱 알림 수신 설정 변경",
+        "tags": [
+          "in-app-notifications"
+        ]
+      }
+    },
+    "/api/users/me/notifications": {
+      "get": {
+        "description": "최근 30일의 알림을 최신순으로 조회합니다. 처음에는 cursor를 생략하고 다음부터 nextCursor를 전달합니다. 조회만으로 읽음 처리하지 않습니다.",
+        "operationId": "listNotifications",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "페이지당 요청할 최대 항목 수입니다.",
+            "schema": {
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "같은 검색어의 이전 응답에서 받은 nextCursor입니다. 처음에는 생략하세요.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 2048,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "내 알림함 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotificationPageResponse"
+                },
+                "examples": {
+                  "last": {
+                    "summary": "새 팔로워 알림",
+                    "value": {
+                      "data": [
+                        {
+                          "id": "33333333-3333-4333-8333-333333333333",
+                          "type": "NEW_FOLLOWER",
+                          "actorUserId": "22222222-2222-4222-8222-222222222222",
+                          "actorNickname": "봄빛",
+                          "postId": null,
+                          "commentId": null,
+                          "createdAt": "2026-12-18T03:30:00.000Z",
+                          "readAt": null
+                        }
+                      ],
+                      "pagination": {
+                        "nextCursor": null
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 커서 또는 페이지 크기 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_limit": {
+                    "summary": "limit 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "limit": [
+                            "limit must not be greater than 100"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "NOTIFICATION_CURSOR_INVALID": {
+                    "summary": "NOTIFICATION_CURSOR_INVALID · 알림 커서가 올바르지 않습니다.",
+                    "value": {
+                      "error": {
+                        "code": "NOTIFICATION_CURSOR_INVALID",
+                        "message": "알림 커서가 올바르지 않습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "회원 로그인 필요 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다. 회원 로그인 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 연결 필요 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "내 알림함 조회",
+        "tags": [
+          "in-app-notifications"
+        ]
+      }
+    },
+    "/api/users/me/notifications/unread-count": {
+      "get": {
+        "description": "로그인한 회원의 최근 30일 알림 중 읽지 않은 개수를 반환합니다.",
+        "operationId": "getUnreadNotificationCount",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "미읽음 알림 수 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnreadNotificationCountResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "미읽음 수",
+                    "value": {
+                      "data": {
+                        "count": 1
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "회원 로그인 필요 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다. 회원 로그인 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 연결 필요 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "미읽음 알림 수 조회",
+        "tags": [
+          "in-app-notifications"
+        ]
+      }
+    },
+    "/api/users/me/notifications/{notificationId}/read": {
+      "put": {
+        "description": "본인 알림 한 건을 읽음으로 표시합니다. 본문은 필요하지 않으며 재시도해도 최초 읽은 시각을 유지합니다.",
+        "operationId": "markNotificationRead",
+        "parameters": [
+          {
+            "name": "notificationId",
+            "required": true,
+            "in": "path",
+            "description": "읽은 알림 식별자",
+            "schema": {
+              "format": "uuid",
+              "example": "22222222-2222-4222-8222-222222222222",
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-CSRF-Protection",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "변경 요청을 보낼 때 문자열 1을 전달하세요."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "읽음 처리 완료 (응답 본문 없음)",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 알림 식별자 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_notificationId": {
+                    "summary": "notificationId 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "notificationId": [
+                            "올바른 UUID가 필요합니다."
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "회원 로그인 필요 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다. 회원 로그인 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "CSRF 방어 헤더 누락 또는 불일치 — 요청 권한 또는 필수 조건을 확인하세요. 오류 코드에 따라 헤더나 계정 상태를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "본인 알림함에 없는 알림 — 사용 가능한 대상을 찾지 못했습니다. ID와 접근 가능한 항목을 다시 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "NOTIFICATION_NOT_FOUND": {
+                    "summary": "NOTIFICATION_NOT_FOUND · 알림을 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "NOTIFICATION_NOT_FOUND",
+                        "message": "알림을 찾을 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 연결 필요 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "알림 읽음 처리",
+        "tags": [
+          "in-app-notifications"
+        ]
+      }
+    },
     "/api/users/social-login": {
       "post": {
         "description": "카카오 또는 Apple의 ID 토큰과 이번 인증에 사용한 rawNonce를 전송합니다. 성공 시 HttpOnly 회원 세션 쿠키를 발급합니다. kakaoAccessToken은 카카오에서만, appleName은 Apple에서만 사용하세요. 동의 없이 로그인 시 신규 계정이면 400 SIGNUP_CONSENT_REQUIRED를 반환합니다. 필수 항목과 화면에 표시한 약관 버전을 담아 다시 요청하세요. 재로그인에는 동의가 필요하지 않습니다.",
@@ -12197,6 +13210,218 @@
           }
         },
         "description": "프로필 사진용 PUT URL 발급 결과입니다.",
+        "required": [
+          "data"
+        ]
+      },
+      "NotificationSettingsDto": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "현재 수신 설정 버전. 다른 기기에서 변경했으면 다시 조회합니다.",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "inAppEnabled": {
+            "type": "boolean",
+            "description": "전체 인앱 알림 수신 여부입니다."
+          },
+          "postLikeEnabled": {
+            "type": "boolean",
+            "description": "내 게시글 좋아요 수신 여부입니다."
+          },
+          "postCommentEnabled": {
+            "type": "boolean",
+            "description": "내 게시글 댓글 수신 여부입니다."
+          },
+          "newFollowerEnabled": {
+            "type": "boolean",
+            "description": "새 팔로워 수신 여부입니다."
+          },
+          "followedUserPostEnabled": {
+            "type": "boolean",
+            "description": "팔로우한 회원의 새 글 수신 여부입니다."
+          }
+        },
+        "description": "회원의 현재 인앱 알림 수신 설정입니다.",
+        "required": [
+          "version",
+          "inAppEnabled",
+          "postLikeEnabled",
+          "postCommentEnabled",
+          "newFollowerEnabled",
+          "followedUserPostEnabled"
+        ]
+      },
+      "NotificationSettingsResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "요청을 처리한 결과입니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NotificationSettingsDto"
+              }
+            ]
+          }
+        },
+        "description": "회원별 알림 설정 응답입니다.",
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateNotificationSettingsRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "number",
+            "description": "현재 수신 설정 버전. 다른 기기에서 변경했으면 다시 조회합니다.",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "inAppEnabled": {
+            "type": "boolean",
+            "description": "전체 인앱 알림 수신 여부입니다."
+          },
+          "postLikeEnabled": {
+            "type": "boolean",
+            "description": "내 게시글 좋아요 수신 여부입니다."
+          },
+          "postCommentEnabled": {
+            "type": "boolean",
+            "description": "내 게시글 댓글 수신 여부입니다."
+          },
+          "newFollowerEnabled": {
+            "type": "boolean",
+            "description": "새 팔로워 수신 여부입니다."
+          },
+          "followedUserPostEnabled": {
+            "type": "boolean",
+            "description": "팔로우한 회원의 새 글 수신 여부입니다."
+          }
+        },
+        "description": "변경하려는 인앱 알림 수신 항목과 조회한 버전입니다.",
+        "required": [
+          "version"
+        ]
+      },
+      "InAppNotificationDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "알림 식별자입니다."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "POST_LIKED",
+              "POST_COMMENTED",
+              "NEW_FOLLOWER",
+              "FOLLOWED_USER_POST_PUBLISHED"
+            ],
+            "description": "알림을 생성한 활동 유형입니다."
+          },
+          "actorUserId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "활동을 수행한 회원의 식별자입니다."
+          },
+          "actorNickname": {
+            "type": "string",
+            "nullable": true,
+            "description": "현재 별명입니다. 미설정이면 null입니다."
+          },
+          "postId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "관련 게시글 식별자입니다. 새 팔로워이면 null입니다."
+          },
+          "commentId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "description": "댓글 알림의 댓글 식별자이며 나머지는 null입니다."
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string",
+            "description": "알림이 생성된 시각입니다."
+          },
+          "readAt": {
+            "format": "date-time",
+            "type": "string",
+            "nullable": true,
+            "description": "최초로 읽은 시각이며 미읽음이면 null입니다."
+          }
+        },
+        "description": "알림함에서 확인할 수 있는 활동 한 건입니다.",
+        "required": [
+          "id",
+          "type",
+          "actorUserId",
+          "actorNickname",
+          "postId",
+          "commentId",
+          "createdAt",
+          "readAt"
+        ]
+      },
+      "NotificationPageResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "요청한 페이지의 항목입니다. 결과가 없으면 빈 배열입니다.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InAppNotificationDto"
+            }
+          },
+          "pagination": {
+            "description": "다음 페이지를 요청하기 위한 위치 정보입니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CursorPageInfo"
+              }
+            ]
+          }
+        },
+        "description": "최신 활동부터 정렬된 알림 페이지입니다.",
+        "required": [
+          "data",
+          "pagination"
+        ]
+      },
+      "UnreadNotificationCountDto": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "number",
+            "minimum": 0,
+            "description": "미읽음 알림 개수입니다."
+          }
+        },
+        "description": "현재 읽지 않은 유효한 알림 수입니다.",
+        "required": [
+          "count"
+        ]
+      },
+      "UnreadNotificationCountResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "요청을 처리한 결과입니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UnreadNotificationCountDto"
+              }
+            ]
+          }
+        },
+        "description": "알림함의 미읽음 집계 응답입니다.",
         "required": [
           "data"
         ]

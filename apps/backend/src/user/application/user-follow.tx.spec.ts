@@ -13,7 +13,9 @@ it.each(['follow', 'unfollow'] as const)(
     const port = { add: jest.fn(), remove: jest.fn() };
     const id = randomUUID();
     await expect(
-      new UserFollowTx(port)[action](new FollowUserCommand(id, id)),
+      new UserFollowTx({ record: jest.fn(), withdraw: jest.fn() }, port)[
+        action
+      ](new FollowUserCommand(id, id)),
     ).rejects.toThrow(SelfFollowNotAllowed);
     expect(port.add).not.toHaveBeenCalled();
     expect(port.remove).not.toHaveBeenCalled();
@@ -22,7 +24,7 @@ it.each(['follow', 'unfollow'] as const)(
 
 it('등록과 해제는 같은 방향의 회원 쌍을 전달한다', async () => {
   const port = { add: jest.fn(), remove: jest.fn() };
-  const tx = new UserFollowTx(port);
+  const tx = new UserFollowTx({ record: jest.fn(), withdraw: jest.fn() }, port);
   const command = new FollowUserCommand(randomUUID(), randomUUID());
   await tx.follow(command);
   await tx.unfollow(command);

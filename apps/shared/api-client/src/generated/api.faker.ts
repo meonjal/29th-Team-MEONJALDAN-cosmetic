@@ -22,6 +22,8 @@ import type {
   IssueUploadApiResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  NotificationPageResponse,
+  NotificationSettingsResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -29,6 +31,7 @@ import type {
   ProductCategoryListResponse,
   ProductUploadApiResponse,
   SocialLoginApiResponse,
+  UnreadNotificationCountResponse,
 } from './model';
 
 export const getLoginAdminResponseMock = (
@@ -603,6 +606,93 @@ export const getIssueStorageUploadUrlResponseMock = (
       expiresInSeconds: faker.number.float({ fractionDigits: 2 }),
     },
   },
+  ...overrideResponse,
+});
+
+export const getGetNotificationSettingsResponseMock = (
+  overrideResponse: Partial<Extract<NotificationSettingsResponse, object>> = {},
+): NotificationSettingsResponse => ({
+  data: {
+    ...{
+      version: faker.number.float({
+        min: 1,
+        max: 9007199254740991,
+        fractionDigits: 2,
+      }),
+      inAppEnabled: faker.datatype.boolean(),
+      postLikeEnabled: faker.datatype.boolean(),
+      postCommentEnabled: faker.datatype.boolean(),
+      newFollowerEnabled: faker.datatype.boolean(),
+      followedUserPostEnabled: faker.datatype.boolean(),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getUpdateNotificationSettingsResponseMock = (
+  overrideResponse: Partial<Extract<NotificationSettingsResponse, object>> = {},
+): NotificationSettingsResponse => ({
+  data: {
+    ...{
+      version: faker.number.float({
+        min: 1,
+        max: 9007199254740991,
+        fractionDigits: 2,
+      }),
+      inAppEnabled: faker.datatype.boolean(),
+      postLikeEnabled: faker.datatype.boolean(),
+      postCommentEnabled: faker.datatype.boolean(),
+      newFollowerEnabled: faker.datatype.boolean(),
+      followedUserPostEnabled: faker.datatype.boolean(),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListNotificationsResponseMock = (
+  overrideResponse: Partial<Extract<NotificationPageResponse, object>> = {},
+): NotificationPageResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    type: faker.helpers.arrayElement([
+      'POST_LIKED',
+      'POST_COMMENTED',
+      'NEW_FOLLOWER',
+      'FOLLOWED_USER_POST_PUBLISHED',
+    ] as const),
+    actorUserId: faker.string.uuid(),
+    actorNickname: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    postId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    commentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    readAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getGetUnreadNotificationCountResponseMock = (
+  overrideResponse: Partial<
+    Extract<UnreadNotificationCountResponse, object>
+  > = {},
+): UnreadNotificationCountResponse => ({
+  data: { ...{ count: faker.number.float({ min: 0, fractionDigits: 2 }) } },
   ...overrideResponse,
 });
 

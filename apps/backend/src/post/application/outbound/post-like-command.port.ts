@@ -1,4 +1,4 @@
 export abstract class PostLikeCommandPort {
-  abstract add(postId: string, userId: string): Promise<void>;
-  abstract remove(postId: string, userId: string): Promise<void>;
+  abstract add(postId: string, userId: string): Promise<boolean>;
+  abstract remove(postId: string, userId: string): Promise<boolean>;
 }

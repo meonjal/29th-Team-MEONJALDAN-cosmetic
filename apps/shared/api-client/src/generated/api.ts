@@ -48,8 +48,11 @@ import type {
   IssueUploadApiResponse,
   IssueUploadRequest,
   ListInterestsParams,
+  ListNotificationsParams,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  NotificationPageResponse,
+  NotificationSettingsResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -61,8 +64,10 @@ import type {
   SearchBrandsParams,
   SocialLoginApiResponse,
   SocialLoginRequest,
+  UnreadNotificationCountResponse,
   UpdateBrandRequest,
   UpdateInterestRequest,
+  UpdateNotificationSettingsRequest,
 } from './model';
 
 import { http } from '../lib/http';
@@ -3862,6 +3867,741 @@ export const useIssueStorageUploadUrl = <
 > => {
   return useMutation(
     getIssueStorageUploadUrlMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getGetNotificationSettingsUrl = () => {
+  return `/api/users/me/notification-settings`;
+};
+
+/**
+ * 로그인한 회원의 전체 및 유형별 선택과 변경에 필요한 버전을 조회합니다.
+ * @summary 내 인앱 알림 설정 조회
+ */
+export const getNotificationSettings = async (
+  options?: Parameters<typeof http>[1],
+): Promise<NotificationSettingsResponse> => {
+  return http<NotificationSettingsResponse>(getGetNotificationSettingsUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetNotificationSettingsQueryKey = () => {
+  return [`/api/users/me/notification-settings`] as const;
+};
+
+export const getGetNotificationSettingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getNotificationSettings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getNotificationSettings>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetNotificationSettingsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getNotificationSettings>>
+  > = ({ signal }) => getNotificationSettings({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getNotificationSettings>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetNotificationSettingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getNotificationSettings>>
+>;
+export type GetNotificationSettingsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 로그인한 회원의 전체 및 유형별 선택과 변경에 필요한 버전을 조회합니다.
+ * @summary 내 인앱 알림 설정 조회
+ */
+export function useGetNotificationSettings<
+  TData = Awaited<ReturnType<typeof getNotificationSettings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getNotificationSettings>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNotificationSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getNotificationSettings>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원의 전체 및 유형별 선택과 변경에 필요한 버전을 조회합니다.
+ * @summary 내 인앱 알림 설정 조회
+ */
+export function useGetNotificationSettings<
+  TData = Awaited<ReturnType<typeof getNotificationSettings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getNotificationSettings>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getNotificationSettings>>,
+          TError,
+          Awaited<ReturnType<typeof getNotificationSettings>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원의 전체 및 유형별 선택과 변경에 필요한 버전을 조회합니다.
+ * @summary 내 인앱 알림 설정 조회
+ */
+export function useGetNotificationSettings<
+  TData = Awaited<ReturnType<typeof getNotificationSettings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getNotificationSettings>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원의 전체 및 유형별 선택과 변경에 필요한 버전을 조회합니다.
+ * @summary 내 인앱 알림 설정 조회
+ */
+export function useGetNotificationSettings<
+  TData = Awaited<ReturnType<typeof getNotificationSettings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getNotificationSettings>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetNotificationSettingsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getUpdateNotificationSettingsUrl = () => {
+  return `/api/users/me/notification-settings`;
+};
+
+/**
+ * 조회한 버전과 변경할 항목을 하나 이상 보냅니다. 전체 수신을 꺼도 개별 선택과 기존 알림은 유지합니다.
+ * @summary 인앱 알림 수신 설정 변경
+ */
+export const updateNotificationSettings = async (
+  updateNotificationSettingsRequest: UpdateNotificationSettingsRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<NotificationSettingsResponse> => {
+  return http<NotificationSettingsResponse>(
+    getUpdateNotificationSettingsUrl(),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: getHeaders(
+        { 'Content-Type': 'application/json' },
+        options?.headers,
+      ),
+      body: JSON.stringify(updateNotificationSettingsRequest),
+    },
+  );
+};
+
+export const getUpdateNotificationSettingsMutationKey = () =>
+  ['updateNotificationSettings'] as const;
+
+export const getUpdateNotificationSettingsMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateNotificationSettings>>,
+    TError,
+    UpdateNotificationSettingsMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateNotificationSettings>>,
+  TError,
+  UpdateNotificationSettingsMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateNotificationSettingsMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateNotificationSettings>>,
+    UpdateNotificationSettingsMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return updateNotificationSettings(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateNotificationSettingsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateNotificationSettings>>
+>;
+export type UpdateNotificationSettingsMutationBody =
+  UpdateNotificationSettingsRequest;
+export type UpdateNotificationSettingsMutationError = ErrorType<ApiFailureBody>;
+export type UpdateNotificationSettingsMutationVariables = {
+  data: UpdateNotificationSettingsRequest;
+};
+
+/**
+ * 조회한 버전과 변경할 항목을 하나 이상 보냅니다. 전체 수신을 꺼도 개별 선택과 기존 알림은 유지합니다.
+ * @summary 인앱 알림 수신 설정 변경
+ */
+export const useUpdateNotificationSettings = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateNotificationSettings>>,
+      TError,
+      UpdateNotificationSettingsMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateNotificationSettings>>,
+  TError,
+  UpdateNotificationSettingsMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUpdateNotificationSettingsMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getListNotificationsUrl = (params?: ListNotificationsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/users/me/notifications?${stringifiedParams}`
+    : `/api/users/me/notifications`;
+};
+
+/**
+ * 최근 30일의 알림을 최신순으로 조회합니다. 처음에는 cursor를 생략하고 다음부터 nextCursor를 전달합니다. 조회만으로 읽음 처리하지 않습니다.
+ * @summary 내 알림함 조회
+ */
+export const listNotifications = async (
+  params?: ListNotificationsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<NotificationPageResponse> => {
+  return http<NotificationPageResponse>(getListNotificationsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListNotificationsQueryKey = (
+  params?: ListNotificationsParams,
+) => {
+  return [`/api/users/me/notifications`, ...(params ? [params] : [])] as const;
+};
+
+export const getListNotificationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listNotifications>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listNotifications>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListNotificationsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listNotifications>>
+  > = ({ signal }) => listNotifications(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listNotifications>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListNotificationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listNotifications>>
+>;
+export type ListNotificationsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 최근 30일의 알림을 최신순으로 조회합니다. 처음에는 cursor를 생략하고 다음부터 nextCursor를 전달합니다. 조회만으로 읽음 처리하지 않습니다.
+ * @summary 내 알림함 조회
+ */
+export function useListNotifications<
+  TData = Awaited<ReturnType<typeof listNotifications>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListNotificationsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof listNotifications>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 최근 30일의 알림을 최신순으로 조회합니다. 처음에는 cursor를 생략하고 다음부터 nextCursor를 전달합니다. 조회만으로 읽음 처리하지 않습니다.
+ * @summary 내 알림함 조회
+ */
+export function useListNotifications<
+  TData = Awaited<ReturnType<typeof listNotifications>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listNotifications>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listNotifications>>,
+          TError,
+          Awaited<ReturnType<typeof listNotifications>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 최근 30일의 알림을 최신순으로 조회합니다. 처음에는 cursor를 생략하고 다음부터 nextCursor를 전달합니다. 조회만으로 읽음 처리하지 않습니다.
+ * @summary 내 알림함 조회
+ */
+export function useListNotifications<
+  TData = Awaited<ReturnType<typeof listNotifications>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listNotifications>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 최근 30일의 알림을 최신순으로 조회합니다. 처음에는 cursor를 생략하고 다음부터 nextCursor를 전달합니다. 조회만으로 읽음 처리하지 않습니다.
+ * @summary 내 알림함 조회
+ */
+export function useListNotifications<
+  TData = Awaited<ReturnType<typeof listNotifications>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListNotificationsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listNotifications>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListNotificationsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetUnreadNotificationCountUrl = () => {
+  return `/api/users/me/notifications/unread-count`;
+};
+
+/**
+ * 로그인한 회원의 최근 30일 알림 중 읽지 않은 개수를 반환합니다.
+ * @summary 미읽음 알림 수 조회
+ */
+export const getUnreadNotificationCount = async (
+  options?: Parameters<typeof http>[1],
+): Promise<UnreadNotificationCountResponse> => {
+  return http<UnreadNotificationCountResponse>(
+    getGetUnreadNotificationCountUrl(),
+    {
+      ...options,
+      method: 'GET',
+    },
+  );
+};
+
+export const getGetUnreadNotificationCountQueryKey = () => {
+  return [`/api/users/me/notifications/unread-count`] as const;
+};
+
+export const getGetUnreadNotificationCountQueryOptions = <
+  TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetUnreadNotificationCountQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getUnreadNotificationCount>>
+  > = ({ signal }) => getUnreadNotificationCount({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetUnreadNotificationCountQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getUnreadNotificationCount>>
+>;
+export type GetUnreadNotificationCountQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 로그인한 회원의 최근 30일 알림 중 읽지 않은 개수를 반환합니다.
+ * @summary 미읽음 알림 수 조회
+ */
+export function useGetUnreadNotificationCount<
+  TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+          TError,
+          Awaited<ReturnType<typeof getUnreadNotificationCount>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원의 최근 30일 알림 중 읽지 않은 개수를 반환합니다.
+ * @summary 미읽음 알림 수 조회
+ */
+export function useGetUnreadNotificationCount<
+  TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+          TError,
+          Awaited<ReturnType<typeof getUnreadNotificationCount>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원의 최근 30일 알림 중 읽지 않은 개수를 반환합니다.
+ * @summary 미읽음 알림 수 조회
+ */
+export function useGetUnreadNotificationCount<
+  TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원의 최근 30일 알림 중 읽지 않은 개수를 반환합니다.
+ * @summary 미읽음 알림 수 조회
+ */
+export function useGetUnreadNotificationCount<
+  TData = Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getUnreadNotificationCount>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetUnreadNotificationCountQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getMarkNotificationReadUrl = (notificationId: string) => {
+  return `/api/users/me/notifications/${notificationId}/read`;
+};
+
+/**
+ * 본인 알림 한 건을 읽음으로 표시합니다. 본문은 필요하지 않으며 재시도해도 최초 읽은 시각을 유지합니다.
+ * @summary 알림 읽음 처리
+ */
+export const markNotificationRead = async (
+  notificationId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getMarkNotificationReadUrl(notificationId), {
+    ...options,
+    method: 'PUT',
+  });
+};
+
+export const getMarkNotificationReadMutationKey = () =>
+  ['markNotificationRead'] as const;
+
+export const getMarkNotificationReadMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof markNotificationRead>>,
+    TError,
+    MarkNotificationReadMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof markNotificationRead>>,
+  TError,
+  MarkNotificationReadMutationVariables,
+  TContext
+> => {
+  const mutationKey = getMarkNotificationReadMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof markNotificationRead>>,
+    MarkNotificationReadMutationVariables
+  > = (props) => {
+    const { notificationId } = props ?? {};
+
+    return markNotificationRead(notificationId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type MarkNotificationReadMutationResult = NonNullable<
+  Awaited<ReturnType<typeof markNotificationRead>>
+>;
+
+export type MarkNotificationReadMutationError = ErrorType<ApiFailureBody>;
+export type MarkNotificationReadMutationVariables = { notificationId: string };
+
+/**
+ * 본인 알림 한 건을 읽음으로 표시합니다. 본문은 필요하지 않으며 재시도해도 최초 읽은 시각을 유지합니다.
+ * @summary 알림 읽음 처리
+ */
+export const useMarkNotificationRead = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof markNotificationRead>>,
+      TError,
+      MarkNotificationReadMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof markNotificationRead>>,
+  TError,
+  MarkNotificationReadMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getMarkNotificationReadMutationOptions(options),
     queryClient,
   );
 };

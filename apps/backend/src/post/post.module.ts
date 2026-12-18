@@ -1,3 +1,4 @@
+import { InAppNotificationModule } from '../in-app-notification/in-app-notification.module';
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '../app/persistence.module';
 import { SessionModule } from '../auth/session.module';
@@ -19,7 +20,7 @@ import { PostTx } from './application/post.tx';
 import { PostCommandAdapter } from './infra-persistence/command/post-command.adapter';
 import { PostController } from './presentation/post.controller';
 @Module({
-  imports: [PersistenceModule, SessionModule],
+  imports: [InAppNotificationModule, PersistenceModule, SessionModule],
   controllers: [PostController, PostLikeController, PostBookmarkController],
   providers: [
     { provide: BookmarkPostUseCase, useClass: PostBookmarkTx },
