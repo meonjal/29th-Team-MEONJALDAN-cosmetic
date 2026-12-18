@@ -98,6 +98,44 @@ export async function runPostListLoad() {
               45500,
             ],
           ] as const;
+          // 1번은 최신 글 1만 건을 쓴 회원이다. 다른 회원은 약 1만 건마다 한 번 등장한다.
+          const followingPath = 'users/me/following-posts';
+          const followingCases = [];
+          for (const [member, count, firstAuthor, depth] of [
+            [2, 0, 0, 90001],
+            [3, 1, 10000, 80001],
+            [4, 1, 1, 9001],
+            [5, 50, 9951, 80001],
+            [6, 1000, 9001, 90001],
+            [1, 9999, 2, 90001],
+          ] as const) {
+            const viewerId: string = (
+              await client.query('SELECT id FROM members WHERE n=$1', [member])
+            ).rows[0].id;
+            const follows = await client.query(
+              `INSERT INTO user_follows(follower_id,followee_id)
+               SELECT $1,id FROM members WHERE n BETWEEN $2 AND $3`,
+              [viewerId, firstAuthor, firstAuthor + count - 1],
+            );
+            expect(follows.rowCount).toBe(count);
+            const session =
+              member === 1
+                ? sessionId
+                : (await app.get(SessionPort).issue(viewerId)).sessionId;
+            followingCases.push([
+              firstAuthor === 1 ? 'following1Prolific' : 'following' + count,
+              followingPath,
+              { kind: 'FOLLOWING' },
+              depth,
+              viewerId,
+              read(session),
+            ] as const);
+          }
+          await client.query('ANALYZE user_follows');
+          const allCases = [
+            ...cases.map((c) => [...c, ids.viewer, get] as const),
+            ...followingCases,
+          ];
           for (const deleted of [false, true]) {
             if (deleted) {
               // 희소 주제·브랜드도 500번째마다 등장하므로 별도 순번으로 80%를 지운다.
@@ -109,7 +147,14 @@ export async function runPostListLoad() {
               expect(result.rowCount).toBe(80160);
               await client.query('ANALYZE posts');
             }
-            for (const [name, path, scope, n] of cases) {
+            for (const [
+              name,
+              path,
+              scope,
+              n,
+              viewerId,
+              fetchPage,
+            ] of allCases) {
               const [pos] = (
                 await client.query(
                   `select id as "postId",to_char(stamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') at from looks where n=$1`,
@@ -118,8 +163,8 @@ export async function runPostListLoad() {
               ).rows;
               for (const after of [undefined, pos]) {
                 const cursorScope =
-                  scope.kind === 'BOOKMARK'
-                    ? { ...scope, id: ids.viewer }
+                  scope.kind === 'BOOKMARK' || scope.kind === 'FOLLOWING'
+                    ? { ...scope, id: viewerId }
                     : scope;
                 const url =
                   path +
@@ -128,12 +173,21 @@ export async function runPostListLoad() {
                       'cursor=' +
                       encodePostCursor(cursorScope, after)
                     : '');
-                const expected = (
-                  await client.query<{ id: string; removed: boolean }>(
+                const reference = (
+                  await client.query<{
+                    id: string;
+                    removed: boolean;
+                    at: string;
+                  }>(
                     `
-                SELECT l.id, p.deleted_at IS NOT NULL AS removed FROM looks l
+                SELECT l.id, p.deleted_at IS NOT NULL AS removed,
+                  to_char(l.stamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS at
+                FROM looks l
                 JOIN posts p ON p.id = l.id
                 WHERE l.n > $1 AND ($2 = 'saved' OR p.deleted_at IS NULL)
+                  AND ($3::uuid IS NULL OR l.uid IN (
+                    SELECT followee_id FROM user_follows WHERE follower_id=$3
+                  ))
                   AND CASE $2
                     WHEN 'author' THEN l.n <= 10000
                     WHEN 'topic' THEN l.n % 500 <> 0
@@ -141,16 +195,22 @@ export async function runPostListLoad() {
                     WHEN 'rareTopic' THEN l.n % 500 = 0
                     WHEN 'rareBrand' THEN l.n % 500 = 0
                     ELSE true END
-                ORDER BY l.n LIMIT 20
+                ORDER BY l.n LIMIT 21
               `,
-                    [after ? n : 0, name],
+                    [
+                      after ? n : 0,
+                      name,
+                      scope.kind === 'FOLLOWING' ? viewerId : null,
+                    ],
                   )
                 ).rows;
-                expect(expected).toHaveLength(20);
+                const expected = reference.slice(0, 20);
+                if (scope.kind !== 'FOLLOWING')
+                  expect(expected).toHaveLength(20);
                 const { sql, params } = new PgDialect().sqlToQuery(
                   postListSql({
                     scope,
-                    viewerId: ids.viewer,
+                    viewerId,
                     limit: 20,
                     after,
                   }),
@@ -167,7 +227,7 @@ export async function runPostListLoad() {
                 const times = [];
                 for (let i = 0; i <= 20; i++) {
                   const start = performance.now();
-                  const { body } = await get(url);
+                  const { body } = await fetchPage(url);
                   if (i) {
                     times.push(performance.now() - start);
                     if (i <= 5) sqlTimes.push((await run())['Execution Time']);
@@ -177,6 +237,19 @@ export async function runPostListLoad() {
                       (r: { postId?: string; id?: string }) => r.postId ?? r.id,
                     ),
                   ).toEqual(expected.map((r) => r.id));
+                  if (scope.kind === 'FOLLOWING') {
+                    expect(body.pagination.nextCursor).toBe(
+                      reference.length > 20
+                        ? encodePostCursor(cursorScope, {
+                            postId: expected[19].id,
+                            at: expected[19].at,
+                          })
+                        : null,
+                    );
+                    for (const item of body.data)
+                      expect(item.viewer.isAuthor).toBe(false);
+                    continue;
+                  }
                   if (scope.kind === 'BOOKMARK') {
                     expected.forEach(({ id, removed }, index) => {
                       const row = body.data[index];
@@ -202,6 +275,8 @@ export async function runPostListLoad() {
                   deleted ? '삭제 후' : '삭제 전',
                   name,
                   after ? 'deep' : 'first',
+                  'rows',
+                  expected.length,
                   'SQL(ms)',
                   sqlTimes.sort((a, b) => a - b)[2],
                   'HTTP p50(ms)',
@@ -210,6 +285,8 @@ export async function runPostListLoad() {
                   times[18].toFixed(1),
                   '공유 버퍼 적중 블록',
                   plan.Plan['Shared Hit Blocks'],
+                  '공유 버퍼 읽기 블록',
+                  plan.Plan['Shared Read Blocks'],
                   '실행한 인덱스',
                   [...new Set(executedIndexes(plan.Plan))].join(','),
                 );
@@ -262,35 +339,49 @@ export async function runPostListLoad() {
             ),
           ).toEqual([]);
           // 풀의 다섯 연결을 모두 반환한 상태에서 서로 다른 목록을 섞어 요청한다.
-          return { get, paths: cases.map((c) => c[1]) };
+          return {
+            get,
+            paths: [...cases.map((c) => c[1]), followingPath],
+            followingPath,
+          };
         } finally {
           client.release();
         }
       }
 
-      const { get, paths } = await measurePages();
-      let queueMax = 0;
-      const timer = setInterval(() => {
-        queueMax = Math.max(queueMax, pool.waitingCount);
-      }, 1);
-      try {
-        const concurrency = Array.from({ length: 30 }, async (_, i) => {
-          const start = performance.now();
-          await get(paths[i % paths.length]);
-          return performance.now() - start;
-        });
-        const durations = (await Promise.all(concurrency)).sort(
-          (a, b) => a - b,
-        );
-        console.log('동시 요청 30개(ms)', {
-          p50: durations[14],
-          p95: durations[28],
-          max: durations[29],
-          queueMax,
-        });
-        expect(pool.waitingCount).toBe(0);
-      } finally {
-        clearInterval(timer);
+      const { get, paths, followingPath } = await measurePages();
+      for (const batch of [paths, [followingPath]]) {
+        let queueMax = 0;
+        const timer = setInterval(() => {
+          queueMax = Math.max(queueMax, pool.waitingCount);
+        }, 1);
+        try {
+          const concurrency = Array.from({ length: 30 }, async (_, i) => {
+            const start = performance.now();
+            await get(batch[i % batch.length]);
+            return performance.now() - start;
+          });
+          const results = await Promise.allSettled(concurrency);
+          const durations = results
+            .flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []))
+            .sort((a, b) => a - b);
+          const errors = results.filter((r) => r.status === 'rejected');
+          console.log(
+            '동시 요청 30개(ms)',
+            batch === paths ? 'mixed' : 'following9999',
+            {
+              errors: errors.length,
+              p50: durations[14],
+              p95: durations[28],
+              max: durations[29],
+              queueMax,
+            },
+          );
+          expect(errors).toEqual([]);
+          expect(pool.waitingCount).toBe(0);
+        } finally {
+          clearInterval(timer);
+        }
       }
     } finally {
       await app.close();

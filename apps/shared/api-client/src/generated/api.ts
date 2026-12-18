@@ -60,6 +60,7 @@ import type {
   ListFollowingsParams,
   ListInterestsParams,
   ListMyBookmarksParams,
+  ListMyFollowingPostsParams,
   ListNotificationsParams,
   ListPostCommentsParams,
   ListPostsParams,
@@ -6381,6 +6382,203 @@ export function useListBrandPosts<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getListBrandPostsQueryOptions(brandId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListMyFollowingPostsUrl = (
+  params?: ListMyFollowingPostsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/users/me/following-posts?${stringifiedParams}`
+    : `/api/users/me/following-posts`;
+};
+
+/**
+ * 현재 팔로우하는 회원의 공개 게시글을 팔로우 이전 글까지 작성 최신순으로 조회합니다. 알림 설정과 무관하며 언팔로우한 회원의 글과 삭제된 글은 다음 조회부터 제외합니다. 다음 페이지는 같은 회원의 팔로잉 목록에서 받은 nextCursor를 전달하세요.
+ * @summary 내 팔로잉 게시글 조회
+ */
+export const listMyFollowingPosts = async (
+  params?: ListMyFollowingPostsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<PostListResponse> => {
+  return http<PostListResponse>(getListMyFollowingPostsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListMyFollowingPostsQueryKey = (
+  params?: ListMyFollowingPostsParams,
+) => {
+  return [
+    `/api/users/me/following-posts`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListMyFollowingPostsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyFollowingPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyFollowingPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyFollowingPosts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListMyFollowingPostsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMyFollowingPosts>>
+  > = ({ signal }) =>
+    listMyFollowingPosts(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyFollowingPosts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListMyFollowingPostsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyFollowingPosts>>
+>;
+export type ListMyFollowingPostsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 현재 팔로우하는 회원의 공개 게시글을 팔로우 이전 글까지 작성 최신순으로 조회합니다. 알림 설정과 무관하며 언팔로우한 회원의 글과 삭제된 글은 다음 조회부터 제외합니다. 다음 페이지는 같은 회원의 팔로잉 목록에서 받은 nextCursor를 전달하세요.
+ * @summary 내 팔로잉 게시글 조회
+ */
+export function useListMyFollowingPosts<
+  TData = Awaited<ReturnType<typeof listMyFollowingPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListMyFollowingPostsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyFollowingPosts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyFollowingPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listMyFollowingPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 현재 팔로우하는 회원의 공개 게시글을 팔로우 이전 글까지 작성 최신순으로 조회합니다. 알림 설정과 무관하며 언팔로우한 회원의 글과 삭제된 글은 다음 조회부터 제외합니다. 다음 페이지는 같은 회원의 팔로잉 목록에서 받은 nextCursor를 전달하세요.
+ * @summary 내 팔로잉 게시글 조회
+ */
+export function useListMyFollowingPosts<
+  TData = Awaited<ReturnType<typeof listMyFollowingPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyFollowingPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyFollowingPosts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyFollowingPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listMyFollowingPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 현재 팔로우하는 회원의 공개 게시글을 팔로우 이전 글까지 작성 최신순으로 조회합니다. 알림 설정과 무관하며 언팔로우한 회원의 글과 삭제된 글은 다음 조회부터 제외합니다. 다음 페이지는 같은 회원의 팔로잉 목록에서 받은 nextCursor를 전달하세요.
+ * @summary 내 팔로잉 게시글 조회
+ */
+export function useListMyFollowingPosts<
+  TData = Awaited<ReturnType<typeof listMyFollowingPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyFollowingPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyFollowingPosts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 현재 팔로우하는 회원의 공개 게시글을 팔로우 이전 글까지 작성 최신순으로 조회합니다. 알림 설정과 무관하며 언팔로우한 회원의 글과 삭제된 글은 다음 조회부터 제외합니다. 다음 페이지는 같은 회원의 팔로잉 목록에서 받은 nextCursor를 전달하세요.
+ * @summary 내 팔로잉 게시글 조회
+ */
+export function useListMyFollowingPosts<
+  TData = Awaited<ReturnType<typeof listMyFollowingPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyFollowingPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyFollowingPosts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListMyFollowingPostsQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

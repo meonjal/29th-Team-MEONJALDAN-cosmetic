@@ -20,3 +20,19 @@ it.each([
     decodePostCursor(scope, encodePostCursor(scope, { ...position, at })),
   ).toThrow();
 });
+
+it('팔로잉 커서는 같은 계정과 같은 목록에서만 유효하다', () => {
+  const mine = { kind: 'FOLLOWING', id: postId } as const;
+  const cursor = encodePostCursor(mine, position);
+  expect(decodePostCursor(mine, cursor)).toEqual(position);
+  expect(() =>
+    decodePostCursor(
+      { ...mine, id: '28c229c8-87dd-4af3-a5a5-2e482a58a0db' },
+      cursor,
+    ),
+  ).toThrow();
+  expect(() =>
+    decodePostCursor({ kind: 'BOOKMARK', id: postId }, cursor),
+  ).toThrow();
+  expect(() => decodePostCursor({ kind: 'LATEST' }, cursor)).toThrow();
+});

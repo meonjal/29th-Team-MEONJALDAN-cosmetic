@@ -45,6 +45,7 @@ import {
   getListFollowingsResponseMock,
   getListInterestsResponseMock,
   getListMyBookmarksResponseMock,
+  getListMyFollowingPostsResponseMock,
   getListMyInterestsResponseMock,
   getListNotificationsResponseMock,
   getListPostCommentsResponseMock,
@@ -160,6 +161,7 @@ export {
   getCreatePostResponseMock,
   getListUserPostsResponseMock,
   getListBrandPostsResponseMock,
+  getListMyFollowingPostsResponseMock,
   getListMyBookmarksResponseMock,
   getGetPostDetailResponseMock,
   getListPostCommentsResponseMock,
@@ -1411,6 +1413,30 @@ export const getListBrandPostsMockHandler = (
   );
 };
 
+export const getListMyFollowingPostsMockHandler = (
+  overrideResponse?:
+    | PostListResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<PostListResponse> | PostListResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/following-posts',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListMyFollowingPostsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getListMyBookmarksMockHandler = (
   overrideResponse?:
     | MyBookmarkListResponse
@@ -1833,6 +1859,7 @@ export const getCosmeticAPIMock = () => [
   getCreatePostMockHandler(),
   getListUserPostsMockHandler(),
   getListBrandPostsMockHandler(),
+  getListMyFollowingPostsMockHandler(),
   getListMyBookmarksMockHandler(),
   getDeletePostMockHandler(),
   getGetPostDetailMockHandler(),

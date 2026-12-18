@@ -112,6 +112,21 @@ export class PostListController {
   ): Promise<PostListResponse> {
     return this.list(req.userId, page, { kind: 'BRAND', id: id.toLowerCase() });
   }
+  @Get('users/me/following-posts')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: '내 팔로잉 게시글 조회',
+    description:
+      '현재 팔로우하는 회원의 공개 게시글을 팔로우 이전 글까지 작성 최신순으로 조회합니다. 알림 설정과 무관하며 언팔로우한 회원의 글과 삭제된 글은 다음 조회부터 제외합니다. 다음 페이지는 같은 회원의 팔로잉 목록에서 받은 nextCursor를 전달하세요.',
+  })
+  @ApiOkResponse({ type: PostListResponse })
+  listMyFollowingPosts(
+    @Req() req: UserRequest,
+    @Query() page: PostPageQuery,
+  ): Promise<PostListResponse> {
+    return this.list(req.userId, page, { kind: 'FOLLOWING' });
+  }
+
   @Get('users/me/bookmarks')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({
@@ -130,7 +145,9 @@ export class PostListController {
     );
   }
   private list(viewerId: string, page: PostPageQuery, scope: PostFeedScope) {
-    return this.page(page, scope, (after) =>
+    const cursorScope: CursorScope =
+      scope.kind === 'FOLLOWING' ? { kind: scope.kind, id: viewerId } : scope;
+    return this.page(page, cursorScope, (after) =>
       this.posts.list({ scope, viewerId, limit: page.limit, after }),
     );
   }

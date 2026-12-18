@@ -1,7 +1,9 @@
 import { isUUID } from 'class-validator';
 import type { PostFeedScope, PostListPosition } from '../application';
 import { ApiHttpException } from '../../app/http/error-response';
-export type CursorScope = PostFeedScope | { kind: 'BOOKMARK'; id: string };
+export type CursorScope =
+  | Exclude<PostFeedScope, { kind: 'FOLLOWING' }>
+  | { kind: 'BOOKMARK' | 'FOLLOWING'; id: string };
 
 export function encodePostCursor(
   scope: CursorScope,
