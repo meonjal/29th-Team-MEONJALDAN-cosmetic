@@ -269,6 +269,9 @@ const cutoverAuditSql = checks
 export const auditSql =
   cutoverAuditSql +
   ` UNION ALL
+ SELECT 'deleted_comment_activity' AS rule,count(*)::int AS violations
+ FROM in_app_notifications n JOIN post_comments c ON c.id=n.comment_id WHERE c.deleted_at IS NOT NULL
+ UNION ALL
  SELECT 'post_tag_placement' AS rule, count(*)::int AS violations
  FROM post_product_tags t WHERE t.post_media_id IS NOT NULL AND NOT EXISTS (
  SELECT FROM post_media m JOIN media_uploads u ON u.id=m.media_upload_id

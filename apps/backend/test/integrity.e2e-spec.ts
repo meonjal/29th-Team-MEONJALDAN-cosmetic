@@ -43,10 +43,15 @@ describe('참조 무결성 운영 도구', () => {
       await client.query('SELECT id FROM users FOR SHARE');
       await client.query('UPDATE users SET nickname=NULL WHERE false');
       await client.query('DELETE FROM brands WHERE false');
+      await client.query(
+        'UPDATE post_comments SET content=NULL,deleted_at=now(),updated_at=now(),version=version+1 WHERE false',
+      );
       for (const sql of [
         'UPDATE brands SET id=id WHERE false',
         'UPDATE product_categories SET product_type=product_type WHERE false',
         'DELETE FROM users WHERE false',
+        'DELETE FROM post_comments WHERE false',
+        'UPDATE post_comments SET post_id=post_id WHERE false',
         'TRUNCATE posts',
         'DELETE FROM post_media WHERE false',
         'UPDATE post_media SET post_id=post_id WHERE false',
@@ -62,6 +67,51 @@ describe('참조 무결성 운영 도구', () => {
     }
   });
 
+  it('0020 적용 시 기존 댓글과 본문을 보존하고 삭제 상태와 서비스 권한을 검증한다', async () => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        'ALTER TABLE post_comments DROP COLUMN version,DROP COLUMN deleted_at,ALTER COLUMN content SET NOT NULL',
+      );
+      const id = randomUUID();
+      await client.query(
+        "INSERT INTO post_comments(id,post_id,user_id,content) VALUES($1,gen_random_uuid(),gen_random_uuid(),'기존')",
+        [id],
+      );
+      await client.query(
+        readFileSync(
+          join(__dirname, '../db/migrations/0020_post_comment_lifecycle.sql'),
+          'utf8',
+        ),
+      );
+      expect(
+        (
+          await client.query(
+            'SELECT version,deleted_at,content FROM post_comments WHERE id=$1',
+            [id],
+          )
+        ).rows,
+      ).toEqual([{ version: 1, deleted_at: null, content: '기존' }]);
+      await client.query('SET LOCAL ROLE cosmetic_svc');
+      await client.query(
+        "UPDATE post_comments SET version=version+1,content='수정' WHERE id=$1",
+        [id],
+      );
+      await client.query(
+        'UPDATE post_comments SET content=NULL,deleted_at=now() WHERE id=$1',
+        [id],
+      );
+      await expect(
+        client.query("UPDATE post_comments SET content='복구' WHERE id=$1", [
+          id,
+        ]),
+      ).rejects.toMatchObject({ constraint: 'post_comments_state_check' });
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+  });
   it('0017 적용 시 위치 없는 기존 태그를 보존하고 0016 전환 검사는 새 컬럼 없이 실행된다', async () => {
     const client = await pool.connect();
     try {
@@ -141,6 +191,9 @@ describe('참조 무결성 운영 도구', () => {
       await c.query(
         'INSERT INTO post_media(id,post_id,media_upload_id,sort_order) SELECT gen_random_uuid(),p.id,m.id,0 FROM posts p JOIN media_uploads m ON p.user_id<>m.user_id',
       );
+      await c.query(
+        'UPDATE post_comments SET deleted_at=now(),content=NULL WHERE id IN (SELECT comment_id FROM in_app_notifications)',
+      );
       const result = await c.query(auditSql);
       expect(
         result.rows.filter((r) => r.violations).map((r) => r.rule),
@@ -149,6 +202,7 @@ describe('참조 무결성 운영 도구', () => {
         'comment_activity',
         'media_owner',
         'category_cycle',
+        'deleted_comment_activity',
       ]);
     } finally {
       await c.query('ROLLBACK');

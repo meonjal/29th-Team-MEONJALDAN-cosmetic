@@ -1,3 +1,4 @@
+import { and, eq, sql } from 'drizzle-orm';
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import {
@@ -24,5 +25,55 @@ export class PostCommentCommandAdapter implements PostCommentCommandPort {
       .values(comment)
       .returning({ id: postComments.id, createdAt: postComments.createdAt });
     return saved;
+  }
+
+  async lock(postId: string, commentId: string, userId: string) {
+    const tx = this.host.tx;
+    await requireUser(tx, userId);
+    const [post] = await tx
+      .select({ postAuthorId: posts.userId })
+      .from(posts)
+      .where(eq(posts.id, postId))
+      .for('key share');
+    if (!post)
+      throw new PostCommentError(
+        'POST_NOT_FOUND',
+        '게시글을 찾을 수 없습니다.',
+      );
+    const [comment] = await tx
+      .select({
+        userId: postComments.userId,
+        content: postComments.content,
+        version: postComments.version,
+        updatedAt: postComments.updatedAt,
+      })
+      .from(postComments)
+      .where(
+        and(eq(postComments.id, commentId), eq(postComments.postId, postId)),
+      )
+      .for('update');
+    return comment ? { ...comment, ...post } : undefined;
+  }
+  async edit(id: string, content: string) {
+    const [result] = await this.host.tx
+      .update(postComments)
+      .set({
+        content,
+        version: sql`${postComments.version}+1`,
+        updatedAt: sql`statement_timestamp()`,
+      })
+      .where(eq(postComments.id, id))
+      .returning({
+        version: postComments.version,
+        editedAt: postComments.updatedAt,
+      });
+    return result;
+  }
+  async erase(id: string) {
+    const now = sql`statement_timestamp()`;
+    await this.host.tx
+      .update(postComments)
+      .set({ content: null, deletedAt: now, updatedAt: now })
+      .where(eq(postComments.id, id));
   }
 }

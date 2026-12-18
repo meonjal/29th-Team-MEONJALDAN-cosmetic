@@ -251,26 +251,53 @@ describe('게시글 목록', () => {
     expect(ids(await list('posts?limit=1'))).toEqual([fresh]);
   });
 
-  it('브랜드 ID로만 연결하고 같은 브랜드 태그 20개와 여러 브랜드를 구분한다', async () => {
-    const [a, b, c] = await seed(3);
-    async function tag(
-      target: string,
-      post: string,
-      count: number,
-      offset = 0,
-    ) {
-      const product = randomUUID();
-      await db.query(
-        'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories limit 1',
-        [product, target, product],
-      );
-      await db.query(
-        `WITH v AS (INSERT INTO product_variants(id,product_id,name,is_default,sort_order)
+  async function tag(target: string, post: string, count: number, offset = 0) {
+    const product = randomUUID();
+    await db.query(
+      'insert into products(id,brand_id,category_id,name) select $1,$2,id,$3 from product_categories limit 1',
+      [product, target, product],
+    );
+    await db.query(
+      `WITH v AS (INSERT INTO product_variants(id,product_id,name,is_default,sort_order)
  select gen_random_uuid(),$1,'test'||n,n=0,n from generate_series(0,$2::int-1)n returning id,sort_order)
  insert into post_product_tags(id,post_id,brand_name,product_name,product_variant_id,sort_order) select gen_random_uuid(),$3,'brand','name',id,sort_order+$4::int from v`,
-        [product, count, post, offset],
-      );
+      [product, count, post, offset],
+    );
+  }
+  it('댓글 삭제 후 상세와 다섯 목록의 표시 개수를 함께 갱신한다', async () => {
+    const [post] = await seed(1);
+    await tag(brand, post, 1);
+    await change(post);
+    const url = '/api/posts/' + post + '/comments';
+    const headers = { Cookie: guest, 'X-CSRF-Protection': '1' };
+    const created = await request(app.getHttpServer())
+      .post(url)
+      .set(headers)
+      .send({ content: '색상' })
+      .expect(201);
+    for (const count of [1, 0]) {
+      if (!count)
+        await request(app.getHttpServer())
+          .delete(url + '/' + created.body.data.id)
+          .set(headers)
+          .expect(204);
+      for (const path of [
+        'posts',
+        byTopic(topic),
+        idPath(author),
+        brandPath(brand),
+        saved,
+      ]) {
+        const item = (await list(path)).data[0];
+        expect((item.post ?? item).commentCount).toBe(count);
+      }
+      expect(
+        (await get('posts/' + post).expect(200)).body.data.commentCount,
+      ).toBe(count);
     }
+  });
+  it('브랜드 ID로만 연결하고 같은 브랜드 태그 20개와 여러 브랜드를 구분한다', async () => {
+    const [a, b, c] = await seed(3);
     await tag(brand, a, 20);
     await tag(brand, b, 1);
     await tag(second, b, 1, 1);

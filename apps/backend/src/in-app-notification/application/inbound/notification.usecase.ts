@@ -18,6 +18,9 @@ export type Activity =
     }
   | { type: 'NEW_FOLLOWER'; actorUserId: string; recipientUserId: string };
 export type Withdrawal =
+  | (Extract<Activity, { type: 'POST_COMMENTED' }> & {
+      recipientUserId: string;
+    })
   | Extract<Activity, { type: 'NEW_FOLLOWER' }>
   | { type: 'POST_LIKED'; actorUserId: string; postId: string };
 

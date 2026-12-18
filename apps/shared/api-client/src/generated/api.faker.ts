@@ -27,6 +27,7 @@ import type {
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
+  PostCommentPage,
   PostDetailResponse,
   PostListResponse,
   PostMediaGrantResponse,
@@ -38,6 +39,7 @@ import type {
   PublicProfileApiResponse,
   SocialLoginApiResponse,
   UnreadNotificationCountResponse,
+  UpdatePostCommentResponse,
 } from './model';
 
 export const getLoginAdminResponseMock = (
@@ -1225,6 +1227,48 @@ export const getGetPostDetailResponseMock = (
   ...overrideResponse,
 });
 
+export const getListPostCommentsResponseMock = (
+  overrideResponse: Partial<Extract<PostCommentPage, object>> = {},
+): PostCommentPage => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    version: faker.number.float({ min: 1, fractionDigits: 2 }),
+    editedAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    author: {
+      ...{
+        id: faker.string.uuid(),
+        nickname: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        profileImageUrl: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        isPostAuthor: faker.datatype.boolean(),
+      },
+    },
+    viewer: { ...{ isAuthor: faker.datatype.boolean() } },
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
 export const getCreatePostCommentResponseMock = (
   overrideResponse: Partial<Extract<CreatePostCommentResponse, object>> = {},
 ): CreatePostCommentResponse => ({
@@ -1232,6 +1276,23 @@ export const getCreatePostCommentResponseMock = (
     ...{
       id: faker.string.uuid(),
       createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getUpdatePostCommentResponseMock = (
+  overrideResponse: Partial<Extract<UpdatePostCommentResponse, object>> = {},
+): UpdatePostCommentResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      content: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      version: faker.number.float({ min: 1, fractionDigits: 2 }),
+      editedAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
     },
   },
   ...overrideResponse,

@@ -242,3 +242,31 @@ test('catalog preflight checks the intended HTTP method', async () => {
     assert.equal((await denied.fetch(req, {})).status, 404);
   }
 });
+
+test('comment routes and preflights reach only the user service', async () => {
+  for (const method of ['GET', 'PATCH', 'DELETE']) {
+    const path = '/api/posts/id/comments' + (method === 'GET' ? '' : '/id');
+    for (const init of [
+      { method },
+      {
+        method: 'OPTIONS',
+        headers: { 'Access-Control-Request-Method': method },
+      },
+    ]) {
+      const response = await user.fetch(new Request(origin + path, init), {
+        COSMETIC_USER_API: {
+          fetch(req) {
+            assert.equal(req.method, init.method);
+            assert.equal(new URL(req.url).pathname, path);
+            return new Response(null, { status: 204 });
+          },
+        },
+      });
+      assert.equal(response.status, 204);
+      assert.equal(
+        (await admin.fetch(new Request(origin + path, init), {})).status,
+        404,
+      );
+    }
+  }
+});

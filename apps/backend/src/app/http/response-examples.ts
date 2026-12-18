@@ -307,7 +307,77 @@ function postPageExamples(field?: string): Responses {
     },
   };
 }
+const commentExample = {
+  id: 'b3c2562e-134c-4538-bffe-959e06f25063',
+  content: '03호예요.',
+  version: 2,
+  editedAt: '2026-12-18T04:00:00.000Z',
+};
+const commentErrors = {
+  400: invalid('commentId', '올바른 UUID가 필요합니다.'),
+  401: userAuth,
+  403: failure('POST_COMMENT_FORBIDDEN', '본인 댓글만 변경할 수 있습니다.'),
+  404: {
+    ...failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
+    ...failure('POST_COMMENT_NOT_FOUND', '댓글을 찾을 수 없습니다.'),
+  },
+  503: database,
+};
 const operations: Record<string, Responses> = {
+  listPostComments: {
+    200: {
+      last: {
+        summary: '댓글 마지막 페이지',
+        value: {
+          data: [
+            {
+              ...commentExample,
+              createdAt: summaryPost.createdAt,
+              author: { ...summaryPost.author, isPostAuthor: true },
+              viewer: { isAuthor: false },
+            },
+          ],
+          pagination: { nextCursor: null },
+        },
+      },
+      empty: {
+        summary: '댓글 없음',
+        value: { data: [], pagination: { nextCursor: null } },
+      },
+    },
+    400: {
+      ...invalid('limit', 'limit must not be greater than 50'),
+      ...failure(
+        'POST_COMMENT_CURSOR_INVALID',
+        '댓글 목록 커서가 올바르지 않습니다.',
+      ),
+    },
+    401: userAuth,
+    404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
+    503: {
+      ...database,
+      ...failure('STORAGE_UNAVAILABLE', '미디어 주소를 발급할 수 없습니다.'),
+    },
+  },
+  updatePostComment: {
+    ...commentErrors,
+    200: success('수정 완료', commentExample),
+    400: {
+      ...invalid(
+        'expectedVersion',
+        'expectedVersion must be an integer number',
+      ),
+      ...failure(
+        'POST_COMMENT_INVALID_CONTENT',
+        '댓글은 공백을 제외한 내용이 있어야 하며 200자 이하여야 합니다.',
+      ),
+    },
+    409: failure(
+      'POST_COMMENT_VERSION_CONFLICT',
+      '댓글이 변경되었습니다. 다시 조회하세요.',
+    ),
+  },
+  deletePostComment: commentErrors,
   loginAdmin: {
     ...adminDetail,
     400: failure('ADMIN_INVALID', '아이디를 확인하세요.'),
