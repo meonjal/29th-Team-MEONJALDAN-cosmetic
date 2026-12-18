@@ -41,14 +41,18 @@ import type {
   CreatePostResponse,
   CreateProductCategoryRequest,
   CreateProductRequest,
+  FollowPageResponse,
   GetAdminHistoryParams,
   InterestApiResponse,
   InterestPageResponse,
   IssuePostMediaRequest,
   IssueUploadApiResponse,
   IssueUploadRequest,
+  ListFollowersParams,
+  ListFollowingsParams,
   ListInterestsParams,
   ListNotificationsParams,
+  MyAccountApiResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
   NotificationPageResponse,
@@ -61,6 +65,7 @@ import type {
   ProductCategoryListResponse,
   ProductUploadApiResponse,
   ProductUploadRequest,
+  PublicProfileApiResponse,
   ReplaceProfileRequest,
   SearchBrandsParams,
   SocialLoginApiResponse,
@@ -3364,7 +3369,7 @@ export const getGetMyProfileUrl = () => {
 };
 
 /**
- * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * 현재 회원의 ID, 게시글·팔로워·팔로잉 수, 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
  * @summary 내 프로필 조회
  */
 export const getMyProfile = async (
@@ -3410,7 +3415,7 @@ export type GetMyProfileQueryResult = NonNullable<
 export type GetMyProfileQueryError = ErrorType<ApiFailureBody>;
 
 /**
- * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * 현재 회원의 ID, 게시글·팔로워·팔로잉 수, 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
  * @summary 내 프로필 조회
  */
 export function useGetMyProfile<
@@ -3436,7 +3441,7 @@ export function useGetMyProfile<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * 현재 회원의 ID, 게시글·팔로워·팔로잉 수, 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
  * @summary 내 프로필 조회
  */
 export function useGetMyProfile<
@@ -3462,7 +3467,7 @@ export function useGetMyProfile<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * 현재 회원의 ID, 게시글·팔로워·팔로잉 수, 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
  * @summary 내 프로필 조회
  */
 export function useGetMyProfile<
@@ -3480,7 +3485,7 @@ export function useGetMyProfile<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 현재 회원의 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
+ * 현재 회원의 ID, 게시글·팔로워·팔로잉 수, 사진, 관심사, 선호 브랜드를 조회합니다. 표시는 profileImageUrls를 사용하고 비공개 사진을 다시 저장할 때는 profileImageObjectKeys를 사용하세요. 서명 URL이 만료되면 다시 조회합니다.
  * @summary 내 프로필 조회
  */
 export function useGetMyProfile<
@@ -3760,6 +3765,714 @@ export function useListMyInterests<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getListMyInterestsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetMyAccountUrl = () => {
+  return `/api/users/me/account`;
+};
+
+/**
+ * 가입한 소셜 서비스와 일부를 가린 이메일을 확인합니다.
+ * @summary 내 연결 계정 조회
+ */
+export const getMyAccount = async (
+  options?: Parameters<typeof http>[1],
+): Promise<MyAccountApiResponse> => {
+  return http<MyAccountApiResponse>(getGetMyAccountUrl(), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetMyAccountQueryKey = () => {
+  return [`/api/users/me/account`] as const;
+};
+
+export const getGetMyAccountQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyAccount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getMyAccount>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof http>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyAccountQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyAccount>>> = ({
+    signal,
+  }) => getMyAccount({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAccount>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMyAccountQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyAccount>>
+>;
+export type GetMyAccountQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 가입한 소셜 서비스와 일부를 가린 이메일을 확인합니다.
+ * @summary 내 연결 계정 조회
+ */
+export function useGetMyAccount<
+  TData = Awaited<ReturnType<typeof getMyAccount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyAccount>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAccount>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAccount>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 가입한 소셜 서비스와 일부를 가린 이메일을 확인합니다.
+ * @summary 내 연결 계정 조회
+ */
+export function useGetMyAccount<
+  TData = Awaited<ReturnType<typeof getMyAccount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyAccount>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAccount>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAccount>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 가입한 소셜 서비스와 일부를 가린 이메일을 확인합니다.
+ * @summary 내 연결 계정 조회
+ */
+export function useGetMyAccount<
+  TData = Awaited<ReturnType<typeof getMyAccount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyAccount>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 가입한 소셜 서비스와 일부를 가린 이메일을 확인합니다.
+ * @summary 내 연결 계정 조회
+ */
+export function useGetMyAccount<
+  TData = Awaited<ReturnType<typeof getMyAccount>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getMyAccount>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetMyAccountQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetPublicProfileUrl = (userId: string) => {
+  return `/api/users/${userId}/profile`;
+};
+
+/**
+ * 게시글·팔로워·팔로잉 수와 로그인 회원의 팔로우 상태를 조회합니다. 본인도 공개 정보만 반환합니다.
+ * @summary 회원 공개 프로필 조회
+ */
+export const getPublicProfile = async (
+  userId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<PublicProfileApiResponse> => {
+  return http<PublicProfileApiResponse>(getGetPublicProfileUrl(userId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPublicProfileQueryKey = (userId: string) => {
+  return [`/api/users/${userId}/profile`] as const;
+};
+
+export const getGetPublicProfileQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPublicProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPublicProfile>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetPublicProfileQueryKey(userId);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getPublicProfile>>
+  > = ({ signal }) => getPublicProfile(userId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: userId !== null && userId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPublicProfile>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPublicProfileQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPublicProfile>>
+>;
+export type GetPublicProfileQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 게시글·팔로워·팔로잉 수와 로그인 회원의 팔로우 상태를 조회합니다. 본인도 공개 정보만 반환합니다.
+ * @summary 회원 공개 프로필 조회
+ */
+export function useGetPublicProfile<
+  TData = Awaited<ReturnType<typeof getPublicProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPublicProfile>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicProfile>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 게시글·팔로워·팔로잉 수와 로그인 회원의 팔로우 상태를 조회합니다. 본인도 공개 정보만 반환합니다.
+ * @summary 회원 공개 프로필 조회
+ */
+export function useGetPublicProfile<
+  TData = Awaited<ReturnType<typeof getPublicProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPublicProfile>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPublicProfile>>,
+          TError,
+          Awaited<ReturnType<typeof getPublicProfile>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 게시글·팔로워·팔로잉 수와 로그인 회원의 팔로우 상태를 조회합니다. 본인도 공개 정보만 반환합니다.
+ * @summary 회원 공개 프로필 조회
+ */
+export function useGetPublicProfile<
+  TData = Awaited<ReturnType<typeof getPublicProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPublicProfile>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 게시글·팔로워·팔로잉 수와 로그인 회원의 팔로우 상태를 조회합니다. 본인도 공개 정보만 반환합니다.
+ * @summary 회원 공개 프로필 조회
+ */
+export function useGetPublicProfile<
+  TData = Awaited<ReturnType<typeof getPublicProfile>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getPublicProfile>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPublicProfileQueryOptions(userId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListFollowersUrl = (
+  userId: string,
+  params?: ListFollowersParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/users/${userId}/followers?${stringifiedParams}`
+    : `/api/users/${userId}/followers`;
+};
+
+/**
+ * 이 회원을 팔로우한 사람을 최근 관계부터 조회합니다. 다음 페이지는 같은 목록의 nextCursor를 사용합니다.
+ * @summary 팔로워 목록 조회
+ */
+export const listFollowers = async (
+  userId: string,
+  params?: ListFollowersParams,
+  options?: Parameters<typeof http>[1],
+): Promise<FollowPageResponse> => {
+  return http<FollowPageResponse>(getListFollowersUrl(userId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListFollowersQueryKey = (
+  userId: string,
+  params?: ListFollowersParams,
+) => {
+  return [
+    `/api/users/${userId}/followers`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListFollowersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFollowers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListFollowersQueryKey(userId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFollowers>>> = ({
+    signal,
+  }) => listFollowers(userId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: userId !== null && userId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFollowers>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListFollowersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFollowers>>
+>;
+export type ListFollowersQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 이 회원을 팔로우한 사람을 최근 관계부터 조회합니다. 다음 페이지는 같은 목록의 nextCursor를 사용합니다.
+ * @summary 팔로워 목록 조회
+ */
+export function useListFollowers<
+  TData = Awaited<ReturnType<typeof listFollowers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params: undefined | ListFollowersParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFollowers>>,
+          TError,
+          Awaited<ReturnType<typeof listFollowers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 이 회원을 팔로우한 사람을 최근 관계부터 조회합니다. 다음 페이지는 같은 목록의 nextCursor를 사용합니다.
+ * @summary 팔로워 목록 조회
+ */
+export function useListFollowers<
+  TData = Awaited<ReturnType<typeof listFollowers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFollowers>>,
+          TError,
+          Awaited<ReturnType<typeof listFollowers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 이 회원을 팔로우한 사람을 최근 관계부터 조회합니다. 다음 페이지는 같은 목록의 nextCursor를 사용합니다.
+ * @summary 팔로워 목록 조회
+ */
+export function useListFollowers<
+  TData = Awaited<ReturnType<typeof listFollowers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 이 회원을 팔로우한 사람을 최근 관계부터 조회합니다. 다음 페이지는 같은 목록의 nextCursor를 사용합니다.
+ * @summary 팔로워 목록 조회
+ */
+export function useListFollowers<
+  TData = Awaited<ReturnType<typeof listFollowers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowers>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListFollowersQueryOptions(userId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListFollowingsUrl = (
+  userId: string,
+  params?: ListFollowingsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/users/${userId}/followings?${stringifiedParams}`
+    : `/api/users/${userId}/followings`;
+};
+
+/**
+ * 이 회원이 팔로우하는 사람을 최근 관계부터 조회합니다. 팔로우 여부는 로그인 회원 기준입니다.
+ * @summary 팔로잉 목록 조회
+ */
+export const listFollowings = async (
+  userId: string,
+  params?: ListFollowingsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<FollowPageResponse> => {
+  return http<FollowPageResponse>(getListFollowingsUrl(userId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListFollowingsQueryKey = (
+  userId: string,
+  params?: ListFollowingsParams,
+) => {
+  return [
+    `/api/users/${userId}/followings`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListFollowingsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listFollowings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowingsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowings>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListFollowingsQueryKey(userId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listFollowings>>> = ({
+    signal,
+  }) => listFollowings(userId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: userId !== null && userId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listFollowings>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListFollowingsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listFollowings>>
+>;
+export type ListFollowingsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 이 회원이 팔로우하는 사람을 최근 관계부터 조회합니다. 팔로우 여부는 로그인 회원 기준입니다.
+ * @summary 팔로잉 목록 조회
+ */
+export function useListFollowings<
+  TData = Awaited<ReturnType<typeof listFollowings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params: undefined | ListFollowingsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowings>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFollowings>>,
+          TError,
+          Awaited<ReturnType<typeof listFollowings>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 이 회원이 팔로우하는 사람을 최근 관계부터 조회합니다. 팔로우 여부는 로그인 회원 기준입니다.
+ * @summary 팔로잉 목록 조회
+ */
+export function useListFollowings<
+  TData = Awaited<ReturnType<typeof listFollowings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowingsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowings>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listFollowings>>,
+          TError,
+          Awaited<ReturnType<typeof listFollowings>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 이 회원이 팔로우하는 사람을 최근 관계부터 조회합니다. 팔로우 여부는 로그인 회원 기준입니다.
+ * @summary 팔로잉 목록 조회
+ */
+export function useListFollowings<
+  TData = Awaited<ReturnType<typeof listFollowings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowingsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowings>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 이 회원이 팔로우하는 사람을 최근 관계부터 조회합니다. 팔로우 여부는 로그인 회원 기준입니다.
+ * @summary 팔로잉 목록 조회
+ */
+export function useListFollowings<
+  TData = Awaited<ReturnType<typeof listFollowings>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListFollowingsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listFollowings>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListFollowingsQueryOptions(userId, params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

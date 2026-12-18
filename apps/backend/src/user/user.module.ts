@@ -23,6 +23,7 @@ import { UserCommandPort } from './application/outbound/user-command.port';
 import { UserService } from './application/user.service';
 import { UserTx } from './application/user.tx';
 import { UserCommandAdapter } from './infra-persistence/command/user-command.adapter';
+import { MemberQueryController } from './presentation/member-query.controller';
 import { UserProfileController } from './presentation/user-profile.controller';
 import { UserQueryPort } from './application/outbound/user-query.port';
 import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
@@ -37,6 +38,7 @@ import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
   controllers: [
     UserFollowController,
     UserProfileController,
+    MemberQueryController,
     ProfilePhotoUploadController,
   ],
   providers: [

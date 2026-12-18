@@ -212,6 +212,32 @@ const settings = {
   newFollowerEnabled: true,
   followedUserPostEnabled: true,
 };
+const memberIdError = invalid('userId', '올바른 UUID가 필요합니다.');
+const viewer = { isMe: false, isFollowing: true };
+const followPageExamples = {
+  200: {
+    last: {
+      summary: '마지막 페이지',
+      value: {
+        data: [
+          { userId, nickname: '오늘의립', profileImageUrl: photo, viewer },
+        ],
+        pagination: { nextCursor: null },
+      },
+    },
+  },
+  400: {
+    ...memberIdError,
+    ...invalid('limit', 'limit must not be greater than 50'),
+    ...failure(
+      'FOLLOW_CURSOR_INVALID',
+      '팔로우 목록 커서가 올바르지 않습니다.',
+    ),
+  },
+  401: userAuth,
+  404: profileMissing,
+  503: profileDependencies,
+};
 const operations: Record<string, Responses> = {
   loginAdmin: {
     ...adminDetail,
@@ -409,8 +435,41 @@ const operations: Record<string, Responses> = {
     400: invalidLimit,
     503: database,
   },
+  getMyAccount: {
+    200: success('카카오 연결 계정', {
+      provider: 'kakao',
+      maskedEmail: 'bea***@example.com',
+    }),
+    401: userAuth,
+    404: failure('ACCOUNT_NOT_FOUND', '연결 계정을 찾을 수 없습니다.'),
+    503: database,
+  },
+  getPublicProfile: {
+    200: success('회원 공개 프로필', {
+      userId,
+      nickname: '오늘의립',
+      profileImageUrl: photo,
+      profileImageUrls: [photo],
+      interests: [interest],
+      preferredBrands: [brand],
+      postCount: 5,
+      followerCount: 8,
+      followingCount: 3,
+      viewer,
+    }),
+    400: memberIdError,
+    401: userAuth,
+    404: profileMissing,
+    503: profileDependencies,
+  },
+  listFollowers: followPageExamples,
+  listFollowings: followPageExamples,
   getMyProfile: {
     200: success('내 프로필', {
+      userId,
+      postCount: 5,
+      followerCount: 8,
+      followingCount: 3,
       nickname: '오늘의립',
       profileImageUrl: photo,
       profileImageUrls: [photo],

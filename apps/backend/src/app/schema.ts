@@ -473,6 +473,16 @@ export const userFollows = pgTable(
     }),
     check('user_follows_not_self', sql`${t.followerId} <> ${t.followeeId}`),
     index('user_follows_followee_idx').on(t.followeeId, t.followerId),
+    index('user_follows_followers_recent_idx').on(
+      t.followeeId,
+      t.createdAt.desc(),
+      t.followerId.desc(),
+    ),
+    index('user_follows_followings_recent_idx').on(
+      t.followerId,
+      t.createdAt.desc(),
+      t.followeeId.desc(),
+    ),
   ],
 );
 

@@ -25,15 +25,19 @@ import {
   getGetAdminHistoryResponseMock,
   getGetAdminResponseMock,
   getGetCurrentAdminResponseMock,
+  getGetMyAccountResponseMock,
   getGetMyProfileResponseMock,
   getGetNotificationSettingsResponseMock,
   getGetPostDetailResponseMock,
+  getGetPublicProfileResponseMock,
   getGetUnreadNotificationCountResponseMock,
   getIssueAdminProductImageUploadResponseMock,
   getIssuePostMediaUploadResponseMock,
   getIssueStorageUploadUrlResponseMock,
   getListAdminProductCategoriesResponseMock,
   getListAdminsResponseMock,
+  getListFollowersResponseMock,
+  getListFollowingsResponseMock,
   getListInterestsResponseMock,
   getListMyInterestsResponseMock,
   getListNotificationsResponseMock,
@@ -68,11 +72,13 @@ import type {
   CreatePostResponse,
   CreateProductCategoryRequest,
   CreateProductRequest,
+  FollowPageResponse,
   InterestApiResponse,
   InterestPageResponse,
   IssuePostMediaRequest,
   IssueUploadApiResponse,
   IssueUploadRequest,
+  MyAccountApiResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
   NotificationPageResponse,
@@ -85,6 +91,7 @@ import type {
   ProductCategoryListResponse,
   ProductUploadApiResponse,
   ProductUploadRequest,
+  PublicProfileApiResponse,
   ReplaceProfileRequest,
   SocialLoginApiResponse,
   SocialLoginRequest,
@@ -118,6 +125,10 @@ export {
   getCreateAdminProductResponseMock,
   getGetMyProfileResponseMock,
   getListMyInterestsResponseMock,
+  getGetMyAccountResponseMock,
+  getGetPublicProfileResponseMock,
+  getListFollowersResponseMock,
+  getListFollowingsResponseMock,
   getIssueStorageUploadUrlResponseMock,
   getGetNotificationSettingsResponseMock,
   getUpdateNotificationSettingsResponseMock,
@@ -917,6 +928,102 @@ export const getListMyInterestsMockHandler = (
   );
 };
 
+export const getGetMyAccountMockHandler = (
+  overrideResponse?:
+    | MyAccountApiResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<MyAccountApiResponse> | MyAccountApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/account',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetMyAccountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetPublicProfileMockHandler = (
+  overrideResponse?:
+    | PublicProfileApiResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ userId: string }>>[0],
+      ) => Promise<PublicProfileApiResponse> | PublicProfileApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ userId: string }>(
+    '*/api/users/:userId/profile',
+    async (info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetPublicProfileResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListFollowersMockHandler = (
+  overrideResponse?:
+    | FollowPageResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ userId: string }>>[0],
+      ) => Promise<FollowPageResponse> | FollowPageResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ userId: string }>(
+    '*/api/users/:userId/followers',
+    async (info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListFollowersResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListFollowingsMockHandler = (
+  overrideResponse?:
+    | FollowPageResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ userId: string }>>[0],
+      ) => Promise<FollowPageResponse> | FollowPageResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ userId: string }>(
+    '*/api/users/:userId/followings',
+    async (info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListFollowingsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getIssueStorageUploadUrlMockHandler = (
   overrideResponse?:
     | IssueUploadApiResponse
@@ -1372,6 +1479,10 @@ export const getCosmeticAPIMock = () => [
   getGetMyProfileMockHandler(),
   getReplaceMyProfileMockHandler(),
   getListMyInterestsMockHandler(),
+  getGetMyAccountMockHandler(),
+  getGetPublicProfileMockHandler(),
+  getListFollowersMockHandler(),
+  getListFollowingsMockHandler(),
   getIssueStorageUploadUrlMockHandler(),
   getGetNotificationSettingsMockHandler(),
   getUpdateNotificationSettingsMockHandler(),

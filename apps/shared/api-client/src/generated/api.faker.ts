@@ -17,9 +17,11 @@ import type {
   BrandPageResponse,
   CreatePostCommentResponse,
   CreatePostResponse,
+  FollowPageResponse,
   InterestApiResponse,
   InterestPageResponse,
   IssueUploadApiResponse,
+  MyAccountApiResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
   NotificationPageResponse,
@@ -31,6 +33,7 @@ import type {
   ProductCategoryApiResponse,
   ProductCategoryListResponse,
   ProductUploadApiResponse,
+  PublicProfileApiResponse,
   SocialLoginApiResponse,
   UnreadNotificationCountResponse,
 } from './model';
@@ -549,6 +552,10 @@ export const getGetMyProfileResponseMock = (
 ): MyProfileApiResponse => ({
   data: {
     ...{
+      userId: faker.string.uuid(),
+      postCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+      followerCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+      followingCount: faker.number.float({ min: 0, fractionDigits: 2 }),
       nickname: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
@@ -558,10 +565,6 @@ export const getGetMyProfileResponseMock = (
         { length: faker.number.int({ min: 1, max: 5 }) },
         (_, i) => i + 1,
       ).map(() => faker.internet.url()),
-      profileImageObjectKeys: Array.from(
-        { length: faker.number.int({ min: 1, max: 5 }) },
-        (_, i) => i + 1,
-      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
       interests: Array.from(
         { length: faker.number.int({ min: 1, max: 10 }) },
         (_, i) => i + 1,
@@ -578,6 +581,10 @@ export const getGetMyProfileResponseMock = (
         name: faker.string.alpha({ length: { min: 10, max: 20 } }),
         sortOrder: faker.number.float({ fractionDigits: 2 }),
       })),
+      profileImageObjectKeys: Array.from(
+        { length: faker.number.int({ min: 1, max: 5 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.string.alpha({ length: { min: 10, max: 20 } })),
     },
   },
   ...overrideResponse,
@@ -594,6 +601,128 @@ export const getListMyInterestsResponseMock = (
     name: faker.string.alpha({ length: { min: 10, max: 20 } }),
     sortOrder: faker.number.float({ fractionDigits: 2 }),
   })),
+  ...overrideResponse,
+});
+
+export const getGetMyAccountResponseMock = (
+  overrideResponse: Partial<Extract<MyAccountApiResponse, object>> = {},
+): MyAccountApiResponse => ({
+  data: {
+    ...{
+      provider: faker.helpers.arrayElement(['kakao', 'apple'] as const),
+      maskedEmail: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getGetPublicProfileResponseMock = (
+  overrideResponse: Partial<Extract<PublicProfileApiResponse, object>> = {},
+): PublicProfileApiResponse => ({
+  data: {
+    ...{
+      userId: faker.string.uuid(),
+      postCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+      followerCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+      followingCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+      nickname: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      profileImageUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
+      profileImageUrls: Array.from(
+        { length: faker.number.int({ min: 1, max: 5 }) },
+        (_, i) => i + 1,
+      ).map(() => faker.internet.url()),
+      interests: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+      preferredBrands: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+      viewer: {
+        ...{
+          isMe: faker.datatype.boolean(),
+          isFollowing: faker.datatype.boolean(),
+        },
+      },
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListFollowersResponseMock = (
+  overrideResponse: Partial<Extract<FollowPageResponse, object>> = {},
+): FollowPageResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    userId: faker.string.uuid(),
+    nickname: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    profileImageUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
+    viewer: {
+      ...{
+        isMe: faker.datatype.boolean(),
+        isFollowing: faker.datatype.boolean(),
+      },
+    },
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListFollowingsResponseMock = (
+  overrideResponse: Partial<Extract<FollowPageResponse, object>> = {},
+): FollowPageResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    userId: faker.string.uuid(),
+    nickname: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    profileImageUrl: faker.helpers.arrayElement([faker.internet.url(), null]),
+    viewer: {
+      ...{
+        isMe: faker.datatype.boolean(),
+        isFollowing: faker.datatype.boolean(),
+      },
+    },
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
   ...overrideResponse,
 });
 
