@@ -8,6 +8,7 @@ import {
   type WriteAdapter,
 } from '../../../app/persistence.module';
 import {
+  storageObjectDeletions,
   interests,
   posts,
   postTopics,
@@ -25,6 +26,53 @@ import type { Post } from '../../domain/post';
 @Injectable()
 export class PostCommandAdapter implements PostCommandPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
+  async lockPost(postId: string, userId: string) {
+    const tx = this.host.tx;
+    await requireUser(tx, userId);
+    const [row] = await tx
+      .select({ userId: posts.userId, deletedAt: posts.deletedAt })
+      .from(posts)
+      .where(eq(posts.id, postId))
+      .for('update');
+    return row;
+  }
+  async attachedFiles(postId: string, userId: string) {
+    const rows = await this.host.tx
+      .select({
+        objectKey: media.objectKey,
+        mediaType: media.mediaType,
+        thumbnailObjectKey: media.thumbnailObjectKey,
+      })
+      .from(postMedia)
+      .leftJoin(
+        media,
+        and(
+          eq(media.id, postMedia.mediaUploadId),
+          eq(media.userId, userId),
+          eq(media.status, 'ATTACHED'),
+        ),
+      )
+      .where(eq(postMedia.postId, postId));
+    return rows.map(({ objectKey, mediaType, thumbnailObjectKey }) => {
+      if (!objectKey || !mediaType)
+        throw new Error('게시글 미디어 참조가 올바르지 않습니다.');
+      return { objectKey, mediaType, thumbnailObjectKey };
+    });
+  }
+  async markDeleted(postId: string, userId: string, keys: string[]) {
+    const tx = this.host.tx;
+    await tx
+      .update(posts)
+      .set({
+        content: null,
+        deletedAt: sql`statement_timestamp()`,
+        updatedAt: sql`statement_timestamp()`,
+      })
+      .where(eq(posts.id, postId));
+    await tx
+      .insert(storageObjectDeletions)
+      .values(keys.map((key) => ({ key, userId })));
+  }
   async lockAuthorAndTopics(userId: string, ids: readonly string[]) {
     await requireUser(this.host.tx, userId);
     return lockReferences(this.host.tx, interests, ids);

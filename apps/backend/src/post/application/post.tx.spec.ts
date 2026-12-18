@@ -19,6 +19,9 @@ it('회원과 주제, 상품, 미디어 순으로 잠그고 누락된 주제가 
       .mockResolvedValue([
         { status: 'READY', expired: false, mediaType: 'IMAGE' },
       ]),
+    lockPost: jest.fn(),
+    attachedFiles: jest.fn(),
+    markDeleted: jest.fn(),
     save: jest.fn(),
     attach: jest.fn(),
   };

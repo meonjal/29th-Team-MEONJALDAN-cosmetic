@@ -1,3 +1,5 @@
+import { validateAttachedFiles } from '../../post-media/application';
+import type { DeletePostUseCase } from './inbound/delete-post.usecase';
 import { ActivityNotificationUseCase } from '../../in-app-notification/application';
 import { Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
@@ -7,11 +9,27 @@ import type { CreatePostCommand, CreatePostUseCase } from './index';
 const expired = () =>
   new PostError('POST_MEDIA_EXPIRED', '미디어가 만료됐습니다.');
 @Injectable()
-export class PostTx implements CreatePostUseCase {
+export class PostTx implements CreatePostUseCase, DeletePostUseCase {
   constructor(
     private readonly notifications: ActivityNotificationUseCase,
     private readonly repo: PostCommandPort,
   ) {}
+  @Transactional()
+  async delete(postId: string, userId: string) {
+    const post = await this.repo.lockPost(postId, userId);
+    if (!Post.delete(post, userId)) return;
+    const files = await this.repo.attachedFiles(postId, userId);
+    if (!files.length || files.length > 5)
+      throw new Error('게시글 첨부 개수가 올바르지 않습니다.');
+    validateAttachedFiles(userId, files);
+    const keys = files.flatMap((file) =>
+      file.thumbnailObjectKey
+        ? [file.objectKey, file.thumbnailObjectKey]
+        : [file.objectKey],
+    );
+    await this.repo.markDeleted(postId, userId, [...new Set(keys)]);
+  }
+
   @Transactional()
   async create({ userId, draft }: CreatePostCommand) {
     const ids = draft.mediaUploadIds;

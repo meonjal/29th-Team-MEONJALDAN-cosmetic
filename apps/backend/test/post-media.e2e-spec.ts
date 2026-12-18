@@ -1163,4 +1163,224 @@ describe('게시글 미디어 업로드', () => {
       ),
     ).toHaveLength(1);
   }, 30000);
+
+  const api = () => request(app.getHttpServer());
+  const remove = (url: string) => api().delete(url).set(auth);
+  it('작성자 삭제, 재시도, 권한과 삭제된 북마크·댓글·반응의 수명', async () => {
+    const image = await ready();
+    const post = await publish([image], {
+      content: '비공개 처리할 본문',
+      productTags: [tagAt(image)],
+    }).expect(201);
+    const id = post.body.data.id,
+      url = '/api/posts/' + id;
+    await api().delete(url).set('X-CSRF-Protection', '1').expect(401);
+    await api().delete(url).set('Cookie', auth.Cookie).expect(403);
+    await remove('/api/posts/invalid').expect(400);
+    await remove('/api/posts/' + randomUUID()).expect(404);
+    await api().delete(url).set(other).expect(403);
+    const comment = await api()
+      .post(url + '/comments')
+      .set(other)
+      .send({ content: '질문' })
+      .expect(201);
+    for (const path of ['/like', '/bookmark'])
+      await api()
+        .put(url + path)
+        .set(other)
+        .expect(204);
+    const state = async () =>
+      (
+        await db.query(
+          'SELECT content,deleted_at::text FROM posts WHERE id=$1',
+          [id],
+        )
+      )[0];
+    await Promise.all([remove(url).expect(204), remove(url).expect(204)]);
+    const first = await state();
+    expect(first).toEqual({ content: null, deleted_at: expect.any(String) });
+    await remove(url).expect(204);
+    expect(await state()).toEqual(first);
+    await api().delete(url).set(other).expect(404);
+    for (const headers of [auth, other])
+      await api().get(url).set(headers).expect(404);
+    const saved = async () =>
+      (
+        await api().get('/api/users/me/bookmarks').set(other).expect(200)
+      ).body.data.find((item: { postId: string }) => item.postId === id);
+    expect(await saved()).toEqual({
+      postId: id,
+      bookmarkedAt: expect.any(String),
+      status: 'DELETED',
+      post: null,
+    });
+    await api()
+      .get(url + '/comments')
+      .set(other)
+      .expect(404);
+    await api()
+      .post(url + '/comments')
+      .set(other)
+      .send({ content: '새 댓글' })
+      .expect(404);
+    const child = url + '/comments/' + comment.body.data.id;
+    await api()
+      .patch(child)
+      .set(other)
+      .send({ content: '수정', expectedVersion: 1 })
+      .expect(404);
+    await api().delete(child).set(other).expect(404);
+    for (const path of ['/like', '/bookmark']) {
+      await api()
+        .put(url + path)
+        .set(other)
+        .expect(404);
+      await api()
+        .delete(url + path)
+        .set(other)
+        .expect(204);
+    }
+    expect(await saved()).toBeUndefined();
+    await publish([image]).expect(409);
+  }, 30000);
+
+  it('파일 예약 실패는 롤백하고 소유자가 다른 첨부는 삭제하지 않는다', async () => {
+    const image = await ready(),
+      key = (await row(image)).object_key;
+    const id = (await publish([image], { content: '남겨둘 글' }).expect(201))
+      .body.data.id;
+    const url = '/api/posts/' + id;
+    await db.query('UPDATE media_uploads SET user_id=$1 WHERE id=$2', [
+      reader,
+      image,
+    ]);
+    await remove(url).expect(500);
+    await db.query('UPDATE media_uploads SET user_id=$1 WHERE id=$2', [
+      owner,
+      image,
+    ]);
+    await db.query(
+      "CREATE FUNCTION fail_retire() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'rollback'; END $$; CREATE TRIGGER fail_retire BEFORE INSERT ON storage_object_deletions FOR EACH ROW EXECUTE FUNCTION fail_retire()",
+    );
+    try {
+      await remove(url).expect(500);
+    } finally {
+      await db.query(
+        'DROP TRIGGER fail_retire ON storage_object_deletions; DROP FUNCTION fail_retire()',
+      );
+    }
+    expect(
+      await db.query('SELECT deleted_at,content FROM posts WHERE id=$1', [id]),
+    ).toEqual([{ deleted_at: null, content: '남겨둘 글' }]);
+    expect(
+      await db.query(
+        'SELECT 1 FROM storage_object_deletions WHERE object_key=$1',
+        [key],
+      ),
+    ).toHaveLength(0);
+    expect(objects.has(key)).toBe(true);
+    await remove(url).expect(204);
+  }, 30000);
+
+  it('사진 4개와 영상의 원본·썸네일 중 실패한 키만 다시 정리한다', async () => {
+    await app.get(MediaCleanup).process();
+    const uploads = [
+      await ready(true),
+      await ready(),
+      await ready(),
+      await ready(),
+      await ready(),
+    ];
+    const keys = (await Promise.all(uploads.map(row))).flatMap((r) =>
+      [r.object_key, r.thumbnail_object_key].filter(Boolean),
+    );
+    expect(keys).toHaveLength(6);
+    const id = (await publish(uploads).expect(201)).body.data.id;
+    await remove('/api/posts/' + id).expect(204);
+    expect(keys.every((key) => objects.has(key))).toBe(true);
+    const storage = app.get(ObjectStoragePort);
+    const fail = jest
+      .spyOn(storage, 'deleteObject')
+      .mockRejectedValueOnce(new StorageUnavailable());
+    try {
+      await Promise.all([
+        app.get(MediaCleanup).process(),
+        app.get(MediaCleanup).process(),
+      ]);
+    } finally {
+      fail.mockRestore();
+    }
+    const remaining = keys.filter((key) => objects.has(key));
+    expect(remaining).toHaveLength(1);
+    const pending = await db.query(
+      'UPDATE storage_object_deletions SET next_attempt_at=now() WHERE object_key=ANY($1) AND next_attempt_at IS NOT NULL RETURNING object_key',
+      [keys],
+    );
+    expect(pending).toEqual([{ object_key: remaining[0] }]);
+    await app.get(MediaCleanup).process();
+    expect(keys.some((key) => objects.has(key))).toBe(false);
+  }, 30000);
+
+  it.each(['like', 'bookmark', 'comments', 'edit'])(
+    '삭제와 %s 경합은 먼저 잠금을 요청한 순서로 처리한다',
+    async (kind) => {
+      for (const deleteFirst of [false, true]) {
+        const id = (await publish([await ready()]).expect(201)).body.data.id;
+        const url = '/api/posts/' + id;
+        const comment =
+          kind === 'edit'
+            ? (
+                await api()
+                  .post(url + '/comments')
+                  .set(other)
+                  .send({ content: '원문' })
+                  .expect(201)
+              ).body.data.id
+            : null;
+        const react = () =>
+          kind === 'edit'
+            ? api()
+                .patch(url + '/comments/' + comment)
+                .set(other)
+                .send({ content: '수정', expectedVersion: 1 })
+            : kind === 'comments'
+              ? api()
+                  .post(url + '/comments')
+                  .set(other)
+                  .send({ content: '질문' })
+              : api()
+                  .put(url + '/' + kind)
+                  .set(other);
+        const lock = await app.get(Database).client.$client.connect();
+        const pending: Promise<number>[] = [];
+        try {
+          await lock.query('BEGIN');
+          await lock.query('SELECT 1 FROM posts WHERE id=$1 FOR UPDATE', [id]);
+          for (const op of deleteFirst
+            ? [() => remove(url), react]
+            : [react, () => remove(url)]) {
+            pending.push(op().then((r) => r.status));
+            const deadline = Date.now() + 4000;
+            while (true) {
+              const result = await lock.query(
+                'SELECT count(*)::int n FROM pg_locks WHERE NOT granted AND cardinality(pg_blocking_pids(pid))>0',
+              );
+              if (result.rows[0].n >= pending.length) break;
+              if (Date.now() > deadline) throw Error('게시글 잠금 대기 실패');
+              await new Promise((resolve) => setTimeout(resolve, 10));
+            }
+          }
+        } finally {
+          await lock.query('ROLLBACK');
+          lock.release();
+        }
+        const ok = kind === 'comments' ? 201 : kind === 'edit' ? 200 : 204;
+        expect(await Promise.all(pending)).toEqual(
+          deleteFirst ? [204, 404] : [ok, 204],
+        );
+        await api().get(url).set(other).expect(404);
+      }
+    },
+    30000,
+  );
 });
