@@ -1,11 +1,5 @@
-import {
-  Body,
-  Controller,
-  Post,
-  UseGuards,
-  UseFilters,
-  Get,
-} from '@nestjs/common';
+import { AdminEndpoint } from '../../app/http/admin-endpoint';
+import { Body, Post, UseGuards, UseFilters, Get } from '@nestjs/common';
 import {
   ApiOperation,
   ApiBadRequestResponse,
@@ -36,7 +30,7 @@ import { ProductCategoryErrorFilter } from './product-category-error.filter';
 @ApiServiceUnavailableResponse({ description: 'DB 미설정' })
 @UseGuards(DatabaseGuard)
 @UseFilters(ProductCategoryErrorFilter)
-@Controller('admin/product-categories')
+@AdminEndpoint('product-categories')
 export class AdminProductCategoryController {
   constructor(private readonly useCase: AdminProductCategoryUseCase) {}
   @Get()

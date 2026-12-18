@@ -13,7 +13,7 @@ import { createApp } from '../src/app/create-app';
 describe('관리자 관심사 마스터', () => {
   const env = process.env;
   let auth: Awaited<ReturnType<typeof adminFixture>>['headers'];
-  const endpoint = '/api/admin/interests';
+  const endpoint = '/api/interests';
   let postgres: StartedPostgreSqlContainer;
   let app: INestApplication;
   let db: ReturnType<typeof testDatabase>;

@@ -16,8 +16,8 @@ describe('관리자 상품 카탈로그', () => {
   const env = process.env;
   let auth: Awaited<ReturnType<typeof adminFixture>>['headers'];
 
-  const categories = '/api/admin/product-categories',
-    products = '/api/admin/products';
+  const categories = '/api/product-categories',
+    products = '/api/products';
   const brandId = '4d40a9fa-8833-4f30-ba31-000000000001';
   const categoryId = 'a180a1ac-7554-4e0f-ae3a-000000000005';
   const rootId = 'a180a1ac-7554-4e0f-ae3a-000000000001';
@@ -201,7 +201,7 @@ describe('관리자 상품 카탈로그', () => {
       409,
     );
     await http()
-      .delete('/api/admin/brands/' + brandId)
+      .delete('/api/brands/' + brandId)
       .set(auth)
       .expect(409);
   });

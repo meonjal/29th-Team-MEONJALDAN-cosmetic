@@ -29,7 +29,7 @@ Cosmetic은 사진과 영상으로 뷰티 경험을 기록하고 공유하는 �
 | [infra](infra) · [tools](tools)                                   | Docker·Cloudflare 구성과 개발·배포 스크립트                                                                   |
 
 GitHub Actions로 웹은 Vercel에, 백엔드는 Docker Desktop에 배포합니다. 외부 API 연결에는 Cloudflare Tunnel을, 이미지와 영상 저장에는 Cloudflare R2를 사용합니다.
-사용자·관리자 API는 [별도 Cloudflare Worker](docs/deployment.md#api-worker-배포)와 관리형 터널 하나를 사용합니다.
+사용자·관리자 API는 [별도 Cloudflare Worker](docs/deployment.md#api-worker-배포)와 관리형 터널 하나를 사용합니다. 두 API 모두 기본 경로는 `/api`입니다. 관리자 웹은 관리자 전용 도메인으로 요청을 전달합니다.
 
 ## 로컬에서 시작하기
 

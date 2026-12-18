@@ -1,3 +1,4 @@
+import { adminRoute } from '../api-routes.mjs';
 import { denied, forward } from '../upstream.mjs';
 
 const swagger = new Set([
@@ -21,7 +22,7 @@ export default {
       swagger.has(url.pathname);
     if (
       !readDocs &&
-      !/^\/api\/admin(?:\/|$)/.test(url.pathname) &&
+      !adminRoute(url.pathname, request) &&
       !/^\/health\/(?:liveness|readiness)$/.test(url.pathname)
     )
       return denied();

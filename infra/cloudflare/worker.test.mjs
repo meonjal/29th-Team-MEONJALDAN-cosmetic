@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import admin from './admin-api/worker.mjs';
@@ -8,7 +9,7 @@ for (const [worker, binding, route, cookie] of [
   [
     admin,
     'COSMETIC_ADMIN_API',
-    '/api/admin/auth/login',
+    '/api/auth/login',
     'cosmetic_admin_session=admin',
   ],
   [user, 'COSMETIC_USER_API', '/api/auth/kakao', 'cosmetic_session=user'],
@@ -63,6 +64,10 @@ for (const [worker, paths] of [
   [
     user,
     [
+      '/api/auth/me',
+      '/api/admins',
+      '/api/products',
+      '/api/product-categories',
       '/api/admin',
       '/api/admin/',
       '/api/admin/auth/me',
@@ -76,6 +81,9 @@ for (const [worker, paths] of [
   [
     admin,
     [
+      '/api/admin/auth/me',
+      '/api/auth/kakao',
+      '/api/auth/kakao/callback',
       '/api',
       '/api/brands',
       '/api/users/me/profile',
@@ -152,5 +160,85 @@ test('admin Swagger rejects writes and unrelated paths', async () => {
       (await admin.fetch(new Request(origin + path), {})).status,
       404,
     );
+  }
+});
+
+for (const resource of ['brands', 'interests']) {
+  test(resource + ' separates reads and writes by service', async () => {
+    const url = origin + '/api/' + resource;
+    for (const method of ['GET', 'HEAD', 'POST', 'PATCH', 'DELETE']) {
+      const read = method === 'GET' || method === 'HEAD';
+      const request = new Request(
+        url + (['PATCH', 'DELETE'].includes(method) ? '/id' : ''),
+        { method },
+      );
+      const env = {
+        COSMETIC_ADMIN_API: { fetch: () => new Response('admin') },
+        COSMETIC_USER_API: { fetch: () => new Response('user') },
+      };
+      assert.equal(
+        await (await (read ? user : admin).fetch(request, env)).text(),
+        read ? 'user' : 'admin',
+      );
+      assert.equal(
+        (await (read ? admin : user).fetch(request, {})).status,
+        404,
+      );
+    }
+  });
+}
+
+test('every OpenAPI operation reaches only its own service', async () => {
+  const { paths } = JSON.parse(
+    readFileSync(
+      new URL('../../apps/backend/openapi.json', import.meta.url),
+      'utf8',
+    ),
+  );
+  for (const [path, operations] of Object.entries(paths)) {
+    for (const [verb, operation] of Object.entries(operations)) {
+      if (!operation.operationId) continue;
+      const isAdmin =
+        operation.operationId === 'loginAdmin' ||
+        operation.security?.some((s) => 'adminSession' in s);
+      const req = new Request(origin + path.replace(/\{[^}]+\}/g, 'id'), {
+        method: verb.toUpperCase(),
+      });
+      const expected = isAdmin ? 'COSMETIC_ADMIN_API' : 'COSMETIC_USER_API';
+      const env = { [expected]: { fetch: () => new Response(expected) } };
+      assert.equal(
+        await (await (isAdmin ? admin : user).fetch(req, env)).text(),
+        expected,
+        operation.operationId,
+      );
+      assert.equal(
+        (await (isAdmin ? user : admin).fetch(req, {})).status,
+        404,
+        operation.operationId,
+      );
+    }
+  }
+});
+
+test('catalog preflight checks the intended HTTP method', async () => {
+  for (const [method, allowed, denied] of [
+    ['GET', user, admin],
+    ['POST', admin, user],
+  ]) {
+    const req = new Request(origin + '/api/brands', {
+      method: 'OPTIONS',
+      headers: { 'Access-Control-Request-Method': method },
+    });
+    const upstream = { fetch: () => new Response(null, { status: 204 }) };
+    assert.equal(
+      (
+        await allowed.fetch(req, {
+          COSMETIC_ADMIN_API: upstream,
+          COSMETIC_USER_API: upstream,
+        })
+      ).status,
+      204,
+    );
+    assert.equal((await denied.fetch(req, {})).status, 404);
   }
 });

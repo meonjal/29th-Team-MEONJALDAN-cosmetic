@@ -6,11 +6,11 @@
 
 생성 함수가 `/api`까지 포함한 경로를 만든다. 같은 출처라면 기본 설정을 사용한다. 별도 서버라면 앱 시작 시 `setApiBaseUrl`에 경로를 제외한 API 출처를 지정한다. 서버의 허용 출처와 브라우저 쿠키 정책도 확인한다.
 
-| 대상              | 쿠키                                        | 변경 요청                          |
-| ----------------- | ------------------------------------------- | ---------------------------------- |
-| 회원              | `cosmetic_session`                          | 로그인 포함 `X-CSRF-Protection: 1` |
-| 관리자            | `cosmetic_admin_session`, 경로 `/api/admin` | 로그인 포함 같은 헤더              |
-| 스토리지 서명 URL | 전송하지 않음                               | `credentials: 'omit'`으로 PUT      |
+| 대상              | 쿠키                                  | 변경 요청                          |
+| ----------------- | ------------------------------------- | ---------------------------------- |
+| 회원              | `cosmetic_session`                    | 로그인 포함 `X-CSRF-Protection: 1` |
+| 관리자            | `cosmetic_admin_session`, 경로 `/api` | 로그인 포함 같은 헤더              |
+| 스토리지 서명 URL | 전송하지 않음                         | `credentials: 'omit'`으로 PUT      |
 
 클라이언트는 서비스 요청에 `credentials: 'include'`와 변경 요청 헤더를 붙인다. HttpOnly 쿠키를 JS로 읽거나 Authorization 헤더에 복사하지 않는다. 파일 PUT은 일반 fetch로 수행하며 발급 요청과 같은 Content-Type, 실제 파일 바이트를 사용한다. FormData로 감싸지 않는다.
 

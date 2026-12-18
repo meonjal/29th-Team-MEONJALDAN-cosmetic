@@ -5,8 +5,8 @@ project=${1:?Choose user or admin}
 origin=${2:?Supply an HTTPS API origin}
 [[ "$origin" =~ ^https://[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || exit 64
 case "$project" in
-  user) allowed=/api/brands; expected=200; denied=/api/admin/auth/me ;;
-  admin) allowed=/api/admin/auth/me; expected=401; denied=/api/brands ;;
+  user) allowed=/api/brands; expected=200; denied=/api/auth/me ;;
+  admin) allowed=/api/auth/me; expected=401; denied=/api/brands ;;
   *) exit 64 ;;
 esac
 headers=$(mktemp)

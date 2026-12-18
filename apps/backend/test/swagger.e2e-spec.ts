@@ -68,12 +68,12 @@ describe('Swagger 응답 예시', () => {
     const failure = (path: string, method: string) =>
       body.paths[path][method].responses['403']?.content['application/json']
         .examples;
-    expect(Object.keys(failure('/api/admin/admins', 'get'))).toEqual([
+    expect(Object.keys(failure('/api/admins', 'get'))).toEqual([
       'ADMIN_PASSWORD_CHANGE_REQUIRED',
     ]);
-    expect(failure('/api/admin/auth/me', 'get')).toBeUndefined();
+    expect(failure('/api/auth/me', 'get')).toBeUndefined();
     expect(
-      Object.keys(failure('/api/admin/admins/{id}/unlock', 'post')).sort(),
+      Object.keys(failure('/api/admins/{id}/unlock', 'post')).sort(),
     ).toEqual([
       'ADMIN_PASSWORD_CHANGE_REQUIRED',
       'ADMIN_SELF_FORBIDDEN',

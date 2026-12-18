@@ -132,7 +132,7 @@ const withQueryKey = <T extends object, K>(
 };
 
 export const getLoginAdminUrl = () => {
-  return `/api/admin/auth/login`;
+  return `/api/auth/login`;
 };
 
 /**
@@ -229,7 +229,7 @@ export const useLoginAdmin = <
 };
 
 export const getGetCurrentAdminUrl = () => {
-  return `/api/admin/auth/me`;
+  return `/api/auth/me`;
 };
 
 /**
@@ -246,7 +246,7 @@ export const getCurrentAdmin = async (
 };
 
 export const getGetCurrentAdminQueryKey = () => {
-  return [`/api/admin/auth/me`] as const;
+  return [`/api/auth/me`] as const;
 };
 
 export const getGetCurrentAdminQueryOptions = <
@@ -393,7 +393,7 @@ export function useGetCurrentAdmin<
 }
 
 export const getChangeAdminPasswordUrl = () => {
-  return `/api/admin/auth/password`;
+  return `/api/auth/password`;
 };
 
 /**
@@ -496,7 +496,7 @@ export const useChangeAdminPassword = <
 };
 
 export const getLogoutAdminUrl = () => {
-  return `/api/admin/auth/logout`;
+  return `/api/auth/logout`;
 };
 
 /**
@@ -584,7 +584,7 @@ export const useLogoutAdmin = <
 };
 
 export const getLogoutAllAdminSessionsUrl = () => {
-  return `/api/admin/auth/logout-all`;
+  return `/api/auth/logout-all`;
 };
 
 /**
@@ -676,7 +676,7 @@ export const useLogoutAllAdminSessions = <
 };
 
 export const getCreateAdminUrl = () => {
-  return `/api/admin/admins`;
+  return `/api/admins`;
 };
 
 /**
@@ -773,7 +773,7 @@ export const useCreateAdmin = <
 };
 
 export const getListAdminsUrl = () => {
-  return `/api/admin/admins`;
+  return `/api/admins`;
 };
 
 /**
@@ -790,7 +790,7 @@ export const listAdmins = async (
 };
 
 export const getListAdminsQueryKey = () => {
-  return [`/api/admin/admins`] as const;
+  return [`/api/admins`] as const;
 };
 
 export const getListAdminsQueryOptions = <
@@ -921,7 +921,7 @@ export function useListAdmins<
 }
 
 export const getGetAdminUrl = (id: string) => {
-  return `/api/admin/admins/${id}`;
+  return `/api/admins/${id}`;
 };
 
 /**
@@ -939,7 +939,7 @@ export const getAdmin = async (
 };
 
 export const getGetAdminQueryKey = (id: string) => {
-  return [`/api/admin/admins/${id}`] as const;
+  return [`/api/admins/${id}`] as const;
 };
 
 export const getGetAdminQueryOptions = <
@@ -1080,7 +1080,7 @@ export function useGetAdmin<
 }
 
 export const getRenameAdminUrl = (id: string) => {
-  return `/api/admin/admins/${id}`;
+  return `/api/admins/${id}`;
 };
 
 /**
@@ -1181,7 +1181,7 @@ export const useRenameAdmin = <
 };
 
 export const getUnlockAdminUrl = (id: string) => {
-  return `/api/admin/admins/${id}/unlock`;
+  return `/api/admins/${id}/unlock`;
 };
 
 /**
@@ -1273,7 +1273,7 @@ export const useUnlockAdmin = <
 };
 
 export const getDisableAdminUrl = (id: string) => {
-  return `/api/admin/admins/${id}/disable`;
+  return `/api/admins/${id}/disable`;
 };
 
 /**
@@ -1365,7 +1365,7 @@ export const useDisableAdmin = <
 };
 
 export const getEnableAdminUrl = (id: string) => {
-  return `/api/admin/admins/${id}/enable`;
+  return `/api/admins/${id}/enable`;
 };
 
 /**
@@ -1457,7 +1457,7 @@ export const useEnableAdmin = <
 };
 
 export const getResetAdminPasswordUrl = (id: string) => {
-  return `/api/admin/admins/${id}/reset-password`;
+  return `/api/admins/${id}/reset-password`;
 };
 
 /**
@@ -1567,8 +1567,8 @@ export const getGetAdminHistoryUrl = (
   const stringifiedParams = normalizedParams.toString();
 
   return stringifiedParams.length > 0
-    ? `/api/admin/admins/${id}/login-histories?${stringifiedParams}`
-    : `/api/admin/admins/${id}/login-histories`;
+    ? `/api/admins/${id}/login-histories?${stringifiedParams}`
+    : `/api/admins/${id}/login-histories`;
 };
 
 /**
@@ -1591,7 +1591,7 @@ export const getGetAdminHistoryQueryKey = (
   params?: GetAdminHistoryParams,
 ) => {
   return [
-    `/api/admin/admins/${id}/login-histories`,
+    `/api/admins/${id}/login-histories`,
     ...(params ? [params] : []),
   ] as const;
 };
@@ -1762,7 +1762,7 @@ export function useGetAdminHistory<
 }
 
 export const getCreateAdminInterestUrl = () => {
-  return `/api/admin/interests`;
+  return `/api/interests`;
 };
 
 /**
@@ -1860,207 +1860,6 @@ export const useCreateAdminInterest = <
 > => {
   return useMutation(
     getCreateAdminInterestMutationOptions(options),
-    queryClient,
-  );
-};
-
-export const getUpdateAdminInterestUrl = (id: string) => {
-  return `/api/admin/interests/${id}`;
-};
-
-/**
- * 이름 또는 표시 순서를 변경합니다. 변경할 필드만 보내세요. 회원의 기존 선택은 같은 ID를 유지합니다.
- * @summary 관심사 수정
- */
-export const updateAdminInterest = async (
-  id: string,
-  updateInterestRequest: UpdateInterestRequest,
-  options?: Parameters<typeof http>[1],
-): Promise<InterestApiResponse> => {
-  return http<InterestApiResponse>(getUpdateAdminInterestUrl(id), {
-    ...options,
-    method: 'PATCH',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(updateInterestRequest),
-  });
-};
-
-export const getUpdateAdminInterestMutationKey = () =>
-  ['updateAdminInterest'] as const;
-
-export const getUpdateAdminInterestMutationOptions = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateAdminInterest>>,
-    TError,
-    UpdateAdminInterestMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateAdminInterest>>,
-  TError,
-  UpdateAdminInterestMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateAdminInterestMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateAdminInterest>>,
-    UpdateAdminInterestMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
-
-    return updateAdminInterest(id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type UpdateAdminInterestMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateAdminInterest>>
->;
-export type UpdateAdminInterestMutationBody = UpdateInterestRequest;
-export type UpdateAdminInterestMutationError = ErrorType<ApiFailureBody>;
-export type UpdateAdminInterestMutationVariables = {
-  id: string;
-  data: UpdateInterestRequest;
-};
-
-/**
- * 이름 또는 표시 순서를 변경합니다. 변경할 필드만 보내세요. 회원의 기존 선택은 같은 ID를 유지합니다.
- * @summary 관심사 수정
- */
-export const useUpdateAdminInterest = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateAdminInterest>>,
-      TError,
-      UpdateAdminInterestMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateAdminInterest>>,
-  TError,
-  UpdateAdminInterestMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getUpdateAdminInterestMutationOptions(options),
-    queryClient,
-  );
-};
-
-export const getDeleteAdminInterestUrl = (id: string) => {
-  return `/api/admin/interests/${id}`;
-};
-
-/**
- * 프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
- * @summary 관심사 삭제
- */
-export const deleteAdminInterest = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<void> => {
-  return http<void>(getDeleteAdminInterestUrl(id), {
-    ...options,
-    method: 'DELETE',
-  });
-};
-
-export const getDeleteAdminInterestMutationKey = () =>
-  ['deleteAdminInterest'] as const;
-
-export const getDeleteAdminInterestMutationOptions = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteAdminInterest>>,
-    TError,
-    DeleteAdminInterestMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteAdminInterest>>,
-  TError,
-  DeleteAdminInterestMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteAdminInterestMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteAdminInterest>>,
-    DeleteAdminInterestMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
-
-    return deleteAdminInterest(id, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type DeleteAdminInterestMutationResult = NonNullable<
-  Awaited<ReturnType<typeof deleteAdminInterest>>
->;
-
-export type DeleteAdminInterestMutationError = ErrorType<ApiFailureBody>;
-export type DeleteAdminInterestMutationVariables = { id: string };
-
-/**
- * 프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
- * @summary 관심사 삭제
- */
-export const useDeleteAdminInterest = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteAdminInterest>>,
-      TError,
-      DeleteAdminInterestMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteAdminInterest>>,
-  TError,
-  DeleteAdminInterestMutationVariables,
-  TContext
-> => {
-  return useMutation(
-    getDeleteAdminInterestMutationOptions(options),
     queryClient,
   );
 };
@@ -2233,8 +2032,209 @@ export function useListInterests<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getUpdateAdminInterestUrl = (id: string) => {
+  return `/api/interests/${id}`;
+};
+
+/**
+ * 이름 또는 표시 순서를 변경합니다. 변경할 필드만 보내세요. 회원의 기존 선택은 같은 ID를 유지합니다.
+ * @summary 관심사 수정
+ */
+export const updateAdminInterest = async (
+  id: string,
+  updateInterestRequest: UpdateInterestRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<InterestApiResponse> => {
+  return http<InterestApiResponse>(getUpdateAdminInterestUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(updateInterestRequest),
+  });
+};
+
+export const getUpdateAdminInterestMutationKey = () =>
+  ['updateAdminInterest'] as const;
+
+export const getUpdateAdminInterestMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminInterest>>,
+    TError,
+    UpdateAdminInterestMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminInterest>>,
+  TError,
+  UpdateAdminInterestMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateAdminInterestMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminInterest>>,
+    UpdateAdminInterestMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminInterest(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminInterestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminInterest>>
+>;
+export type UpdateAdminInterestMutationBody = UpdateInterestRequest;
+export type UpdateAdminInterestMutationError = ErrorType<ApiFailureBody>;
+export type UpdateAdminInterestMutationVariables = {
+  id: string;
+  data: UpdateInterestRequest;
+};
+
+/**
+ * 이름 또는 표시 순서를 변경합니다. 변경할 필드만 보내세요. 회원의 기존 선택은 같은 ID를 유지합니다.
+ * @summary 관심사 수정
+ */
+export const useUpdateAdminInterest = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdminInterest>>,
+      TError,
+      UpdateAdminInterestMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminInterest>>,
+  TError,
+  UpdateAdminInterestMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUpdateAdminInterestMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getDeleteAdminInterestUrl = (id: string) => {
+  return `/api/interests/${id}`;
+};
+
+/**
+ * 프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
+ * @summary 관심사 삭제
+ */
+export const deleteAdminInterest = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getDeleteAdminInterestUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeleteAdminInterestMutationKey = () =>
+  ['deleteAdminInterest'] as const;
+
+export const getDeleteAdminInterestMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdminInterest>>,
+    TError,
+    DeleteAdminInterestMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAdminInterest>>,
+  TError,
+  DeleteAdminInterestMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteAdminInterestMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAdminInterest>>,
+    DeleteAdminInterestMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAdminInterest(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAdminInterestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAdminInterest>>
+>;
+
+export type DeleteAdminInterestMutationError = ErrorType<ApiFailureBody>;
+export type DeleteAdminInterestMutationVariables = { id: string };
+
+/**
+ * 프로필이나 게시글에서 사용 중인 관심사는 삭제할 수 없습니다. 409이면 연결된 선택 내역을 확인하세요. 성공 시 목록에서 제거하세요.
+ * @summary 관심사 삭제
+ */
+export const useDeleteAdminInterest = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteAdminInterest>>,
+      TError,
+      DeleteAdminInterestMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAdminInterest>>,
+  TError,
+  DeleteAdminInterestMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getDeleteAdminInterestMutationOptions(options),
+    queryClient,
+  );
+};
+
 export const getCreateAdminBrandUrl = () => {
-  return `/api/admin/brands`;
+  return `/api/brands`;
 };
 
 /**
@@ -2329,201 +2329,6 @@ export const useCreateAdminBrand = <
   TContext
 > => {
   return useMutation(getCreateAdminBrandMutationOptions(options), queryClient);
-};
-
-export const getUpdateAdminBrandUrl = (id: string) => {
-  return `/api/admin/brands/${id}`;
-};
-
-/**
- * 이름 또는 표시 순서를 변경합니다. 기존 게시글 태그에 저장한 작성 당시 브랜드명은 유지됩니다.
- * @summary 브랜드 수정
- */
-export const updateAdminBrand = async (
-  id: string,
-  updateBrandRequest: UpdateBrandRequest,
-  options?: Parameters<typeof http>[1],
-): Promise<BrandApiResponse> => {
-  return http<BrandApiResponse>(getUpdateAdminBrandUrl(id), {
-    ...options,
-    method: 'PATCH',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(updateBrandRequest),
-  });
-};
-
-export const getUpdateAdminBrandMutationKey = () =>
-  ['updateAdminBrand'] as const;
-
-export const getUpdateAdminBrandMutationOptions = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof updateAdminBrand>>,
-    TError,
-    UpdateAdminBrandMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof updateAdminBrand>>,
-  TError,
-  UpdateAdminBrandMutationVariables,
-  TContext
-> => {
-  const mutationKey = getUpdateAdminBrandMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof updateAdminBrand>>,
-    UpdateAdminBrandMutationVariables
-  > = (props) => {
-    const { id, data } = props ?? {};
-
-    return updateAdminBrand(id, data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type UpdateAdminBrandMutationResult = NonNullable<
-  Awaited<ReturnType<typeof updateAdminBrand>>
->;
-export type UpdateAdminBrandMutationBody = UpdateBrandRequest;
-export type UpdateAdminBrandMutationError = ErrorType<ApiFailureBody>;
-export type UpdateAdminBrandMutationVariables = {
-  id: string;
-  data: UpdateBrandRequest;
-};
-
-/**
- * 이름 또는 표시 순서를 변경합니다. 기존 게시글 태그에 저장한 작성 당시 브랜드명은 유지됩니다.
- * @summary 브랜드 수정
- */
-export const useUpdateAdminBrand = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof updateAdminBrand>>,
-      TError,
-      UpdateAdminBrandMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof updateAdminBrand>>,
-  TError,
-  UpdateAdminBrandMutationVariables,
-  TContext
-> => {
-  return useMutation(getUpdateAdminBrandMutationOptions(options), queryClient);
-};
-
-export const getDeleteAdminBrandUrl = (id: string) => {
-  return `/api/admin/brands/${id}`;
-};
-
-/**
- * 선호 브랜드로 선택됐거나 상품이 연결된 브랜드는 삭제할 수 없습니다. 409이면 연결 상태를 확인하세요.
- * @summary 브랜드 삭제
- */
-export const deleteAdminBrand = async (
-  id: string,
-  options?: Parameters<typeof http>[1],
-): Promise<void> => {
-  return http<void>(getDeleteAdminBrandUrl(id), {
-    ...options,
-    method: 'DELETE',
-  });
-};
-
-export const getDeleteAdminBrandMutationKey = () =>
-  ['deleteAdminBrand'] as const;
-
-export const getDeleteAdminBrandMutationOptions = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof deleteAdminBrand>>,
-    TError,
-    DeleteAdminBrandMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof deleteAdminBrand>>,
-  TError,
-  DeleteAdminBrandMutationVariables,
-  TContext
-> => {
-  const mutationKey = getDeleteAdminBrandMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof deleteAdminBrand>>,
-    DeleteAdminBrandMutationVariables
-  > = (props) => {
-    const { id } = props ?? {};
-
-    return deleteAdminBrand(id, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type DeleteAdminBrandMutationResult = NonNullable<
-  Awaited<ReturnType<typeof deleteAdminBrand>>
->;
-
-export type DeleteAdminBrandMutationError = ErrorType<ApiFailureBody>;
-export type DeleteAdminBrandMutationVariables = { id: string };
-
-/**
- * 선호 브랜드로 선택됐거나 상품이 연결된 브랜드는 삭제할 수 없습니다. 409이면 연결 상태를 확인하세요.
- * @summary 브랜드 삭제
- */
-export const useDeleteAdminBrand = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof deleteAdminBrand>>,
-      TError,
-      DeleteAdminBrandMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof deleteAdminBrand>>,
-  TError,
-  DeleteAdminBrandMutationVariables,
-  TContext
-> => {
-  return useMutation(getDeleteAdminBrandMutationOptions(options), queryClient);
 };
 
 export const getSearchBrandsUrl = (params?: SearchBrandsParams) => {
@@ -2694,8 +2499,203 @@ export function useSearchBrands<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getUpdateAdminBrandUrl = (id: string) => {
+  return `/api/brands/${id}`;
+};
+
+/**
+ * 이름 또는 표시 순서를 변경합니다. 기존 게시글 태그에 저장한 작성 당시 브랜드명은 유지됩니다.
+ * @summary 브랜드 수정
+ */
+export const updateAdminBrand = async (
+  id: string,
+  updateBrandRequest: UpdateBrandRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<BrandApiResponse> => {
+  return http<BrandApiResponse>(getUpdateAdminBrandUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(updateBrandRequest),
+  });
+};
+
+export const getUpdateAdminBrandMutationKey = () =>
+  ['updateAdminBrand'] as const;
+
+export const getUpdateAdminBrandMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminBrand>>,
+    TError,
+    UpdateAdminBrandMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminBrand>>,
+  TError,
+  UpdateAdminBrandMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateAdminBrandMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminBrand>>,
+    UpdateAdminBrandMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdminBrand(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminBrand>>
+>;
+export type UpdateAdminBrandMutationBody = UpdateBrandRequest;
+export type UpdateAdminBrandMutationError = ErrorType<ApiFailureBody>;
+export type UpdateAdminBrandMutationVariables = {
+  id: string;
+  data: UpdateBrandRequest;
+};
+
+/**
+ * 이름 또는 표시 순서를 변경합니다. 기존 게시글 태그에 저장한 작성 당시 브랜드명은 유지됩니다.
+ * @summary 브랜드 수정
+ */
+export const useUpdateAdminBrand = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdminBrand>>,
+      TError,
+      UpdateAdminBrandMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminBrand>>,
+  TError,
+  UpdateAdminBrandMutationVariables,
+  TContext
+> => {
+  return useMutation(getUpdateAdminBrandMutationOptions(options), queryClient);
+};
+
+export const getDeleteAdminBrandUrl = (id: string) => {
+  return `/api/brands/${id}`;
+};
+
+/**
+ * 선호 브랜드로 선택됐거나 상품이 연결된 브랜드는 삭제할 수 없습니다. 409이면 연결 상태를 확인하세요.
+ * @summary 브랜드 삭제
+ */
+export const deleteAdminBrand = async (
+  id: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getDeleteAdminBrandUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeleteAdminBrandMutationKey = () =>
+  ['deleteAdminBrand'] as const;
+
+export const getDeleteAdminBrandMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdminBrand>>,
+    TError,
+    DeleteAdminBrandMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAdminBrand>>,
+  TError,
+  DeleteAdminBrandMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteAdminBrandMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAdminBrand>>,
+    DeleteAdminBrandMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteAdminBrand(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAdminBrandMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAdminBrand>>
+>;
+
+export type DeleteAdminBrandMutationError = ErrorType<ApiFailureBody>;
+export type DeleteAdminBrandMutationVariables = { id: string };
+
+/**
+ * 선호 브랜드로 선택됐거나 상품이 연결된 브랜드는 삭제할 수 없습니다. 409이면 연결 상태를 확인하세요.
+ * @summary 브랜드 삭제
+ */
+export const useDeleteAdminBrand = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteAdminBrand>>,
+      TError,
+      DeleteAdminBrandMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAdminBrand>>,
+  TError,
+  DeleteAdminBrandMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeleteAdminBrandMutationOptions(options), queryClient);
+};
+
 export const getListAdminProductCategoriesUrl = () => {
-  return `/api/admin/product-categories`;
+  return `/api/product-categories`;
 };
 
 /**
@@ -2712,7 +2712,7 @@ export const listAdminProductCategories = async (
 };
 
 export const getListAdminProductCategoriesQueryKey = () => {
-  return [`/api/admin/product-categories`] as const;
+  return [`/api/product-categories`] as const;
 };
 
 export const getListAdminProductCategoriesQueryOptions = <
@@ -2864,7 +2864,7 @@ export function useListAdminProductCategories<
 }
 
 export const getCreateAdminProductCategoryUrl = () => {
-  return `/api/admin/product-categories`;
+  return `/api/product-categories`;
 };
 
 /**
@@ -2968,7 +2968,7 @@ export const useCreateAdminProductCategory = <
 };
 
 export const getIssueAdminProductImageUploadUrl = () => {
-  return `/api/admin/products/image-upload-urls`;
+  return `/api/products/image-upload-urls`;
 };
 
 /**
@@ -3072,7 +3072,7 @@ export const useIssueAdminProductImageUpload = <
 };
 
 export const getCreateAdminProductUrl = () => {
-  return `/api/admin/products`;
+  return `/api/products`;
 };
 
 /**
