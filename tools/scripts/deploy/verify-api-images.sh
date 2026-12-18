@@ -39,6 +39,7 @@ for service in "${services[@]}"; do
   curl -fsS --max-time 10 -D "$RUNNER_TEMP/headers" "http://127.0.0.1:$port/health/readiness" |
     jq -e '.status == "ok"'
   [[ $(docker compose -f infra/compose.yaml exec -T "$service" printenv BUILD_REVISION) == "$GITHUB_SHA" ]]
+  grep -Ei "^X-Cosmetic-Revision: $GITHUB_SHA[[:space:]]*$" "$RUNNER_TEMP/headers"
   grep -i "^X-Cosmetic-Service: $service" "$RUNNER_TEMP/headers"
   if [[ "$service" == admin-api ]]; then
     [[ $(curl -sS -o /dev/null -w '%{http_code}' "$url/brands") == 404 ]]

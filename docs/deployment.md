@@ -2,7 +2,7 @@
 
 [문서 안내](README.md) · [배포 설계](adr/0002-onprem-deployment.md) · [인증 설정](../apps/backend/docs/authentication.md) · [R2 환경 변수](../apps/backend/docs/storage.md)
 
-pnpm 명령은 `apps/`에서, 나머지 명령은 저장소 루트에서 실행한다. 기존 환경에 배포할 때는 [수동 워크플로](#github-actions에서-수동-배포)에서 시작한다. 새 환경을 구성할 때는 아래 Docker 설정과 [Vercel 설정](#vercel-배포)을 확인한다.
+pnpm 명령은 `apps/`에서, 나머지 명령은 저장소 루트에서 실행한다. 기존 환경의 백엔드는 main 병합으로 배포한다. 웹 또는 개별 API를 배포할 때는 [수동 워크플로](#github-actions에서-수동-배포)에서 시작한다. 새 환경을 구성할 때는 아래 Docker 설정과 [Vercel 설정](#vercel-배포)을 확인한다.
 
 ## Docker Desktop에서 실행
 
@@ -77,9 +77,16 @@ bash tools/scripts/deploy/verify-worker.sh admin https://cosmetic-admin-api.meon
 
 [설계 결정](adr/0005-api-workers.md)
 
+## 백엔드 자동 배포
+
+1. main 대상 PR과 main push는 Backend CI에서 두 API의 테스트, OpenAPI 계약과 컨테이너를 검증한다. PR에서는 이미지를 게시하거나 배포하지 않는다.
+2. main push에서 두 ARM64 이미지의 GHCR 게시까지 성공하면 Backend CD가 실행된다. 같은 저장소의 최신 main 실행인지 확인하고 그 실행의 이미지 다이제스트만 사용한다. Tailscale과 SSH를 통해 관리자와 사용자 API를 맥에 순차 배포한다.
+3. 둘 다 성공하면 GitHub 호스팅 러너에서 `verify-external` 두 작업을 병렬 실행한다. [공개 주소 검사](../tools/scripts/deploy/verify-worker.sh)는 서비스 헤더와 상태, 준비 응답의 `X-Cosmetic-Revision`과 CI 커밋 일치, 브랜드 조회 200, 비로그인 관리자 조회 401, 교차 접근 404를 확인한다. 두 도메인의 OpenAPI와 정적 파일을 조회하고 [Chrome 검사](../tools/scripts/deploy/verify-swagger.mjs)로 Swagger 제목과 모든 문서 경로가 표시되는지 확인한다.
+4. 서비스별로 10초 간격으로 최대 3회 검증한다. 계속 실패하면 Backend CD가 실패한다. 배포한 이미지는 유지하고 실패한 작업 로그에서 경로와 커밋을 확인한 뒤 Worker, Tunnel과 맥 상태를 확인한다. 수동 CI는 자동 배포로 이어지지 않는다. 수동 CD는 선택한 API만 배포하고 위의 두 서비스 검증은 생략한다.
+
 ## GitHub Actions에서 수동 배포
 
-GitHub의 **Actions → Run workflow**에서 각 워크플로를 직접 실행한다. PR 생성과 브랜치 푸시로는 아래 네 워크플로가 시작되지 않는다. 프로덕션 배포는 `main`에서 실행한다.
+GitHub의 **Actions → Run workflow**에서 각 워크플로를 직접 실행한다. 프로덕션 배포는 `main`에서 실행한다.
 
 | 워크플로        | 실행 내용                                                                                                                             |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
