@@ -31,6 +31,7 @@ CLAUDE.md는 이 파일의 심볼릭 링크이고, Gemini CLI는 `.gemini/settin
 - 비밀 값은 커밋하지 않는다. 앱별 `.env.example`에 키 이름만 둔다.
 - 배포용 SSH 키는 Cosmetic 전용 강제 명령으로 제한하고, 맥에 설치되는 수신기 변경 시 `bash tools/scripts/deploy/test-cosmetic-ssh.sh`를 실행한다. 백엔드 Docker Desktop 배포와 터널 확인은 [Docker 실행 절차](docs/deployment.md#docker-desktop에서-실행)를 따른다.
 - GitHub Actions에서 선택한 웹 앱은 Vercel로, 백엔드는 맥 Docker Desktop으로 수동 배포한다. 실행 방법은 [수동 배포 절차](docs/deployment.md#github-actions에서-수동-배포)를 따른다.
+- API Worker 배포는 [서비스별 Worker 배포 절차](docs/deployment.md#api-worker-배포)를 따른다.
 
 ## 문서
 
