@@ -2,11 +2,13 @@ import { AlertLogger } from '../notification/infra-external/alert.logger';
 import { requestExamples } from './http/request-examples';
 import { adminErrorStatuses, responseExamples } from './http/response-examples';
 import { requestValidationPipe } from './http/validation';
-import { INestApplication } from '@nestjs/common';
+import { ConsoleLogger, INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { ApiErrorDetail, HttpErrorFilter } from './http/error-response';
 import { requestLog } from './http/request-log';
+import { LogShipper } from './logging/log-shipper';
+import { ShippingLogger } from './logging/shipping-logger';
 import type { Type } from '@nestjs/common';
 
 export const GLOBAL_PREFIX = 'api';
@@ -39,12 +41,21 @@ export async function createModuleApp(
     process.env.SLACK_ALERT_CHANNEL_ID?.trim()
       ? app.get(AlertLogger)
       : undefined;
-  if (alerts) {
-    app.useLogger(alerts);
-    app.use(alerts.observeHttp);
-  }
+  const shipper = options.logger !== false ? app.get(LogShipper) : undefined;
+  const shipping = shipper?.enabled
+    ? new ShippingLogger(alerts ?? new ConsoleLogger(), shipper)
+    : undefined;
+  const logger = shipping ?? alerts;
+  if (logger) app.useLogger(logger);
+  if (shipping) app.use(shipping.trackRequest);
+  if (alerts) app.use(alerts.observeHttp);
   app.useGlobalPipes(requestValidationPipe());
-  app.useGlobalFilters(new HttpErrorFilter(alerts?.captureException));
+  app.useGlobalFilters(
+    new HttpErrorFilter((error) => {
+      alerts?.captureException(error);
+      shipping?.captureException(error);
+    }),
+  );
   app.setGlobalPrefix(GLOBAL_PREFIX, {
     exclude: ['health/liveness', 'health/readiness'],
   });

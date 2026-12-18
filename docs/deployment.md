@@ -123,6 +123,10 @@ WHERE s.user_id IS NULL;
 
 Backend CD에서는 저장소 Actions Secrets에 `SLACK_NOTIFICATION_BOT_TOKEN`과 `SLACK_ALERT_CHANNEL_ID`를 각각 원문으로 등록한다. 두 값은 `BACKEND_ENV`에서 제외한다. 두 API가 같은 채널을 사용하며 배포 시 `SERVICE_NAME`을 대상 API 이름으로 지정한다. 두 값이 모두 없으면 알림을 끄고, 한 값만 있거나 형식이 잘못되면 배포를 중단한다. [봇 설정 및 알림 정책](../apps/backend/docs/setup.md#slack-운영-알림)을 참고한다.
 
+### 로그 저장소
+
+저장소 Actions Secret `LOG_INGEST_AUTH`에 쓰기 전용 계정을 `계정:비밀번호` 원문으로 등록하면 두 API가 `https://logs.meonjal.app/api/v1/ingest`로 로그를 보낸다. 이 주소는 쓰기 경로만 공개한다. Secret이 없으면 전송을 끄고, 형식이 잘못되면 배포를 중단한다. [저장 항목과 장애 시 동작](../apps/backend/docs/setup.md#로그-저장소-전송)을 참고한다.
+
 ### 맥 백엔드 배포
 
 **헬스 체크 경로 전환 시** 첫 배포 전에 아래 설치 절차에 따라 맥의 고정 수신기 파일 중 `infra/compose.yaml`과 `tools/scripts/deploy/deploy-onprem.sh`를 함께 갱신한다. 새 이미지에 기존 수신기를 사용하면 배포 검증이 실패한다. 새 수신기는 배포 실패 시 직전 컨테이너의 헬스 체크 설정을 확인하고, 구버전으로 복구할 때만 기존 경로를 사용한다.

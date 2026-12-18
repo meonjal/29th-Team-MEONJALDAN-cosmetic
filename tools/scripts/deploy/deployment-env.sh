@@ -7,7 +7,7 @@ deployment_env() {
   esac
 
   printf '%s' "$BACKEND_ENV" | base64 -d | awk -v service="$SERVICE" -v override="${R2_ENV:+yes}" '
-    /^(SLACK_NOTIFICATION_BOT_TOKEN|SLACK_ALERT_CHANNEL_ID|SERVICE_NAME)=/ { next }
+    /^(SLACK_NOTIFICATION_BOT_TOKEN|SLACK_ALERT_CHANNEL_ID|SERVICE_NAME|LOG_INGEST_URL|LOG_INGEST_AUTH)=/ { next }
     /^(ADMIN_API_KEY=|PRODUCT_)/ { next }
     /^(STORAGE_PROVIDER|R2_ACCOUNT_ID|R2_BUCKET|R2_ACCESS_KEY_ID|R2_SECRET_ACCESS_KEY)=/ {
       if (!override) print
@@ -21,8 +21,20 @@ deployment_env() {
       echo 'Invalid Slack alert configuration' >&2
       return 1
     fi
-    printf 'SLACK_NOTIFICATION_BOT_TOKEN=%s\nSLACK_ALERT_CHANNEL_ID=%s\nSERVICE_NAME=%s\n' \
-      "$SLACK_NOTIFICATION_BOT_TOKEN" "$SLACK_ALERT_CHANNEL_ID" "$SERVICE"
+    printf 'SLACK_NOTIFICATION_BOT_TOKEN=%s\nSLACK_ALERT_CHANNEL_ID=%s\n' \
+      "$SLACK_NOTIFICATION_BOT_TOKEN" "$SLACK_ALERT_CHANNEL_ID"
+  fi
+
+  if [[ -n "${LOG_INGEST_AUTH:-}" ]]; then
+    if [[ ! "$LOG_INGEST_AUTH" =~ ^[a-z0-9-]+:[A-Za-z0-9]+$ ]]; then
+      echo 'Invalid log ingest configuration' >&2
+      return 1
+    fi
+    printf 'LOG_INGEST_URL=https://logs.meonjal.app/api/v1/ingest\nLOG_INGEST_AUTH=%s\n' "$LOG_INGEST_AUTH"
+  fi
+
+  if [[ -n "${SLACK_NOTIFICATION_BOT_TOKEN:-}" || -n "${LOG_INGEST_AUTH:-}" ]]; then
+    printf 'SERVICE_NAME=%s\n' "$SERVICE"
   fi
 
   if [[ -n "${R2_ENV:-}" ]]; then
