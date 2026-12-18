@@ -40,4 +40,5 @@ COPY --from=backend-dist / apps/backend/dist/
 ARG BUILD_REVISION=local
 ENV NODE_ENV=production BUILD_REVISION=$BUILD_REVISION
 USER node
-CMD ["node", "apps/backend/dist/main.js"]
+# 오류 위치를 번들이 아닌 원본 TypeScript 파일과 줄로 기록한다.
+CMD ["node", "--enable-source-maps", "apps/backend/dist/main.js"]

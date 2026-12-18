@@ -6,17 +6,22 @@ import {
   summarize,
   warningDetails,
 } from '../../notification/infra-external/alert.logger';
+import type { ErrorShipper } from './error-shipper';
 import type { LogRow, LogShipper } from './log-shipper';
 
 type Level = 'debug' | 'info' | 'warn' | 'error' | 'fatal';
 
-/** 기존 로거의 출력은 그대로 두고, 민감 정보를 뺀 사본을 로그 저장소로 보낸다. */
+/** 기존 로거의 출력은 그대로 두고, 민감 정보를 뺀 사본을 로그·에러 저장소로 보낸다. */
 export class ShippingLogger implements LoggerService {
-  private readonly requests = new AsyncLocalStorage<string>();
+  private readonly requests = new AsyncLocalStorage<{
+    id: string;
+    req: IncomingMessage & { route?: { path?: unknown } };
+  }>();
 
   constructor(
     private readonly inner: LoggerService,
     private readonly shipper: LogShipper,
+    private readonly errors: ErrorShipper,
   ) {}
 
   log(message: unknown, ...params: unknown[]) {
@@ -50,12 +55,12 @@ export class ShippingLogger implements LoggerService {
 
   /** requestLog 다음에 등록한다. 같은 요청의 로그를 X-Request-Id로 묶는다. */
   readonly trackRequest = (
-    _req: IncomingMessage,
+    req: IncomingMessage,
     res: ServerResponse,
     next: () => void,
   ) => {
     const id = res.getHeader('X-Request-Id');
-    if (typeof id === 'string') this.requests.run(id, next);
+    if (typeof id === 'string') this.requests.run({ id, req }, next);
     else next();
   };
 
@@ -78,6 +83,8 @@ export class ShippingLogger implements LoggerService {
         typeof context === 'string' && /^[\p{L}\p{N}_. -]{1,80}$/u.test(context)
           ? summarize(context)
           : undefined;
+      const request = this.requests.getStore();
+      const http = requestRow(message);
       this.shipper.push({
         occurred_at: new Date().toISOString(),
         level,
@@ -85,11 +92,26 @@ export class ShippingLogger implements LoggerService {
         environment: process.env.NODE_ENV || 'unknown',
         revision: process.env.BUILD_REVISION || undefined,
         source,
-        trace_id: this.requests.getStore(),
-        ...(requestRow(message) ?? describe(level, message, params[0])),
+        trace_id: request?.id,
+        ...(http ?? describe(level, message, params[0])),
       });
+      // 요청 로그의 5xx는 원인 예외가 따로 기록되므로 제외한다.
+      if ((level === 'error' || level === 'fatal') && !http) {
+        const path = request?.req.route?.path;
+        this.errors.report({
+          level,
+          error: message,
+          stack: params[0],
+          source,
+          traceId: request?.id,
+          transaction:
+            typeof path === 'string'
+              ? `${request?.req.method} ${path}`
+              : undefined,
+        });
+      }
     } catch {
-      // 로그 전송 준비가 실패해도 요청 처리는 계속한다.
+      // 전송 준비가 실패해도 요청 처리는 계속한다.
     }
   }
 }

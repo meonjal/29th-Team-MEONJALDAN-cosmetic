@@ -7,7 +7,7 @@ deployment_env() {
   esac
 
   printf '%s' "$BACKEND_ENV" | base64 -d | awk -v service="$SERVICE" -v override="${R2_ENV:+yes}" '
-    /^(SLACK_NOTIFICATION_BOT_TOKEN|SLACK_ALERT_CHANNEL_ID|SERVICE_NAME|LOG_INGEST_URL|LOG_INGEST_AUTH)=/ { next }
+    /^(SLACK_NOTIFICATION_BOT_TOKEN|SLACK_ALERT_CHANNEL_ID|SERVICE_NAME|LOG_INGEST_URL|LOG_INGEST_AUTH|SENTRY_DSN)=/ { next }
     /^(ADMIN_API_KEY=|PRODUCT_)/ { next }
     /^(STORAGE_PROVIDER|R2_ACCOUNT_ID|R2_BUCKET|R2_ACCESS_KEY_ID|R2_SECRET_ACCESS_KEY)=/ {
       if (!override) print
@@ -33,7 +33,15 @@ deployment_env() {
     printf 'LOG_INGEST_URL=https://logs.meonjal.app/api/v1/ingest\nLOG_INGEST_AUTH=%s\n' "$LOG_INGEST_AUTH"
   fi
 
-  if [[ -n "${SLACK_NOTIFICATION_BOT_TOKEN:-}" || -n "${LOG_INGEST_AUTH:-}" ]]; then
+  if [[ -n "${SENTRY_DSN:-}" ]]; then
+    if [[ ! "$SENTRY_DSN" =~ ^https://[a-f0-9-]+@errors\.meonjal\.app/[0-9]+$ ]]; then
+      echo 'Invalid error reporting configuration' >&2
+      return 1
+    fi
+    printf 'SENTRY_DSN=%s\n' "$SENTRY_DSN"
+  fi
+
+  if [[ -n "${SLACK_NOTIFICATION_BOT_TOKEN:-}" || -n "${LOG_INGEST_AUTH:-}" || -n "${SENTRY_DSN:-}" ]]; then
     printf 'SERVICE_NAME=%s\n' "$SERVICE"
   fi
 

@@ -1,7 +1,12 @@
 import { ConsoleLogger } from '@nestjs/common';
-import { LogShipper, logIngestConfig } from './log-shipper';
+import { LogShipper, logTarget } from './log-shipper';
 
-const config = { url: 'https://logs.test/ingest', auth: 'writer:secret' };
+const url = 'https://logs.test/ingest';
+const auth = 'writer:secret';
+const config = logTarget({
+  LOG_INGEST_URL: url,
+  LOG_INGEST_AUTH: auth,
+} as unknown as NodeJS.ProcessEnv);
 const reply = (status: number) => new Response(null, { status });
 let request: jest.SpiedFunction<typeof fetch>;
 let warn: jest.SpyInstance;
@@ -23,12 +28,12 @@ afterEach(() => {
 
 it('두 값이 있고 HTTPS 또는 로컬 주소일 때만 전송을 켠다', () => {
   const env = (LOG_INGEST_URL?: string, LOG_INGEST_AUTH?: string) =>
-    logIngestConfig({ LOG_INGEST_URL, LOG_INGEST_AUTH } as NodeJS.ProcessEnv);
-  expect(env(config.url, config.auth)).toEqual(config);
+    logTarget({ LOG_INGEST_URL, LOG_INGEST_AUTH } as NodeJS.ProcessEnv);
+  expect(env(url, auth)).toMatchObject({ url });
   expect(env('http://127.0.0.1:4740/x', 'a:b')).toBeDefined();
   expect(env('http://logs.test/x', 'a:b')).toBeUndefined();
   expect(env('logs.test', 'a:b')).toBeUndefined();
-  expect(env(config.url)).toBeUndefined();
+  expect(env(url)).toBeUndefined();
   expect(env(undefined, 'a:b')).toBeUndefined();
 });
 
@@ -52,7 +57,7 @@ it('로그를 모아 2초 뒤 한 번에 보낸다', async () => {
   expect(request.mock.calls[0][1]).toMatchObject({
     redirect: 'error',
     headers: {
-      Authorization: 'Basic ' + Buffer.from(config.auth).toString('base64'),
+      Authorization: 'Basic ' + Buffer.from(auth).toString('base64'),
       'X-P-Stream': 'cosmetic-backend',
     },
   });

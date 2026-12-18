@@ -7,6 +7,7 @@ import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { ApiErrorDetail, HttpErrorFilter } from './http/error-response';
 import { requestLog } from './http/request-log';
+import { ErrorShipper } from './logging/error-shipper';
 import { LogShipper } from './logging/log-shipper';
 import { ShippingLogger } from './logging/shipping-logger';
 import type { Type } from '@nestjs/common';
@@ -41,10 +42,12 @@ export async function createModuleApp(
     process.env.SLACK_ALERT_CHANNEL_ID?.trim()
       ? app.get(AlertLogger)
       : undefined;
-  const shipper = options.logger !== false ? app.get(LogShipper) : undefined;
-  const shipping = shipper?.enabled
-    ? new ShippingLogger(alerts ?? new ConsoleLogger(), shipper)
-    : undefined;
+  const logs = app.get(LogShipper);
+  const errors = app.get(ErrorShipper);
+  const shipping =
+    options.logger !== false && (logs.enabled || errors.enabled)
+      ? new ShippingLogger(alerts ?? new ConsoleLogger(), logs, errors)
+      : undefined;
   const logger = shipping ?? alerts;
   if (logger) app.useLogger(logger);
   if (shipping) app.use(shipping.trackRequest);
