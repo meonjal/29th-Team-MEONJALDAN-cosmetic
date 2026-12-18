@@ -22,6 +22,9 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
       if (forbidden)
         await request(app.getHttpServer()).post(forbidden).expect(404);
       if (root === AdminApiModule) {
+        const follow = '/api/users/28c229c8-87dd-4af3-a5a5-2e482a58a0db/follow';
+        await request(app.getHttpServer()).put(follow).expect(404);
+        await request(app.getHttpServer()).delete(follow).expect(404);
         await request(app.getHttpServer())
           .put('/api/posts/28c229c8-87dd-4af3-a5a5-2e482a58a0db/bookmark')
           .expect(404);

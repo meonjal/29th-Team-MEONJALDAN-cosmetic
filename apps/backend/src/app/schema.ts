@@ -531,6 +531,35 @@ export const postComments = pgTable(
     ),
   ],
 );
+export const userFollows = pgTable(
+  'user_follows',
+  {
+    followerId: uuid('follower_id').notNull(),
+    followeeId: uuid('followee_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [
+    primaryKey({
+      name: 'user_follows_pk',
+      columns: [t.followerId, t.followeeId],
+    }),
+    check('user_follows_not_self', sql`${t.followerId} <> ${t.followeeId}`),
+    foreignKey({
+      name: 'user_follows_follower_fk',
+      columns: [t.followerId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    foreignKey({
+      name: 'user_follows_followee_fk',
+      columns: [t.followeeId],
+      foreignColumns: [users.id],
+    }).onDelete('cascade'),
+    index('user_follows_followee_idx').on(t.followeeId, t.followerId),
+  ],
+);
+
 export const postBookmarks = pgTable(
   'post_bookmarks',
   {
