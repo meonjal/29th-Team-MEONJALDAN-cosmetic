@@ -79,7 +79,7 @@ pnpm install --frozen-lockfile
 
 - [문서 안내](docs/README.md)에서 기능별 요구사항과 개발 문서를 찾을 수 있습니다.
 - API를 연동할 때는 [API 공통 규약](docs/api-conventions.md)과 [OpenAPI 명세](apps/backend/openapi.json)를 함께 확인하세요.
-- 변경 사항을 제안하려면 [브랜치·커밋·PR 절차](docs/contributing.md)를 확인하세요. 병합 후 남은 작업이 없으면 로컬과 원격의 작업 브랜치를 삭제하세요. 배포는 [운영 가이드](docs/deployment.md)를 따릅니다.
+- 먼저 GitHub 이슈를 만들거나 기존 이슈를 확인하고 기능별 PR을 연결하세요. 자세한 방법은 [이슈·브랜치·PR 절차](docs/contributing.md)를 확인하세요. 병합 후 남은 작업이 없으면 로컬과 원격의 작업 브랜치를 삭제하세요. 배포는 [운영 가이드](docs/deployment.md)를 따릅니다.
 
 ## 라이선스
 

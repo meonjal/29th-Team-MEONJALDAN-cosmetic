@@ -4,7 +4,7 @@
 
 기능을 설계할 때는 [용어 사전](glossary.md)과 아래 요구사항을 먼저 읽는다. 여러 화면에 공통으로 적용되는 인증과 오류 처리는 [API 공통 규약](api-conventions.md)에서 확인한다.
 
-작업을 시작할 때는 [브랜치·커밋·PR 절차](contributing.md)를 확인한다.
+작업을 시작할 때는 [이슈·브랜치·PR 절차](contributing.md)를 확인한다.
 
 ## 기능별 요구사항
 
@@ -51,3 +51,4 @@
 - [0003. 사용자 웹과 WebView의 서비스 세션](adr/0003-user-sessions.md)
 - [0004. 애플리케이션의 참조 무결성 관리](adr/0004-referential-integrity.md)
 - [0005. 사용자와 관리자 API의 외부 주소 및 Worker 분리](adr/0005-api-workers.md)
+- [0006. GitHub 이슈로 기능의 완료 조건 추적](adr/0006-issue-workflow.md)
