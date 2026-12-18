@@ -12703,6 +12703,257 @@
         ]
       }
     },
+    "/api/users/me/following-posts": {
+      "get": {
+        "description": "현재 팔로우하는 회원의 공개 게시글을 팔로우 이전 글까지 작성 최신순으로 조회합니다. 알림 설정과 무관하며 언팔로우한 회원의 글과 삭제된 글은 다음 조회부터 제외합니다. 다음 페이지는 같은 회원의 팔로잉 목록에서 받은 nextCursor를 전달하세요.",
+        "operationId": "listMyFollowingPosts",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "페이지당 게시글 수",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "같은 검색어의 이전 응답에서 받은 nextCursor입니다. 처음에는 생략하세요.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 2048,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "내 팔로잉 게시글 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostListResponse"
+                },
+                "examples": {
+                  "last": {
+                    "summary": "마지막 페이지",
+                    "value": {
+                      "data": [
+                        {
+                          "id": "bb101ed0-0c36-4ae3-8516-e03291876849",
+                          "createdAt": "2026-12-18T03:30:00.000Z",
+                          "author": {
+                            "id": "22222222-2222-4222-8222-222222222222",
+                            "nickname": "민지",
+                            "profileImageUrl": "https://images.example.com/profile/01.jpg"
+                          },
+                          "coverMedia": {
+                            "id": "71601acf-690f-4cc0-b5ca-845639309aee",
+                            "mediaType": "IMAGE",
+                            "width": 1080,
+                            "height": 1440,
+                            "url": "https://images.example.com/post.jpg",
+                            "durationMs": null,
+                            "thumbnailUrl": null
+                          },
+                          "mediaCount": 3,
+                          "likeCount": 1,
+                          "commentCount": 0,
+                          "viewer": {
+                            "isAuthor": false,
+                            "hasLiked": true,
+                            "hasBookmarked": true
+                          }
+                        }
+                      ],
+                      "pagination": {
+                        "nextCursor": null
+                      }
+                    }
+                  },
+                  "empty": {
+                    "summary": "게시글 없음",
+                    "value": {
+                      "data": [],
+                      "pagination": {
+                        "nextCursor": null
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 ID, 커서 또는 페이지 크기 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_limit": {
+                    "summary": "limit 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "limit": [
+                            "limit must not be greater than 50"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "POST_LIST_CURSOR_INVALID": {
+                    "summary": "POST_LIST_CURSOR_INVALID · 게시글 목록 커서가 올바르지 않습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_LIST_CURSOR_INVALID",
+                        "message": "게시글 목록 커서가 올바르지 않습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "로그인 필요 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다. 회원 로그인 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 또는 저장소 이용 불가 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  },
+                  "STORAGE_UNAVAILABLE": {
+                    "summary": "STORAGE_UNAVAILABLE · 미디어 주소를 발급할 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "STORAGE_UNAVAILABLE",
+                        "message": "미디어 주소를 발급할 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "내 팔로잉 게시글 조회",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
     "/api/users/me/bookmarks": {
       "get": {
         "description": "로그인 회원이 최근 저장한 순서로 조회합니다. 저장을 취소한 뒤 다시 저장하면 최신 항목으로 이동합니다.",

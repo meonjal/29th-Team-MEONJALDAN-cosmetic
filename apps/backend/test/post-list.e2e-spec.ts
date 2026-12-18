@@ -68,13 +68,24 @@ describe('게시글 목록', () => {
   }, 30000);
   beforeEach(async () => {
     await db.query(
-      'TRUNCATE posts,post_media,media_uploads,post_topics,post_product_tags,post_bookmarks,post_comments,post_likes,in_app_notifications',
+      'TRUNCATE posts,post_media,media_uploads,post_topics,post_product_tags,post_bookmarks,post_comments,post_likes,in_app_notifications,user_follows',
     );
     sign.mockClear();
   });
   const idPath = (id: string) => 'users/' + id + '/posts';
   const brandPath = (id: string) => 'brands/' + id + '/posts';
   const byTopic = (id: string) => 'posts?topicId=' + id;
+  const following = 'users/me/following-posts';
+  const follow = (
+    id: string,
+    method: 'put' | 'delete' = 'put',
+    cookie = guest,
+  ) =>
+    request(app.getHttpServer())
+      [method]('/api/users/' + id + '/follow')
+      .set('Cookie', cookie)
+      .set('X-CSRF-Protection', '1')
+      .expect(204);
   const saved = 'users/me/bookmarks';
   const get = (path: string, cookie = guest) =>
     request(app.getHttpServer())
@@ -121,6 +132,7 @@ describe('게시글 목록', () => {
       byTopic(topic),
       brandPath(other),
       saved,
+      following,
     ]) {
       await request(app.getHttpServer())
         .get('/api/' + path)
@@ -144,6 +156,13 @@ describe('게시글 목록', () => {
       brandPath('bad'),
       saved + '?userId=' + author,
       saved + '?topicId=' + topic,
+      following + '?userId=' + author,
+      following + '?topicId=' + topic,
+      following + '?limit=0',
+      following + '?limit=51',
+      following + '?limit=1.5',
+      following + '?cursor=',
+      following + '?cursor=' + 'a'.repeat(2049),
       'posts?limit=0',
       'posts?limit=51',
       'posts?limit=1.5',
@@ -152,30 +171,34 @@ describe('게시글 목록', () => {
       'posts?cursor=invalid',
     ])
       await get(path).expect(400);
+    await get('users/' + reader + '/following-posts').expect(404);
     await get('users/' + reader + '/bookmarks').expect(404);
     await get('posts', 'cosmetic_session=' + randomUUID()).expect(401);
   });
-  it.each([1, 19, 20, 21, 49, 50, 51])(
-    '글 %i건의 동일 시각 경계에서 누락과 중복이 없고 추가 행은 서명하지 않는다',
-    async (n) => {
-      const posts = await seed(n);
-      const page = await list('posts');
-      expect(sign).toHaveBeenCalledTimes(Math.min(n, 20));
-      expect(ids(page)).toEqual(posts.slice(0, 20));
-      expect(Boolean(page.pagination.nextCursor)).toBe(n > 20);
-      const large = await list('posts?limit=50');
-      expect(ids(large)).toEqual(posts.slice(0, 50));
-      expect(Boolean(large.pagination.nextCursor)).toBe(n > 50);
-      const first = await list('posts?limit=1');
-      if (n > 1) {
-        const next = await list(
-          'posts?limit=50&cursor=' + first.pagination.nextCursor,
-        );
-        expect([...ids(first), ...ids(next)]).toEqual(posts);
-        expect(next.pagination.nextCursor).toBeNull();
-      }
-    },
-  );
+  describe.each(['posts', following])('%s 페이지 경계', (path) => {
+    it.each([1, 19, 20, 21, 49, 50, 51])(
+      '글 %i건의 동일 시각 경계에서 누락과 중복이 없고 추가 행은 서명하지 않는다',
+      async (n) => {
+        const posts = await seed(n);
+        if (path === following) await follow(author);
+        const page = await list(path);
+        expect(sign).toHaveBeenCalledTimes(Math.min(n, 20));
+        expect(ids(page)).toEqual(posts.slice(0, 20));
+        expect(Boolean(page.pagination.nextCursor)).toBe(n > 20);
+        const large = await list(path + '?limit=50');
+        expect(ids(large)).toEqual(posts.slice(0, 50));
+        expect(Boolean(large.pagination.nextCursor)).toBe(n > 50);
+        const first = await list(path + '?limit=1');
+        if (n > 1) {
+          const next = await list(
+            path + '?limit=50&cursor=' + first.pagination.nextCursor,
+          );
+          expect([...ids(first), ...ids(next)]).toEqual(posts);
+          expect(next.pagination.nextCursor).toBeNull();
+        }
+      },
+    );
+  });
   it('한 글을 여러 주제에서 찾고, 작성자와 조회자 상태를 구분한다', async () => {
     const [post, b] = await seed(2);
     const [c] = await seed(1, reader, alt);
@@ -301,6 +324,205 @@ describe('게시글 목록', () => {
     ).toBe(0);
   });
 
+  it('팔로잉에서 만료된 세션과 DB 미설정을 구분한다', async () => {
+    const session = await app.get(SessionPort).issue(empty);
+    await db.query(
+      'UPDATE user_sessions SET expires_at=now() WHERE user_id=$1',
+      [empty],
+    );
+    await get(following, 'cosmetic_session=' + session.sessionId).expect(401);
+    const configured = jest.replaceProperty(
+      app.get(Database),
+      'configured',
+      false,
+    );
+    try {
+      await get(following).expect(503);
+    } finally {
+      configured.restore();
+    }
+  });
+
+  it('팔로잉 커서를 세션 회원과 목록에 한정한다', async () => {
+    await seed(2);
+    await follow(author);
+    const cursor = (await list(following + '?limit=1')).pagination.nextCursor;
+    const home = (await list('posts?limit=1')).pagination.nextCursor;
+    for (const req of [
+      () => get(following + '?cursor=invalid'),
+      () => get(following + '?cursor=' + home),
+      () => get(following + '?cursor=' + cursor, owner),
+      () => get('posts?cursor=' + cursor),
+      () => get(saved + '?cursor=' + cursor),
+    ]) {
+      const result = await req().expect(400);
+      expect(result.body.error.code).toBe('POST_LIST_CURSOR_INVALID');
+    }
+  });
+
+  it('역방향과 내 글을 제외하고 맞팔·재팔로우한 작성자의 과거 글을 작성순으로 섞는다', async () => {
+    const [c, a] = await seed(2);
+    const [b] = await seed(1, empty);
+    await seed(1, reader);
+    await db.query(
+      "UPDATE posts SET created_at=created_at + interval '1 microsecond' WHERE id=$1",
+      [b],
+    );
+    await db.query(
+      "UPDATE posts SET created_at=created_at + interval '2 microseconds' WHERE id=$1",
+      [c],
+    );
+    await follow(reader, 'put', owner);
+    await follow(empty);
+    expect(ids(await list(following))).toEqual([b]);
+    await follow(author);
+    await change(a);
+    await change(a, 'like');
+    const page = await list(following + '?limit=2');
+    expect(ids(page)).toEqual([c, b]);
+    const next = following + '?cursor=' + page.pagination.nextCursor;
+    expect(ids(await list(next))).toEqual([a]);
+    await follow(author, 'delete');
+    expect(await list(next)).toEqual({
+      data: [],
+      pagination: { nextCursor: null },
+    });
+    expect(ids(await list(following))).toEqual([b]);
+    expect(ids(await list(saved))).toEqual([a]);
+    await follow(author);
+    const restored = await list(following);
+    expect(ids(restored)).toEqual([c, b, a]);
+    expect(restored.data[2].viewer).toEqual({
+      isAuthor: false,
+      hasLiked: true,
+      hasBookmarked: true,
+    });
+    await change(b);
+    await markDeleted(b);
+    expect(ids(await list(next))).toEqual([a]);
+    expect(ids(await list(following))).toEqual([c, a]);
+    expect((await list(saved)).data).toContainEqual(
+      expect.objectContaining({ postId: b, status: 'DELETED' }),
+    );
+  });
+
+  it('새 팔로우는 커서보다 오래된 글부터 반영하고 새 글은 새로고침 때 표시한다', async () => {
+    const [first, last] = await seed(2);
+    const [recent, old] = await seed(2, empty);
+    await db.query(
+      "UPDATE posts SET created_at=created_at + interval '1 second' WHERE id=$1",
+      [first],
+    );
+    await db.query(
+      "UPDATE posts SET created_at=created_at + interval '2 seconds' WHERE id=$1",
+      [recent],
+    );
+    await follow(author);
+    const page = await list(following + '?limit=1');
+    expect(ids(page)).toEqual([first]);
+    await follow(empty);
+    const [fresh] = await seed(1);
+    await db.query(
+      "UPDATE posts SET created_at=created_at + interval '3 seconds' WHERE id=$1",
+      [fresh],
+    );
+    const older = [last, old].sort().reverse();
+    expect(
+      ids(await list(following + '?cursor=' + page.pagination.nextCursor)),
+    ).toEqual(older);
+    expect(ids(await list(following))).toEqual([
+      fresh,
+      recent,
+      first,
+      ...older,
+    ]);
+  });
+
+  it('최근 50명 밖의 작성자도 조회하고 공개 글이 없으면 서명하지 않는다', async () => {
+    await follow(author);
+    await db.query(
+      `WITH newer AS (INSERT INTO users(id) SELECT gen_random_uuid() FROM generate_series(1,50) RETURNING id)
+      INSERT INTO user_follows(follower_id,followee_id,created_at) SELECT $1,id,now()+interval '1 second' FROM newer`,
+      [reader],
+    );
+    const blank = { data: [], pagination: { nextCursor: null } };
+    expect(await list(following)).toEqual(blank);
+    expect(sign).not.toHaveBeenCalled();
+    const [post] = await seed(1);
+    expect(ids(await list(following))).toEqual([post]);
+    await markDeleted(post);
+    sign.mockClear();
+    expect(await list(following)).toEqual(blank);
+    expect(sign).not.toHaveBeenCalled();
+  });
+
+  it('팔로잉이 64명에서 65명으로 바뀌어도 같은 시각의 글을 중복 없이 이어 본다', async () => {
+    const posts = await seed(52);
+    await seed(1, reader);
+    await follow(author);
+    await db.query(
+      `WITH extra AS (INSERT INTO users(id) SELECT gen_random_uuid() FROM generate_series(1,63) RETURNING id)
+       INSERT INTO user_follows(follower_id, followee_id) SELECT $1,id FROM extra`,
+      [reader],
+    );
+    const first = await list(following + '?limit=50');
+    expect(ids(first)).toEqual(posts.slice(0, 50));
+    await follow(empty);
+    const next = following + '?cursor=' + first.pagination.nextCursor;
+    const second = await list(next);
+    expect(ids(second)).toEqual(posts.slice(50));
+    expect(second.pagination.nextCursor).toBeNull();
+    await follow(empty, 'delete');
+    expect(ids(await list(next))).toEqual(posts.slice(50));
+  });
+
+  it('알림을 꺼도 프로필 미완성 회원의 영상을 표시하고 기존 알림은 읽지 않는다', async () => {
+    await follow(empty);
+    const [previous] = await seed(1, empty);
+    await db.query(
+      `INSERT INTO in_app_notifications(recipient_user_id,actor_user_id,type,post_id)
+      VALUES($1,$2,'FOLLOWED_USER_POST_PUBLISHED',$3)`,
+      [reader, empty, previous],
+    );
+    await db.query(
+      'UPDATE notification_settings SET followed_user_post_enabled=false WHERE user_id=$1',
+      [reader],
+    );
+    try {
+      const [video] = await seed(1, empty);
+      await db.query(
+        `UPDATE media_uploads SET media_type='VIDEO', content_type='video/mp4', duration_ms=5000,
+        object_key='post/'||user_id||'/videos/'||id||'.mp4',
+        thumbnail_object_key='post/'||user_id||'/thumbnails/'||id||'.jpg'
+        WHERE id IN (SELECT media_upload_id FROM post_media WHERE post_id=$1)`,
+        [video],
+      );
+      const page = await list(following);
+      expect(page.data).toEqual((await list('posts')).data);
+      expect(page.data).toContainEqual(
+        expect.objectContaining({
+          id: video,
+          author: { id: empty, nickname: null, profileImageUrl: null },
+          coverMedia: expect.objectContaining({
+            mediaType: 'VIDEO',
+            thumbnailUrl: 'https://example.org/signed',
+          }),
+        }),
+      );
+      expect(
+        await db.query(
+          'SELECT post_id,read_at FROM in_app_notifications WHERE recipient_user_id=$1',
+          [reader],
+        ),
+      ).toEqual([{ post_id: previous, read_at: null }]);
+    } finally {
+      await db.query(
+        'UPDATE notification_settings SET followed_user_post_enabled=true WHERE user_id=$1',
+        [reader],
+      );
+    }
+  });
+
   it.each([19, 20, 21])(
     '북마크 %i개 중 삭제된 글은 서명 없이 저장 위치와 커서를 유지한다',
     async (count) => {
@@ -334,7 +556,8 @@ describe('게시글 목록', () => {
     },
   );
 
-  it('댓글 삭제 후 상세와 다섯 목록의 표시 개수를 함께 갱신한다', async () => {
+  it('댓글 삭제 후 상세와 여섯 목록의 표시 개수를 함께 갱신한다', async () => {
+    await follow(author);
     const [post] = await seed(1);
     await tag(brand, post, 1);
     await change(post);
@@ -357,6 +580,7 @@ describe('게시글 목록', () => {
         idPath(author),
         brandPath(brand),
         saved,
+        following,
       ]) {
         const item = (await list(path)).data[0];
         expect((item.post ?? item).commentCount).toBe(count);
@@ -513,19 +737,23 @@ describe('게시글 목록', () => {
     await db.query('update posts set user_id=gen_random_uuid() where id=$1', [
       e,
     ]);
-    const first = await list('posts?limit=1');
-    expect(ids(first)).toEqual([f]);
-    expect(sign).toHaveBeenCalledTimes(1);
-    expect(
-      ids(await list('posts?cursor=' + first.pagination.nextCursor)),
-    ).toEqual([g]);
+    await follow(author);
+    for (const path of ['posts', following]) {
+      sign.mockClear();
+      const first = await list(path + '?limit=1');
+      expect(ids(first)).toEqual([f]);
+      expect(sign).toHaveBeenCalledTimes(1);
+      expect(
+        ids(await list(path + '?cursor=' + first.pagination.nextCursor)),
+      ).toEqual([g]);
+      sign.mockRejectedValueOnce(new StorageUnavailable());
+      await get(path + '?limit=1').expect(503);
+    }
     await db.query(
       'insert into post_bookmarks(user_id,post_id) values($1,gen_random_uuid())',
       [reader],
     );
     expect(ids(await list(saved))).toEqual([]);
-    sign.mockRejectedValueOnce(new StorageUnavailable());
-    await get('posts?limit=1').expect(503);
   });
 
   it('브랜드 태그 1024개와 1025개에서 정렬·다음 페이지·마지막 글이 일치한다', async () => {

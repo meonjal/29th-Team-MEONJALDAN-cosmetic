@@ -256,28 +256,33 @@ const summaryPost = {
   commentCount: 0,
   viewer: { isAuthor: false, hasLiked: true, hasBookmarked: true },
 };
-function postPageExamples(field?: string): Responses {
+function postPageExamples(
+  scope: 'topicId' | 'userId' | 'brandId' | 'following' | 'bookmarks',
+): Responses {
+  const field =
+    scope === 'following' || scope === 'bookmarks' ? undefined : scope;
   return {
     200: {
       last: {
         summary: '마지막 페이지',
         value: {
-          data: field
-            ? [summaryPost]
-            : [
-                {
-                  postId: summaryPost.id,
-                  bookmarkedAt: '2026-12-18T04:30:00.000Z',
-                  status: 'AVAILABLE',
-                  post: summaryPost,
-                },
-                {
-                  postId: 'ec86f45f-e756-4175-9816-289b9bb11536',
-                  bookmarkedAt: '2026-12-17T00:00:00.000Z',
-                  status: 'DELETED',
-                  post: null,
-                },
-              ],
+          data:
+            scope !== 'bookmarks'
+              ? [summaryPost]
+              : [
+                  {
+                    postId: summaryPost.id,
+                    bookmarkedAt: '2026-12-18T04:30:00.000Z',
+                    status: 'AVAILABLE',
+                    post: summaryPost,
+                  },
+                  {
+                    postId: 'ec86f45f-e756-4175-9816-289b9bb11536',
+                    bookmarkedAt: '2026-12-17T00:00:00.000Z',
+                    status: 'DELETED',
+                    post: null,
+                  },
+                ],
           pagination: { nextCursor: null },
         },
       },
@@ -859,7 +864,8 @@ const operations: Record<string, Responses> = {
   listPosts: postPageExamples('topicId'),
   listUserPosts: postPageExamples('userId'),
   listBrandPosts: postPageExamples('brandId'),
-  listMyBookmarks: postPageExamples(),
+  listMyBookmarks: postPageExamples('bookmarks'),
+  listMyFollowingPosts: postPageExamples('following'),
   getPostDetail: {
     200: success('사진에 상품이 표시된 게시글', {
       id: 'bb101ed0-0c36-4ae3-8516-e03291876849',

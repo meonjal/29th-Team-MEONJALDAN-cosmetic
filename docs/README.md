@@ -23,7 +23,7 @@
 | 댓글   | [게시글 댓글](requirements/post-comment.md)                     | 댓글은 어떤 순서로 보이며 누가 수정·삭제할 수 있는가? |
 | 게시글 | [게시글 작성](requirements/post.md)                             | 직접 입력한 상품과 등록 상품은 어떻게 구분하는가?     |
 | 게시글 | [게시글 목록 조회](requirements/post-list.md)                   | 홈·주제·회원·북마크·브랜드에서 어떤 글을 조회하는가?  |
-| 게시글 | [팔로잉 게시글 목록 설계](requirements/following-posts.md)      | 팔로우·해제·재팔로우 시 어떤 글을 보여 주는가?        |
+| 게시글 | [팔로잉 게시글 목록 조회](requirements/following-posts.md)      | 팔로우·해제·재팔로우 시 어떤 글을 보여 주는가?        |
 | 게시글 | [게시글 상세 조회](requirements/post-detail.md)                 | 원글을 열면 어떤 정보와 내 반응 상태를 볼 수 있는가?  |
 | 게시글 | [내 게시글 삭제](requirements/post-deletion.md)                 | 삭제 후 북마크·댓글·알림에는 무엇이 남는가?           |
 

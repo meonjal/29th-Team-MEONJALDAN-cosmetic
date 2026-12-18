@@ -76,6 +76,7 @@ export * from './listFollowersParams';
 export * from './listFollowingsParams';
 export * from './listInterestsParams';
 export * from './listMyBookmarksParams';
+export * from './listMyFollowingPostsParams';
 export * from './listNotificationsParams';
 export * from './listPostCommentsParams';
 export * from './listPostsParams';

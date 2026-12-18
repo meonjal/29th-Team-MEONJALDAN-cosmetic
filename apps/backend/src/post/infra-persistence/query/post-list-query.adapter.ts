@@ -63,6 +63,34 @@ function brandCandidates(brandId: string, boundary: SQL, take: number) {
     )`;
 }
 
+// 팔로잉이 적으면 작성자별 상위 take건만 모아도 전체 상위 take건은 모두 포함된다.
+// 표본을 초과하면 관계를 자르지 않고 전체 팔로잉을 대상으로 최신순으로 탐색한다.
+function followingCandidates(viewerId: string, boundary: SQL, take: number) {
+  const threshold = 64;
+  return sql`
+    WITH sample AS MATERIALIZED (
+      SELECT followee_id FROM user_follows
+      WHERE follower_id=${viewerId} AND followee_id<>${viewerId}
+      LIMIT ${threshold + 1}
+    ), candidates AS MATERIALIZED (
+      (SELECT recent.id, recent.created_at AS sort_at
+       FROM sample f CROSS JOIN LATERAL (
+         SELECT p.id,p.created_at FROM posts p
+         WHERE p.user_id=f.followee_id AND p.deleted_at IS NULL ${boundary}
+         ORDER BY p.created_at DESC NULLS LAST, p.id DESC NULLS LAST LIMIT ${take}
+       ) recent
+       WHERE (SELECT count(*) FROM sample)<=${threshold}
+       ORDER BY recent.created_at DESC, recent.id DESC LIMIT ${take})
+      UNION ALL
+      (SELECT p.id,p.created_at AS sort_at FROM posts p
+       WHERE (SELECT count(*) FROM sample)>${threshold}
+         AND p.deleted_at IS NULL AND p.user_id<>${viewerId} ${boundary}
+         -- 회원별로 관계 인덱스를 반복 조회하지 않도록 집합 포함 여부를 검사한다.
+         AND (p.user_id IN (SELECT followee_id FROM user_follows WHERE follower_id=${viewerId})) IS TRUE
+       ORDER BY p.created_at DESC NULLS LAST, p.id DESC NULLS LAST LIMIT ${take})
+    )`;
+}
+
 // 동일 시각에 작성되거나 저장된 글은 UUID로 구분한다. DB 시각을 JS Date로 반올림하지 않는다.
 export function postListSql({ scope, viewerId, limit, after }: PostListQuery) {
   const { exists, where } = scopeFilter(scope);
@@ -79,7 +107,9 @@ export function postListSql({ scope, viewerId, limit, after }: PostListQuery) {
   const candidates =
     scope.kind === 'BRAND'
       ? brandCandidates(scope.id, boundary, limit + 1)
-      : sql`
+      : scope.kind === 'FOLLOWING'
+        ? followingCandidates(viewerId, boundary, limit + 1)
+        : sql`
     WITH candidates AS MATERIALIZED (
       SELECT ${key} AS id, ${time} AS sort_at
       FROM ${source} WHERE ${filter} ${boundary}

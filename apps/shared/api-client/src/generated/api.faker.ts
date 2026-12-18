@@ -1076,6 +1076,67 @@ export const getListBrandPostsResponseMock = (
   ...overrideResponse,
 });
 
+export const getListMyFollowingPostsResponseMock = (
+  overrideResponse: Partial<Extract<PostListResponse, object>> = {},
+): PostListResponse => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    author: {
+      ...{
+        id: faker.string.uuid(),
+        nickname: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        profileImageUrl: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      },
+    },
+    coverMedia: {
+      ...{
+        id: faker.string.uuid(),
+        mediaType: faker.helpers.arrayElement(['IMAGE', 'VIDEO'] as const),
+        url: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        width: faker.number.float({ fractionDigits: 2 }),
+        height: faker.number.float({ fractionDigits: 2 }),
+        durationMs: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+        thumbnailUrl: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      },
+    },
+    mediaCount: faker.number.float({ min: 1, max: 5, fractionDigits: 2 }),
+    likeCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+    commentCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    viewer: {
+      ...{
+        isAuthor: faker.datatype.boolean(),
+        hasLiked: faker.datatype.boolean(),
+        hasBookmarked: faker.datatype.boolean(),
+      },
+    },
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
 export const getListMyBookmarksResponsePostSummaryDtoMock = (
   overrideResponse: Partial<PostSummaryDto> = {},
 ): PostSummaryDto => ({

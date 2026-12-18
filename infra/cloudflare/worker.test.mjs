@@ -271,8 +271,9 @@ test('comment routes and preflights reach only the user service', async () => {
   }
 });
 
-test('member catalog reads and preflights only reach the user API', async () => {
+test('member catalog and following feed reads and preflights only reach the user API', async () => {
   for (const path of [
+    '/api/users/me/following-posts',
     '/api/catalog/products',
     '/api/catalog/products/id',
     '/api/catalog/products/id/variants',

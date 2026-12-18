@@ -57,6 +57,7 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
           'users/' + id + '/posts',
           'brands/' + id + '/posts',
           'users/me/bookmarks',
+          'users/me/following-posts',
         ]) {
           await request(app.getHttpServer())
             .get('/api/' + path)
@@ -106,6 +107,13 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
         if (service !== 'local')
           expect(document.info.description).toContain(name);
       }
+      const following = document.paths['/api/users/me/following-posts'];
+      if (service === 'admin-api') expect(following).toBeUndefined();
+      else
+        expect(following?.get).toMatchObject({
+          operationId: 'listMyFollowingPosts',
+          security: expect.arrayContaining([{ session: [] }]),
+        });
       const documented = Object.keys(document.paths);
       for (const url of [
         '/health/liveness',

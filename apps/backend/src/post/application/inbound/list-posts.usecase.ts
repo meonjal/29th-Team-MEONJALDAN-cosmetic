@@ -1,7 +1,9 @@
 import type { PostDetail } from './get-post-detail.usecase';
 
 export type PostFeedScope =
-  { kind: 'LATEST' } | { kind: 'TOPIC' | 'AUTHOR' | 'BRAND'; id: string };
+  | { kind: 'LATEST' }
+  | { kind: 'FOLLOWING' }
+  | { kind: 'TOPIC' | 'AUTHOR' | 'BRAND'; id: string };
 export type PostListScope = PostFeedScope | { kind: 'BOOKMARK' };
 
 export type PostListPosition = { at: string; postId: string };
