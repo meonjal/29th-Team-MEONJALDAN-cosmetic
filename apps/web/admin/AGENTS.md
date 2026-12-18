@@ -28,6 +28,7 @@ src/
 - 여러 쿼리를 조합하거나 가공할 때만 `features/*/api/`에 래퍼를 만든다.
 - API 주소는 `NEXT_PUBLIC_API_URL`([.env.example](.env.example)).
 - Vercel에서 브라우저는 같은 도메인의 `/api`를 호출한다. Next.js가 `COSMETIC_BACKEND_URL`로 전달한다.
+- 운영 배포는 `COSMETIC_ADMIN_API_URL`에 등록한 관리자 Worker만 사용한다.
 
 ## 테스트
 

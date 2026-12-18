@@ -1,0 +1,13 @@
+{
+  "name": "cosmetic-user-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-12-11",
+  "workers_dev": true,
+  "preview_urls": false,
+  "vpc_services": [
+    {
+      "binding": "COSMETIC_USER_API",
+      "service_id": "01a279bf-768f-79b1-868c-1a1b15ffb304",
+    },
+  ],
+}

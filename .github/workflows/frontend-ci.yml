@@ -42,6 +42,7 @@ jobs:
           cache-dependency-path: apps/pnpm-lock.yaml
 
       - run: cd apps && pnpm install --frozen-lockfile
+      - run: node --test infra/cloudflare/worker.test.mjs
       - run: cd apps && pnpm format:check
       - run: cd apps && pnpm docs:check
       - run: cd apps && pnpm nx run-many -t lint typecheck test build -p 'shared/*'

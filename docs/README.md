@@ -46,3 +46,4 @@
 - [0002. 맥 Docker Desktop에 수동 배포](adr/0002-onprem-deployment.md)
 - [0003. 사용자 웹과 WebView의 서비스 세션](adr/0003-user-sessions.md)
 - [0004. 애플리케이션의 참조 무결성 관리](adr/0004-referential-integrity.md)
+- [0005. 사용자와 관리자 API의 외부 주소 및 Worker 분리](adr/0005-api-workers.md)

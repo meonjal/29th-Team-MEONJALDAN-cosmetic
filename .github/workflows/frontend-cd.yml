@@ -94,19 +94,26 @@ jobs:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ matrix.project == 'user' && vars.VERCEL_USER_PROJECT_ID || matrix.project == 'admin' && vars.VERCEL_ADMIN_PROJECT_ID || '' }}
-          COSMETIC_PUBLIC_URL: ${{ vars.COSMETIC_PUBLIC_URL }}
+          COSMETIC_USER_API_URL: ${{ vars.COSMETIC_USER_API_URL }}
+          COSMETIC_ADMIN_API_URL: ${{ vars.COSMETIC_ADMIN_API_URL }}
           PROJECT: ${{ matrix.project }}
         run: |
           set -euo pipefail
           : "${VERCEL_TOKEN:?Configure the VERCEL_TOKEN secret}"
           : "${VERCEL_ORG_ID:?Configure the VERCEL_ORG_ID variable}"
           : "${VERCEL_PROJECT_ID:?Configure the Vercel project ID for the selected app}"
-          [[ "$COSMETIC_PUBLIC_URL" == https://* ]] || {
-            echo '::error::Configure COSMETIC_PUBLIC_URL with the public API origin.'
-            exit 1
-          }
+          case "$PROJECT" in
+            user) origin=$COSMETIC_USER_API_URL ;;
+            admin) origin=$COSMETIC_ADMIN_API_URL ;;
+            *) exit 64 ;;
+          esac
+          bash tools/scripts/deploy/verify-worker.sh "$PROJECT" "$origin"
+          build_env=(--build-env "COSMETIC_BACKEND_URL=$origin")
+          if [[ "$PROJECT" == user ]]; then
+            build_env+=(--build-env "API_ORIGIN=$origin")
+          fi
 
           url=$(vercel deploy --yes --prod --archive=tgz --token "$VERCEL_TOKEN" \
-            --build-env "COSMETIC_BACKEND_URL=$COSMETIC_PUBLIC_URL" \
+            "${build_env[@]}" \
             --build-env "NEXT_PUBLIC_API_URL=/")
           printf 'Deployed `%s` to %s\n' "$PROJECT" "$url" >> "$GITHUB_STEP_SUMMARY"

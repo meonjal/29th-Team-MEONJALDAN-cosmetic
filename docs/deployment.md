@@ -41,7 +41,26 @@ docker compose -f infra/compose.yaml --env-file .env.tunnel logs managed-tunnel
 
 고정 HTTPS 주소에서 `/health/liveness`를 확인한 뒤 임시 터널이 더 이상 필요 없으면 `docker compose -f infra/compose.yaml stop quick-tunnel`을 실행한다.
 
-현재 workers.dev에서는 관리형 터널 하나에 VPC 서비스 두 개를 연결한다. Worker의 `COSMETIC_USER_API`는 `user-api:3000`, `COSMETIC_ADMIN_API`는 `admin-api:3000`에 바인딩한다. [Worker](../infra/cloudflare-worker.mjs)는 /api/admin 및 그 하위 경로만 관리자 API에 전달한다.
+## API Worker 배포
+
+기존 관리형 터널 하나와 VPC 서비스 두 개를 사용한다. 사용자와 관리자 API의 컨테이너, 포트와 세션 경로는 유지한다.
+
+| 대상                                                   | Worker 주소                                       | 유일한 VPC 바인딩    | 내부 주소        |
+| ------------------------------------------------------ | ------------------------------------------------- | -------------------- | ---------------- |
+| [사용자](../infra/cloudflare/user-api/wrangler.jsonc)  | https://cosmetic-user-api.meonjaldan.workers.dev  | `COSMETIC_USER_API`  | `user-api:3000`  |
+| [관리자](../infra/cloudflare/admin-api/wrangler.jsonc) | https://cosmetic-admin-api.meonjaldan.workers.dev | `COSMETIC_ADMIN_API` | `admin-api:3000` |
+
+저장소 루트에서 Workers 스크립트 편집과 기존 VPC 서비스 바인딩 권한이 있는 Cloudflare 계정으로 인증한다. 스크립트는 대상 하나만 배포하고 외부 상태, 실제 응답 서버, 반대편 경로 차단을 확인한다.
+
+```sh
+node --test infra/cloudflare/worker.test.mjs
+bash tools/scripts/deploy/deploy-worker.sh user
+bash tools/scripts/deploy/deploy-worker.sh admin
+```
+
+관리자 Worker는 `/api/admin`과 그 하위 경로 및 두 상태 검사만 허용한다. 사용자 Worker는 관리자 경로를 차단한다. 두 주소에서 각각 `/health/liveness`와 `/health/readiness`를 확인한다. 인증이 없는 관리자 정보 요청은 401, 교차 요청은 원본 서버에 도달하지 않고 404가 나와야 한다.
+
+Worker 변경을 되돌리려면 해당 Worker의 이전 배포 버전을 복원하고 같은 검사를 반복한다. 최초 전환 시 양쪽 Vercel 웹에서 경로 차단과 세션을 확인한 뒤 기존 cosmetic-onprem의 공개 주소를 비활성화한다. 이전 웹 빌드로 되돌릴 때는 먼저 기존 주소를 복구한다. [설계 결정](adr/0005-api-workers.md)
 
 ## GitHub Actions에서 수동 배포
 
@@ -98,7 +117,7 @@ GitHub 호스팅 러너가 Tailscale을 통해 맥의 SSH에 접속한다. 선�
 - `authorized_keys`의 Cosmetic 전용 공개 키 앞에 `from="100.64.0.0/10",restrict,command="/bin/bash ~/.ssh/cosmetic-release-v1/tools/scripts/deploy/receive-cosmetic-ssh.sh"`를 지정한다. 기존 설치에서 경로를 변경할 때는 새 파일을 먼저 배치하고 강제 명령의 경로도 함께 갱신한 뒤 `cosmetic-check-v1` 응답을 확인한다. 동일한 키에 대한 기존 무제한 항목을 남기지 않는다. 다른 저장소의 키를 공유하지 않는다.
 - 러너는 `cosmetic-check-v1` 응답을 확인한 뒤 `cosmetic-deploy-v1`으로 이미지 다이제스트와 인증·환경 데이터를 전달한다. 수신기는 고정된 Cosmetic GHCR 경로만 허용하고 임의 명령과 원격 Compose 파일을 받지 않는다. 검증 포트는 서비스별로 고정한다.
 - Tailscale OAuth 클라이언트에 tag:cosmetic-ci로 임시 기기를 등록할 권한을 주고 이 태그에서 배포 맥의 TCP 22번으로 접근을 허용한다.
-- Actions Variables에 TS_OAUTH_CLIENT_ID, COSMETIC_SSH_HOST (사용자@MagicDNS이름), COSMETIC_SSH_KNOWN_HOSTS (맥에서 지문을 확인한 호스트 키), COSMETIC_PUBLIC_URL을 등록한다. Secrets에 TS_OAUTH_SECRET과 COSMETIC_SSH_KEY를 넣는다.
+- Actions Variables에 TS_OAUTH_CLIENT_ID, COSMETIC_SSH_HOST (사용자@MagicDNS이름), COSMETIC_SSH_KNOWN_HOSTS (맥에서 지문을 확인한 호스트 키)를 등록한다. Secrets에 TS_OAUTH_SECRET과 COSMETIC_SSH_KEY를 넣는다.
 
 ### 백엔드 환경변수
 
@@ -122,9 +141,10 @@ Vercel 프로젝트의 Git 연동은 연결해 둔다. 앱별 `vercel.json`의 `
 | Variable | `VERCEL_ORG_ID`           | 두 프로젝트를 소유한 Vercel 팀 ID        |
 | Variable | `VERCEL_USER_PROJECT_ID`  | 사용자 웹 Vercel 프로젝트 ID             |
 | Variable | `VERCEL_ADMIN_PROJECT_ID` | 운영자 웹 Vercel 프로젝트 ID             |
-| Variable | `COSMETIC_PUBLIC_URL`     | 맥 백엔드의 공개 HTTPS 주소              |
+| Variable | `COSMETIC_USER_API_URL`   | 사용자 Worker HTTPS 주소                 |
+| Variable | `COSMETIC_ADMIN_API_URL`  | 관리자 Worker HTTPS 주소                 |
 
-Frontend CD는 브라우저가 같은 Vercel 도메인의 `/api`를 사용하도록 빌드하고, Next.js가 해당 요청을 `COSMETIC_PUBLIC_URL`로 전달하도록 설정한다.
+Frontend CD는 브라우저가 같은 Vercel 도메인의 `/api`를 사용하도록 빌드하고, 각 프로젝트의 `COSMETIC_BACKEND_URL`에 해당 Worker 주소를 설정한다. 사용자 웹의 카카오 인증 프록시도 같은 주소를 사용하도록 `API_ORIGIN`을 함께 설정한다. 주소에는 경로와 끝 슬래시를 붙이지 않는다.
 
 ## 0016 참조 무결성 전환
 
