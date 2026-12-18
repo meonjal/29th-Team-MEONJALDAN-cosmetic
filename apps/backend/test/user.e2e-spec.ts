@@ -462,7 +462,7 @@ describe('POST /api/users/social-login', () => {
       'INSERT INTO post_topics (post_id,interest_id) VALUES ($1,$2)',
       [postId, topicId],
     );
-    const url = '/api/admin/interests/' + topicId;
+    const url = '/api/interests/' + topicId;
     const http = request(app.getHttpServer());
     const rejected = await http.delete(url).set(headers).expect(409);
     expect(rejected.body.error.code).toBe('INTEREST_IN_USE');
@@ -596,7 +596,7 @@ describe('POST /api/users/social-login', () => {
 
     const { headers: adminHeaders } = await adminFixture(app);
     await http
-      .delete('/api/admin/brands/' + peach.id)
+      .delete('/api/brands/' + peach.id)
       .set(adminHeaders)
       .expect(409, {
         error: {
@@ -631,7 +631,7 @@ describe('POST /api/users/social-login', () => {
       [],
     );
     await http
-      .delete('/api/admin/interests/' + base.id)
+      .delete('/api/interests/' + base.id)
       .set(adminHeaders)
       .expect(409);
     await http

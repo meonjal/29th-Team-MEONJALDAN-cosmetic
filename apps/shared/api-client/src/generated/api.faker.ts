@@ -372,19 +372,6 @@ export const getCreateAdminInterestResponseMock = (
   ...overrideResponse,
 });
 
-export const getUpdateAdminInterestResponseMock = (
-  overrideResponse: Partial<Extract<InterestApiResponse, object>> = {},
-): InterestApiResponse => ({
-  data: {
-    ...{
-      id: faker.string.uuid(),
-      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
-      sortOrder: faker.number.float({ fractionDigits: 2 }),
-    },
-  },
-  ...overrideResponse,
-});
-
 export const getListInterestsResponseMock = (
   overrideResponse: Partial<Extract<InterestPageResponse, object>> = {},
 ): InterestPageResponse => ({
@@ -406,9 +393,9 @@ export const getListInterestsResponseMock = (
   ...overrideResponse,
 });
 
-export const getCreateAdminBrandResponseMock = (
-  overrideResponse: Partial<Extract<BrandApiResponse, object>> = {},
-): BrandApiResponse => ({
+export const getUpdateAdminInterestResponseMock = (
+  overrideResponse: Partial<Extract<InterestApiResponse, object>> = {},
+): InterestApiResponse => ({
   data: {
     ...{
       id: faker.string.uuid(),
@@ -419,7 +406,7 @@ export const getCreateAdminBrandResponseMock = (
   ...overrideResponse,
 });
 
-export const getUpdateAdminBrandResponseMock = (
+export const getCreateAdminBrandResponseMock = (
   overrideResponse: Partial<Extract<BrandApiResponse, object>> = {},
 ): BrandApiResponse => ({
   data: {
@@ -449,6 +436,19 @@ export const getSearchBrandsResponseMock = (
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
       ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getUpdateAdminBrandResponseMock = (
+  overrideResponse: Partial<Extract<BrandApiResponse, object>> = {},
+): BrandApiResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      sortOrder: faker.number.float({ fractionDigits: 2 }),
     },
   },
   ...overrideResponse,

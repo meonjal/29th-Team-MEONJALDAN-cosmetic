@@ -52,17 +52,17 @@ for service in "${services[@]}"; do
     password=$(openssl rand -hex 24)
     login() {
       printf '{"loginId":"ci_operator","password":"%s"}' "$1" |
-        curl -fsS --max-time 10 -c "$cookie" -H "$csrf" --json @- "$url/admin/auth/login" >/dev/null
+        curl -fsS --max-time 10 -c "$cookie" -H "$csrf" --json @- "$url/auth/login" >/dev/null
     }
     login "$temporary"
     printf '{"currentPassword":"%s","newPassword":"%s"}' "$temporary" "$password" |
-      curl -fsS --max-time 10 -X PATCH -b "$cookie" -H "$csrf" --json @- "$url/admin/auth/password"
+      curl -fsS --max-time 10 -X PATCH -b "$cookie" -H "$csrf" --json @- "$url/auth/password"
     login "$password"
     unset temporary password
     id=$(curl -fsS --max-time 10 -b "$cookie" -H "$csrf" \
-      --json '{"name":"CI Brand"}' "$url/admin/brands" | jq -er '.data.id')
+      --json '{"name":"CI Brand"}' "$url/brands" | jq -er '.data.id')
   else
-    [[ $(curl -sS -o /dev/null -w '%{http_code}' --json '{}' "$url/admin/brands") == 404 ]]
+    [[ $(curl -sS -o /dev/null -w '%{http_code}' --json '{}' "$url/brands") == 404 ]]
     curl -fsS --max-time 10 "$url/brands?query=CI%20Brand" |
       jq -e --arg id "${id:-}" '(.data | type == "array") and ($id == "" or any(.data[]; .id == $id and .name == "CI Brand"))'
   fi

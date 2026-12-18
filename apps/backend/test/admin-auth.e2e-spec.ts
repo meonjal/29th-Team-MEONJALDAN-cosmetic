@@ -18,8 +18,8 @@ describe('관리자 세션 인증', () => {
   let db: ReturnType<typeof testDatabase>;
   let operator: Awaited<ReturnType<typeof adminFixture>>;
   const http = () => request(app.getHttpServer());
-  const accounts = '/api/admin/admins',
-    auth = '/api/admin/auth';
+  const accounts = '/api/admins',
+    auth = '/api/auth';
   const login = (loginId: string, password: string) =>
     http()
       .post(auth + '/login')
@@ -39,6 +39,25 @@ describe('관리자 세션 인증', () => {
     await app?.close();
     await pg?.stop();
   }, 30000);
+  it('로그인 쿠키로 인증과 계정 경로에 접근하고 로그아웃하면 만료된다', async () => {
+    const browser = request.agent(app.getHttpServer());
+    const { loginId, password } = await adminFixture(app);
+    await browser
+      .post(auth + '/login')
+      .set(csrf)
+      .send({ loginId, password })
+      .expect(200);
+    await browser.get(auth + '/me').expect(200);
+    await browser.get(accounts).expect(200);
+    const response = await browser
+      .post(auth + '/logout')
+      .set(csrf)
+      .expect(204);
+    expect(response.headers['set-cookie'][1]).toContain(
+      'cosmetic_admin_session=; Path=/api; HttpOnly; SameSite=Lax; Max-Age=0',
+    );
+    await browser.get(accounts).expect(401);
+  });
   it('임시 비밀번호 변경 전 업무 차단, 10자 허용, 이전 세션 폐기', async () => {
     const {
       body: { data },

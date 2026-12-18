@@ -1,7 +1,7 @@
+import { AdminEndpoint } from '../../app/http/admin-endpoint';
 import { uuidParam } from '../../app/http/validation';
 import {
   Body,
-  Controller,
   Delete,
   HttpCode,
   Param,
@@ -43,7 +43,7 @@ import { InterestApiResponse } from './dto/interest.response';
 @ApiServiceUnavailableResponse({ description: 'DB 미설정' })
 @UseGuards(DatabaseGuard)
 @UseFilters(InterestErrorFilter)
-@Controller('admin/interests')
+@AdminEndpoint('interests')
 export class AdminInterestController {
   constructor(private readonly interests: AdminInterestUseCase) {}
 

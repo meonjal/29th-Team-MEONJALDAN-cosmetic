@@ -85,20 +85,6 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
         if (service !== 'local')
           expect(document.info.description).toContain(name);
       }
-      for (const path of Object.values(document.paths)) {
-        for (const method of [
-          'get',
-          'post',
-          'put',
-          'patch',
-          'delete',
-        ] as const) {
-          for (const requirement of path[method]?.security ?? []) {
-            for (const key of Object.keys(requirement))
-              expect(auth).toHaveProperty(key);
-          }
-        }
-      }
       const documented = Object.keys(document.paths);
       for (const url of [
         '/health/liveness',
@@ -109,16 +95,47 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
       ]) {
         expect(documented).not.toContain(url);
       }
-      return documented.sort();
+      expect(documented.some((url) => url.startsWith('/api/admin/'))).toBe(
+        false,
+      );
+      const operations: string[] = [];
+      for (const [url, path] of Object.entries(document.paths)) {
+        for (const method of [
+          'get',
+          'post',
+          'put',
+          'patch',
+          'delete',
+        ] as const) {
+          const operation = path[method];
+          if (!operation) continue;
+          for (const requirement of operation.security ?? []) {
+            for (const key of Object.keys(requirement))
+              expect(auth).toHaveProperty(key);
+          }
+          operations.push(method + ' ' + url + ' ' + operation.operationId);
+          if (service === 'admin-api') {
+            const login = url === '/api/auth/login' && method === 'post';
+            if (!login)
+              expect(operation.security).toContainEqual({ adminSession: [] });
+            await api[method](
+              url.replace(/\{[^}]+\}/g, '28c229c8-87dd-4af3-a5a5-2e482a58a0db'),
+            ).expect(login ? 403 : 401);
+          }
+        }
+      }
+      if (service === 'admin-api') {
+        await api.get('/api/admin/auth/me').expect(404);
+        await api.get('/api/brands').expect(404);
+      }
+      return operations.sort();
     } finally {
       await app.close();
     }
   };
   const all = await paths(AppModule, 'local');
-  expect(await paths(UserApiModule, 'user-api', '/api/admin/brands')).toEqual(
-    all.filter((p) => !p.startsWith('/api/admin/')),
-  );
-  expect(await paths(AdminApiModule, 'admin-api', '/api/users/logout')).toEqual(
-    all.filter((p) => p.startsWith('/api/admin/')),
-  );
+  const user = await paths(UserApiModule, 'user-api', '/api/brands');
+  const admin = await paths(AdminApiModule, 'admin-api', '/api/users/logout');
+  expect(admin).toContainEqual(expect.stringMatching(/^get \/api\/auth\/me /));
+  expect([...user, ...admin].sort()).toEqual(all);
 });

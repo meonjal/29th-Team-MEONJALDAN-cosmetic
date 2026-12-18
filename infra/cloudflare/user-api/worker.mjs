@@ -1,3 +1,4 @@
+import { adminRoute } from '../api-routes.mjs';
 import { denied, forward } from '../upstream.mjs';
 
 export default {
@@ -5,6 +6,7 @@ export default {
     const url = new URL(request.url);
     // Reject ambiguous API prefixes before forwarding to Nest.
     if (
+      adminRoute(url.pathname.toLowerCase(), request) ||
       /^\/api\/+admin(?:\/|$)/i.test(url.pathname) ||
       /^\/api\/[^/]*%/i.test(url.pathname)
     )

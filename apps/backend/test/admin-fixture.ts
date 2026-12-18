@@ -9,13 +9,19 @@ export async function loginAdminFixture(
   password: string,
 ) {
   const response = await request(app.getHttpServer())
-    .post('/api/admin/auth/login')
+    .post('/api/auth/login')
     .set(csrf)
     .send({ loginId, password })
     .expect(200);
+  expect(response.headers['set-cookie'][1]).toContain(
+    '; Path=/api; HttpOnly; SameSite=Lax;',
+  );
+  expect(response.headers['set-cookie'][0]).toContain(
+    'cosmetic_admin_session=; Path=/api/admin; HttpOnly; SameSite=Lax; Max-Age=0',
+  );
   return {
     ...csrf,
-    Cookie: String(response.headers['set-cookie'][0]).split(';')[0],
+    Cookie: String(response.headers['set-cookie'][1]).split(';')[0],
   };
 }
 export async function adminFixture(app: INestApplication) {
@@ -26,7 +32,7 @@ export async function adminFixture(app: INestApplication) {
   const password = randomBytes(16).toString('hex');
   const initial = await loginAdminFixture(app, loginId, temporaryPassword);
   await request(app.getHttpServer())
-    .patch('/api/admin/auth/password')
+    .patch('/api/auth/password')
     .set(initial)
     .send({ currentPassword: temporaryPassword, newPassword: password })
     .expect(204);

@@ -1,7 +1,7 @@
+import { AdminEndpoint } from '../../app/http/admin-endpoint';
 import {
   Body,
   Catch,
-  Controller,
   Get,
   HttpCode,
   Param,
@@ -69,7 +69,7 @@ const target = () => Param('id', uuidParam('id'));
 @ApiTags('admin-auth')
 @UseFilters(AdminFilter)
 @UseGuards(DatabaseGuard)
-@Controller('admin/auth')
+@AdminEndpoint('auth')
 export class AdminAuthController {
   constructor(
     private readonly auth: AdminAuthUseCase,
@@ -167,7 +167,7 @@ export class AdminAuthController {
 @ApiCookieAuth('adminSession')
 @UseFilters(AdminFilter)
 @UseGuards(DatabaseGuard)
-@Controller('admin/admins')
+@AdminEndpoint('admins')
 export class AdminController {
   constructor(
     private readonly auth: AdminAuthUseCase,

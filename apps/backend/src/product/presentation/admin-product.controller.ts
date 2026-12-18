@@ -1,4 +1,5 @@
-import { Body, Controller, Post, UseGuards, UseFilters } from '@nestjs/common';
+import { AdminEndpoint } from '../../app/http/admin-endpoint';
+import { Body, Post, UseGuards, UseFilters } from '@nestjs/common';
 import {
   ApiOperation,
   ApiBadRequestResponse,
@@ -34,7 +35,7 @@ import { ProductErrorFilter } from './product-error.filter';
 })
 @UseGuards(DatabaseGuard)
 @UseFilters(ProductErrorFilter)
-@Controller('admin/products')
+@AdminEndpoint('products')
 export class AdminProductController {
   constructor(private readonly useCase: AdminProductUseCase) {}
 

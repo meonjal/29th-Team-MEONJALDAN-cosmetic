@@ -13,7 +13,7 @@ import { createApp } from '../src/app/create-app';
 describe('관리자 브랜드 마스터', () => {
   const env = process.env;
   let auth: Awaited<ReturnType<typeof adminFixture>>['headers'];
-  const endpoint = '/api/admin/brands';
+  const endpoint = '/api/brands';
   let postgres: StartedPostgreSqlContainer;
   let app: INestApplication;
   let db: ReturnType<typeof testDatabase>;
@@ -38,7 +38,7 @@ describe('관리자 브랜드 마스터', () => {
   }, 30000);
 
   it('이름 일부로 검색하고 빈 검색과 결과 없음을 구분한다', async () => {
-    const endpoint = '/api/admin/brands';
+    const endpoint = '/api/brands';
     const {
       body: { data: item },
     } = await http()

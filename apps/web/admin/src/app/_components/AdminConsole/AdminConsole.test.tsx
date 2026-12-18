@@ -11,12 +11,12 @@ it('로그인 후 임시 비밀번호를 바꾸기 전에는 관리 기능을 �
     data: { name: '테스트', loginId: 'operator', mustChangePassword: true },
   };
   server.use(
-    http.get('*/api/admin/auth/me', () =>
+    http.get('*/api/auth/me', () =>
       signed
         ? HttpResponse.json(admin)
         : HttpResponse.json({}, { status: 401 }),
     ),
-    http.post('*/api/admin/auth/login', ({ request }) => {
+    http.post('*/api/auth/login', ({ request }) => {
       signed = request.headers.get('X-CSRF-Protection') === '1';
       return HttpResponse.json(admin);
     }),
@@ -45,12 +45,12 @@ it('잠긴 다른 계정을 해제하면 목록을 새로 읽고 로그아웃 �
     status: 'ACTIVE',
   };
   server.use(
-    http.get('*/api/admin/auth/me', () =>
+    http.get('*/api/auth/me', () =>
       signed
         ? HttpResponse.json({ data: me })
         : HttpResponse.json({}, { status: 401 }),
     ),
-    http.get('*/api/admin/admins', () =>
+    http.get('*/api/admins', () =>
       HttpResponse.json({
         data: [
           me,
@@ -63,11 +63,11 @@ it('잠긴 다른 계정을 해제하면 목록을 새로 읽고 로그아웃 �
         ],
       }),
     ),
-    http.post('*/api/admin/admins/other/unlock', () => {
+    http.post('*/api/admins/other/unlock', () => {
       locked = false;
       return HttpResponse.json({ data: {} });
     }),
-    http.post('*/api/admin/auth/logout', () => {
+    http.post('*/api/auth/logout', () => {
       signed = false;
       return new HttpResponse(null, { status: 204 });
     }),

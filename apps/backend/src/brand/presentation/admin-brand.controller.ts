@@ -1,7 +1,7 @@
+import { AdminEndpoint } from '../../app/http/admin-endpoint';
 import { uuidParam } from '../../app/http/validation';
 import {
   Body,
-  Controller,
   Delete,
   HttpCode,
   Param,
@@ -43,7 +43,7 @@ import { BrandApiResponse } from './dto/brand.response';
 @ApiServiceUnavailableResponse({ description: 'DB 미설정' })
 @UseGuards(DatabaseGuard)
 @UseFilters(BrandErrorFilter)
-@Controller('admin/brands')
+@AdminEndpoint('brands')
 export class AdminBrandController {
   constructor(private readonly brands: AdminBrandUseCase) {}
 

@@ -4,7 +4,7 @@ import {
   type CanActivate,
   type ExecutionContext,
 } from '@nestjs/common';
-import { PATH_METADATA } from '@nestjs/common/constants';
+import { adminOnly } from '../../app/http/admin-endpoint';
 import { Reflector } from '@nestjs/core';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { ApiHttpException } from '../../app/http/error-response';
@@ -19,13 +19,14 @@ export type AdminRequest = IncomingMessage & {
   body?: { loginId?: unknown };
 };
 export function cookie(token: string) {
-  return (
-    'cosmetic_admin_session=' +
-    token +
-    '; Path=/api/admin; HttpOnly; SameSite=Lax; Max-Age=' +
-    (token ? sessionSeconds : 0) +
-    (process.env.NODE_ENV === 'production' ? '; Secure' : '')
-  );
+  const attributes = '; HttpOnly; SameSite=Lax; Max-Age=';
+  const secure = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+  const expired = '0; Expires=Thu, 01 Jan 1970 00:00:00 GMT';
+  return [
+    // 같은 이름의 쿠키를 덮어쓰는 클라이언트를 위해 이전 경로부터 만료시킨다.
+    `cosmetic_admin_session=; Path=/api/admin${attributes}${expired}${secure}`,
+    `cosmetic_admin_session=${token}; Path=/api${attributes}${token ? sessionSeconds : expired}${secure}`,
+  ];
 }
 export const LoginOnly = () => SetMetadata('admin:login', true);
 export const CheckPassword = () => SetMetadata('admin:password', true);
@@ -44,8 +45,7 @@ export class AdminGuard implements CanActivate {
     private readonly reflector: Reflector,
   ) {}
   async canActivate(context: ExecutionContext) {
-    const path = this.reflector.get<string>(PATH_METADATA, context.getClass());
-    if (!/^\/?admin(?:\/|$)/.test(path)) return true;
+    if (!this.reflector.get(adminOnly, context.getClass())) return true;
     const http = context.switchToHttp();
     const req = http.getRequest<AdminRequest>();
     http.getResponse<ServerResponse>().setHeader('Cache-Control', 'no-store');

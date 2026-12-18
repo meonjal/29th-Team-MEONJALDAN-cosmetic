@@ -6,7 +6,7 @@
 
 ## 결정
 
-두 API의 Worker 이름과 workers.dev 주소, 배포 설정과 VPC 바인딩을 분리한다. 각각 담당 VPC 서비스 하나에만 연결한다. 두 서비스는 기존 관리형 터널과 PostgreSQL을 공유한다. 브라우저의 같은 출처 요청과 세션 쿠키 경로, API 계약은 유지한다. 웹 빌드마다 대상 Worker의 응답과 반대편 경로 차단을 [검사](../../tools/scripts/deploy/verify-worker.sh)한다.
+두 API의 Worker 이름과 workers.dev 주소, 배포 설정과 VPC 바인딩을 분리한다. 각각 담당 VPC 서비스 하나에만 연결한다. 두 서비스는 기존 관리형 터널과 PostgreSQL을 공유한다. 브라우저는 같은 출처로 요청하고 두 웹은 각각 담당 Worker로 전달한다. 관리자 API의 중복 접두사를 제거해 두 서비스 모두 `/api`를 사용한다. 관리자 세션은 관리자 호스트의 `/api`에만 발급한다. 인증 대상은 `@AdminEndpoint`로 지정한다. 통합 앱과 OpenAPI에서 브랜드·관심사 조회와 변경은 HTTP 메서드로 구별한다. 웹 빌드마다 대상 Worker의 응답과 반대편 경로 차단을 [검사](../../tools/scripts/deploy/verify-worker.sh)한다.
 
 ## 영향
 

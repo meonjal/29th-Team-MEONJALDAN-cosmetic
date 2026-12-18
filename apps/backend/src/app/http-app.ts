@@ -80,7 +80,7 @@ const swaggerProfiles = {
   'admin-api': {
     title: 'Cosmetic Admin API',
     introduction:
-      '관리자 계정, 브랜드, 상품 등을 관리하는 관리자 전용 API입니다. 관리자 로그인 후 브라우저가 /api/admin 경로에서 HttpOnly 쿠키 cosmetic_admin_session을 사용합니다.',
+      '관리자 계정, 브랜드, 상품 등을 관리하는 관리자 전용 API입니다. 관리자 로그인 후 브라우저가 /api 경로에서 HttpOnly 쿠키 cosmetic_admin_session을 사용합니다.',
   },
 };
 export type ApiService = keyof typeof swaggerProfiles;
@@ -173,26 +173,22 @@ export function createOpenApiDocument(
         const json = body.content['application/json'];
         if (json && requestExamples[id]) json.examples = requestExamples[id];
       }
-      const admin = url.startsWith('/api/admin/');
-      const setupRequired = admin && !url.startsWith('/api/admin/auth/');
+      const admin =
+        id === 'loginAdmin' ||
+        operation.security?.some((scheme) => 'adminSession' in scheme) === true;
+      const setupRequired = admin && !url.startsWith('/api/auth/');
       if (admin) {
         if (setupRequired && method === 'get')
           operation.responses['403'] ??= {
             description: '임시 비밀번호 변경 후 다시 요청하세요.',
           };
-        if (
-          url.startsWith('/api/admin/auth/') ||
-          url.startsWith('/api/admin/admins')
-        ) {
+        if (url.startsWith('/api/auth/') || url.startsWith('/api/admins')) {
           operation.responses['503'] ??= { description: 'DB 연결 불가' };
           for (const status of adminErrorStatuses(id))
             operation.responses[status] ??= { description: '' };
         }
         operation.responses['401'] ??= { description: '관리자 인증 실패' };
-        if (
-          url === '/api/admin/auth/login' ||
-          url === '/api/admin/auth/password'
-        ) {
+        if (url === '/api/auth/login' || url === '/api/auth/password') {
           operation.responses['429'] = { description: '인증 요청 한도 초과' };
         }
         if (method !== 'get') {

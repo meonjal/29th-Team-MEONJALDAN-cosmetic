@@ -66,7 +66,7 @@
 
 ## 백엔드 실행 모듈
 
-운영에서는 `backend:build-user-api`와 `backend:build-admin-api`를 독립적으로 빌드하고 배포한다. 관리자 경로는 `/api/admin` 아래에만 등록한다. 공통 상태 확인 경로와 PostgreSQL 스키마를 공유한다. 로컬 통합 실행과 OpenAPI 생성에는 기존 AppModule을 사용한다. 경로 변경 시 두 실행 모듈과 통합 계약의 일치 여부를 `api-boundaries.e2e-spec.ts`에서 검증한다.
+운영에서는 `backend:build-user-api`와 `backend:build-admin-api`를 독립적으로 빌드하고 배포한다. 두 서비스 모두 `/api` 아래에 등록하며 통합 앱에서는 HTTP 메서드와 경로 조합을 중복하지 않는다. 공통 상태 확인 경로와 PostgreSQL 스키마를 공유한다. 로컬 통합 실행과 OpenAPI 생성에는 기존 AppModule을 사용한다. 경로 변경 시 두 실행 모듈과 통합 계약의 일치 여부를 `api-boundaries.e2e-spec.ts`에서 검증한다.
 
 ### 상품 카탈로그
 
@@ -74,7 +74,7 @@
 
 ### 관리자 인증
 
-`admin`은 계정 상태와 연속 실패 횟수를 관리한다. `admin-auth`는 세션, 로그인 이력, 계정 관리 시나리오를 담당한다. 두 모듈은 관리자 API와 로컬 통합 API에만 연결한다. 관리자 컨트롤러는 `@Controller('admin/...')` 형식으로 선언하고 전역 AdminGuard로 보호한다. 비밀번호 검증 후 계정 행을 잠그고 상태와 해시를 재확인한다. 로그인 실패는 트랜잭션이 커밋된 뒤 오류 응답으로 변환한다. 초기 계정 생성과 전원 잠금 해제는 [관리자 CLI](docs/authentication.md#관리자-로그인과-계정-복구)를 사용한다.
+`admin`은 계정 상태와 연속 실패 횟수를 관리한다. `admin-auth`는 세션, 로그인 이력, 계정 관리 시나리오를 담당한다. 두 모듈은 관리자 API와 로컬 통합 API에만 연결한다. 관리자 컨트롤러는 `@AdminEndpoint('리소스명')` 형식으로 선언하고 전역 AdminGuard로 보호한다. 비밀번호 검증 후 계정 행을 잠그고 상태와 해시를 재확인한다. 로그인 실패는 트랜잭션이 커밋된 뒤 오류 응답으로 변환한다. 초기 계정 생성과 전원 잠금 해제는 [관리자 CLI](docs/authentication.md#관리자-로그인과-계정-복구)를 사용한다.
 
 ### 게시글 미디어
 

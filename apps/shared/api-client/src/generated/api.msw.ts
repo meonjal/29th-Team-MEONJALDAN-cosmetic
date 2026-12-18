@@ -105,11 +105,11 @@ export {
   getResetAdminPasswordResponseMock,
   getGetAdminHistoryResponseMock,
   getCreateAdminInterestResponseMock,
-  getUpdateAdminInterestResponseMock,
   getListInterestsResponseMock,
+  getUpdateAdminInterestResponseMock,
   getCreateAdminBrandResponseMock,
-  getUpdateAdminBrandResponseMock,
   getSearchBrandsResponseMock,
+  getUpdateAdminBrandResponseMock,
   getListAdminProductCategoriesResponseMock,
   getCreateAdminProductCategoryResponseMock,
   getIssueAdminProductImageUploadResponseMock,
@@ -139,7 +139,7 @@ export const getLoginAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, AdminLoginRequest>(
-    '*/api/admin/auth/login',
+    '*/api/auth/login',
     async (
       info: Parameters<HttpResponseResolver<PathParams, AdminLoginRequest>>[0],
     ) => {
@@ -165,7 +165,7 @@ export const getGetCurrentAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
-    '*/api/admin/auth/me',
+    '*/api/auth/me',
     async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -191,7 +191,7 @@ export const getChangeAdminPasswordMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.patch<PathParams, AdminPasswordRequest>(
-    '*/api/admin/auth/password',
+    '*/api/auth/password',
     async (
       info: Parameters<
         HttpResponseResolver<PathParams, AdminPasswordRequest>
@@ -214,7 +214,7 @@ export const getLogoutAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
-    '*/api/admin/auth/logout',
+    '*/api/auth/logout',
     async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === 'function') {
         await overrideResponse(info);
@@ -233,7 +233,7 @@ export const getLogoutAllAdminSessionsMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post(
-    '*/api/admin/auth/logout-all',
+    '*/api/auth/logout-all',
     async (info: Parameters<HttpResponseResolver>[0]) => {
       if (typeof overrideResponse === 'function') {
         await overrideResponse(info);
@@ -256,7 +256,7 @@ export const getCreateAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, CreateAdminRequest>(
-    '*/api/admin/admins',
+    '*/api/admins',
     async (
       info: Parameters<HttpResponseResolver<PathParams, CreateAdminRequest>>[0],
     ) => {
@@ -282,7 +282,7 @@ export const getListAdminsMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
-    '*/api/admin/admins',
+    '*/api/admins',
     async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -306,7 +306,7 @@ export const getGetAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.get<{ id: string }>(
-    '*/api/admin/admins/:id',
+    '*/api/admins/:id',
     async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -332,7 +332,7 @@ export const getRenameAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.patch<{ id: string }, AdminNameRequest>(
-    '*/api/admin/admins/:id',
+    '*/api/admins/:id',
     async (
       info: Parameters<
         HttpResponseResolver<{ id: string }, AdminNameRequest>
@@ -360,7 +360,7 @@ export const getUnlockAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<{ id: string }>(
-    '*/api/admin/admins/:id/unlock',
+    '*/api/admins/:id/unlock',
     async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -384,7 +384,7 @@ export const getDisableAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<{ id: string }>(
-    '*/api/admin/admins/:id/disable',
+    '*/api/admins/:id/disable',
     async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -408,7 +408,7 @@ export const getEnableAdminMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<{ id: string }>(
-    '*/api/admin/admins/:id/enable',
+    '*/api/admins/:id/enable',
     async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -432,7 +432,7 @@ export const getResetAdminPasswordMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<{ id: string }>(
-    '*/api/admin/admins/:id/reset-password',
+    '*/api/admins/:id/reset-password',
     async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -456,7 +456,7 @@ export const getGetAdminHistoryMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.get<{ id: string }>(
-    '*/api/admin/admins/:id/login-histories',
+    '*/api/admins/:id/login-histories',
     async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -482,7 +482,7 @@ export const getCreateAdminInterestMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, CreateInterestRequest>(
-    '*/api/admin/interests',
+    '*/api/interests',
     async (
       info: Parameters<
         HttpResponseResolver<PathParams, CreateInterestRequest>
@@ -496,57 +496,6 @@ export const getCreateAdminInterestMockHandler = (
           : getCreateAdminInterestResponseMock(),
         { status: 201 },
       );
-    },
-    options,
-  );
-};
-
-export const getUpdateAdminInterestMockHandler = (
-  overrideResponse?:
-    | InterestApiResponse
-    | ((
-        info: Parameters<
-          HttpResponseResolver<{ id: string }, UpdateInterestRequest>
-        >[0],
-      ) => Promise<InterestApiResponse> | InterestApiResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch<{ id: string }, UpdateInterestRequest>(
-    '*/api/admin/interests/:id',
-    async (
-      info: Parameters<
-        HttpResponseResolver<{ id: string }, UpdateInterestRequest>
-      >[0],
-    ) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getUpdateAdminInterestResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getDeleteAdminInterestMockHandler = (
-  overrideResponse?:
-    | void
-    | ((
-        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
-      ) => Promise<void> | void),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete<{ id: string }>(
-    '*/api/admin/interests/:id',
-    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
-      if (typeof overrideResponse === 'function') {
-        await overrideResponse(info);
-      }
-
-      return new HttpResponse(null, { status: 204 });
     },
     options,
   );
@@ -576,6 +525,57 @@ export const getListInterestsMockHandler = (
   );
 };
 
+export const getUpdateAdminInterestMockHandler = (
+  overrideResponse?:
+    | InterestApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ id: string }, UpdateInterestRequest>
+        >[0],
+      ) => Promise<InterestApiResponse> | InterestApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<{ id: string }, UpdateInterestRequest>(
+    '*/api/interests/:id',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ id: string }, UpdateInterestRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateAdminInterestResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeleteAdminInterestMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ id: string }>(
+    '*/api/interests/:id',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getCreateAdminBrandMockHandler = (
   overrideResponse?:
     | BrandApiResponse
@@ -587,7 +587,7 @@ export const getCreateAdminBrandMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, CreateBrandRequest>(
-    '*/api/admin/brands',
+    '*/api/brands',
     async (
       info: Parameters<HttpResponseResolver<PathParams, CreateBrandRequest>>[0],
     ) => {
@@ -599,57 +599,6 @@ export const getCreateAdminBrandMockHandler = (
           : getCreateAdminBrandResponseMock(),
         { status: 201 },
       );
-    },
-    options,
-  );
-};
-
-export const getUpdateAdminBrandMockHandler = (
-  overrideResponse?:
-    | BrandApiResponse
-    | ((
-        info: Parameters<
-          HttpResponseResolver<{ id: string }, UpdateBrandRequest>
-        >[0],
-      ) => Promise<BrandApiResponse> | BrandApiResponse),
-  options?: RequestHandlerOptions,
-) => {
-  return http.patch<{ id: string }, UpdateBrandRequest>(
-    '*/api/admin/brands/:id',
-    async (
-      info: Parameters<
-        HttpResponseResolver<{ id: string }, UpdateBrandRequest>
-      >[0],
-    ) => {
-      return HttpResponse.json(
-        overrideResponse !== undefined
-          ? typeof overrideResponse === 'function'
-            ? await overrideResponse(info)
-            : overrideResponse
-          : getUpdateAdminBrandResponseMock(),
-        { status: 200 },
-      );
-    },
-    options,
-  );
-};
-
-export const getDeleteAdminBrandMockHandler = (
-  overrideResponse?:
-    | void
-    | ((
-        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
-      ) => Promise<void> | void),
-  options?: RequestHandlerOptions,
-) => {
-  return http.delete<{ id: string }>(
-    '*/api/admin/brands/:id',
-    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
-      if (typeof overrideResponse === 'function') {
-        await overrideResponse(info);
-      }
-
-      return new HttpResponse(null, { status: 204 });
     },
     options,
   );
@@ -679,6 +628,57 @@ export const getSearchBrandsMockHandler = (
   );
 };
 
+export const getUpdateAdminBrandMockHandler = (
+  overrideResponse?:
+    | BrandApiResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ id: string }, UpdateBrandRequest>
+        >[0],
+      ) => Promise<BrandApiResponse> | BrandApiResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<{ id: string }, UpdateBrandRequest>(
+    '*/api/brands/:id',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ id: string }, UpdateBrandRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateAdminBrandResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeleteAdminBrandMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ id: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ id: string }>(
+    '*/api/brands/:id',
+    async (info: Parameters<HttpResponseResolver<{ id: string }>>[0]) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getListAdminProductCategoriesMockHandler = (
   overrideResponse?:
     | ProductCategoryListResponse
@@ -688,7 +688,7 @@ export const getListAdminProductCategoriesMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.get(
-    '*/api/admin/product-categories',
+    '*/api/product-categories',
     async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
@@ -714,7 +714,7 @@ export const getCreateAdminProductCategoryMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, CreateProductCategoryRequest>(
-    '*/api/admin/product-categories',
+    '*/api/product-categories',
     async (
       info: Parameters<
         HttpResponseResolver<PathParams, CreateProductCategoryRequest>
@@ -744,7 +744,7 @@ export const getIssueAdminProductImageUploadMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, ProductUploadRequest>(
-    '*/api/admin/products/image-upload-urls',
+    '*/api/products/image-upload-urls',
     async (
       info: Parameters<
         HttpResponseResolver<PathParams, ProductUploadRequest>
@@ -774,7 +774,7 @@ export const getCreateAdminProductMockHandler = (
   options?: RequestHandlerOptions,
 ) => {
   return http.post<PathParams, CreateProductRequest>(
-    '*/api/admin/products',
+    '*/api/products',
     async (
       info: Parameters<
         HttpResponseResolver<PathParams, CreateProductRequest>
@@ -1329,13 +1329,13 @@ export const getCosmeticAPIMock = () => [
   getResetAdminPasswordMockHandler(),
   getGetAdminHistoryMockHandler(),
   getCreateAdminInterestMockHandler(),
+  getListInterestsMockHandler(),
   getUpdateAdminInterestMockHandler(),
   getDeleteAdminInterestMockHandler(),
-  getListInterestsMockHandler(),
   getCreateAdminBrandMockHandler(),
+  getSearchBrandsMockHandler(),
   getUpdateAdminBrandMockHandler(),
   getDeleteAdminBrandMockHandler(),
-  getSearchBrandsMockHandler(),
   getListAdminProductCategoriesMockHandler(),
   getCreateAdminProductCategoryMockHandler(),
   getIssueAdminProductImageUploadMockHandler(),
