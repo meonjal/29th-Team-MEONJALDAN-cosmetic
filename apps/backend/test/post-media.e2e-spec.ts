@@ -1,3 +1,4 @@
+import { auditSql } from '../src/app/integrity';
 import { randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import { execFileSync } from 'node:child_process';
@@ -69,6 +70,8 @@ describe('게시글 미디어 업로드', () => {
   let topicIds: string[];
   let auth: Record<string, string>, other: Record<string, string>;
   const objects = new Map<string, { data: Buffer; mime: string }>();
+  // 서명된 GET 만료 경계를 로컬 HTTP 저장소에서 재현한다.
+  let readTime: number | undefined;
   const bucket = createServer(async (req, res) => {
     const key = new URL(req.url ?? '', 'http://localhost').pathname.slice(
       '/test-media/'.length,
@@ -87,6 +90,23 @@ describe('게시글 미디어 업로드', () => {
       objects.delete(key);
       res.writeHead(204).end();
       return;
+    }
+    if (req.method === 'GET' && readTime !== undefined) {
+      const params = new URL(req.url ?? '', 'http://localhost').searchParams;
+      const signed = params
+        .get('X-Amz-Date')
+        ?.replace(
+          /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/,
+          '$1-$2-$3T$4:$5:$6Z',
+        );
+      if (
+        !signed ||
+        readTime >=
+          Date.parse(signed) + Number(params.get('X-Amz-Expires')) * 1000
+      ) {
+        res.writeHead(403).end();
+        return;
+      }
     }
     const o = objects.get(key);
     if (!o) {
@@ -421,6 +441,278 @@ describe('게시글 미디어 업로드', () => {
     await done(uploadId).expect(200);
     return uploadId as string;
   };
+  const tagAt = (mediaUploadId: string) => ({
+    brandName: '직접',
+    productName: '립',
+    placement: { mediaUploadId, x: 0.000001, y: 0.999999 },
+  });
+  it('위치 입력 오류와 영상·다른 사진 참조를 거부하고 다시 작성한다', async () => {
+    const image = await ready(),
+      video = await ready(true);
+    const tag = tagAt(image);
+    for (const placement of [
+      [],
+      {},
+      [tag.placement],
+      { mediaUploadId: image, x: 0 },
+      { ...tag.placement, x: '0' },
+      { ...tag.placement, y: null },
+      { ...tag.placement, y: 1.000001 },
+      { ...tag.placement, x: -0.000001 },
+      { ...tag.placement, x: 0.1234567 },
+      tagAt(video).placement,
+      tagAt(randomUUID()).placement,
+    ]) {
+      await publish([image, video], {
+        productTags: [{ ...tag, placement }],
+      }).expect(400);
+    }
+    await publish([image], { productTags: [tag] }, other).expect(404);
+    await publish([image], {
+      productTags: [tag, { ...tag, placement: null }],
+    }).expect(400);
+    expect((await row(image)).status).toBe('READY');
+    const results = await Promise.all(
+      [1, 2].map(() => publish([image, video], { productTags: [tag] })),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
+    const postId = results.find((r) => r.status === 201)?.body.data.id;
+    const api = request(app.getHttpServer());
+    const url = '/api/posts/' + postId;
+    const {
+      body: { data },
+    } = await api.get(url).set(auth).expect(200);
+    expect(data.productTags[0].placement).toEqual({
+      postMediaId: data.media[0].id,
+      x: 0.000001,
+      y: 0.999999,
+    });
+    await expect(
+      db.query('update post_product_tags set x=NULL where post_id=$1', [
+        postId,
+      ]),
+    ).rejects.toMatchObject({ constraint: 'post_tags_placement_check' });
+    const another = await publish([await ready()]).expect(201);
+    for (const target of [
+      data.media[1].id,
+      randomUUID(),
+      (await api.get('/api/posts/' + another.body.data.id).set(auth)).body.data
+        .media[0].id,
+    ]) {
+      await db.query(
+        'update post_product_tags set post_media_id=$1 where post_id=$2',
+        [target, postId],
+      );
+      const broken = await db.query(auditSql);
+      expect(broken).toContainEqual({
+        rule: 'post_tag_placement',
+        violations: 1,
+      });
+      const sign = jest.spyOn(app.get(ObjectStoragePort), 'presignGet');
+      try {
+        await api.get(url).set(auth).expect(404);
+        expect(sign).not.toHaveBeenCalled();
+      } finally {
+        sign.mockRestore();
+      }
+    }
+    await db.query(
+      'update post_product_tags set post_media_id=$1 where post_id=$2',
+      [data.media[0].id, postId],
+    );
+  }, 30000);
+  it('상세 인증, 첨부 서명과 만료 후 재조회, 저장소 장애를 구분한다', async () => {
+    const api = request(app.getHttpServer());
+    const image = await ready();
+    const post = await publish([image], {
+      productTags: [{ ...tagAt(image), placement: null }],
+    }).expect(201);
+    const url = '/api/posts/' + post.body.data.id;
+    await api.get('/api/posts/invalid').expect(401);
+    await api
+      .get(url)
+      .set('Cookie', 'cosmetic_admin_session=' + randomUUID())
+      .expect(401);
+    await api.get('/api/posts/invalid').set(auth).expect(400);
+    await api
+      .get('/api/posts/' + randomUUID())
+      .set(auth)
+      .expect(404);
+    await db.query(
+      "update media_uploads set expires_at=now()-interval '1 day' where id=$1",
+      [image],
+    );
+    const r = await api.get(url).set(auth).expect(200);
+    expect(r.headers['cache-control']).toContain('no-store');
+    const { data } = r.body;
+    expect(data).toMatchObject({
+      content: null,
+      author: { id: owner, nickname: null, profileImageUrl: null },
+      likeCount: 0,
+      commentCount: 0,
+      viewer: {
+        isAuthor: true,
+        isFollowingAuthor: false,
+        hasLiked: false,
+        hasBookmarked: false,
+      },
+    });
+    expect(data.productTags[0].placement).toBeNull();
+    expect(data.topics).toHaveLength(topicIds.length);
+    expect(data).not.toHaveProperty('bookmarkCount');
+    expect(Object.keys(data.media[0]).sort()).toEqual([
+      'durationMs',
+      'height',
+      'id',
+      'mediaType',
+      'thumbnailUrl',
+      'url',
+      'width',
+    ]);
+    expect(new URL(data.media[0].url).searchParams.get('X-Amz-Expires')).toBe(
+      '300',
+    );
+    const address = data.media[0].url;
+    const stamp = new URL(address).searchParams.get('X-Amz-Date') as string;
+    const start = Date.UTC(
+      +stamp.slice(0, 4),
+      +stamp.slice(4, 6) - 1,
+      +stamp.slice(6, 8),
+      +stamp.slice(9, 11),
+      +stamp.slice(11, 13),
+      +stamp.slice(13, 15),
+    );
+    try {
+      readTime = start + 299999;
+      expect((await fetch(address)).status).toBe(200);
+      readTime = start + 300000;
+      expect((await fetch(address)).status).toBe(403);
+      // 다음 초에 재발급한 주소는 기존 주소의 만료 시각에도 유효하다.
+      await new Promise((resolve) => setTimeout(resolve, 1050));
+      const refreshed = await api.get(url).set(auth).expect(200);
+      expect((await fetch(refreshed.body.data.media[0].url)).status).toBe(200);
+    } finally {
+      readTime = undefined;
+    }
+    const storage = app.get(ObjectStoragePort);
+    const sign = jest
+      .spyOn(storage, 'presignGet')
+      .mockRejectedValueOnce(new StorageUnavailable());
+    try {
+      await api.get(url).set(other).expect(503);
+    } finally {
+      sign.mockRestore();
+    }
+    await api.get(url).set(other).expect(200);
+  }, 30000);
+  it('대표 사진 변경과 조회가 겹쳐도 작성자 정보가 섞이지 않고 첨부 소유권 위반을 차단한다', async () => {
+    const api = request(app.getHttpServer());
+    const image = await ready();
+    const result = await publish([image]).expect(201);
+    const url = '/api/posts/' + result.body.data.id;
+    const get = () => api.get(url).set(other);
+    const key = 'users/' + owner + '/profile/' + randomUUID() + '.png';
+    const nick = '소유자';
+    const unread = async () =>
+      (
+        await api
+          .get('/api/users/me/notifications/unread-count')
+          .set(other)
+          .expect(200)
+      ).body;
+    const initial = await unread();
+    try {
+      const [reads] = await Promise.all([
+        Promise.all(Array.from({ length: 8 }, () => get().expect(200))),
+        db.query(
+          'UPDATE users SET nickname=$1,profile_image_object_keys=ARRAY[$2::text] WHERE id=$3',
+          [nick, key, owner],
+        ),
+      ]);
+      for (const r of [...reads, await get().expect(200)]) {
+        const { author } = r.body.data;
+        expect(author.id).toBe(owner);
+        if (author.nickname === null) expect(author.profileImageUrl).toBeNull();
+        else {
+          expect(author.nickname).toBe(nick);
+          expect(new URL(author.profileImageUrl).pathname).toContain(key);
+        }
+      }
+      expect((await get()).body.data.author.nickname).toBe(nick);
+      expect(await unread()).toEqual(initial);
+    } finally {
+      await db.query(
+        "UPDATE users SET nickname=null,profile_image_object_keys='{}' WHERE id=$1",
+        [owner],
+      );
+    }
+    const original = (
+      await db.query('select object_key from media_uploads where id=$1', [
+        image,
+      ])
+    )[0].object_key;
+    const sign = jest.spyOn(app.get(ObjectStoragePort), 'presignGet');
+    try {
+      await db.query('UPDATE media_uploads SET object_key=$1 WHERE id=$2', [
+        original.replace(owner, reader),
+        image,
+      ]);
+      await get().expect(404);
+      await db.query(
+        "UPDATE media_uploads SET object_key=$1,status='READY' WHERE id=$2",
+        [original, image],
+      );
+      await get().expect(404);
+      expect(sign).not.toHaveBeenCalled();
+    } finally {
+      sign.mockRestore();
+      await db.query(
+        "UPDATE media_uploads SET object_key=$1,status='ATTACHED' WHERE id=$2",
+        [original, image],
+      );
+    }
+  }, 30000);
+  it('반응 등록·취소와 상세 조회가 겹쳐도 한 시점의 집계와 조회자 상태를 보인다', async () => {
+    const api = request(app.getHttpServer());
+    const post = await publish([await ready()]).expect(201);
+    const url = '/api/posts/' + post.body.data.id;
+    const follow = '/api/users/' + owner + '/follow';
+    const detail = () => api.get(url).set(other).expect(200);
+    for (const method of ['put', 'delete'] as const) {
+      const reads = await Promise.all([
+        Promise.all(Array.from({ length: 6 }, detail)),
+        ...[url + '/like', url + '/bookmark', follow].map((path) =>
+          api[method](path).set(other).expect(204),
+        ),
+        api
+          .post(url + '/comments')
+          .set(other)
+          .send({ content: '반응' })
+          .expect(201),
+      ] as const);
+      for (const {
+        body: { data },
+      } of reads[0])
+        expect(data.likeCount).toBe(Number(data.viewer.hasLiked));
+      const on = method === 'put';
+      expect((await detail()).body.data).toMatchObject({
+        likeCount: Number(on),
+        commentCount: on ? 1 : 2,
+        viewer: {
+          isAuthor: false,
+          hasLiked: on,
+          hasBookmarked: on,
+          isFollowingAuthor: on,
+        },
+      });
+      expect((await api.get(url).set(auth)).body.data.viewer).toEqual({
+        isAuthor: true,
+        hasLiked: false,
+        hasBookmarked: false,
+        isFollowingAuthor: false,
+      });
+    }
+  }, 30000);
   it('영상 2개를 거절한 뒤 같은 영상과 사진 4장, 본문 500자로 다시 발행할 수 있다', async () => {
     const first = await ready(true);
     const second = await ready(true);
@@ -438,9 +730,35 @@ describe('게시글 미디어 업로드', () => {
     ];
     const tooMany = await publish([...ids, randomUUID()]).expect(400);
     expect(tooMany.body.error.code).toBe('POST_INVALID_MEDIA_COUNT');
-    const { body } = await publish(ids, { content: '😀'.repeat(500) }).expect(
-      201,
-    );
+    const tags = Array.from({ length: 20 }, (_, i) => ({
+      ...tagAt(ids[1]),
+      productName: '립' + i,
+    }));
+    const { body } = await publish(ids, {
+      content: '😀'.repeat(500),
+      productTags: tags,
+    }).expect(201);
+    const api = request(app.getHttpServer());
+    const path = '/api/posts/' + body.data.id;
+    for (const headers of [auth, other])
+      await api
+        .put(path + '/like')
+        .set(headers)
+        .expect(204);
+    for (let i = 0; i < 3; i++)
+      await api
+        .post(path + '/comments')
+        .set(auth)
+        .send({ content: '댓글' })
+        .expect(201);
+    const detail = (await api.get(path).set(auth).expect(200)).body.data;
+    expect(detail).toMatchObject({
+      content: '😀'.repeat(500),
+      likeCount: 2,
+      commentCount: 3,
+    });
+    expect(detail.media).toHaveLength(5);
+    expect(detail.productTags).toHaveLength(20);
     const postId = body.data.id;
     await expect(
       db.query('UPDATE posts SET content=$1 WHERE id=$2', [
@@ -644,7 +962,7 @@ describe('게시글 미디어 업로드', () => {
     );
     const ids = [await ready(true), await ready()];
     const tags = [
-      { productVariantId: b },
+      { productVariantId: b, placement: { mediaUploadId: ids[1], x: 0, y: 1 } },
       { brandName: ' 직접 ', productName: ' 크림 ' },
       { productVariantId: c },
       { productVariantId: a },
@@ -694,6 +1012,26 @@ describe('게시글 미디어 업로드', () => {
         "select id from brands where name='직접' union all select id from products where name in ('크림','세럼')",
       ),
     ).toEqual([]);
+    const api = request(app.getHttpServer());
+    const detail = await api
+      .get('/api/posts/' + data.id)
+      .set(other)
+      .expect(200);
+    const { media, productTags } = detail.body.data;
+    expect(media[0]).toMatchObject({
+      mediaType: 'VIDEO',
+      durationMs: expect.any(Number),
+      thumbnailUrl: expect.any(String),
+    });
+    expect((await fetch(media[0].thumbnailUrl)).status).toBe(200);
+    expect(productTags[0]).toMatchObject({
+      brandId: brand,
+      productName: '틴트',
+      variantName: '코랄',
+      placement: { postMediaId: media[1].id, x: 0, y: 1 },
+    });
+    expect(productTags[1]).toMatchObject({ brandId: null, placement: null });
+    expect(productTags[2].variantName).toBeNull();
     await publish(ids).expect(409);
   }, 30000);
   it('인증과 소유권, 요청 형식, 상태와 만료 시각을 검증한다', async () => {

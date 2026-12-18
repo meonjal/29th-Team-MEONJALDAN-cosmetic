@@ -2,6 +2,8 @@ import { ApiSchema, ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
   IsArray,
   IsObject,
+  IsNumber,
+  IsOptional,
   IsString,
   IsUUID,
   ValidateIf,
@@ -10,7 +12,36 @@ import {
 import { Type } from 'class-transformer';
 import { ApiResponse } from '../../app/http/success-response';
 const supplied = (_: unknown, v: unknown) => v !== undefined;
+class PlacementInput {
+  @IsUUID('4') mediaUploadId!: string;
+  @IsNumber() x!: number;
+  @IsNumber() y!: number;
+}
+const coordinate = {
+  type: 'number',
+  minimum: 0,
+  maximum: 1,
+  multipleOf: 0.000001,
+};
+const placement = {
+  description:
+    '첨부 사진 한 장의 위치입니다. 왼쪽 위가 (0,0), 오른쪽 아래가 (1,1)입니다. 미지정 시 생략하거나 null을 보냅니다.',
+  type: 'object',
+  nullable: true,
+  additionalProperties: false,
+  required: ['mediaUploadId', 'x', 'y'],
+  properties: {
+    mediaUploadId: { type: 'string', format: 'uuid' },
+    x: coordinate,
+    y: coordinate,
+  },
+};
 class ProductTagInput {
+  @IsOptional()
+  @IsObject()
+  @ValidateNested()
+  @Type(() => PlacementInput)
+  placement?: PlacementInput | null;
   @ValidateIf(supplied) @IsUUID('4') productVariantId?: string;
   @ValidateIf(supplied) @IsString() brandName?: string;
   @ValidateIf(supplied) @IsString() productName?: string;
@@ -65,8 +96,9 @@ export class CreatePostRequest {
           type: 'object',
           additionalProperties: false,
           required: ['productVariantId'],
-          description: '등록 상품은 기본 옵션을 포함해 옵션 ID만 보냅니다.',
+          description: '등록 상품은 옵션 ID와 선택적인 사진 위치를 보냅니다.',
           properties: {
+            placement,
             productVariantId: {
               description: '활성 상품에 속한 활성 옵션 ID입니다.',
               type: 'string',
@@ -81,6 +113,7 @@ export class CreatePostRequest {
             '직접 입력한 상품은 게시글에만 저장하며 상품 마스터를 생성하지 않습니다.',
           required: ['brandName', 'productName'],
           properties: {
+            placement,
             brandName: {
               description: '직접 입력한 브랜드명입니다.',
               minLength: 1,

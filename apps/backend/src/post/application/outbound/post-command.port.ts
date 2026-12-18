@@ -8,7 +8,12 @@ export abstract class PostCommandPort {
     userId: string,
     ids: readonly string[],
   ): Promise<
-    { status: string; expired: boolean; mediaType: 'IMAGE' | 'VIDEO' }[]
+    {
+      id: string;
+      status: string;
+      expired: boolean;
+      mediaType: 'IMAGE' | 'VIDEO';
+    }[]
   >;
   abstract snapshots(ids: readonly string[]): Promise<Snapshot[]>;
   abstract save(post: Post): Promise<{ id: string; createdAt: Date }>;

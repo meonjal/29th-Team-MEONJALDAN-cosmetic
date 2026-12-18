@@ -17,6 +17,7 @@ import {
   UserUseCase,
   IssueProfilePhotoUploadUrlUseCase,
   ProfilePhotosUseCase,
+  ReadProfilePhotosUseCase,
 } from './application';
 import { UserCommandPort } from './application/outbound/user-command.port';
 import { UserService } from './application/user.service';
@@ -43,6 +44,7 @@ import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
     { provide: UserFollowCommandPort, useClass: UserFollowCommandAdapter },
     UserTx,
     ProfilePhotoService,
+    { provide: ReadProfilePhotosUseCase, useExisting: ProfilePhotoService },
     { provide: ProfilePhotosUseCase, useExisting: ProfilePhotoService },
     {
       provide: IssueProfilePhotoUploadUrlUseCase,
@@ -54,6 +56,6 @@ import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
     { provide: UserUseCase, useClass: UserService },
     { provide: UserCommandPort, useClass: UserCommandAdapter },
   ],
-  exports: [UserUseCase],
+  exports: [UserUseCase, ReadProfilePhotosUseCase],
 })
 export class UserModule {}

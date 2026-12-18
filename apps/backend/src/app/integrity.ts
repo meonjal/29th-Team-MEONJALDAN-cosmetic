@@ -259,12 +259,22 @@ const checks = [
   ],
 ];
 
-export const auditSql = checks
+// 0016 전환 검사는 위치 컬럼이 생기기 전 스키마에서도 실행된다.
+const cutoverAuditSql = checks
   .map(
     ([name, query]) =>
       `SELECT '${name}' AS rule, count(*)::int AS violations FROM (${query}) invalid`,
   )
   .join(' UNION ALL ');
+export const auditSql =
+  cutoverAuditSql +
+  ` UNION ALL
+ SELECT 'post_tag_placement' AS rule, count(*)::int AS violations
+ FROM post_product_tags t WHERE t.post_media_id IS NOT NULL AND NOT EXISTS (
+ SELECT FROM post_media m JOIN media_uploads u ON u.id=m.media_upload_id
+ JOIN posts p ON p.id=m.post_id
+ WHERE m.id=t.post_media_id AND m.post_id=t.post_id AND p.user_id=u.user_id
+ AND u.media_type='IMAGE' AND u.status='ATTACHED')`;
 export const restoreSql = relations
   .map(
     (r) => `ALTER TABLE ${r.child} ADD CONSTRAINT ${r.name} ${r.definition};`,
@@ -330,7 +340,7 @@ export async function verifyCutover(
       WHERE datname=current_database() AND usename='cosmetic_svc') AS ready`);
   if (!ready.rows[0].ready)
     throw new Error('Drain both APIs and acknowledge 0016 first');
-  const audit = await client.query(auditSql);
+  const audit = await client.query(cutoverAuditSql);
   if (audit.rows.some((row) => row.violations !== 0))
     throw new Error('Reference audit failed');
 }

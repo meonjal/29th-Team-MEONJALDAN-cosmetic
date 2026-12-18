@@ -72,3 +72,36 @@ it.each([
       { ...custom, variantName: 'a'.repeat(101) },
     ]),
 ])('잘못된 입력 %#을 거절한다', (make) => expect(make).toThrow(PostError));
+
+it.each([0, 0.000001, 0.000249, 0.999999, 1])(
+  '태그 좌표 %s를 첨부 ID에 연결한다',
+  (x) => {
+    const ids = [randomUUID(), id];
+    const placement = { mediaUploadId: id.toUpperCase(), x, y: 1 };
+    const draft = new PostDraft('', ids, topics, [{ ...custom, placement }]);
+    const post = Post.publish(randomUUID(), draft, []);
+    expect(post.productTags[0].placement).toEqual({
+      postMediaId: post.media[1].id,
+      position: { x, y: 1 },
+    });
+    expect(
+      () => new PostDraft('', ids, topics, [{ ...custom, placement }, custom]),
+    ).toThrow(PostError);
+  },
+);
+it.each([-0.000001, 1.000001, 0.1234567, NaN, Infinity])(
+  '좌표 %s는 반올림 없이 거부한다',
+  (x) => {
+    for (const coords of [
+      { x, y: 0 },
+      { x: 0, y: x },
+    ]) {
+      expect(
+        () =>
+          new PostDraft('', [id], topics, [
+            { ...custom, placement: { mediaUploadId: id, ...coords } },
+          ]),
+      ).toThrow(PostError);
+    }
+  },
+);

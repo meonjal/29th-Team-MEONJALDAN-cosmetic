@@ -10347,9 +10347,278 @@
         ]
       }
     },
+    "/api/posts/{postId}": {
+      "get": {
+        "description": "로그인한 회원이 게시글과 작성자, 내 반응 상태를 조회합니다. 사진 위치는 같은 응답의 media.id를 참조합니다. 위치가 없으면 placement는 null입니다. 서명 URL은 5분 후 만료되므로 필요 시 다시 조회하세요.",
+        "operationId": "getPostDetail",
+        "parameters": [
+          {
+            "name": "postId",
+            "required": true,
+            "in": "path",
+            "description": "조회할 게시글 ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "게시글 상세 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PostDetailResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "사진에 상품이 표시된 게시글",
+                    "value": {
+                      "data": {
+                        "id": "bb101ed0-0c36-4ae3-8516-e03291876849",
+                        "content": "오늘의 립",
+                        "createdAt": "2026-12-18T03:30:00.000Z",
+                        "author": {
+                          "id": "22222222-2222-4222-8222-222222222222",
+                          "nickname": "민지",
+                          "profileImageUrl": "https://images.example.com/profile/01.jpg"
+                        },
+                        "topics": [
+                          {
+                            "id": "8344d1e2-4716-4ee1-a371-000000000001",
+                            "name": "립"
+                          }
+                        ],
+                        "media": [
+                          {
+                            "id": "71601acf-690f-4cc0-b5ca-845639309aee",
+                            "mediaType": "IMAGE",
+                            "width": 1080,
+                            "height": 1440,
+                            "url": "https://images.example.com/post.jpg",
+                            "durationMs": null,
+                            "thumbnailUrl": null
+                          }
+                        ],
+                        "productTags": [
+                          {
+                            "id": "b3ccda11-76dc-4da5-b669-f9fa772dcd24",
+                            "brandId": null,
+                            "productVariantId": null,
+                            "brandName": "예시뷰티",
+                            "productName": "틴트",
+                            "variantName": "03",
+                            "placement": {
+                              "postMediaId": "71601acf-690f-4cc0-b5ca-845639309aee",
+                              "x": 0.25,
+                              "y": 0.5
+                            }
+                          }
+                        ],
+                        "likeCount": 1,
+                        "commentCount": 0,
+                        "viewer": {
+                          "isAuthor": false,
+                          "hasLiked": true,
+                          "hasBookmarked": false,
+                          "isFollowingAuthor": false
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 게시글 ID — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_postId": {
+                    "summary": "postId 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "postId": [
+                            "올바른 UUID가 필요합니다."
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "로그인 필요 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "USER_UNAUTHORIZED": {
+                    "summary": "USER_UNAUTHORIZED · 사용자 인증이 필요합니다. 회원 로그인 후 다시 시도하세요.",
+                    "value": {
+                      "error": {
+                        "code": "USER_UNAUTHORIZED",
+                        "message": "사용자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "조회할 수 없는 게시글 — 사용 가능한 대상을 찾지 못했습니다. ID와 접근 가능한 항목을 다시 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "POST_NOT_FOUND": {
+                    "summary": "POST_NOT_FOUND · 게시글을 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "POST_NOT_FOUND",
+                        "message": "게시글을 찾을 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 또는 저장소 이용 불가 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  },
+                  "STORAGE_UNAVAILABLE": {
+                    "summary": "STORAGE_UNAVAILABLE · 미디어 주소를 발급할 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "STORAGE_UNAVAILABLE",
+                        "message": "미디어 주소를 발급할 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "summary": "게시글 상세 조회",
+        "tags": [
+          "posts"
+        ]
+      }
+    },
     "/api/posts": {
       "post": {
-        "description": "**첨부 순서**\n\n1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.\n2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.\n3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.\n\n**주제**\n\nGET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.\n\n**상품 태그**\n\n등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.\n\n**재시도**\n\n성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.",
+        "description": "**첨부 순서**\n\n1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.\n2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.\n3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.\n\n**주제**\n\nGET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.\n\n**상품 태그**\n\n등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.\n\n**재시도**\n\n성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.",
         "operationId": "createPost",
         "parameters": [
           {
@@ -10432,7 +10701,12 @@
                     ],
                     "productTags": [
                       {
-                        "productVariantId": "44444444-4444-4444-8444-444444444444"
+                        "productVariantId": "44444444-4444-4444-8444-444444444444",
+                        "placement": {
+                          "mediaUploadId": "22222222-2222-4222-8222-222222222222",
+                          "x": 0.25,
+                          "y": 0.5
+                        }
                       },
                       {
                         "brandName": "예시 브랜드",
@@ -10494,6 +10768,15 @@
                   "$ref": "#/components/schemas/ApiFailureBody"
                 },
                 "examples": {
+                  "POST_INVALID_TAG_PLACEMENT": {
+                    "summary": "POST_INVALID_TAG_PLACEMENT · 첨부한 사진 한 장과 0~1 사이의 소수점 이하 6자리 이내 좌표를 지정하세요.",
+                    "value": {
+                      "error": {
+                        "code": "POST_INVALID_TAG_PLACEMENT",
+                        "message": "첨부한 사진 한 장과 0~1 사이의 소수점 이하 6자리 이내 좌표를 지정하세요."
+                      }
+                    }
+                  },
                   "POST_INVALID_TOPIC": {
                     "summary": "POST_INVALID_TOPIC · 주제를 1개 이상 선택하세요.",
                     "value": {
@@ -13683,6 +13966,307 @@
           "data"
         ]
       },
+      "PostAuthorDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "회원 ID",
+            "format": "uuid"
+          },
+          "nickname": {
+            "type": "string",
+            "description": "닉네임",
+            "nullable": true
+          },
+          "profileImageUrl": {
+            "type": "string",
+            "description": "대표 사진 URL",
+            "nullable": true
+          }
+        },
+        "description": "게시글 작성자의 현재 공개 정보입니다.",
+        "required": [
+          "id",
+          "nickname",
+          "profileImageUrl"
+        ]
+      },
+      "PostTopicDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "주제 ID",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "현재 주제명"
+          }
+        },
+        "description": "게시글에 연결된 관심사입니다.",
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "PostAttachmentDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "게시글 첨부 ID",
+            "format": "uuid"
+          },
+          "mediaType": {
+            "type": "string",
+            "description": "미디어 유형",
+            "enum": [
+              "IMAGE",
+              "VIDEO"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "5분간 유효한 조회 주소"
+          },
+          "width": {
+            "type": "number",
+            "description": "가로 크기(픽셀)"
+          },
+          "height": {
+            "type": "number",
+            "description": "세로 크기(픽셀)"
+          },
+          "durationMs": {
+            "type": "number",
+            "description": "영상 재생 시간(밀리초)",
+            "nullable": true
+          },
+          "thumbnailUrl": {
+            "type": "string",
+            "description": "영상 썸네일 주소",
+            "nullable": true
+          }
+        },
+        "description": "게시글에 첨부한 사진 또는 영상입니다.",
+        "required": [
+          "id",
+          "mediaType",
+          "url",
+          "width",
+          "height",
+          "durationMs",
+          "thumbnailUrl"
+        ]
+      },
+      "PostTagPlacementDto": {
+        "type": "object",
+        "properties": {
+          "postMediaId": {
+            "type": "string",
+            "description": "같은 글에 첨부한 사진의 ID",
+            "format": "uuid"
+          },
+          "x": {
+            "type": "number",
+            "description": "사진 왼쪽에서부터의 가로 비율",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "y": {
+            "type": "number",
+            "description": "사진 위쪽에서부터의 세로 비율",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "description": "사진 한 장에 지정한 상품 위치입니다.",
+        "required": [
+          "postMediaId",
+          "x",
+          "y"
+        ]
+      },
+      "PostTagDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "태그 ID",
+            "format": "uuid"
+          },
+          "productVariantId": {
+            "type": "string",
+            "description": "등록 상품 옵션 ID",
+            "format": "uuid",
+            "nullable": true
+          },
+          "brandId": {
+            "type": "string",
+            "description": "탐색 가능한 브랜드 ID",
+            "format": "uuid",
+            "nullable": true
+          },
+          "brandName": {
+            "type": "string",
+            "description": "작성 당시 브랜드명"
+          },
+          "productName": {
+            "type": "string",
+            "description": "작성 당시 상품명"
+          },
+          "variantName": {
+            "type": "string",
+            "description": "옵션명",
+            "nullable": true
+          },
+          "placement": {
+            "description": "위치를 지정하지 않았거나 기존 글이면 null입니다.",
+            "nullable": true,
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostTagPlacementDto"
+              }
+            ]
+          }
+        },
+        "description": "작성 당시의 상품 정보와 사진 위치입니다.",
+        "required": [
+          "id",
+          "productVariantId",
+          "brandId",
+          "brandName",
+          "productName",
+          "variantName",
+          "placement"
+        ]
+      },
+      "PostViewerDto": {
+        "type": "object",
+        "properties": {
+          "isAuthor": {
+            "type": "boolean",
+            "description": "본인 작성 여부"
+          },
+          "hasLiked": {
+            "type": "boolean",
+            "description": "좋아요 등록 여부"
+          },
+          "hasBookmarked": {
+            "type": "boolean",
+            "description": "북마크 등록 여부"
+          },
+          "isFollowingAuthor": {
+            "type": "boolean",
+            "description": "작성자 팔로우 여부"
+          }
+        },
+        "description": "현재 조회한 회원의 반응과 작성자와의 관계입니다.",
+        "required": [
+          "isAuthor",
+          "hasLiked",
+          "hasBookmarked",
+          "isFollowingAuthor"
+        ]
+      },
+      "PostDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "게시글 ID",
+            "format": "uuid"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "작성 시각",
+            "format": "date-time"
+          },
+          "content": {
+            "type": "string",
+            "description": "본문",
+            "nullable": true
+          },
+          "author": {
+            "description": "작성자",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostAuthorDto"
+              }
+            ]
+          },
+          "topics": {
+            "description": "관심사 표시 순서와 ID 기준으로 정렬한 주제 목록",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostTopicDto"
+            }
+          },
+          "media": {
+            "description": "첨부 순서대로 반환하며 첫 항목이 대표 미디어입니다.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostAttachmentDto"
+            }
+          },
+          "productTags": {
+            "description": "작성 순서대로 정렬한 상품 태그 목록",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PostTagDto"
+            }
+          },
+          "likeCount": {
+            "type": "number",
+            "description": "좋아요 수"
+          },
+          "commentCount": {
+            "type": "number",
+            "description": "댓글 수"
+          },
+          "viewer": {
+            "description": "조회 회원의 상태",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostViewerDto"
+              }
+            ]
+          }
+        },
+        "description": "게시글과 로그인 회원의 반응 상태입니다.",
+        "required": [
+          "id",
+          "createdAt",
+          "content",
+          "author",
+          "topics",
+          "media",
+          "productTags",
+          "likeCount",
+          "commentCount",
+          "viewer"
+        ]
+      },
+      "PostDetailResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "요청을 처리한 결과입니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PostDetailDto"
+              }
+            ]
+          }
+        },
+        "description": "게시글 상세 조회 결과입니다.",
+        "required": [
+          "data"
+        ]
+      },
       "CreatePostRequest": {
         "type": "object",
         "properties": {
@@ -13724,8 +14308,37 @@
                   "required": [
                     "productVariantId"
                   ],
-                  "description": "등록 상품은 기본 옵션을 포함해 옵션 ID만 보냅니다.",
+                  "description": "등록 상품은 옵션 ID와 선택적인 사진 위치를 보냅니다.",
                   "properties": {
+                    "placement": {
+                      "description": "첨부 사진 한 장의 위치입니다. 왼쪽 위가 (0,0), 오른쪽 아래가 (1,1)입니다. 미지정 시 생략하거나 null을 보냅니다.",
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": false,
+                      "required": [
+                        "mediaUploadId",
+                        "x",
+                        "y"
+                      ],
+                      "properties": {
+                        "mediaUploadId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "multipleOf": 0.000001
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "multipleOf": 0.000001
+                        }
+                      }
+                    },
                     "productVariantId": {
                       "description": "활성 상품에 속한 활성 옵션 ID입니다.",
                       "type": "string",
@@ -13742,6 +14355,35 @@
                     "productName"
                   ],
                   "properties": {
+                    "placement": {
+                      "description": "첨부 사진 한 장의 위치입니다. 왼쪽 위가 (0,0), 오른쪽 아래가 (1,1)입니다. 미지정 시 생략하거나 null을 보냅니다.",
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": false,
+                      "required": [
+                        "mediaUploadId",
+                        "x",
+                        "y"
+                      ],
+                      "properties": {
+                        "mediaUploadId": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "multipleOf": 0.000001
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "multipleOf": 0.000001
+                        }
+                      }
+                    },
                     "brandName": {
                       "description": "직접 입력한 브랜드명입니다.",
                       "minLength": 1,

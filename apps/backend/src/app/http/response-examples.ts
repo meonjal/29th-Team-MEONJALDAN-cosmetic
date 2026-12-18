@@ -549,12 +549,66 @@ const operations: Record<string, Responses> = {
     404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
     503: database,
   },
+  getPostDetail: {
+    200: success('사진에 상품이 표시된 게시글', {
+      id: 'bb101ed0-0c36-4ae3-8516-e03291876849',
+      content: '오늘의 립',
+      createdAt: '2026-12-18T03:30:00.000Z',
+      author: { id: userId, nickname: '민지', profileImageUrl: photo },
+      topics: [{ id: interest.id, name: interest.name }],
+      media: [
+        {
+          id: '71601acf-690f-4cc0-b5ca-845639309aee',
+          mediaType: 'IMAGE',
+          width: 1080,
+          height: 1440,
+          url: 'https://images.example.com/post.jpg',
+          durationMs: null,
+          thumbnailUrl: null,
+        },
+      ],
+      productTags: [
+        {
+          id: 'b3ccda11-76dc-4da5-b669-f9fa772dcd24',
+          brandId: null,
+          productVariantId: null,
+          brandName: '예시뷰티',
+          productName: '틴트',
+          variantName: '03',
+          placement: {
+            postMediaId: '71601acf-690f-4cc0-b5ca-845639309aee',
+            x: 0.25,
+            y: 0.5,
+          },
+        },
+      ],
+      likeCount: 1,
+      commentCount: 0,
+      viewer: {
+        isAuthor: false,
+        hasLiked: true,
+        hasBookmarked: false,
+        isFollowingAuthor: false,
+      },
+    }),
+    400: invalid('postId', '올바른 UUID가 필요합니다.'),
+    401: userAuth,
+    404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
+    503: {
+      ...database,
+      ...failure('STORAGE_UNAVAILABLE', '미디어 주소를 발급할 수 없습니다.'),
+    },
+  },
   createPost: {
     201: success('게시글 작성 완료', {
       id: userId,
       createdAt: '2026-12-16T06:30:00.000Z',
     }),
     400: {
+      ...failure(
+        'POST_INVALID_TAG_PLACEMENT',
+        '첨부한 사진 한 장과 0~1 사이의 소수점 이하 6자리 이내 좌표를 지정하세요.',
+      ),
       ...failure('POST_INVALID_TOPIC', '주제를 1개 이상 선택하세요.'),
       ...failure(
         'POST_DUPLICATE_TOPIC',

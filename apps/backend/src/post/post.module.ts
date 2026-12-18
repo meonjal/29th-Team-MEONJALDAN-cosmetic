@@ -11,6 +11,7 @@ import { PostLikeCommandPort } from './application/outbound/post-like-command.po
 import { PostBookmarkCommandAdapter } from './infra-persistence/command/post-bookmark-command.adapter';
 import { PostLikeCommandAdapter } from './infra-persistence/command/post-like-command.adapter';
 import {
+  GetPostDetailUseCase,
   CreatePostUseCase,
   LikePostUseCase,
   BookmarkPostUseCase,
@@ -18,11 +19,24 @@ import {
 import { PostCommandPort } from './application/outbound/post-command.port';
 import { PostTx } from './application/post.tx';
 import { PostCommandAdapter } from './infra-persistence/command/post-command.adapter';
+import { UserModule } from '../user/user.module';
+import { PostMediaModule } from '../post-media/post-media.module';
+import { PostDetailService } from './application/post-detail.service';
+import { PostDetailQueryPort } from './application/outbound/post-detail-query.port';
+import { PostDetailQueryAdapter } from './infra-persistence/query/post-detail-query.adapter';
 import { PostController } from './presentation/post.controller';
 @Module({
-  imports: [InAppNotificationModule, PersistenceModule, SessionModule],
+  imports: [
+    UserModule,
+    PostMediaModule,
+    InAppNotificationModule,
+    PersistenceModule,
+    SessionModule,
+  ],
   controllers: [PostController, PostLikeController, PostBookmarkController],
   providers: [
+    { provide: GetPostDetailUseCase, useClass: PostDetailService },
+    { provide: PostDetailQueryPort, useClass: PostDetailQueryAdapter },
     { provide: BookmarkPostUseCase, useClass: PostBookmarkTx },
     { provide: LikePostUseCase, useClass: PostLikeTx },
     { provide: PostBookmarkCommandPort, useClass: PostBookmarkCommandAdapter },

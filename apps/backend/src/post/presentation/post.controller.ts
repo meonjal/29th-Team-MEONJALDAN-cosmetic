@@ -1,8 +1,21 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { PostDetailResponse } from './post-detail.dto';
+import { uuidParam } from '../../app/http/validation';
+import {
+  Body,
+  Get,
+  Header,
+  Param,
+  Controller,
+  Post,
+  Req,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiOperation,
   ApiCookieAuth,
   ApiTags,
+  ApiOkResponse,
+  ApiParam,
   ApiCreatedResponse,
   ApiBadRequestResponse,
   ApiServiceUnavailableResponse,
@@ -18,6 +31,7 @@ import {
 import { DatabaseGuard } from '../../app/persistence.module';
 import { ApiHttpException } from '../../app/http/error-response';
 import {
+  GetPostDetailUseCase,
   CreatePostCommand,
   CreatePostUseCase,
   PostError,
@@ -28,7 +42,38 @@ import { CreatePostRequest, CreatePostResponse } from './post.dto';
 @Controller('posts')
 @UseGuards(DatabaseGuard, SessionGuard)
 export class PostController {
-  constructor(private readonly posts: CreatePostUseCase) {}
+  constructor(
+    private readonly posts: CreatePostUseCase,
+    private readonly details: GetPostDetailUseCase,
+  ) {}
+  @Get(':postId')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: '게시글 상세 조회',
+    description:
+      '로그인한 회원이 게시글과 작성자, 내 반응 상태를 조회합니다. 사진 위치는 같은 응답의 media.id를 참조합니다. 위치가 없으면 placement는 null입니다. 서명 URL은 5분 후 만료되므로 필요 시 다시 조회하세요.',
+  })
+  @ApiParam({ name: 'postId', description: '조회할 게시글 ID', format: 'uuid' })
+  @ApiOkResponse({ type: PostDetailResponse })
+  @ApiBadRequestResponse({ description: '잘못된 게시글 ID' })
+  @ApiUnauthorizedResponse({ description: '로그인 필요' })
+  @ApiNotFoundResponse({ description: '조회할 수 없는 게시글' })
+  @ApiServiceUnavailableResponse({ description: 'DB 또는 저장소 이용 불가' })
+  async getPostDetail(
+    @Req() req: UserRequest,
+    @Param('postId', uuidParam('postId')) postId: string,
+  ): Promise<PostDetailResponse> {
+    try {
+      return { data: await this.details.get(postId, req.userId) };
+    } catch (error) {
+      if (!(error instanceof PostError)) throw error;
+      throw new ApiHttpException(
+        error.code === 'POST_NOT_FOUND' ? 404 : 503,
+        error.code,
+        error.message,
+      );
+    }
+  }
   @Post()
   @ProtectMutation()
   @ApiCreatedResponse({ type: CreatePostResponse })
@@ -44,7 +89,7 @@ export class PostController {
   @ApiOperation({
     summary: '게시글 작성',
     description:
-      '**첨부 순서**\n\n1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.\n2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.\n3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.\n\n**주제**\n\nGET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.\n\n**상품 태그**\n\n등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.\n\n**재시도**\n\n성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.',
+      '**첨부 순서**\n\n1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.\n2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.\n3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.\n\n**주제**\n\nGET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.\n\n**상품 태그**\n\n등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.\n\n**재시도**\n\n성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.',
   })
   async createPost(
     @Req() req: UserRequest,
