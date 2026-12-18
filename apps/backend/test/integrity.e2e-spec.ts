@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import {
   PostgreSqlContainer,
@@ -9,6 +10,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 import { join } from 'node:path';
 import {
   auditSql,
+  verifyCutover,
   relations,
   removeParent,
   restoreSql,
@@ -22,6 +24,9 @@ describe('참조 무결성 운영 도구', () => {
   beforeAll(async () => {
     server = await new PostgreSqlContainer('postgres:17-alpine').start();
     pool = new Pool({ connectionString: server.getConnectionUri() });
+    await pool.query(
+      'CREATE ROLE cosmetic_svc; ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO cosmetic_svc',
+    );
     await migrate(drizzle(pool), {
       migrationsFolder: join(__dirname, '../db/migrations'),
     });
@@ -30,6 +35,93 @@ describe('참조 무결성 운영 도구', () => {
     await pool?.end();
     await server?.stop();
   }, 30000);
+
+  it('서비스 역할은 부모 키 변경과 오프라인 삭제를 할 수 없고 잠금·프로필 수정은 가능하다', async () => {
+    const client = await pool.connect();
+    try {
+      await client.query('SET ROLE cosmetic_svc');
+      await client.query('SELECT id FROM users FOR SHARE');
+      await client.query('UPDATE users SET nickname=NULL WHERE false');
+      await client.query('DELETE FROM brands WHERE false');
+      for (const sql of [
+        'UPDATE brands SET id=id WHERE false',
+        'UPDATE product_categories SET product_type=product_type WHERE false',
+        'DELETE FROM users WHERE false',
+        'TRUNCATE posts',
+      ]) {
+        await expect(client.query(sql)).rejects.toMatchObject({
+          code: '42501',
+        });
+      }
+    } finally {
+      await client.query('RESET ROLE');
+      client.release();
+    }
+  });
+
+  it('기존 DB 전환은 쓰기 중지 확인과 감사 통과가 모두 필요하다', async () => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await expect(verifyCutover(client)).rejects.toThrow('Drain');
+      await client.query("SET LOCAL cosmetic.logical_references='0016-ready'");
+      await verifyCutover(client);
+      const id = randomUUID();
+      await client.query(
+        'INSERT INTO notification_settings(user_id) VALUES ($1)',
+        [id],
+      );
+      await expect(verifyCutover(client)).rejects.toThrow(
+        'Reference audit failed',
+      );
+      await client.query('INSERT INTO users(id) VALUES ($1)', [id]);
+      await verifyCutover(client);
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+  });
+
+  it('감사에서 분류 순환, 미디어 소유자, 댓글과 활동의 불일치를 탐지한다', async () => {
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      await c.query(
+        "INSERT INTO product_categories(id,parent_id,name,sort_order,product_type) VALUES ($1,$2,'cycle-a',0,'DEVICE'), ($2,$1,'cycle-b',0,'DEVICE')",
+        [randomUUID(), randomUUID()],
+      );
+      await c.query(
+        'INSERT INTO users(id) VALUES(gen_random_uuid()),(gen_random_uuid())',
+      );
+      await c.query(
+        'INSERT INTO posts(id,user_id) SELECT gen_random_uuid(),id FROM users',
+      );
+      await c.query(
+        "INSERT INTO post_comments(id,post_id,user_id,content) SELECT gen_random_uuid(),id,user_id,'test' FROM posts LIMIT 1",
+      );
+      await c.query(
+        "INSERT INTO in_app_notifications(recipient_user_id,actor_user_id,type,post_id,comment_id) SELECT c.user_id,p.user_id,'POST_COMMENTED',p.id,c.id FROM post_comments c JOIN posts p ON c.post_id<>p.id",
+      );
+      await c.query(
+        "INSERT INTO media_uploads(id,user_id,media_type,content_type,file_size,temp_key,object_key,width,height,status,expires_at) SELECT gen_random_uuid(),id,'IMAGE','image/png',10,'tmp','obj',10,10,'READY',now()+interval '1 hour' FROM users LIMIT 1",
+      );
+      await c.query(
+        'INSERT INTO post_media(id,post_id,media_upload_id,sort_order) SELECT gen_random_uuid(),p.id,m.id,0 FROM posts p JOIN media_uploads m ON p.user_id<>m.user_id',
+      );
+      const result = await c.query(auditSql);
+      expect(
+        result.rows.filter((r) => r.violations).map((r) => r.rule),
+      ).toEqual([
+        'missing_settings',
+        'comment_activity',
+        'media_owner',
+        'category_cycle',
+      ]);
+    } finally {
+      await c.query('ROLLBACK');
+      c.release();
+    }
+  });
 
   it('정상 데이터, 혼합 참조 차단과 정리, 오염 감지', async () => {
     const user = randomUUID(),
@@ -61,15 +153,59 @@ describe('참조 무결성 운영 도구', () => {
   it('36개 관계 정의와 DB 제약을 대조한다', async () => {
     expect(relations).toHaveLength(36);
     expect(new Set(relations.map((r) => r.name)).size).toBe(36);
-    const actual = (
-      await pool.query(
-        "SELECT conname AS name, pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE contype='f' ORDER BY conname",
-      )
-    ).rows;
-    expect(actual).toEqual(
-      relations.map(({ name, definition }) => ({ name, definition })),
-    );
-    expect(restoreSql.split('\n')).toHaveLength(36);
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      expect(
+        (
+          await client.query(
+            "SELECT FROM pg_constraint WHERE contype='f' AND connamespace='public'::regnamespace",
+          )
+        ).rowCount,
+      ).toBe(0);
+      await client.query(restoreSql);
+      const actual = (
+        await client.query(
+          "SELECT conname AS name, pg_get_constraintdef(oid) AS definition FROM pg_constraint WHERE contype='f' ORDER BY conname",
+        )
+      ).rows;
+      expect(actual).toEqual(
+        relations.map(({ name, definition }) => ({ name, definition })),
+      );
+      const upgrade = readFileSync(
+        join(__dirname, '../db/migrations/0016_logical_references.sql'),
+        'utf8',
+      );
+      await client.query('SAVEPOINT before_change');
+      await client.query('INSERT INTO users (id) VALUES (gen_random_uuid())');
+      await expect(client.query(upgrade)).rejects.toThrow(
+        'Missing notification settings',
+      );
+      await client.query('ROLLBACK TO before_change');
+      await client.query(
+        'ALTER TABLE posts RENAME CONSTRAINT posts_user_id_users_id_fk TO changed',
+      );
+      await expect(client.query(upgrade)).rejects.toThrow('Expected the 36');
+      await client.query('ROLLBACK TO before_change');
+      await client.query(
+        'WITH u AS (INSERT INTO users(id) VALUES(gen_random_uuid()) RETURNING id) INSERT INTO notification_settings(user_id,in_app_enabled) SELECT id,false FROM u',
+      );
+      await client.query(upgrade);
+      expect(
+        (await client.query("SELECT FROM pg_constraint WHERE contype='f'"))
+          .rowCount,
+      ).toBe(0);
+      expect(
+        (
+          await client.query(
+            'SELECT FROM notification_settings WHERE NOT in_app_enabled',
+          )
+        ).rowCount,
+      ).toBe(1);
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
   });
 
   describe('열의 실제 타입만 복제해 각 참조를 독립적으로 손상시킨다', () => {

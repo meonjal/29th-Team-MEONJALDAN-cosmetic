@@ -1,11 +1,12 @@
 import type { INestApplication } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import {
   PostgreSqlContainer,
   type StartedPostgreSqlContainer,
 } from '@testcontainers/postgresql';
 import request from 'supertest';
-import { Database } from '../src/app/persistence.module';
+import { Database, type WriteAdapter } from '../src/app/persistence.module';
 import { postgresEnv, testDatabase } from './test-database';
 import { createApp } from '../src/app/create-app';
 import {
@@ -161,6 +162,25 @@ describe('PostgreSQL 연결과 트랜잭션', () => {
     await expect(
       app.get(BrandUseCase).search({ query: '미커밋', fetchLimit: 1 }),
     ).resolves.toMatchObject([{ name: '미커밋' }]);
+  });
+
+  it('직렬화 실패 시 중첩 쓰기를 롤백한 뒤 전체 작업을 한 번만 커밋한다', async () => {
+    const admin = app.get(AdminBrandUseCase);
+    const host = app.get<TransactionHost<WriteAdapter>>(TransactionHost);
+    let attempts = 0;
+    await host.withTransaction(async () => {
+      await admin.create(new CreateBrandCommand('재시도'));
+      if (++attempts === 1)
+        await host.tx.execute(
+          sql`DO $$ BEGIN RAISE serialization_failure; END $$`,
+        );
+    });
+    expect(attempts).toBe(2);
+    expect(
+      await testDatabase(app.get(Database)).query(
+        "SELECT FROM brands WHERE name='재시도'",
+      ),
+    ).toHaveLength(1);
   });
 
   it('바깥 트랜잭션을 롤백해도 동시에 등록한 별도 요청은 유지된다', async () => {

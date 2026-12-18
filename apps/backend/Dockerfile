@@ -33,6 +33,7 @@ RUN if [ "$API_TARGET" = user-api ]; then apt-get update && apt-get install -y -
 WORKDIR /workspace
 COPY --from=production-deps /workspace/apps/backend/node_modules/ ./node_modules/
 COPY apps/backend/db/migrations/ apps/backend/db/migrations/
+COPY apps/backend/src/app/integrity.ts apps/backend/src/app/
 # Keep the image path compatible with previously installed SSH receivers.
 COPY tools/scripts/database/migrate-backend.mjs tools/scripts/
 COPY --from=backend-dist / apps/backend/dist/

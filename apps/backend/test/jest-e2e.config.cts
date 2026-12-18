@@ -7,6 +7,7 @@ swcJestConfig.swcrc = false;
 
 // HTTP와 실제 의존성(DB 등)을 거치는 테스트. 캐시하지 않는다.
 module.exports = {
+  watchman: false,
   displayName: 'backend-e2e',
   preset: './jest.preset.js',
   testEnvironment: 'node',

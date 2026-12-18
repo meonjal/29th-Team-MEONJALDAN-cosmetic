@@ -125,3 +125,17 @@ Vercel 프로젝트의 Git 연동은 연결해 둔다. 앱별 `vercel.json`의 `
 | Variable | `COSMETIC_PUBLIC_URL`     | 맥 백엔드의 공개 HTTPS 주소              |
 
 Frontend CD는 브라우저가 같은 Vercel 도메인의 `/api`를 사용하도록 빌드하고, Next.js가 해당 요청을 `COSMETIC_PUBLIC_URL`로 전달하도록 설정한다.
+
+## 0016 참조 무결성 전환
+
+[ADR 0004](adr/0004-referential-integrity.md) · [관계별 정책](superpowers/specs/2026-12-18-backend-referential-integrity-design.md)
+
+기존 운영 DB의 0015 → 0016 전환은 두 API가 함께 쓰는 DB의 점검 작업이다. 빈 DB는 일반 설치를 사용한다. 앱용 역할을 먼저 생성하는 표준 부트스트랩을 사용한다. 운영에는 로컬용 Drizzle 직접 실행 명령을 사용하지 않는다.
+
+1. 먼저 0015까지 포함하고 애플리케이션 검증을 적용한 버전(이 브랜치의 `6c2c3c4`에 해당)을 별도 릴리스로 양쪽에 배포한다. 신규 앱 이미지와 이전 검증 이미지, 백업 및 복원 경로를 확보한다. 구버전 배치·직접 SQL 쓰기도 확인한다.
+2. 트래픽을 차단하고 배치와 양 API를 정지해 기존 쓰기를 소진한다. 최종 백업을 받고 DB 연결 환경 변수 PGHOST, PGPORT, PGDATABASE, PGUSER, PGPASSWORD를 명시한 관리 셸에서 apps 기준 `pnpm nx run backend:db-audit`를 실행한다. 검사 실패 또는 위반이 있으면 중단한다. 임의 순서 이관은 격리 DB에서만 수행하고 원본과 건수를 대조한다.
+3. DB 관리자가 점검 상태를 확인한 뒤 `ALTER DATABASE cosmetic SET cosmetic.logical_references = '0016-ready'`로 이번 전환을 허용한다. 두 모듈을 지정해 Backend CD를 실행한다. 기존 DB의 이미지 실행기는 0015 이력, 확인값, 서비스 DB 연결 0개, 40개 감사 결과를 확인한다. SQL은 기존 36개 정의가 다르거나 회원 설정이 누락되면 중단한다. 성공·실패 모두 `ALTER DATABASE cosmetic RESET cosmetic.logical_references`로 확인값을 제거한다. 확인값만으로 재접속을 차단할 수 없으므로 전환 중 쓰기를 재개하지 않는다.
+4. 양 API 준비 상태, 실제 버전, public FK 0개와 감사 위반 0건을 확인한 후 트래픽을 재개한다. 앱 역할은 오프라인 삭제 전용 부모의 DELETE 및 부모 ID 변경 권한이 없어야 한다. 사용자 API는 production 시작 시와 이후 24시간마다 검사한다. 기존 Slack 설정이 있으면 오류가 전달된다. 정지 중에는 검사도 멈추므로 마지막 성공 로그가 24시간을 넘으면 수동으로 확인한다.
+5. 실패 시 쓰기를 중단한 채 이력을 확인한다. 0016이 커밋됐으면 0015 검증 버전의 WAS만 복구 가능하다. 이전 이미지의 마이그레이션 실행기는 미래 이력을 거절한다. 그보다 오래된 서버가 필요하면 감사 통과 후 apps에서 `node backend/db/maintenance.mjs restore-sql`로 복원 SQL을 출력해 검토하고 새 Drizzle 복구 마이그레이션과 스키마에 반영한다. 적용 후 36개 제약 검증과 애플리케이션 호환성을 확인한다. 이전 이력이나 체크섬을 편집하지 않는다.
+
+물리 삭제는 점검 중 백업을 확인한 별도 관리 계정으로만 실행한다. apps에서 `OFFLINE_DATABASE="$PGDATABASE" node backend/db/maintenance.mjs remove <부모 테이블명> <UUID>`를 사용한다. 부모 1건과 허용된 자식만 삭제하며, 차단 참조가 있으면 전부 보존한다. 삭제 전후 감사를 실행한다. 이상 데이터는 원본 복원 또는 검토된 재매핑 후 다시 검사한다.
