@@ -17,7 +17,11 @@ probe() {
   printf '%s %s %s\n' "$project" "$1" "$code"
   [[ "$code" == "$2" ]]
 }
-for route in /health/liveness /health/readiness "$allowed"; do
+routes=(/health/liveness /health/readiness "$allowed")
+if [[ "$project" == admin ]]; then
+  routes+=(/docs /docs/swagger-ui.css /docs/swagger-ui-init.js /docs-json)
+fi
+for route in "${routes[@]}"; do
   status=200
   if [[ "$route" == "$allowed" ]]; then status=$expected; fi
   probe "$route" "$status"
