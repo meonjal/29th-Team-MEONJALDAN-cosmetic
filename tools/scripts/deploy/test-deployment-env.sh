@@ -21,3 +21,15 @@ done
 if SERVICE=user-api SLACK_NOTIFICATION_BOT_TOKEN=xoxb-test SLACK_ALERT_CHANNEL_ID='' deployment_env >/dev/null 2>&1; then exit 1; fi
 if SERVICE=admin-api SLACK_NOTIFICATION_BOT_TOKEN=xoxb-test SLACK_ALERT_CHANNEL_ID=$'C123\nUNEXPECTED=1' deployment_env >/dev/null 2>&1; then exit 1; fi
 echo 'Slack delivery configuration verified.'
+
+for target in admin-api user-api; do
+  result=$(SERVICE="$target" LOG_INGEST_AUTH=cosmetic-backend:test deployment_env)
+  grep -qx 'LOG_INGEST_URL=https://logs.meonjal.app/api/v1/ingest' <<< "$result"
+  grep -qx 'LOG_INGEST_AUTH=cosmetic-backend:test' <<< "$result"
+  result=$(SERVICE="$target" LOG_INGEST_AUTH=cosmetic-backend:test SLACK_NOTIFICATION_BOT_TOKEN=xoxb-test SLACK_ALERT_CHANNEL_ID=C123 deployment_env)
+  [[ $(grep -cx "SERVICE_NAME=$target" <<< "$result") == 1 ]]
+done
+for invalid in missing-password $'cosmetic-backend:test\nUNEXPECTED=1'; do
+  if SERVICE=user-api LOG_INGEST_AUTH="$invalid" deployment_env >/dev/null 2>&1; then exit 1; fi
+done
+echo 'Log ingest configuration verified.'

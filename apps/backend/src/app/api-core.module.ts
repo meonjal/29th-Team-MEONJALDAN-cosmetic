@@ -3,6 +3,7 @@ import { ClsPluginTransactional } from '@nestjs-cls/transactional';
 import { transactionalAdapter } from './transaction-retry';
 import { ClsModule } from 'nestjs-cls';
 
+import { LoggingModule } from './logging/logging.module';
 import { NotificationModule } from '../notification/notification.module';
 import { HealthModule } from '../health/health.module';
 import { PersistenceModule } from './persistence.module';
@@ -20,6 +21,7 @@ import { PersistenceModule } from './persistence.module';
       ],
     }),
     HealthModule,
+    LoggingModule,
     NotificationModule,
   ],
 })

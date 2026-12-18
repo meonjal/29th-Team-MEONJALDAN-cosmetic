@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { AlertPublisher, type Alert } from '../application/alert';
 
-function summarize(message: unknown): string {
+export function summarize(message: unknown): string {
   if (message instanceof Error) {
     return typeof message.name === 'string' &&
       /^[A-Za-z]{1,60}Error$/.test(message.name)
@@ -31,7 +31,7 @@ type RequestState = {
 };
 
 // 예외 원문, 절대 경로, 외부 라이브러리 프레임은 이벤트에 포함하지 않는다.
-function errorDetails(message: unknown, stack: unknown) {
+export function errorDetails(message: unknown, stack: unknown) {
   const value = message instanceof Error ? message.stack : stack;
   const frames: NonNullable<Alert['frames']> = [];
   if (typeof value === 'string') {
@@ -58,7 +58,7 @@ function errorDetails(message: unknown, stack: unknown) {
   };
 }
 
-function warningDetails(message: unknown) {
+export function warningDetails(message: unknown) {
   if (
     message &&
     typeof message === 'object' &&
