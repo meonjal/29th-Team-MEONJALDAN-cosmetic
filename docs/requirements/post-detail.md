@@ -2,7 +2,7 @@
 
 [PRD 4절 B·C·D·E](../prd.md) · [게시글 작성과 반응](post.md) · [댓글](post-comment.md) · [팔로우](user/follow.md) · [인앱 알림](user/notification.md) · [도메인 설계](../superpowers/specs/2026-12-18-post-detail-design.md)
 
-상태는 구현 전 검토안이다. 아래 조회 정책과 응답 필드는 이번 설계에서 제안한다.
+사용자 세션으로 `GET /api/posts/{postId}`를 호출한다. [API 명세](../../apps/backend/openapi.json)에서 응답과 오류 예시를 확인한다.
 
 ## 사용자와 목적
 

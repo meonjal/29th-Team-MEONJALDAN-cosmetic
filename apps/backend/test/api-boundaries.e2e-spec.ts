@@ -125,6 +125,9 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
         }
       }
       if (service === 'admin-api') {
+        await api
+          .get('/api/posts/28c229c8-87dd-4af3-a5a5-2e482a58a0db')
+          .expect(404);
         await api.get('/api/admin/auth/me').expect(404);
         await api.get('/api/brands').expect(404);
       }

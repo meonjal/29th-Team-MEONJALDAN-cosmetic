@@ -24,6 +24,7 @@ import type {
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
+  PostDetailResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -737,6 +738,94 @@ export const getCompletePostMediaUploadResponseMock = (
         faker.number.float({ fractionDigits: 2 }),
         null,
       ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getGetPostDetailResponseMock = (
+  overrideResponse: Partial<Extract<PostDetailResponse, object>> = {},
+): PostDetailResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      content: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      author: {
+        ...{
+          id: faker.string.uuid(),
+          nickname: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+          profileImageUrl: faker.helpers.arrayElement([
+            faker.string.alpha({ length: { min: 10, max: 20 } }),
+            null,
+          ]),
+        },
+      },
+      topics: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      })),
+      media: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        mediaType: faker.helpers.arrayElement(['IMAGE', 'VIDEO'] as const),
+        url: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        width: faker.number.float({ fractionDigits: 2 }),
+        height: faker.number.float({ fractionDigits: 2 }),
+        durationMs: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+        thumbnailUrl: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      })),
+      productTags: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        productVariantId: faker.helpers.arrayElement([
+          faker.string.uuid(),
+          null,
+        ]),
+        brandId: faker.helpers.arrayElement([faker.string.uuid(), null]),
+        brandName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        productName: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        variantName: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        placement: {
+          ...{
+            postMediaId: faker.string.uuid(),
+            x: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+            y: faker.number.float({ min: 0, max: 1, fractionDigits: 2 }),
+          },
+        },
+      })),
+      likeCount: faker.number.float({ fractionDigits: 2 }),
+      commentCount: faker.number.float({ fractionDigits: 2 }),
+      viewer: {
+        ...{
+          isAuthor: faker.datatype.boolean(),
+          hasLiked: faker.datatype.boolean(),
+          hasBookmarked: faker.datatype.boolean(),
+          isFollowingAuthor: faker.datatype.boolean(),
+        },
+      },
     },
   },
   ...overrideResponse,

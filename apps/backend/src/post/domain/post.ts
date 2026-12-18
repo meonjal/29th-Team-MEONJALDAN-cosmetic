@@ -8,7 +8,34 @@ export class PostError extends Error {
     super(message);
   }
 }
+type PlacementInput = { mediaUploadId: string; x: number; y: number };
+const invalidPlacement = () =>
+  new PostError(
+    'POST_INVALID_TAG_PLACEMENT',
+    '첨부한 사진 한 장과 0~1 사이의 소수점 이하 6자리 이내 좌표를 지정하세요.',
+  );
+export class TagPosition {
+  constructor(
+    readonly x: number,
+    readonly y: number,
+  ) {
+    for (const value of [x, y]) {
+      if (
+        !Number.isFinite(value) ||
+        value < 0 ||
+        value > 1 ||
+        Number(value.toFixed(6)) !== value
+      )
+        throw invalidPlacement();
+    }
+  }
+}
+export type PostProductTagPlacement = {
+  readonly postMediaId: string;
+  readonly position: TagPosition;
+};
 export type TagInput = {
+  placement?: PlacementInput | null;
   productVariantId?: string;
   brandName?: string;
   productName?: string;
@@ -20,7 +47,11 @@ export type Snapshot = {
   productName: string;
   variantName: string | null;
 };
-type Tag = { productVariantId: string } | Snapshot;
+type Product = { productVariantId: string } | Snapshot;
+type Tag = {
+  product: Product;
+  placement: { mediaUploadId: string; position: TagPosition } | null;
+};
 const invalidTag = () =>
   new PostError(
     'POST_INVALID_PRODUCT_TAG',
@@ -52,7 +83,7 @@ function normalizeTags(tags: readonly TagInput[]): Tag[] {
     if (!tag || typeof tag !== 'object' || Array.isArray(tag))
       throw invalidTag();
     const { productVariantId, brandName, productName, variantName } = tag;
-    let normalized: Tag;
+    let normalized: Product;
     if (productVariantId !== undefined) {
       if (
         !uuid(productVariantId) ||
@@ -77,7 +108,16 @@ function normalizeTags(tags: readonly TagInput[]): Tag[] {
         '같은 상품 옵션을 중복 태그할 수 없습니다.',
       );
     seen.add(key);
-    return normalized;
+    const point = tag.placement;
+    if (point == null) return { product: normalized, placement: null };
+    if (!uuid(point.mediaUploadId)) throw invalidPlacement();
+    return {
+      product: normalized,
+      placement: {
+        mediaUploadId: point.mediaUploadId.toLowerCase(),
+        position: new TagPosition(point.x, point.y),
+      },
+    };
   });
 }
 const invalidMediaCount = () =>
@@ -125,14 +165,29 @@ export class PostDraft {
         '같은 주제를 중복 선택할 수 없습니다.',
       );
     this.tags = normalizeTags(tags);
+    for (const { placement } of this.tags) {
+      if (placement && !this.mediaUploadIds.includes(placement.mediaUploadId))
+        throw invalidPlacement();
+    }
   }
-  validateMediaTypes(media: readonly { mediaType: 'IMAGE' | 'VIDEO' }[]) {
+  validateMediaTypes(
+    media: readonly { id: string; mediaType: 'IMAGE' | 'VIDEO' }[],
+  ) {
+    for (const { placement } of this.tags) {
+      if (
+        placement &&
+        !media.some(
+          (m) => m.id === placement.mediaUploadId && m.mediaType === 'IMAGE',
+        )
+      )
+        throw invalidPlacement();
+    }
     if (media.filter((item) => item.mediaType === 'VIDEO').length > 1)
       throw invalidMediaCount();
   }
   get variantIds() {
     return this.tags.flatMap((t) =>
-      t.productVariantId ? [t.productVariantId] : [],
+      t.product.productVariantId ? [t.product.productVariantId] : [],
     );
   }
 }
@@ -151,7 +206,13 @@ export class Post {
     snapshots: readonly Snapshot[],
   ) {
     const catalog = new Map(snapshots.map((s) => [s.productVariantId, s]));
-    const tags = draft.tags.map((tag, sortOrder) => {
+    const media = draft.mediaUploadIds.map((mediaUploadId, sortOrder) => ({
+      id: randomUUID(),
+      mediaUploadId,
+      sortOrder,
+    }));
+    const attached = new Map(media.map((m) => [m.mediaUploadId, m.id]));
+    const tags = draft.tags.map(({ product: tag, placement }, sortOrder) => {
       const snapshot =
         'brandName' in tag ? tag : catalog.get(tag.productVariantId);
       if (!snapshot)
@@ -159,20 +220,24 @@ export class Post {
           'POST_PRODUCT_VARIANT_NOT_FOUND',
           '선택 가능한 상품 옵션을 찾을 수 없습니다.',
         );
-      return { id: randomUUID(), sortOrder, ...snapshot };
-    });
-    return new Post(
-      userId,
-      draft.content,
-      draft.topicIds,
-      draft.mediaUploadIds.map((mediaUploadId, sortOrder) => ({
+      const postMediaId = placement && attached.get(placement.mediaUploadId);
+      if (placement && !postMediaId) throw invalidPlacement();
+      return {
         id: randomUUID(),
-        mediaUploadId,
         sortOrder,
-      })),
-      tags,
-    );
+        ...snapshot,
+        placement:
+          placement && postMediaId
+            ? { postMediaId, position: placement.position }
+            : null,
+      };
+    });
+    return new Post(userId, draft.content, draft.topicIds, media, tags);
   }
 }
 type PostMedia = { id: string; mediaUploadId: string; sortOrder: number };
-type PostProductTag = Snapshot & { id: string; sortOrder: number };
+type PostProductTag = Snapshot & {
+  placement: PostProductTagPlacement | null;
+  id: string;
+  sortOrder: number;
+};

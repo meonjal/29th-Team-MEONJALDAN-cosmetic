@@ -31,6 +31,7 @@ export class PostCommandAdapter implements PostCommandPort {
     // 요청 순서와 무관하게 같은 순서로 잠그고, 정렬 순서는 원래 요청에서 가져온다.
     return this.host.tx
       .select({
+        id: media.id,
         status: media.status,
         mediaType: media.mediaType,
         expired: sql<boolean>`${media.expiresAt} <= clock_timestamp()`,
@@ -115,9 +116,15 @@ export class PostCommandAdapter implements PostCommandPort {
       .insert(postMedia)
       .values(post.media.map((item) => ({ ...item, postId: post.id })));
     if (post.productTags.length)
-      await db
-        .insert(postProductTags)
-        .values(post.productTags.map((item) => ({ ...item, postId: post.id })));
+      await db.insert(postProductTags).values(
+        post.productTags.map(({ placement, ...item }) => ({
+          ...item,
+          postId: post.id,
+          postMediaId: placement?.postMediaId ?? null,
+          x: placement?.position.x ?? null,
+          y: placement?.position.y ?? null,
+        })),
+      );
     return result;
   }
   async attach(userId: string, ids: readonly string[]) {

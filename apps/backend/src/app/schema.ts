@@ -9,6 +9,7 @@ import {
   text,
   uuid,
   integer,
+  numeric,
   bigint,
   timestamp,
   boolean,
@@ -522,12 +523,19 @@ export const postProductTags = pgTable(
   'post_product_tags',
   {
     ...postChild(),
+    postMediaId: uuid('post_media_id'),
+    x: numeric({ precision: 7, scale: 6, mode: 'number' }),
+    y: numeric({ precision: 7, scale: 6, mode: 'number' }),
     productVariantId: uuid('product_variant_id'),
     brandName: text('brand_name').notNull(),
     productName: text('product_name').notNull(),
     variantName: text('variant_name'),
   },
   (t) => [
+    check(
+      'post_tags_placement_check',
+      sql`(${t.postMediaId} IS NULL AND ${t.x} IS NULL AND ${t.y} IS NULL) OR (${t.postMediaId} IS NOT NULL AND ${t.x} IS NOT NULL AND ${t.y} IS NOT NULL AND ${t.x} BETWEEN 0 AND 1 AND ${t.y} BETWEEN 0 AND 1)`,
+    ),
     unique('post_tags_position').on(t.postId, t.sortOrder),
     unique('post_tags_variant').on(t.postId, t.productVariantId),
     index('post_tags_variant_idx').on(t.productVariantId, t.postId),

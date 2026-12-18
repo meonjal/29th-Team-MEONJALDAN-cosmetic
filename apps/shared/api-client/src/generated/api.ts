@@ -53,6 +53,7 @@ import type {
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
+  PostDetailResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -4990,6 +4991,167 @@ export const useCompletePostMediaUpload = <
   );
 };
 
+export const getGetPostDetailUrl = (postId: string) => {
+  return `/api/posts/${postId}`;
+};
+
+/**
+ * 로그인한 회원이 게시글과 작성자, 내 반응 상태를 조회합니다. 사진 위치는 같은 응답의 media.id를 참조합니다. 위치가 없으면 placement는 null입니다. 서명 URL은 5분 후 만료되므로 필요 시 다시 조회하세요.
+ * @summary 게시글 상세 조회
+ */
+export const getPostDetail = async (
+  postId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<PostDetailResponse> => {
+  return http<PostDetailResponse>(getGetPostDetailUrl(postId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetPostDetailQueryKey = (postId: string) => {
+  return [`/api/posts/${postId}`] as const;
+};
+
+export const getGetPostDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPostDetail>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPostDetail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetPostDetailQueryKey(postId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPostDetail>>> = ({
+    signal,
+  }) => getPostDetail(postId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: postId !== null && postId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPostDetail>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetPostDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getPostDetail>>
+>;
+export type GetPostDetailQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 로그인한 회원이 게시글과 작성자, 내 반응 상태를 조회합니다. 사진 위치는 같은 응답의 media.id를 참조합니다. 위치가 없으면 placement는 null입니다. 서명 URL은 5분 후 만료되므로 필요 시 다시 조회하세요.
+ * @summary 게시글 상세 조회
+ */
+export function useGetPostDetail<
+  TData = Awaited<ReturnType<typeof getPostDetail>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPostDetail>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPostDetail>>,
+          TError,
+          Awaited<ReturnType<typeof getPostDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 게시글과 작성자, 내 반응 상태를 조회합니다. 사진 위치는 같은 응답의 media.id를 참조합니다. 위치가 없으면 placement는 null입니다. 서명 URL은 5분 후 만료되므로 필요 시 다시 조회하세요.
+ * @summary 게시글 상세 조회
+ */
+export function useGetPostDetail<
+  TData = Awaited<ReturnType<typeof getPostDetail>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPostDetail>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getPostDetail>>,
+          TError,
+          Awaited<ReturnType<typeof getPostDetail>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 게시글과 작성자, 내 반응 상태를 조회합니다. 사진 위치는 같은 응답의 media.id를 참조합니다. 위치가 없으면 placement는 null입니다. 서명 URL은 5분 후 만료되므로 필요 시 다시 조회하세요.
+ * @summary 게시글 상세 조회
+ */
+export function useGetPostDetail<
+  TData = Awaited<ReturnType<typeof getPostDetail>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPostDetail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인한 회원이 게시글과 작성자, 내 반응 상태를 조회합니다. 사진 위치는 같은 응답의 media.id를 참조합니다. 위치가 없으면 placement는 null입니다. 서명 URL은 5분 후 만료되므로 필요 시 다시 조회하세요.
+ * @summary 게시글 상세 조회
+ */
+export function useGetPostDetail<
+  TData = Awaited<ReturnType<typeof getPostDetail>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  postId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getPostDetail>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetPostDetailQueryOptions(postId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getCreatePostUrl = () => {
   return `/api/posts`;
 };
@@ -5007,7 +5169,7 @@ export const getCreatePostUrl = () => {
  *
  * **상품 태그**
  *
- * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
+ * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
  *
  * **재시도**
  *
@@ -5089,7 +5251,7 @@ export type CreatePostMutationVariables = { data: CreatePostRequest };
  *
  * **상품 태그**
  *
- * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
+ * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
  *
  * **재시도**
  *

@@ -7,10 +7,44 @@
 
 export type CreatePostRequestProductTagsItem =
   | {
+      /**
+       * 첨부 사진 한 장의 위치입니다. 왼쪽 위가 (0,0), 오른쪽 아래가 (1,1)입니다. 미지정 시 생략하거나 null을 보냅니다.
+       * @nullable
+       */
+      placement?: {
+        mediaUploadId: string;
+        /**
+         * @minimum 0
+         * @maximum 1
+         */
+        x: number;
+        /**
+         * @minimum 0
+         * @maximum 1
+         */
+        y: number;
+      } | null;
       /** 활성 상품에 속한 활성 옵션 ID입니다. */
       productVariantId: string;
     }
   | {
+      /**
+       * 첨부 사진 한 장의 위치입니다. 왼쪽 위가 (0,0), 오른쪽 아래가 (1,1)입니다. 미지정 시 생략하거나 null을 보냅니다.
+       * @nullable
+       */
+      placement?: {
+        mediaUploadId: string;
+        /**
+         * @minimum 0
+         * @maximum 1
+         */
+        x: number;
+        /**
+         * @minimum 0
+         * @maximum 1
+         */
+        y: number;
+      } | null;
       /**
        * 직접 입력한 브랜드명입니다.
        * @minLength 1

@@ -48,6 +48,9 @@ describe('참조 무결성 운영 도구', () => {
         'UPDATE product_categories SET product_type=product_type WHERE false',
         'DELETE FROM users WHERE false',
         'TRUNCATE posts',
+        'DELETE FROM post_media WHERE false',
+        'UPDATE post_media SET post_id=post_id WHERE false',
+        'TRUNCATE post_media',
       ]) {
         await expect(client.query(sql)).rejects.toMatchObject({
           code: '42501',
@@ -55,6 +58,36 @@ describe('참조 무결성 운영 도구', () => {
       }
     } finally {
       await client.query('RESET ROLE');
+      client.release();
+    }
+  });
+
+  it('0017 적용 시 위치 없는 기존 태그를 보존하고 0016 전환 검사는 새 컬럼 없이 실행된다', async () => {
+    const client = await pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(
+        'ALTER TABLE post_product_tags DROP COLUMN post_media_id, DROP COLUMN x, DROP COLUMN y',
+      );
+      await client.query("SET LOCAL cosmetic.logical_references='0016-ready'");
+      await verifyCutover(client);
+      await client.query(
+        "INSERT INTO post_product_tags(id,post_id,brand_name,product_name,sort_order) VALUES(gen_random_uuid(),gen_random_uuid(),'브랜드','틴트',0)",
+      );
+      await client.query(
+        readFileSync(
+          join(__dirname, '../db/migrations/0017_post_tag_placement.sql'),
+          'utf8',
+        ),
+      );
+      const result = await client.query(
+        'SELECT product_name,post_media_id,x,y FROM post_product_tags',
+      );
+      expect(result.rows).toEqual([
+        { product_name: '틴트', post_media_id: null, x: null, y: null },
+      ]);
+    } finally {
+      await client.query('ROLLBACK');
       client.release();
     }
   });

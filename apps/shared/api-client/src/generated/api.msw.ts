@@ -27,6 +27,7 @@ import {
   getGetCurrentAdminResponseMock,
   getGetMyProfileResponseMock,
   getGetNotificationSettingsResponseMock,
+  getGetPostDetailResponseMock,
   getGetUnreadNotificationCountResponseMock,
   getIssueAdminProductImageUploadResponseMock,
   getIssuePostMediaUploadResponseMock,
@@ -76,6 +77,7 @@ import type {
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
+  PostDetailResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -124,6 +126,7 @@ export {
   getSocialLoginResponseMock,
   getIssuePostMediaUploadResponseMock,
   getCompletePostMediaUploadResponseMock,
+  getGetPostDetailResponseMock,
   getCreatePostResponseMock,
   getCreatePostCommentResponseMock,
 } from './api.faker';
@@ -1172,6 +1175,30 @@ export const getCompletePostMediaUploadMockHandler = (
   );
 };
 
+export const getGetPostDetailMockHandler = (
+  overrideResponse?:
+    | PostDetailResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
+      ) => Promise<PostDetailResponse> | PostDetailResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ postId: string }>(
+    '*/api/posts/:postId',
+    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetPostDetailResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
 export const getCreatePostMockHandler = (
   overrideResponse?:
     | CreatePostResponse
@@ -1355,6 +1382,7 @@ export const getCosmeticAPIMock = () => [
   getLogoutMockHandler(),
   getIssuePostMediaUploadMockHandler(),
   getCompletePostMediaUploadMockHandler(),
+  getGetPostDetailMockHandler(),
   getCreatePostMockHandler(),
   getLikePostMockHandler(),
   getUnlikePostMockHandler(),

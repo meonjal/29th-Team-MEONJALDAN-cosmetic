@@ -146,7 +146,13 @@ export const requestExamples: Record<
         ...mediaUploadIds,
         '11111111-1111-4111-8111-111111111111',
       ],
-      productTags: [{ productVariantId }, custom],
+      productTags: [
+        {
+          productVariantId,
+          placement: { mediaUploadId: mediaUploadIds[0], x: 0.25, y: 0.5 },
+        },
+        custom,
+      ],
     }),
   },
 };
