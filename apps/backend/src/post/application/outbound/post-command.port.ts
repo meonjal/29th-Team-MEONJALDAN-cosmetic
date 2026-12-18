@@ -1,5 +1,9 @@
 import type { Post, Snapshot } from '../../domain/post';
 export abstract class PostCommandPort {
+  abstract lockAuthorAndTopics(
+    userId: string,
+    ids: readonly string[],
+  ): Promise<boolean>;
   abstract lockMedia(
     userId: string,
     ids: readonly string[],

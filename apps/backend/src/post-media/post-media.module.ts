@@ -1,3 +1,4 @@
+import { MediaTx } from './application/media.tx';
 import { Module } from '@nestjs/common';
 import { PersistenceModule } from '../app/persistence.module';
 import { SessionModule } from '../auth/session.module';
@@ -15,6 +16,7 @@ import { FfmpegAdapter } from './infra-external/ffmpeg.adapter';
   controllers: [MediaController],
   providers: [
     MediaCleanup,
+    MediaTx,
     { provide: MediaUseCase, useClass: MediaService },
     { provide: MediaPort, useClass: MediaAdapter },
     { provide: MediaInspector, useClass: FfmpegAdapter },

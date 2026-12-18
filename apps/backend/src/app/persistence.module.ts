@@ -7,12 +7,38 @@ import {
   type OnApplicationShutdown,
 } from '@nestjs/common';
 import { readFileSync } from 'node:fs';
+import { users } from './schema';
+import type { PgTable, PgColumn } from 'drizzle-orm/pg-core';
 import { sql } from 'drizzle-orm';
 import { Pool, DatabaseError } from 'pg';
 import { drizzle, NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { TransactionalAdapterDrizzleOrm } from '@nestjs-cls/transactional-adapter-drizzle-orm';
 
 export type WriteAdapter = TransactionalAdapterDrizzleOrm<NodePgDatabase>;
+
+// Keep the row locks until the caller's write transaction commits.
+export async function lockReferences(
+  tx: NodePgDatabase,
+  table: PgTable & { id: PgColumn },
+  ids: readonly string[],
+) {
+  const keys = [...new Set(ids.map((id) => id.toLowerCase()))];
+  if (!keys.length) return true;
+  const rows = await tx.execute(sql`
+    SELECT ${table.id} FROM ${table}
+    WHERE ${table.id} = ANY(${sql.param(keys)}::uuid[])
+    ORDER BY ${table.id} FOR SHARE`);
+  return rows.rowCount === keys.length;
+}
+
+export async function requireUser(tx: NodePgDatabase, userId: string) {
+  if (!(await lockReferences(tx, users, [userId])))
+    throw new ApiHttpException(
+      401,
+      'USER_UNAUTHORIZED',
+      '사용자 인증이 필요합니다.',
+    );
+}
 
 export function constraintName(error: unknown, code: string) {
   const cause = error instanceof Error ? error.cause : undefined;

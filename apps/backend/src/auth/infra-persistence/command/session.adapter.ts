@@ -1,9 +1,13 @@
 import { and, eq, gt, lte, sql } from 'drizzle-orm';
-import { sessions } from '../../../app/schema';
+import { InvalidSocialCredential } from '../../application/inbound/auth.errors';
+import { sessions, users } from '../../../app/schema';
 import { createHash, randomBytes } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import type { WriteAdapter } from '../../../app/persistence.module';
+import {
+  lockReferences,
+  type WriteAdapter,
+} from '../../../app/persistence.module';
 import type { SessionPort } from '../../application/outbound/session.port';
 
 const expiresIn = 3600;
@@ -19,6 +23,8 @@ export class SessionAdapter implements SessionPort {
     const sessionId = randomBytes(32).toString('hex');
     const tx = this.host.tx;
 
+    if (!(await lockReferences(tx, users, [userId])))
+      throw new InvalidSocialCredential();
     await tx
       .delete(sessions)
       .where(lte(sessions.expiresAt, sql`CURRENT_TIMESTAMP`));
@@ -33,6 +39,7 @@ export class SessionAdapter implements SessionPort {
     const [row] = await this.host.tx
       .select({ userId: sessions.userId })
       .from(sessions)
+      .innerJoin(users, eq(users.id, sessions.userId))
       .where(
         and(
           eq(sessions.tokenHash, digest(sessionId)),

@@ -89,6 +89,20 @@ describe('회원 인앱 알림', () => {
     return id;
   }
 
+  it('다른 회원의 글을 행위자 본인 글로 전달해도 알림을 만들지 않는다', async () => {
+    const a = await member(),
+      b = await member();
+    await follow(b, a);
+    await expect(
+      app.get(ActivityNotificationUseCase).record({
+        type: 'FOLLOWED_USER_POST_PUBLISHED',
+        actorUserId: a.id,
+        postId: await post(b),
+      }),
+    ).rejects.toThrow();
+    await count(b, 0);
+  });
+
   it('전체와 유형별 스위치 32개 조합을 실제 활동별 수신 결과와 대조한다', async () => {
     const actor = await member();
     const recipients = [];
@@ -233,9 +247,7 @@ describe('회원 인앱 알림', () => {
     const items = await list(a);
     expect(items).toHaveLength(2);
     expect(items[0].commentId).not.toBe(items[1].commentId);
-    await db.query('DELETE FROM post_comments WHERE id=$1', [
-      items[0].commentId,
-    ]);
+    await db.removeParent('post_comments', items[0].commentId);
     await count(a, 1);
     await read(a, items[0].id).expect(404);
     await http()
@@ -270,7 +282,7 @@ describe('회원 인앱 알림', () => {
     await follow(a, b);
     expect((await list(b))[0].id).not.toBe(item.id);
     await count(b, 1);
-    await db.query('DELETE FROM users WHERE id=$1', [a.id]);
+    await db.removeParent('users', a.id);
     await count(b, 0);
     expect(
       await db.query('SELECT * FROM notification_settings WHERE user_id=$1', [

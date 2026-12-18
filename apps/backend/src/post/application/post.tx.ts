@@ -15,6 +15,12 @@ export class PostTx implements CreatePostUseCase {
   @Transactional()
   async create({ userId, draft }: CreatePostCommand) {
     const ids = draft.mediaUploadIds;
+    // 잠금은 회원부터 획득하되 기존 오류 우선순위(미디어 → 옵션 → 주제)를 유지한다.
+    const topicsExist = await this.repo.lockAuthorAndTopics(
+      userId,
+      draft.topicIds,
+    );
+    const snapshots = await this.repo.snapshots(draft.variantIds);
     const rows = await this.repo.lockMedia(userId, ids);
     if (rows.length !== ids.length)
       throw new PostError('POST_MEDIA_NOT_FOUND', '미디어를 찾을 수 없습니다.');
@@ -32,11 +38,12 @@ export class PostTx implements CreatePostUseCase {
         );
     }
     draft.validateMediaTypes(rows);
-    const post = Post.publish(
-      userId,
-      draft,
-      await this.repo.snapshots(draft.variantIds),
-    );
+    const post = Post.publish(userId, draft, snapshots);
+    if (!topicsExist)
+      throw new PostError(
+        'POST_TOPIC_NOT_FOUND',
+        '선택한 주제를 찾을 수 없습니다.',
+      );
     const result = await this.repo.save(post);
     if ((await this.repo.attach(userId, ids)) !== ids.length) throw expired();
     await this.notifications.record({

@@ -466,7 +466,7 @@ describe('POST /api/users/social-login', () => {
     const http = request(app.getHttpServer());
     const rejected = await http.delete(url).set(headers).expect(409);
     expect(rejected.body.error.code).toBe('INTEREST_IN_USE');
-    await db.query('DELETE FROM posts WHERE id=$1', [postId]);
+    await db.removeParent('posts', postId);
     await http.delete(url).set(headers).expect(204);
   });
   it('공개 목록에서 선택한 항목과 프로필을 교체하고 본인 선택만 조회한다', async () => {
@@ -550,7 +550,7 @@ describe('POST /api/users/social-login', () => {
       .get(mine)
       .set(sessionHeaders(otherHeaders))
       .expect(200, { data: [] });
-    await db.query('DELETE FROM users WHERE id=$1', [other.userId]);
+    await db.removeParent('users', other.userId);
     await http.get(profile).set(sessionHeaders(otherHeaders)).expect(401);
     const replacement = {
       nickname: '두번째',
@@ -563,10 +563,21 @@ describe('POST /api/users/social-login', () => {
     await put({ ...form, interestIds: [lip.id, lip.id] }).expect(400);
     await put({ ...form, userId: other.userId }).expect(400);
     await put({ nickname: form.nickname }).expect(400);
-    await put({
-      ...form,
-      interestIds: [lip.id, 'c8f49833-be0e-41fb-87a7-4b25af44f406'],
-    }).expect(400);
+    const missing = randomUUID();
+    for (const [field, interestIds] of [
+      ['interestIds', [lip.id, missing]],
+      ['preferredBrandIds', [lip.id]],
+    ] as const) {
+      const response = await put({
+        ...form,
+        interestIds,
+        preferredBrandIds: [peach.id, missing],
+      }).expect(400);
+      expect(response.body.error).toMatchObject({
+        code: 'PROFILE_INVALID',
+        fields: { [field]: ['존재하지 않는 관심사 또는 브랜드입니다.'] },
+      });
+    }
     expect(
       await db.query(
         'SELECT nickname, profile_image_url FROM users WHERE id=$1',

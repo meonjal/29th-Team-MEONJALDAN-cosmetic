@@ -45,3 +45,4 @@
 - [0001. 레포 구조](adr/0001-repo-structure.md)
 - [0002. 맥 Docker Desktop에 수동 배포](adr/0002-onprem-deployment.md)
 - [0003. 사용자 웹과 WebView의 서비스 세션](adr/0003-user-sessions.md)
+- [0004. 애플리케이션의 참조 무결성 관리](adr/0004-referential-integrity.md)

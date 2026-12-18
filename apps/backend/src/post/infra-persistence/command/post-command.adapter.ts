@@ -2,10 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { and, eq, gt, inArray, sql } from 'drizzle-orm';
 import {
-  constraintName,
+  lockReferences,
+  requireUser,
   type WriteAdapter,
 } from '../../../app/persistence.module';
 import {
+  interests,
   posts,
   postTopics,
   postMedia,
@@ -16,11 +18,15 @@ import {
   productVariants as variants,
 } from '../../../app/schema';
 import type { PostCommandPort } from '../../application/outbound/post-command.port';
-import { PostError, type Post } from '../../domain/post';
+import type { Post } from '../../domain/post';
 
 @Injectable()
 export class PostCommandAdapter implements PostCommandPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
+  async lockAuthorAndTopics(userId: string, ids: readonly string[]) {
+    await requireUser(this.host.tx, userId);
+    return lockReferences(this.host.tx, interests, ids);
+  }
   lockMedia(userId: string, ids: readonly string[]) {
     // 요청 순서와 무관하게 같은 순서로 잠그고, 정렬 순서는 원래 요청에서 가져온다.
     return this.host.tx
@@ -36,8 +42,36 @@ export class PostCommandAdapter implements PostCommandPort {
   }
   async snapshots(ids: readonly string[]) {
     if (!ids.length) return [];
-    return this.host.tx
+    const db = this.host.tx;
+    // 상위 ID를 먼저 찾고 종류별로 잠근 뒤 연결과 활성 상태를 다시 확인한다.
+    const links = await db
       .select({
+        id: variants.id,
+        productId: variants.productId,
+        brandId: products.brandId,
+      })
+      .from(variants)
+      .innerJoin(products, eq(products.id, variants.productId))
+      .where(inArray(variants.id, [...ids]));
+    if (
+      links.length !== ids.length ||
+      !(await lockReferences(
+        db,
+        brands,
+        links.map((link) => link.brandId),
+      )) ||
+      !(await lockReferences(
+        db,
+        products,
+        links.map((link) => link.productId),
+      )) ||
+      !(await lockReferences(db, variants, ids))
+    )
+      return [];
+    const rows = await db
+      .select({
+        productId: variants.productId,
+        brandId: products.brandId,
         productVariantId: variants.id,
         brandName: brands.name,
         productName: products.name,
@@ -54,8 +88,17 @@ export class PostCommandAdapter implements PostCommandPort {
           eq(variants.isActive, true),
           eq(products.status, 'ACTIVE'),
         ),
+      );
+    return rows.flatMap(({ productId, brandId, ...snapshot }) =>
+      links.some(
+        (link) =>
+          link.id === snapshot.productVariantId &&
+          link.productId === productId &&
+          link.brandId === brandId,
       )
-      .for('share');
+        ? [snapshot]
+        : [],
+    );
   }
   async save(post: Post) {
     const db = this.host.tx;
@@ -63,20 +106,11 @@ export class PostCommandAdapter implements PostCommandPort {
       .insert(posts)
       .values({ id: post.id, userId: post.userId, content: post.content })
       .returning({ id: posts.id, createdAt: posts.createdAt });
-    try {
-      await db
-        .insert(postTopics)
-        .values(
-          post.topicIds.map((interestId) => ({ postId: post.id, interestId })),
-        );
-    } catch (error) {
-      if (constraintName(error, '23503') === 'post_topics_interest_fk')
-        throw new PostError(
-          'POST_TOPIC_NOT_FOUND',
-          '선택한 주제를 찾을 수 없습니다.',
-        );
-      throw error;
-    }
+    await db
+      .insert(postTopics)
+      .values(
+        post.topicIds.map((interestId) => ({ postId: post.id, interestId })),
+      );
     await db
       .insert(postMedia)
       .values(post.media.map((item) => ({ ...item, postId: post.id })));

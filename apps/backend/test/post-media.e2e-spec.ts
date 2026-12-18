@@ -18,6 +18,14 @@ import {
   ObjectStoragePort,
   StorageUnavailable,
 } from '../src/storage/application';
+import {
+  BookmarkPostUseCase,
+  CreatePostCommand,
+  CreatePostUseCase,
+  LikePostUseCase,
+} from '../src/post/application';
+import { CreatePostCommentUseCase } from '../src/post-comment/application';
+import { IssueMedia, MediaUseCase } from '../src/post-media/application';
 import { MediaCleanup } from '../src/post-media/application/media-cleanup';
 import { postgresEnv, testDatabase } from './test-database';
 
@@ -298,6 +306,57 @@ describe('게시글 미디어 업로드', () => {
     expect(objects.has(attached.thumbnail_object_key)).toBe(true);
     expect(objects.has(used.objectKey)).toBe(false);
   }, 30000);
+  it('세션 검증 이후 회원이 누락되면 모든 게시글 쓰기를 인증 오류로 거절한다', async () => {
+    const userId = randomUUID();
+    const postId = randomUUID();
+    await db.query('INSERT INTO posts(id,user_id) VALUES ($1,$2)', [
+      postId,
+      owner,
+    ]);
+    const upload = new IssueMedia(userId, 'image/jpeg', 100);
+    const unauthorized = { status: 401, detail: { code: 'USER_UNAUTHORIZED' } };
+    await expect(app.get(MediaUseCase).issue(upload)).rejects.toMatchObject(
+      unauthorized,
+    );
+    expect(await row(upload.upload.id)).toBeUndefined();
+    await expect(
+      app.get(CreatePostUseCase).create(
+        new CreatePostCommand(userId, {
+          mediaUploadIds: [upload.upload.id],
+          topicIds,
+        }),
+      ),
+    ).rejects.toMatchObject(unauthorized);
+    await expect(
+      app.get(LikePostUseCase).like({ postId, userId }),
+    ).rejects.toMatchObject(unauthorized);
+    await expect(
+      app.get(BookmarkPostUseCase).bookmark({ postId, userId }),
+    ).rejects.toMatchObject(unauthorized);
+    await expect(
+      app
+        .get(CreatePostCommentUseCase)
+        .create({ postId, userId, content: '댓글' }),
+    ).rejects.toMatchObject(unauthorized);
+  });
+  it('여러 참조가 누락되면 미디어, 상품 옵션, 주제 순으로 오류를 반환한다', async () => {
+    const missing = {
+      topicIds: [randomUUID()],
+      productTags: [{ productVariantId: randomUUID() }],
+    };
+    const absent = await publish([randomUUID()], missing).expect(404);
+    expect(absent.body.error.code).toBe('POST_MEDIA_NOT_FOUND');
+    const { uploadId: id } = await app
+      .get(MediaUseCase)
+      .issue(new IssueMedia(owner, 'image/jpeg', 100));
+    await db.query(
+      "UPDATE media_uploads SET status='READY', object_key=$2, width=1, height=1 WHERE id=$1",
+      [id, 'post/' + id],
+    );
+    const invalid = await publish([id], missing).expect(404);
+    expect(invalid.body.error.code).toBe('POST_PRODUCT_VARIANT_NOT_FOUND');
+    expect((await row(id)).status).toBe('READY');
+  });
   it('주제 없이 게시글을 발행할 수 없다', async () => {
     const id = await ready();
     await request(app.getHttpServer())

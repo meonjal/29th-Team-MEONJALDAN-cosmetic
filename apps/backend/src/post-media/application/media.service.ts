@@ -1,3 +1,4 @@
+import { MediaTx } from './media.tx';
 import { MediaVerificationQueue } from './media-verification-queue';
 import { Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -22,6 +23,7 @@ import {
 export class MediaService implements MediaUseCase {
   private readonly queue = new MediaVerificationQueue();
   constructor(
+    private readonly tx: MediaTx,
     private readonly repo: MediaPort,
     private readonly storage: ObjectStoragePort,
     private readonly inspector: MediaInspector,
@@ -36,7 +38,7 @@ export class MediaService implements MediaUseCase {
       },
       expiresInSeconds,
     );
-    await this.repo.insert(upload);
+    await this.tx.reserve(upload);
     return {
       uploadId: upload.id,
       objectKey: upload.tempKey,

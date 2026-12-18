@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
-import { and, eq, gt, isNull, sql } from 'drizzle-orm';
+import { and, eq, gt, inArray, isNull, sql } from 'drizzle-orm';
 import type { WriteAdapter } from '../../../app/persistence.module';
 import {
   admins,
@@ -15,6 +15,12 @@ import { sessionSeconds } from '../../domain/admin-session';
 export class SessionAdapter implements SessionPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
   async issue(adminId: string, tokenHash: string) {
+    const [active] = await this.host.tx
+      .select({ id: admins.id })
+      .from(admins)
+      .where(and(eq(admins.id, adminId), eq(admins.status, 'ACTIVE')))
+      .for('share');
+    if (!active) throw new Error('활성 관리자만 세션을 발급할 수 있습니다.');
     await this.host.tx.insert(sessions).values({
       id: randomUUID(),
       adminId,
@@ -69,6 +75,23 @@ export class SessionAdapter implements SessionPort {
     actorId?: string,
     client?: ClientInfo,
   ) {
+    // 관리자 물리 삭제는 쓰기 중지 시에만 허용한다. 서로의 계정을 수정할 때
+    // 이미 잠근 대상 외에 상대 행까지 잠그지 않도록 존재만 확인한다.
+    const ids = [
+      ...new Set(
+        [adminId, actorId]
+          .filter((id): id is string => id != null)
+          .map((id) => id.toLowerCase()),
+      ),
+    ];
+    if (ids.length) {
+      const found = await this.host.tx
+        .select({ id: admins.id })
+        .from(admins)
+        .where(inArray(admins.id, ids));
+      if (found.length !== ids.length)
+        throw new Error('이력에 기록할 관리자를 찾을 수 없습니다.');
+    }
     await this.host.tx
       .insert(history)
       .values({ id: randomUUID(), adminId, result, actorId, ...client });

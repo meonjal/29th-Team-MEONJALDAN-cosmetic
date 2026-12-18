@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import type { WriteAdapter } from '../../../app/persistence.module';
 import { eq, inArray } from 'drizzle-orm';
-import { constraintName } from '../../../app/persistence.module';
+import {
+  constraintName,
+  lockReferences,
+} from '../../../app/persistence.module';
 import {
   ProfileNicknameTaken,
   ProfileUserNotFound,
@@ -14,6 +17,8 @@ import {
 import type { UserCommandPort } from '../../application/outbound/user-command.port';
 import type { User } from '../../domain/user';
 import {
+  interests,
+  brands,
   users,
   storageObjectDeletions,
   userInterests,
@@ -80,45 +85,43 @@ export class UserCommandAdapter implements UserCommandPort {
         throw new ProfileNicknameTaken();
       throw error;
     }
+    if (!(await lockReferences(manager, interests, profile.interestIds)))
+      throw new InvalidProfile(
+        '존재하지 않는 관심사 또는 브랜드입니다.',
+        'interestIds',
+      );
+    if (
+      profile.preferredBrandIds !== undefined &&
+      !(await lockReferences(manager, brands, profile.preferredBrandIds))
+    )
+      throw new InvalidProfile(
+        '존재하지 않는 관심사 또는 브랜드입니다.',
+        'preferredBrandIds',
+      );
     if (removed.length)
       await manager
         .insert(storageObjectDeletions)
         .values(removed.map((key) => ({ userId, key })));
     await manager.delete(userInterests).where(eq(userInterests.userId, userId));
-    try {
+    await manager
+      .insert(userInterests)
+      .values(
+        [...profile.interestIds]
+          .sort()
+          .map((interestId) => ({ userId, interestId })),
+      );
+    if (profile.preferredBrandIds !== undefined) {
       await manager
-        .insert(userInterests)
-        .values(
-          [...profile.interestIds]
-            .sort()
-            .map((interestId) => ({ userId, interestId })),
-        );
-      if (profile.preferredBrandIds !== undefined) {
+        .delete(userPreferredBrands)
+        .where(eq(userPreferredBrands.userId, userId));
+      if (profile.preferredBrandIds.length)
         await manager
-          .delete(userPreferredBrands)
-          .where(eq(userPreferredBrands.userId, userId));
-        if (profile.preferredBrandIds.length)
-          await manager
-            .insert(userPreferredBrands)
-            .values(
-              [...profile.preferredBrandIds]
-                .sort()
-                .map((brandId) => ({ userId, brandId })),
-            );
-      }
-    } catch (error) {
-      const constraint = constraintName(error, '23503');
-      if (
-        constraint === 'user_interests_interest_fk' ||
-        constraint === 'user_preferred_brands_brand_fk'
-      )
-        throw new InvalidProfile(
-          '존재하지 않는 관심사 또는 브랜드입니다.',
-          constraint === 'user_interests_interest_fk'
-            ? 'interestIds'
-            : 'preferredBrandIds',
-        );
-      throw error;
+          .insert(userPreferredBrands)
+          .values(
+            [...profile.preferredBrandIds]
+              .sort()
+              .map((brandId) => ({ userId, brandId })),
+          );
     }
     return removed;
   }
