@@ -51,6 +51,17 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
           .post('/api/posts/28c229c8-87dd-4af3-a5a5-2e482a58a0db/comments')
           .expect(404);
         await request(app.getHttpServer()).post('/api/posts').expect(404);
+        const id = '28c229c8-87dd-4af3-a5a5-2e482a58a0db';
+        for (const path of [
+          'posts',
+          'users/' + id + '/posts',
+          'brands/' + id + '/posts',
+          'users/me/bookmarks',
+        ]) {
+          await request(app.getHttpServer())
+            .get('/api/' + path)
+            .expect(404);
+        }
         await request(app.getHttpServer())
           .delete('/api/posts/28c229c8-87dd-4af3-a5a5-2e482a58a0db/like')
           .expect(404);

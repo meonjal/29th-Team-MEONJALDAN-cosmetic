@@ -48,16 +48,22 @@ import type {
   IssuePostMediaRequest,
   IssueUploadApiResponse,
   IssueUploadRequest,
+  ListBrandPostsParams,
   ListFollowersParams,
   ListFollowingsParams,
   ListInterestsParams,
+  ListMyBookmarksParams,
   ListNotificationsParams,
+  ListPostsParams,
+  ListUserPostsParams,
   MyAccountApiResponse,
+  MyBookmarkListResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
   PostDetailResponse,
+  PostListResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -5704,6 +5710,863 @@ export const useCompletePostMediaUpload = <
   );
 };
 
+export const getListPostsUrl = (params?: ListPostsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/posts?${stringifiedParams}`
+    : `/api/posts`;
+};
+
+/**
+ * 주제 하나를 선택하거나 전체 글을 조회합니다. 다음 요청에 같은 조건의 nextCursor를 전달하세요.
+ * @summary 최신 게시글 조회
+ */
+export const listPosts = async (
+  params?: ListPostsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<PostListResponse> => {
+  return http<PostListResponse>(getListPostsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListPostsQueryKey = (params?: ListPostsParams) => {
+  return [`/api/posts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListPostsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPostsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPosts>>> = ({
+    signal,
+  }) => listPosts(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPosts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListPostsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPosts>>
+>;
+export type ListPostsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 주제 하나를 선택하거나 전체 글을 조회합니다. 다음 요청에 같은 조건의 nextCursor를 전달하세요.
+ * @summary 최신 게시글 조회
+ */
+export function useListPosts<
+  TData = Awaited<ReturnType<typeof listPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListPostsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPosts>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 주제 하나를 선택하거나 전체 글을 조회합니다. 다음 요청에 같은 조건의 nextCursor를 전달하세요.
+ * @summary 최신 게시글 조회
+ */
+export function useListPosts<
+  TData = Awaited<ReturnType<typeof listPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPosts>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 주제 하나를 선택하거나 전체 글을 조회합니다. 다음 요청에 같은 조건의 nextCursor를 전달하세요.
+ * @summary 최신 게시글 조회
+ */
+export function useListPosts<
+  TData = Awaited<ReturnType<typeof listPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 주제 하나를 선택하거나 전체 글을 조회합니다. 다음 요청에 같은 조건의 nextCursor를 전달하세요.
+ * @summary 최신 게시글 조회
+ */
+export function useListPosts<
+  TData = Awaited<ReturnType<typeof listPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListPostsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreatePostUrl = () => {
+  return `/api/posts`;
+};
+
+/**
+ * **첨부 순서**
+ *
+ * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
+ * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
+ * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.
+ *
+ * **주제**
+ *
+ * GET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.
+ *
+ * **상품 태그**
+ *
+ * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
+ *
+ * **재시도**
+ *
+ * 성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.
+ * @summary 게시글 작성
+ */
+export const createPost = async (
+  createPostRequest: CreatePostRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<CreatePostResponse> => {
+  return http<CreatePostResponse>(getCreatePostUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(createPostRequest),
+  });
+};
+
+export const getCreatePostMutationKey = () => ['createPost'] as const;
+
+export const getCreatePostMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createPost>>,
+    TError,
+    CreatePostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createPost>>,
+  TError,
+  CreatePostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreatePostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createPost>>,
+    CreatePostMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createPost(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreatePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createPost>>
+>;
+export type CreatePostMutationBody = CreatePostRequest;
+export type CreatePostMutationError = ErrorType<ApiFailureBody>;
+export type CreatePostMutationVariables = { data: CreatePostRequest };
+
+/**
+ * **첨부 순서**
+ *
+ * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
+ * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
+ * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.
+ *
+ * **주제**
+ *
+ * GET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.
+ *
+ * **상품 태그**
+ *
+ * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
+ *
+ * **재시도**
+ *
+ * 성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.
+ * @summary 게시글 작성
+ */
+export const useCreatePost = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createPost>>,
+      TError,
+      CreatePostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createPost>>,
+  TError,
+  CreatePostMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreatePostMutationOptions(options), queryClient);
+};
+
+export const getListUserPostsUrl = (
+  userId: string,
+  params?: ListUserPostsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/users/${userId}/posts?${stringifiedParams}`
+    : `/api/users/${userId}/posts`;
+};
+
+/**
+ * 본인과 다른 회원의 게시글을 작성 시각 내림차순으로 조회합니다.
+ * @summary 회원 작성 게시글 조회
+ */
+export const listUserPosts = async (
+  userId: string,
+  params?: ListUserPostsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<PostListResponse> => {
+  return http<PostListResponse>(getListUserPostsUrl(userId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListUserPostsQueryKey = (
+  userId: string,
+  params?: ListUserPostsParams,
+) => {
+  return [`/api/users/${userId}/posts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListUserPostsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listUserPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListUserPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listUserPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListUserPostsQueryKey(userId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listUserPosts>>> = ({
+    signal,
+  }) => listUserPosts(userId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: userId !== null && userId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listUserPosts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListUserPostsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listUserPosts>>
+>;
+export type ListUserPostsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 본인과 다른 회원의 게시글을 작성 시각 내림차순으로 조회합니다.
+ * @summary 회원 작성 게시글 조회
+ */
+export function useListUserPosts<
+  TData = Awaited<ReturnType<typeof listUserPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params: undefined | ListUserPostsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listUserPosts>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUserPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listUserPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 본인과 다른 회원의 게시글을 작성 시각 내림차순으로 조회합니다.
+ * @summary 회원 작성 게시글 조회
+ */
+export function useListUserPosts<
+  TData = Awaited<ReturnType<typeof listUserPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListUserPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listUserPosts>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listUserPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listUserPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 본인과 다른 회원의 게시글을 작성 시각 내림차순으로 조회합니다.
+ * @summary 회원 작성 게시글 조회
+ */
+export function useListUserPosts<
+  TData = Awaited<ReturnType<typeof listUserPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListUserPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listUserPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 본인과 다른 회원의 게시글을 작성 시각 내림차순으로 조회합니다.
+ * @summary 회원 작성 게시글 조회
+ */
+export function useListUserPosts<
+  TData = Awaited<ReturnType<typeof listUserPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  params?: ListUserPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listUserPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListUserPostsQueryOptions(userId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListBrandPostsUrl = (
+  brandId: string,
+  params?: ListBrandPostsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/brands/${brandId}/posts?${stringifiedParams}`
+    : `/api/brands/${brandId}/posts`;
+};
+
+/**
+ * 등록 상품이 태그된 게시글을 한 번씩 최신순으로 조회합니다. 직접 입력한 이름으로 연결하지 않습니다.
+ * @summary 브랜드별 게시글 조회
+ */
+export const listBrandPosts = async (
+  brandId: string,
+  params?: ListBrandPostsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<PostListResponse> => {
+  return http<PostListResponse>(getListBrandPostsUrl(brandId, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListBrandPostsQueryKey = (
+  brandId: string,
+  params?: ListBrandPostsParams,
+) => {
+  return [`/api/brands/${brandId}/posts`, ...(params ? [params] : [])] as const;
+};
+
+export const getListBrandPostsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listBrandPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  brandId: string,
+  params?: ListBrandPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listBrandPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListBrandPostsQueryKey(brandId, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listBrandPosts>>> = ({
+    signal,
+  }) => listBrandPosts(brandId, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: brandId !== null && brandId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof listBrandPosts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListBrandPostsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listBrandPosts>>
+>;
+export type ListBrandPostsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 등록 상품이 태그된 게시글을 한 번씩 최신순으로 조회합니다. 직접 입력한 이름으로 연결하지 않습니다.
+ * @summary 브랜드별 게시글 조회
+ */
+export function useListBrandPosts<
+  TData = Awaited<ReturnType<typeof listBrandPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  brandId: string,
+  params: undefined | ListBrandPostsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listBrandPosts>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBrandPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listBrandPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 등록 상품이 태그된 게시글을 한 번씩 최신순으로 조회합니다. 직접 입력한 이름으로 연결하지 않습니다.
+ * @summary 브랜드별 게시글 조회
+ */
+export function useListBrandPosts<
+  TData = Awaited<ReturnType<typeof listBrandPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  brandId: string,
+  params?: ListBrandPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listBrandPosts>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listBrandPosts>>,
+          TError,
+          Awaited<ReturnType<typeof listBrandPosts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 등록 상품이 태그된 게시글을 한 번씩 최신순으로 조회합니다. 직접 입력한 이름으로 연결하지 않습니다.
+ * @summary 브랜드별 게시글 조회
+ */
+export function useListBrandPosts<
+  TData = Awaited<ReturnType<typeof listBrandPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  brandId: string,
+  params?: ListBrandPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listBrandPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 등록 상품이 태그된 게시글을 한 번씩 최신순으로 조회합니다. 직접 입력한 이름으로 연결하지 않습니다.
+ * @summary 브랜드별 게시글 조회
+ */
+export function useListBrandPosts<
+  TData = Awaited<ReturnType<typeof listBrandPosts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  brandId: string,
+  params?: ListBrandPostsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listBrandPosts>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListBrandPostsQueryOptions(brandId, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListMyBookmarksUrl = (params?: ListMyBookmarksParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/users/me/bookmarks?${stringifiedParams}`
+    : `/api/users/me/bookmarks`;
+};
+
+/**
+ * 로그인 회원이 최근 저장한 순서로 조회합니다. 저장을 취소한 뒤 다시 저장하면 최신 항목으로 이동합니다.
+ * @summary 내 북마크 게시글 조회
+ */
+export const listMyBookmarks = async (
+  params?: ListMyBookmarksParams,
+  options?: Parameters<typeof http>[1],
+): Promise<MyBookmarkListResponse> => {
+  return http<MyBookmarkListResponse>(getListMyBookmarksUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListMyBookmarksQueryKey = (params?: ListMyBookmarksParams) => {
+  return [`/api/users/me/bookmarks`, ...(params ? [params] : [])] as const;
+};
+
+export const getListMyBookmarksQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMyBookmarksQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listMyBookmarks>>> = ({
+    signal,
+  }) => listMyBookmarks(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyBookmarks>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListMyBookmarksQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyBookmarks>>
+>;
+export type ListMyBookmarksQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 로그인 회원이 최근 저장한 순서로 조회합니다. 저장을 취소한 뒤 다시 저장하면 최신 항목으로 이동합니다.
+ * @summary 내 북마크 게시글 조회
+ */
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListMyBookmarksParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyBookmarks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인 회원이 최근 저장한 순서로 조회합니다. 저장을 취소한 뒤 다시 저장하면 최신 항목으로 이동합니다.
+ * @summary 내 북마크 게시글 조회
+ */
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listMyBookmarks>>,
+          TError,
+          Awaited<ReturnType<typeof listMyBookmarks>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인 회원이 최근 저장한 순서로 조회합니다. 저장을 취소한 뒤 다시 저장하면 최신 항목으로 이동합니다.
+ * @summary 내 북마크 게시글 조회
+ */
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 로그인 회원이 최근 저장한 순서로 조회합니다. 저장을 취소한 뒤 다시 저장하면 최신 항목으로 이동합니다.
+ * @summary 내 북마크 게시글 조회
+ */
+export function useListMyBookmarks<
+  TData = Awaited<ReturnType<typeof listMyBookmarks>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListMyBookmarksParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listMyBookmarks>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListMyBookmarksQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getGetPostDetailUrl = (postId: string) => {
   return `/api/posts/${postId}`;
 };
@@ -5864,135 +6727,6 @@ export function useGetPostDetail<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
-
-export const getCreatePostUrl = () => {
-  return `/api/posts`;
-};
-
-/**
- * **첨부 순서**
- *
- * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
- * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
- * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.
- *
- * **주제**
- *
- * GET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.
- *
- * **상품 태그**
- *
- * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
- *
- * **재시도**
- *
- * 성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.
- * @summary 게시글 작성
- */
-export const createPost = async (
-  createPostRequest: CreatePostRequest,
-  options?: Parameters<typeof http>[1],
-): Promise<CreatePostResponse> => {
-  return http<CreatePostResponse>(getCreatePostUrl(), {
-    ...options,
-    method: 'POST',
-    headers: getHeaders(
-      { 'Content-Type': 'application/json' },
-      options?.headers,
-    ),
-    body: JSON.stringify(createPostRequest),
-  });
-};
-
-export const getCreatePostMutationKey = () => ['createPost'] as const;
-
-export const getCreatePostMutationOptions = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(options?: {
-  mutation?: UseMutationOptions<
-    Awaited<ReturnType<typeof createPost>>,
-    TError,
-    CreatePostMutationVariables,
-    TContext
-  >;
-  request?: SecondParameter<typeof http>;
-}): UseMutationOptions<
-  Awaited<ReturnType<typeof createPost>>,
-  TError,
-  CreatePostMutationVariables,
-  TContext
-> => {
-  const mutationKey = getCreatePostMutationKey();
-  const { mutation: mutationOptions, request: requestOptions } = options
-    ? options.mutation &&
-      'mutationKey' in options.mutation &&
-      options.mutation.mutationKey
-      ? options
-      : { ...options, mutation: { ...options.mutation, mutationKey } }
-    : { mutation: { mutationKey }, request: undefined };
-
-  const mutationFn: MutationFunction<
-    Awaited<ReturnType<typeof createPost>>,
-    CreatePostMutationVariables
-  > = (props) => {
-    const { data } = props ?? {};
-
-    return createPost(data, requestOptions);
-  };
-
-  return { mutationFn, ...mutationOptions };
-};
-
-export type CreatePostMutationResult = NonNullable<
-  Awaited<ReturnType<typeof createPost>>
->;
-export type CreatePostMutationBody = CreatePostRequest;
-export type CreatePostMutationError = ErrorType<ApiFailureBody>;
-export type CreatePostMutationVariables = { data: CreatePostRequest };
-
-/**
- * **첨부 순서**
- *
- * 1. POST /api/posts/media/upload-urls로 파일별 URL을 발급받습니다.
- * 2. 서명 URL로 파일을 PUT하고 POST /api/posts/media/{uploadId}/complete로 검증합니다.
- * 3. 발급 후 24시간 이내에 본인 소유의 READY 사진과 영상 합계 1~5개를 순서대로 첨부합니다. 영상은 10초 이내 1개만 허용합니다. 첫 항목이 대표입니다.
- *
- * **주제**
- *
- * GET /api/interests에서 선택한 ID를 topicIds에 중복 없이 1개 이상 보냅니다.
- *
- * **상품 태그**
- *
- * 등록 옵션과 직접 입력한 상품은 합쳐 최대 20개입니다. 같은 상품의 다른 옵션은 허용하지만 동일 옵션은 중복할 수 없습니다. 위치는 태그당 첨부 사진 한 장에만 지정할 수 있으며 영상은 허용하지 않습니다. 작성 당시 명칭을 저장하며 직접 입력한 상품은 마스터에 추가되지 않습니다.
- *
- * **재시도**
- *
- * 성공하면 미디어가 ATTACHED로 바뀌며 다시 사용할 수 없습니다. 저장 실패 시 첨부와 태그도 함께 롤백합니다. POST_MEDIA_EXPIRED이면 파일을 재업로드하세요.
- * @summary 게시글 작성
- */
-export const useCreatePost = <
-  TError = ErrorType<ApiFailureBody>,
-  TContext = unknown,
->(
-  options?: {
-    mutation?: UseMutationOptions<
-      Awaited<ReturnType<typeof createPost>>,
-      TError,
-      CreatePostMutationVariables,
-      TContext
-    >;
-    request?: SecondParameter<typeof http>;
-  },
-  queryClient?: QueryClient,
-): UseMutationResult<
-  Awaited<ReturnType<typeof createPost>>,
-  TError,
-  CreatePostMutationVariables,
-  TContext
-> => {
-  return useMutation(getCreatePostMutationOptions(options), queryClient);
-};
 
 export const getLikePostUrl = (postId: string) => {
   return `/api/posts/${postId}/like`;

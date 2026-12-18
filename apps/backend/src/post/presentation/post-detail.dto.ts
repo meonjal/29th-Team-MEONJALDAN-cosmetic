@@ -1,7 +1,7 @@
 import { ApiSchema, ApiProperty } from '@nestjs/swagger';
 import { ApiResponse } from '../../app/http/success-response';
 @ApiSchema({ description: '게시글 작성자의 현재 공개 정보입니다.' })
-class PostAuthorDto {
+export class PostAuthorDto {
   @ApiProperty({ description: '회원 ID', type: String, format: 'uuid' })
   id!: string;
   @ApiProperty({ description: '닉네임', type: String, nullable: true })
@@ -16,7 +16,7 @@ class PostTopicDto {
   @ApiProperty({ description: '현재 주제명', type: String }) name!: string;
 }
 @ApiSchema({ description: '게시글에 첨부한 사진 또는 영상입니다.' })
-class PostAttachmentDto {
+export class PostAttachmentDto {
   @ApiProperty({ description: '게시글 첨부 ID', type: String, format: 'uuid' })
   id!: string;
   @ApiProperty({

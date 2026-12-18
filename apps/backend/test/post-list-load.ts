@@ -1,0 +1,224 @@
+import { PostgreSqlContainer } from '@testcontainers/postgresql';
+import { PgDialect } from 'drizzle-orm/pg-core';
+import request from 'supertest';
+import { createModuleApp } from '../src/app/http-app';
+import { UserApiModule } from '../src/app/user-api.module';
+import { Database } from '../src/app/persistence.module';
+import { SessionPort } from '../src/auth/application/outbound/session.port';
+import { postgresEnv, testDatabase } from './test-database';
+import { postListSql } from '../src/post/infra-persistence/query/post-list-query.adapter';
+import { encodePostCursor } from '../src/post/presentation/post-list-cursor';
+export async function runPostListLoad() {
+  const pg = await new PostgreSqlContainer('postgres:17-alpine').start();
+  const env = process.env;
+  process.env = {
+    ...env,
+    ...postgresEnv(pg),
+    STORAGE_PROVIDER: 's3',
+    S3_BUCKET: 'test-media',
+    AWS_REGION: 'us-east-1',
+    AWS_ACCESS_KEY_ID: 'testing',
+    AWS_SECRET_ACCESS_KEY: 'testing',
+    AWS_ENDPOINT_URL_S3: 'http://127.0.0.1:11111',
+  };
+  try {
+    const app = await createModuleApp(UserApiModule, { logger: false });
+    try {
+      await app.init();
+      const database = app.get(Database);
+      await testDatabase(database).migrate();
+      const pool = database.client.$client;
+      async function measurePages() {
+        const client = await pool.connect();
+        const read = (sessionId: string) => (path: string) =>
+          request(app.getHttpServer())
+            .get('/api/' + path)
+            .set('Cookie', 'cosmetic_session=' + sessionId)
+            .expect(200);
+        try {
+          await client.query(seedSql);
+          const [ids] = (
+            await client.query(
+              `select (select id from members where n=1) viewer, (select id from topics where n=1) hot,(select id from topics where n=2) rare,(select id from labels where n=1) brand,(select id from labels where n=2) sparse`,
+            )
+          ).rows;
+          const { sessionId } = await app.get(SessionPort).issue(ids.viewer);
+          const get = read(sessionId);
+          const cases = [
+            ['latest', 'posts', { kind: 'LATEST' }, 90000],
+            [
+              'topic',
+              'posts?topicId=' + ids.hot,
+              { kind: 'TOPIC', id: ids.hot },
+              90000,
+            ],
+            [
+              'rareTopic',
+              'posts?topicId=' + ids.rare,
+              { kind: 'TOPIC', id: ids.rare },
+              80000,
+            ],
+            [
+              'author',
+              'users/' + ids.viewer + '/posts',
+              { kind: 'AUTHOR', id: ids.viewer },
+              9000,
+            ],
+            ['saved', 'users/me/bookmarks', { kind: 'BOOKMARK' }, 90000],
+            [
+              'brand',
+              'brands/' + ids.brand + '/posts',
+              { kind: 'BRAND', id: ids.brand },
+              90000,
+            ],
+            [
+              'rareBrand',
+              'brands/' + ids.sparse + '/posts',
+              { kind: 'BRAND', id: ids.sparse },
+              80000,
+            ],
+          ] as const;
+          for (const [name, path, scope, n] of cases) {
+            const [pos] = (
+              await client.query(
+                `select id as "postId",to_char(stamp AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') at from looks where n=$1`,
+                [n],
+              )
+            ).rows;
+            for (const after of [undefined, pos]) {
+              const cursorScope =
+                scope.kind === 'BOOKMARK'
+                  ? { ...scope, id: ids.viewer }
+                  : scope;
+              const url =
+                path +
+                (after
+                  ? (path.includes('?') ? '&' : '?') +
+                    'cursor=' +
+                    encodePostCursor(cursorScope, after)
+                  : '');
+              const { sql, params } = new PgDialect().sqlToQuery(
+                postListSql({ scope, viewerId: ids.viewer, limit: 20, after }),
+              );
+              const run = async () =>
+                (
+                  await client.query(
+                    'EXPLAIN (ANALYZE,BUFFERS,FORMAT JSON) ' + sql,
+                    params,
+                  )
+                ).rows[0]['QUERY PLAN'][0];
+              const plan = await run();
+              const sqlTimes: number[] = [];
+              const times = [];
+              for (let i = 0; i < 6; i++) {
+                const start = performance.now();
+                const { body } = await get(url);
+                if (i) {
+                  times.push(performance.now() - start);
+                  sqlTimes.push((await run())['Execution Time']);
+                }
+                expect(body.data.length).toBe(20);
+                if (after)
+                  expect(
+                    Date.parse(
+                      body.data[0].bookmarkedAt ?? body.data[0].createdAt,
+                    ),
+                  ).toBeLessThan(Date.parse(after.at));
+                expect(
+                  new Set(
+                    body.data.map(
+                      (r: { postId?: string; id?: string }) => r.postId ?? r.id,
+                    ),
+                  ).size,
+                ).toBe(20);
+                const item = body.data[0].post ?? body.data[0];
+                expect([
+                  item.likeCount,
+                  item.commentCount,
+                  item.mediaCount,
+                  item.viewer.hasBookmarked,
+                ]).toEqual([10, 5, 2, true]);
+              }
+              console.log(
+                '목록 측정',
+                name,
+                after ? 'deep' : 'first',
+                'SQL(ms)',
+                sqlTimes.sort((a, b) => a - b)[2],
+                'HTTP(ms)',
+                times.sort((a, b) => a - b)[2].toFixed(1),
+                'indexes',
+                [
+                  ...new Set(
+                    JSON.stringify(plan).match(/"Index Name":"[^"]+"/g),
+                  ),
+                ].join(','),
+              );
+            }
+          }
+          // 풀의 다섯 연결을 모두 반환한 상태에서 서로 다른 목록을 섞어 요청한다.
+          return { get, paths: cases.map((c) => c[1]) };
+        } finally {
+          client.release();
+        }
+      }
+
+      const { get, paths } = await measurePages();
+      let queueMax = 0;
+      const timer = setInterval(() => {
+        queueMax = Math.max(queueMax, pool.waitingCount);
+      }, 1);
+      try {
+        const concurrency = Array.from({ length: 30 }, async (_, i) => {
+          const start = performance.now();
+          await get(paths[i % paths.length]);
+          return performance.now() - start;
+        });
+        const durations = (await Promise.all(concurrency)).sort(
+          (a, b) => a - b,
+        );
+        console.log('동시 요청 30개(ms)', {
+          p50: durations[14],
+          p95: durations[28],
+          max: durations[29],
+          queueMax,
+        });
+        expect(pool.waitingCount).toBe(0);
+      } finally {
+        clearInterval(timer);
+      }
+    } finally {
+      await app.close();
+    }
+  } finally {
+    process.env = env;
+    await pg.stop();
+  }
+}
+
+// 임시 테이블은 측정용 ID와 시각에만 사용한다. 운영과 같은 인덱스·제약에서 조회한다.
+const seedSql = `SET statement_timeout=0;
+
+ CREATE TEMP TABLE members AS SELECT n,gen_random_uuid() id FROM generate_series(1,10000)n;
+ INSERT INTO users(id) SELECT id FROM members;
+ INSERT INTO notification_settings(user_id) SELECT id FROM members;
+ CREATE TEMP TABLE looks AS SELECT n,gen_random_uuid() id,u.id uid,now()-n*interval '1 second' stamp
+ FROM generate_series(1,100000)n JOIN (select n i,id from members)u ON u.i=case when n<=10000 then 1 else 2+(n%9999) end;
+ INSERT INTO posts(id,user_id,created_at) SELECT id,uid,stamp FROM looks;
+ CREATE TEMP TABLE topics AS SELECT row_number() over(order by sort_order) n,id FROM interests;
+ INSERT INTO post_topics SELECT l.id,t.id FROM looks l JOIN topics t ON t.n=case when l.n%500=0 then 2 else 1 end;
+ CREATE TEMP TABLE files AS SELECT l.*,s,gen_random_uuid() fid FROM looks l CROSS JOIN generate_series(0,1)s;
+ INSERT INTO media_uploads(id,user_id,media_type,content_type,file_size,temp_key,object_key,width,height,status,expires_at)
+ SELECT fid,uid,'IMAGE','image/png',128,'temp/'||fid,'post/'||uid||'/images/'||fid||'.png',1200,1500,'ATTACHED',now()+interval '1 day' FROM files;
+ INSERT INTO post_media(id,post_id,media_upload_id,sort_order) SELECT gen_random_uuid(),id,fid,s FROM files;
+ CREATE TEMP TABLE labels AS SELECT n,gen_random_uuid() id,gen_random_uuid() prod FROM generate_series(1,100)n;
+ INSERT INTO brands(id,name,sort_order) SELECT id,'qa'||n,n FROM labels;
+ INSERT INTO products(id,brand_id,category_id,name) SELECT prod,id,(select id from product_categories limit 1),'test' FROM labels;
+ CREATE TEMP TABLE variants AS SELECT n,s,prod,gen_random_uuid() id FROM labels CROSS JOIN generate_series(0,2)s;
+ INSERT INTO product_variants(id,product_id,name,is_default,sort_order) SELECT id,prod,'variant'||s,s=0,s FROM variants;
+ INSERT INTO post_product_tags(id,post_id,product_variant_id,brand_name,product_name,sort_order)
+ SELECT gen_random_uuid(),l.id,v.id,'qa'||v.n,'test',v.s FROM looks l JOIN variants v ON v.n=case when l.n%500=0 then 2 when l.n%2=0 then 1 else 3+l.n%98 end;
+ INSERT INTO post_likes(post_id,user_id) SELECT l.id,m.id FROM looks l CROSS JOIN generate_series(1,10)s JOIN members m ON m.n=1+(l.n+s)%10000;
+ INSERT INTO post_comments(id,post_id,user_id,content) SELECT gen_random_uuid(),l.id,m.id,'test' FROM looks l CROSS JOIN generate_series(1,5)s JOIN members m ON m.n=1+(l.n+s)%10000;
+ INSERT INTO post_bookmarks(post_id,user_id,created_at) SELECT l.id,m.id,l.stamp FROM looks l CROSS JOIN generate_series(0,2)s JOIN members m ON m.n=case when s=0 then 1 else 2+(l.n+s)%9999 end;
+ ANALYZE;`;

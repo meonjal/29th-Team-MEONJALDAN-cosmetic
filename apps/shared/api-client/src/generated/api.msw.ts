@@ -36,11 +36,15 @@ import {
   getIssueStorageUploadUrlResponseMock,
   getListAdminProductCategoriesResponseMock,
   getListAdminsResponseMock,
+  getListBrandPostsResponseMock,
   getListFollowersResponseMock,
   getListFollowingsResponseMock,
   getListInterestsResponseMock,
+  getListMyBookmarksResponseMock,
   getListMyInterestsResponseMock,
   getListNotificationsResponseMock,
+  getListPostsResponseMock,
+  getListUserPostsResponseMock,
   getLoginAdminResponseMock,
   getRenameAdminResponseMock,
   getResetAdminPasswordResponseMock,
@@ -79,11 +83,13 @@ import type {
   IssueUploadApiResponse,
   IssueUploadRequest,
   MyAccountApiResponse,
+  MyBookmarkListResponse,
   MyInterestsApiResponse,
   MyProfileApiResponse,
   NotificationPageResponse,
   NotificationSettingsResponse,
   PostDetailResponse,
+  PostListResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -137,8 +143,12 @@ export {
   getSocialLoginResponseMock,
   getIssuePostMediaUploadResponseMock,
   getCompletePostMediaUploadResponseMock,
-  getGetPostDetailResponseMock,
+  getListPostsResponseMock,
   getCreatePostResponseMock,
+  getListUserPostsResponseMock,
+  getListBrandPostsResponseMock,
+  getListMyBookmarksResponseMock,
+  getGetPostDetailResponseMock,
   getCreatePostCommentResponseMock,
 } from './api.faker';
 
@@ -1282,23 +1292,23 @@ export const getCompletePostMediaUploadMockHandler = (
   );
 };
 
-export const getGetPostDetailMockHandler = (
+export const getListPostsMockHandler = (
   overrideResponse?:
-    | PostDetailResponse
+    | PostListResponse
     | ((
-        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
-      ) => Promise<PostDetailResponse> | PostDetailResponse),
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<PostListResponse> | PostListResponse),
   options?: RequestHandlerOptions,
 ) => {
-  return http.get<{ postId: string }>(
-    '*/api/posts/:postId',
-    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+  return http.get(
+    '*/api/posts',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
       return HttpResponse.json(
         overrideResponse !== undefined
           ? typeof overrideResponse === 'function'
             ? await overrideResponse(info)
             : overrideResponse
-          : getGetPostDetailResponseMock(),
+          : getListPostsResponseMock(),
         { status: 200 },
       );
     },
@@ -1328,6 +1338,102 @@ export const getCreatePostMockHandler = (
             : overrideResponse
           : getCreatePostResponseMock(),
         { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListUserPostsMockHandler = (
+  overrideResponse?:
+    | PostListResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ userId: string }>>[0],
+      ) => Promise<PostListResponse> | PostListResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ userId: string }>(
+    '*/api/users/:userId/posts',
+    async (info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListUserPostsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListBrandPostsMockHandler = (
+  overrideResponse?:
+    | PostListResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ brandId: string }>>[0],
+      ) => Promise<PostListResponse> | PostListResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ brandId: string }>(
+    '*/api/brands/:brandId/posts',
+    async (info: Parameters<HttpResponseResolver<{ brandId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListBrandPostsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListMyBookmarksMockHandler = (
+  overrideResponse?:
+    | MyBookmarkListResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<MyBookmarkListResponse> | MyBookmarkListResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/bookmarks',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListMyBookmarksResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetPostDetailMockHandler = (
+  overrideResponse?:
+    | PostDetailResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ postId: string }>>[0],
+      ) => Promise<PostDetailResponse> | PostDetailResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ postId: string }>(
+    '*/api/posts/:postId',
+    async (info: Parameters<HttpResponseResolver<{ postId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetPostDetailResponseMock(),
+        { status: 200 },
       );
     },
     options,
@@ -1493,8 +1599,12 @@ export const getCosmeticAPIMock = () => [
   getLogoutMockHandler(),
   getIssuePostMediaUploadMockHandler(),
   getCompletePostMediaUploadMockHandler(),
-  getGetPostDetailMockHandler(),
+  getListPostsMockHandler(),
   getCreatePostMockHandler(),
+  getListUserPostsMockHandler(),
+  getListBrandPostsMockHandler(),
+  getListMyBookmarksMockHandler(),
+  getGetPostDetailMockHandler(),
   getLikePostMockHandler(),
   getUnlikePostMockHandler(),
   getBookmarkPostMockHandler(),
