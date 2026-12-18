@@ -38,6 +38,6 @@ export function commentPageSql({
  WHERE c.post_id=p.id AND c.deleted_at IS NULL
  ${after ? sql`AND (c.created_at,c.id) > (${after.at}::timestamptz,${after.id}::uuid)` : sql``}
  ORDER BY c.created_at,c.id LIMIT ${limit + 1}
- ) page ON true WHERE p.id=${postId}
+ ) page ON true WHERE p.id=${postId} AND p.deleted_at IS NULL
  ORDER BY page."createdAt",page.id`;
 }

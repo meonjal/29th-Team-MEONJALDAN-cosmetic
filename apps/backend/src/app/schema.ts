@@ -419,12 +419,17 @@ export const posts = pgTable(
     id: uuid().primaryKey(),
     userId: uuid('user_id').notNull(),
     content: text(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
     ...auditColumns(),
   },
   (t) => [
     check(
       'posts_content_check',
       sql`length(btrim(${t.content})) between 1 and 500`,
+    ),
+    check(
+      'posts_deleted_content_check',
+      sql`${t.deletedAt} is null or ${t.content} is null`,
     ),
     index('posts_author_idx').on(t.userId, t.createdAt.desc(), t.id.desc()),
     index('posts_recent_idx').on(t.createdAt.desc(), t.id.desc()),

@@ -36,6 +36,7 @@ import type {
   PostListResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
+  PostSummaryDto,
   ProductApiResponse,
   ProductCategoryApiResponse,
   ProductCategoryListResponse,
@@ -1075,6 +1076,56 @@ export const getListBrandPostsResponseMock = (
   ...overrideResponse,
 });
 
+export const getListMyBookmarksResponsePostSummaryDtoMock = (
+  overrideResponse: Partial<PostSummaryDto> = {},
+): PostSummaryDto => ({
+  ...{
+    id: faker.string.uuid(),
+    author: {
+      ...{
+        id: faker.string.uuid(),
+        nickname: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+        profileImageUrl: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      },
+    },
+    coverMedia: {
+      ...{
+        id: faker.string.uuid(),
+        mediaType: faker.helpers.arrayElement(['IMAGE', 'VIDEO'] as const),
+        url: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        width: faker.number.float({ fractionDigits: 2 }),
+        height: faker.number.float({ fractionDigits: 2 }),
+        durationMs: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+        thumbnailUrl: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      },
+    },
+    mediaCount: faker.number.float({ min: 1, max: 5, fractionDigits: 2 }),
+    likeCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+    commentCount: faker.number.float({ min: 0, fractionDigits: 2 }),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    viewer: {
+      ...{
+        isAuthor: faker.datatype.boolean(),
+        hasLiked: faker.datatype.boolean(),
+        hasBookmarked: faker.datatype.boolean(),
+      },
+    },
+  },
+  ...overrideResponse,
+});
+
 export const getListMyBookmarksResponseMock = (
   overrideResponse: Partial<Extract<MyBookmarkListResponse, object>> = {},
 ): MyBookmarkListResponse => ({
@@ -1085,52 +1136,10 @@ export const getListMyBookmarksResponseMock = (
     postId: faker.string.uuid(),
     bookmarkedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
     status: faker.helpers.arrayElement(['AVAILABLE', 'DELETED'] as const),
-    post: {
-      ...{
-        id: faker.string.uuid(),
-        author: {
-          ...{
-            id: faker.string.uuid(),
-            nickname: faker.helpers.arrayElement([
-              faker.string.alpha({ length: { min: 10, max: 20 } }),
-              null,
-            ]),
-            profileImageUrl: faker.helpers.arrayElement([
-              faker.string.alpha({ length: { min: 10, max: 20 } }),
-              null,
-            ]),
-          },
-        },
-        coverMedia: {
-          ...{
-            id: faker.string.uuid(),
-            mediaType: faker.helpers.arrayElement(['IMAGE', 'VIDEO'] as const),
-            url: faker.string.alpha({ length: { min: 10, max: 20 } }),
-            width: faker.number.float({ fractionDigits: 2 }),
-            height: faker.number.float({ fractionDigits: 2 }),
-            durationMs: faker.helpers.arrayElement([
-              faker.number.float({ fractionDigits: 2 }),
-              null,
-            ]),
-            thumbnailUrl: faker.helpers.arrayElement([
-              faker.string.alpha({ length: { min: 10, max: 20 } }),
-              null,
-            ]),
-          },
-        },
-        mediaCount: faker.number.float({ min: 1, max: 5, fractionDigits: 2 }),
-        likeCount: faker.number.float({ min: 0, fractionDigits: 2 }),
-        commentCount: faker.number.float({ min: 0, fractionDigits: 2 }),
-        createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
-        viewer: {
-          ...{
-            isAuthor: faker.datatype.boolean(),
-            hasLiked: faker.datatype.boolean(),
-            hasBookmarked: faker.datatype.boolean(),
-          },
-        },
-      },
-    },
+    post: faker.helpers.arrayElement([
+      { ...getListMyBookmarksResponsePostSummaryDtoMock() },
+      null,
+    ]),
   })),
   pagination: {
     ...{

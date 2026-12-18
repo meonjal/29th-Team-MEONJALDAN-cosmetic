@@ -32,6 +32,24 @@ export class MediaCleanup implements OnModuleInit, OnModuleDestroy {
     await this.active;
   }
   async process() {
+    for (const { key, userId } of await this.repo.claimRetired()) {
+      try {
+        const prefix = 'post/' + userId + '/';
+        if (
+          !key.startsWith(prefix) ||
+          !/^(images|videos|thumbnails)\/[a-f0-9-]{36}\.(jpg|png|webp|mp4|mov)$/.test(
+            key.slice(prefix.length),
+          )
+        ) {
+          Logger.warn('게시글 미디어 삭제 경로를 확인하세요.');
+          continue;
+        }
+        await this.storage.deleteObject(key);
+        await this.repo.finishRetired(key);
+      } catch {
+        Logger.warn('게시글 미디어 삭제를 재시도합니다.');
+      }
+    }
     for (const row of await this.repo.due()) {
       try {
         await this.storage.deleteObject(row.tempKey);

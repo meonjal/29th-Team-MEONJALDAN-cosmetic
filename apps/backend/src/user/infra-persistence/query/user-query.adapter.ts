@@ -57,7 +57,7 @@ export class UserQueryAdapter implements UserQueryPort {
           FROM user_preferred_brands ub JOIN brands b ON b.id = ub.brand_id
           WHERE ub.user_id = u.id
         ), '[]') AS "preferredBrands",
-        (SELECT count(*)::int FROM posts WHERE user_id = u.id) AS "postCount",
+        (SELECT count(*)::int FROM posts WHERE user_id = u.id AND deleted_at IS NULL) AS "postCount",
         (SELECT count(*)::int FROM user_follows WHERE followee_id = u.id) AS "followerCount",
         (SELECT count(*)::int FROM user_follows WHERE follower_id = u.id) AS "followingCount",
         ${viewer(viewerId)} AS viewer

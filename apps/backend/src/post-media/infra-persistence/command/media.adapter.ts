@@ -71,6 +71,27 @@ export class MediaAdapter implements MediaPort {
       .returning();
     return row;
   }
+  async claimRetired() {
+    if (!this.db.configured) return [];
+    // 프로필 사진과 같은 큐를 사용하되 서버에서 생성한 게시글 키만 임대한다.
+    const result = await this.db.client.execute<{
+      key: string;
+      userId: string;
+    }>(sql`
+      WITH due AS (
+        SELECT object_key FROM storage_object_deletions
+        WHERE next_attempt_at <= now() AND object_key LIKE 'post/%'
+        ORDER BY next_attempt_at, object_key LIMIT 25 FOR UPDATE SKIP LOCKED
+      )
+      UPDATE storage_object_deletions d SET next_attempt_at=now()+interval '1 minute'
+      FROM due WHERE d.object_key=due.object_key
+      RETURNING d.object_key AS key,d.user_id AS "userId"`);
+    return result.rows;
+  }
+  async finishRetired(key: string) {
+    await this.db.client.execute(sql`
+      UPDATE storage_object_deletions SET next_attempt_at=NULL WHERE object_key=${key}`);
+  }
   async due() {
     if (!this.db.configured) return [];
     // 만료 처리를 먼저 확정해야 이후 게시글 연결과 삭제가 경합하지 않는다.

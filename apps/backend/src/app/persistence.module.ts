@@ -31,6 +31,13 @@ export async function lockReferences(
   return rows.rowCount === keys.length;
 }
 
+// 삭제와 경합한 경우 대기 후 공개 여부까지 다시 검사한다.
+export async function lockPublicPost(tx: NodePgDatabase, postId: string) {
+  const result = await tx.execute(sql`
+    SELECT id FROM posts WHERE id=${postId} AND deleted_at IS NULL FOR SHARE`);
+  return result.rowCount === 1;
+}
+
 export async function requireUser(tx: NodePgDatabase, userId: string) {
   if (!(await lockReferences(tx, users, [userId])))
     throw new ApiHttpException(

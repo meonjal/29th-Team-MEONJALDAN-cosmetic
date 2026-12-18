@@ -14,7 +14,7 @@ export class PhotoDeletionAdapter implements PhotoDeletionPort {
     // 임대가 만료되면 다른 인스턴스가 실패하거나 중단된 작업을 다시 처리한다.
     const filter = sql.param(keys ?? null);
     const result = await this.db.client.execute<PhotoDeletion>(sql`WITH due AS (
-    SELECT object_key FROM storage_object_deletions WHERE next_attempt_at <= now()
+    SELECT object_key FROM storage_object_deletions WHERE next_attempt_at <= now() AND object_key LIKE 'users/%'
       AND (${filter}::text[] IS NULL OR object_key=ANY(${filter}::text[]))
     ORDER BY next_attempt_at, object_key LIMIT 25 FOR UPDATE SKIP LOCKED
  ), claimed AS (

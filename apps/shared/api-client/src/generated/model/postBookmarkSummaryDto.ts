@@ -15,7 +15,7 @@ export interface PostBookmarkSummaryDto {
   postId: string;
   /** 저장한 시각 */
   bookmarkedAt: string;
-  /** 현재 조회 가능한 글은 AVAILABLE입니다. DELETED는 향후 삭제 표시용입니다. */
+  /** 조회 가능한 글은 AVAILABLE, 작성자가 삭제한 글은 DELETED입니다. */
   status: PostBookmarkSummaryDtoStatus;
   /**
    * 저장한 글의 요약. 삭제된 경우 null입니다.

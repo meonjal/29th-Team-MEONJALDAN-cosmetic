@@ -59,7 +59,7 @@ export class PostDetailQueryAdapter implements PostDetailQueryPort {
         ) AS viewer
       FROM posts p
       JOIN users a ON a.id = p.user_id
-      WHERE p.id = ${postId}
+      WHERE p.id = ${postId} AND p.deleted_at IS NULL
     `);
     return result.rows[0] ?? null;
   }

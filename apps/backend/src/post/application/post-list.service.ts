@@ -12,6 +12,8 @@ import {
 import { PostError } from '../domain/post';
 import type {
   ListPostsUseCase,
+  PostBookmarkSummary,
+  PostFeedScope,
   PostListQuery,
   PostSummary,
   PostListPosition,
@@ -25,7 +27,8 @@ function position(row: PostListRow): PostListPosition {
   return { at: row.at, postId: row.id };
 }
 function prepare(row: PostListRow) {
-  const { author, profileKey, media, referencesValid } = row;
+  if (!row.post) return { row, content: null };
+  const { author, profileKey, media, referencesValid } = row.post;
   if (!author || !referencesValid || !media.length || media.length > 5)
     throw new InvalidMedia();
   if (!author.profileImageUrl && profileKey)
@@ -35,7 +38,7 @@ function prepare(row: PostListRow) {
     return { objectKey, thumbnailObjectKey, mediaType };
   });
   validateAttachedFiles(author.id, files);
-  return { row, author, file: files[0] };
+  return { row, content: { post: row.post, author, file: files[0] } };
 }
 @Injectable()
 export class PostListService implements ListPostsUseCase {
@@ -44,24 +47,15 @@ export class PostListService implements ListPostsUseCase {
     private readonly media: ReadPostMediaUseCase,
     private readonly photos: ReadProfilePhotosUseCase,
   ) {}
-  async list(query: PostListQuery) {
+  async list(query: PostListQuery & { scope: PostFeedScope }) {
     const { items, next } = await this.page(query);
-    return { items: items.map((item) => item.post), next };
+    return { items: items.flatMap((item) => item.post ?? []), next };
   }
   async bookmarks(query: Omit<PostListQuery, 'scope'>) {
-    const { items, next } = await this.page({
+    return this.page({
       ...query,
       scope: { kind: 'BOOKMARK' },
     });
-    return {
-      items: items.map(({ at, post }) => ({
-        postId: post.id,
-        bookmarkedAt: at,
-        status: 'AVAILABLE' as const,
-        post,
-      })),
-      next,
-    };
   }
   private async page(query: PostListQuery) {
     const valid: ReturnType<typeof prepare>[] = [];
@@ -76,7 +70,8 @@ export class PostListService implements ListPostsUseCase {
         );
       for (const row of rows) {
         try {
-          valid.push(prepare(row));
+          if (row.post || query.scope.kind === 'BOOKMARK')
+            valid.push(prepare(row));
         } catch (error) {
           if (!(
             error instanceof InvalidMedia || error instanceof InvalidPhotoKey
@@ -96,54 +91,58 @@ export class PostListService implements ListPostsUseCase {
       valid.length > query.limit ? position(valid[query.limit - 1].row) : null;
     const profiles = new Map<string, Promise<string[]>>();
     const items = await Promise.all(
-      valid.slice(0, query.limit).map(async ({ row, author, file }) => {
-        const {
-          id,
-          profileKey,
-          media,
-          createdAt,
-          likeCount,
-          commentCount,
-          viewer,
-          at,
-        } = row;
-        if (
-          !author.profileImageUrl &&
-          profileKey &&
-          !profiles.has(profileKey)
-        ) {
-          profiles.set(
+      valid
+        .slice(0, query.limit)
+        .map(async ({ row, content }): Promise<PostBookmarkSummary> => {
+          const { id, at } = row;
+          const saved = { postId: id, bookmarkedAt: at };
+          if (!content) return { ...saved, status: 'DELETED', post: null };
+          const { author, file } = content;
+          const {
             profileKey,
-            this.photos.readUrls(author.id, [profileKey]),
-          );
-        }
-        const [urls, photo] = await Promise.all([
-          this.media.read(author.id, [file]),
-          profileKey ? profiles.get(profileKey) : undefined,
-        ]);
-        const cover = media[0];
-        const post: PostSummary = {
-          id,
-          createdAt,
-          likeCount,
-          commentCount,
-          viewer,
-          mediaCount: media.length,
-          author: {
-            ...author,
-            profileImageUrl: author.profileImageUrl ?? photo?.[0] ?? null,
-          },
-          coverMedia: {
-            id: cover.id,
-            mediaType: cover.mediaType,
-            width: cover.width,
-            height: cover.height,
-            durationMs: cover.durationMs,
-            ...urls[0],
-          },
-        };
-        return { at, post };
-      }),
+            media,
+            createdAt,
+            likeCount,
+            commentCount,
+            viewer,
+          } = content.post;
+          if (
+            !author.profileImageUrl &&
+            profileKey &&
+            !profiles.has(profileKey)
+          ) {
+            profiles.set(
+              profileKey,
+              this.photos.readUrls(author.id, [profileKey]),
+            );
+          }
+          const [urls, photo] = await Promise.all([
+            this.media.read(author.id, [file]),
+            profileKey ? profiles.get(profileKey) : undefined,
+          ]);
+          const cover = media[0];
+          const post: PostSummary = {
+            id,
+            createdAt,
+            likeCount,
+            commentCount,
+            viewer,
+            mediaCount: media.length,
+            author: {
+              ...author,
+              profileImageUrl: author.profileImageUrl ?? photo?.[0] ?? null,
+            },
+            coverMedia: {
+              id: cover.id,
+              mediaType: cover.mediaType,
+              width: cover.width,
+              height: cover.height,
+              durationMs: cover.durationMs,
+              ...urls[0],
+            },
+          };
+          return { ...saved, status: 'AVAILABLE', post };
+        }),
     );
     return { items, next };
   }
