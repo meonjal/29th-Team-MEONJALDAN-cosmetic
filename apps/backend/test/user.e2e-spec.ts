@@ -685,6 +685,26 @@ describe('POST /api/users/social-login', () => {
           'SELECT policy_version,terms_accepted,privacy_accepted,marketing_opt_in,accepted_at FROM user_consents WHERE user_id=$1',
           [id],
         );
+      const settings = '/api/users/me/notification-settings';
+      const http = request(app.getHttpServer());
+      const defaults = {
+        version: 1,
+        inAppEnabled: true,
+        postLikeEnabled: true,
+        postCommentEnabled: true,
+        newFollowerEnabled: true,
+        followedUserPostEnabled: true,
+      };
+      await http
+        .get(settings)
+        .set(sessionHeaders(result.headers))
+        .expect(200, { data: defaults });
+      const changed = { ...defaults, version: 2, postLikeEnabled: false };
+      await http
+        .patch(settings)
+        .set(sessionHeaders(result.headers))
+        .send({ version: 1, postLikeEnabled: false })
+        .expect(200, { data: changed });
       const initial = await records();
       expect(initial).toEqual([
         {
@@ -705,6 +725,10 @@ describe('POST /api/users/social-login', () => {
         }).expect(200);
         expect(returning.body.data.userId).toBe(id);
         expect(await records()).toEqual(initial);
+        await http
+          .get(settings)
+          .set(sessionHeaders(returning.headers))
+          .expect(200, { data: changed });
       }
     },
   );
@@ -816,6 +840,11 @@ describe('POST /api/users/social-login', () => {
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([200, 200, 401]);
     expect(
+      await db.query(
+        "SELECT version::int FROM notification_settings JOIN social_accounts USING(user_id) WHERE subject='race'",
+      ),
+    ).toEqual([{ version: 1 }]);
+    expect(
       new Set(
         results.filter((r) => r.status === 200).map((r) => r.body.data.userId),
       ).size,
@@ -862,11 +891,31 @@ describe('POST /api/users/social-login', () => {
     ).toEqual([]);
   });
 
+  it('알림 설정을 저장하지 못하면 가입을 취소하고 동일 인증으로 다시 가입한다', async () => {
+    const body = await loginBody('apple', 'retry-settings');
+    const counts = () =>
+      db.query(
+        'SELECT (SELECT count(*) FROM users) AS profiles,(SELECT count(*) FROM social_accounts) AS accounts,(SELECT count(*) FROM user_consents) AS consents,(SELECT count(*) FROM user_sessions) AS sessions',
+      );
+    const before = await counts();
+    await db.query(
+      'ALTER TABLE notification_settings RENAME TO unavailable_settings',
+    );
+    try {
+      await login(body).expect(500);
+      expect(await counts()).toEqual(before);
+    } finally {
+      await db.query(
+        'ALTER TABLE unavailable_settings RENAME TO notification_settings',
+      );
+    }
+    await login(body).expect(200);
+  });
   it('세션 저장에 실패하면 가입을 롤백하고 복구 후 재시도할 수 있다', async () => {
     const body = await loginBody('apple', 'retry');
     const counts = () =>
       db.query(
-        'SELECT (SELECT count(*) FROM users) AS profiles,(SELECT count(*) FROM social_accounts) AS accounts,(SELECT count(*) FROM social_login_nonces) AS nonces,(SELECT count(*) FROM user_consents) AS consents',
+        'SELECT (SELECT count(*) FROM users) AS profiles,(SELECT count(*) FROM social_accounts) AS accounts,(SELECT count(*) FROM social_login_nonces) AS nonces,(SELECT count(*) FROM user_consents) AS consents,(SELECT count(*) FROM notification_settings) AS settings',
       );
     const before = await counts();
     await db.query('ALTER TABLE user_sessions RENAME TO unavailable_sessions');

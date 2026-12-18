@@ -1,3 +1,4 @@
+import { ActivityNotificationUseCase } from '../../in-app-notification/application';
 import { Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
 import { Post, PostError } from '../domain/post';
@@ -7,7 +8,10 @@ const expired = () =>
   new PostError('POST_MEDIA_EXPIRED', '미디어가 만료됐습니다.');
 @Injectable()
 export class PostTx implements CreatePostUseCase {
-  constructor(private readonly repo: PostCommandPort) {}
+  constructor(
+    private readonly notifications: ActivityNotificationUseCase,
+    private readonly repo: PostCommandPort,
+  ) {}
   @Transactional()
   async create({ userId, draft }: CreatePostCommand) {
     const ids = draft.mediaUploadIds;
@@ -35,6 +39,11 @@ export class PostTx implements CreatePostUseCase {
     );
     const result = await this.repo.save(post);
     if ((await this.repo.attach(userId, ids)) !== ids.length) throw expired();
+    await this.notifications.record({
+      type: 'FOLLOWED_USER_POST_PUBLISHED',
+      actorUserId: userId,
+      postId: result.id,
+    });
     return result;
   }
 }

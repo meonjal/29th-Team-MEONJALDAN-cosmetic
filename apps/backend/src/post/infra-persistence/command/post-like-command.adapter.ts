@@ -15,10 +15,12 @@ export class PostLikeCommandAdapter implements PostLikeCommandPort {
 
   async add(postId: string, userId: string) {
     try {
-      await this.host.tx
+      const rows = await this.host.tx
         .insert(postLikes)
         .values({ postId, userId })
-        .onConflictDoNothing({ target: [postLikes.postId, postLikes.userId] });
+        .onConflictDoNothing({ target: [postLikes.postId, postLikes.userId] })
+        .returning({ id: postLikes.postId });
+      return rows.length > 0;
     } catch (error) {
       if (constraintName(error, '23503') === 'post_likes_post_fk')
         throw new PostError('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.');
@@ -27,8 +29,10 @@ export class PostLikeCommandAdapter implements PostLikeCommandPort {
   }
 
   async remove(postId: string, userId: string) {
-    await this.host.tx
+    const rows = await this.host.tx
       .delete(postLikes)
-      .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, userId)));
+      .where(and(eq(postLikes.postId, postId), eq(postLikes.userId, userId)))
+      .returning({ id: postLikes.postId });
+    return rows.length > 0;
   }
 }

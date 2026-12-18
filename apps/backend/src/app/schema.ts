@@ -650,3 +650,83 @@ export const postProductTags = pgTable(
     ),
   ],
 );
+
+export const notificationSettings = pgTable(
+  'notification_settings',
+  {
+    userId: uuid('user_id')
+      .primaryKey()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    inAppEnabled: boolean('in_app_enabled').notNull().default(true),
+    postLikeEnabled: boolean('post_like_enabled').notNull().default(true),
+    postCommentEnabled: boolean('post_comment_enabled').notNull().default(true),
+    newFollowerEnabled: boolean('new_follower_enabled').notNull().default(true),
+    followedUserPostEnabled: boolean('followed_user_post_enabled')
+      .notNull()
+      .default(true),
+    version: bigint({ mode: 'number' }).notNull().default(1),
+    ...auditColumns(),
+  },
+  (t) => [check('notification_settings_version', sql`${t.version} >= 1`)],
+);
+
+export const inAppNotifications = pgTable(
+  'in_app_notifications',
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    recipientUserId: uuid('recipient_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    actorUserId: uuid('actor_user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    type: text({
+      enum: [
+        'POST_LIKED',
+        'POST_COMMENTED',
+        'NEW_FOLLOWER',
+        'FOLLOWED_USER_POST_PUBLISHED',
+      ],
+    }).notNull(),
+    postId: uuid('post_id').references(() => posts.id, { onDelete: 'cascade' }),
+    commentId: uuid('comment_id').references(() => postComments.id, {
+      onDelete: 'cascade',
+    }),
+    createdAt: timestamp('created_at', { withTimezone: true, precision: 3 })
+      .notNull()
+      .defaultNow(),
+    readAt: timestamp('read_at', { withTimezone: true, precision: 3 }),
+  },
+  (t) => [
+    check(
+      'in_app_notifications_other_user',
+      sql`${t.actorUserId} <> ${t.recipientUserId}`,
+    ),
+    check(
+      'in_app_notifications_target',
+      sql`
+    (${t.type}='NEW_FOLLOWER' AND ${t.postId} IS NULL AND ${t.commentId} IS NULL)
+    OR (${t.type} IN ('POST_LIKED','FOLLOWED_USER_POST_PUBLISHED') AND ${t.postId} IS NOT NULL AND ${t.commentId} IS NULL)
+    OR (${t.type}='POST_COMMENTED' AND ${t.postId} IS NOT NULL AND ${t.commentId} IS NOT NULL)`,
+    ),
+    uniqueIndex('in_app_notifications_like')
+      .on(t.recipientUserId, t.actorUserId, t.postId)
+      .where(sql`${t.type}='POST_LIKED'`),
+    uniqueIndex('in_app_notifications_follow')
+      .on(t.recipientUserId, t.actorUserId)
+      .where(sql`${t.type}='NEW_FOLLOWER'`),
+    uniqueIndex('in_app_notifications_comment')
+      .on(t.recipientUserId, t.commentId)
+      .where(sql`${t.type}='POST_COMMENTED'`),
+    uniqueIndex('in_app_notifications_post')
+      .on(t.recipientUserId, t.postId)
+      .where(sql`${t.type}='FOLLOWED_USER_POST_PUBLISHED'`),
+    index('in_app_notifications_inbox').on(
+      t.recipientUserId,
+      t.createdAt.desc(),
+      t.id.desc(),
+    ),
+    index('in_app_notifications_expiry').on(t.createdAt),
+    index('in_app_notifications_post_id').on(t.postId),
+  ],
+);

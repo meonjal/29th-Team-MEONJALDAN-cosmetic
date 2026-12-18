@@ -1,3 +1,4 @@
+import { InAppNotificationModule } from '../in-app-notification/in-app-notification.module';
 import { KakaoLoginController } from './presentation/kakao-login.controller';
 import { KakaoLoginService } from './application/kakao-login.service';
 import { KakaoOAuthPort } from './application/outbound/kakao-oauth.port';
@@ -15,7 +16,12 @@ import { SocialIdentityAdapter } from './infra-external/social-identity.adapter'
 import { SocialAccountAdapter } from './infra-persistence/command/social-account.adapter';
 import { AuthController } from './presentation/auth.controller';
 @Module({
-  imports: [PersistenceModule, UserModule, SessionModule],
+  imports: [
+    InAppNotificationModule,
+    PersistenceModule,
+    UserModule,
+    SessionModule,
+  ],
   controllers: [AuthController, KakaoLoginController],
   providers: [
     AuthTx,

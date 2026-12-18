@@ -26,6 +26,8 @@ import {
   getGetAdminResponseMock,
   getGetCurrentAdminResponseMock,
   getGetMyProfileResponseMock,
+  getGetNotificationSettingsResponseMock,
+  getGetUnreadNotificationCountResponseMock,
   getIssueAdminProductImageUploadResponseMock,
   getIssuePostMediaUploadResponseMock,
   getIssueStorageUploadUrlResponseMock,
@@ -33,6 +35,7 @@ import {
   getListAdminsResponseMock,
   getListInterestsResponseMock,
   getListMyInterestsResponseMock,
+  getListNotificationsResponseMock,
   getLoginAdminResponseMock,
   getRenameAdminResponseMock,
   getResetAdminPasswordResponseMock,
@@ -41,6 +44,7 @@ import {
   getUnlockAdminResponseMock,
   getUpdateAdminBrandResponseMock,
   getUpdateAdminInterestResponseMock,
+  getUpdateNotificationSettingsResponseMock,
 } from './api.faker';
 
 import type {
@@ -70,6 +74,8 @@ import type {
   IssueUploadRequest,
   MyInterestsApiResponse,
   MyProfileApiResponse,
+  NotificationPageResponse,
+  NotificationSettingsResponse,
   PostMediaGrantResponse,
   PostMediaReadyResponse,
   ProductApiResponse,
@@ -80,8 +86,10 @@ import type {
   ReplaceProfileRequest,
   SocialLoginApiResponse,
   SocialLoginRequest,
+  UnreadNotificationCountResponse,
   UpdateBrandRequest,
   UpdateInterestRequest,
+  UpdateNotificationSettingsRequest,
 } from './model';
 
 export {
@@ -109,6 +117,10 @@ export {
   getGetMyProfileResponseMock,
   getListMyInterestsResponseMock,
   getIssueStorageUploadUrlResponseMock,
+  getGetNotificationSettingsResponseMock,
+  getUpdateNotificationSettingsResponseMock,
+  getListNotificationsResponseMock,
+  getGetUnreadNotificationCountResponseMock,
   getSocialLoginResponseMock,
   getIssuePostMediaUploadResponseMock,
   getCompletePostMediaUploadResponseMock,
@@ -930,6 +942,135 @@ export const getIssueStorageUploadUrlMockHandler = (
   );
 };
 
+export const getGetNotificationSettingsMockHandler = (
+  overrideResponse?:
+    | NotificationSettingsResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) =>
+        Promise<NotificationSettingsResponse> | NotificationSettingsResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/notification-settings',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetNotificationSettingsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getUpdateNotificationSettingsMockHandler = (
+  overrideResponse?:
+    | NotificationSettingsResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<PathParams, UpdateNotificationSettingsRequest>
+        >[0],
+      ) =>
+        Promise<NotificationSettingsResponse> | NotificationSettingsResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<PathParams, UpdateNotificationSettingsRequest>(
+    '*/api/users/me/notification-settings',
+    async (
+      info: Parameters<
+        HttpResponseResolver<PathParams, UpdateNotificationSettingsRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateNotificationSettingsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListNotificationsMockHandler = (
+  overrideResponse?:
+    | NotificationPageResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<NotificationPageResponse> | NotificationPageResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/notifications',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListNotificationsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetUnreadNotificationCountMockHandler = (
+  overrideResponse?:
+    | UnreadNotificationCountResponse
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) =>
+        | Promise<UnreadNotificationCountResponse>
+        | UnreadNotificationCountResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users/me/notifications/unread-count',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetUnreadNotificationCountResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getMarkNotificationReadMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ notificationId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.put<{ notificationId: string }>(
+    '*/api/users/me/notifications/:notificationId/read',
+    async (
+      info: Parameters<HttpResponseResolver<{ notificationId: string }>>[0],
+    ) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
+    },
+    options,
+  );
+};
+
 export const getSocialLoginMockHandler = (
   overrideResponse?:
     | SocialLoginApiResponse
@@ -1205,6 +1346,11 @@ export const getCosmeticAPIMock = () => [
   getReplaceMyProfileMockHandler(),
   getListMyInterestsMockHandler(),
   getIssueStorageUploadUrlMockHandler(),
+  getGetNotificationSettingsMockHandler(),
+  getUpdateNotificationSettingsMockHandler(),
+  getListNotificationsMockHandler(),
+  getGetUnreadNotificationCountMockHandler(),
+  getMarkNotificationReadMockHandler(),
   getSocialLoginMockHandler(),
   getLogoutMockHandler(),
   getIssuePostMediaUploadMockHandler(),

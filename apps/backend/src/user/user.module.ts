@@ -1,3 +1,4 @@
+import { InAppNotificationModule } from '../in-app-notification/in-app-notification.module';
 import { UserFollowTx } from './application/user-follow.tx';
 import { UserFollowCommandPort } from './application/outbound/user-follow-command.port';
 import { UserFollowCommandAdapter } from './infra-persistence/command/user-follow-command.adapter';
@@ -26,7 +27,12 @@ import { UserQueryPort } from './application/outbound/user-query.port';
 import { UserQueryAdapter } from './infra-persistence/query/user-query.adapter';
 
 @Module({
-  imports: [PersistenceModule, StorageModule, SessionModule],
+  imports: [
+    InAppNotificationModule,
+    PersistenceModule,
+    StorageModule,
+    SessionModule,
+  ],
   controllers: [
     UserFollowController,
     UserProfileController,

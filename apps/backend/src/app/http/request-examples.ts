@@ -26,6 +26,12 @@ export const requestExamples: Record<
   string,
   Record<string, { summary: string; value: object }>
 > = {
+  updateNotificationSettings: {
+    comment: example('댓글 알림 끄기', {
+      version: 1,
+      postCommentEnabled: false,
+    }),
+  },
   loginAdmin: {
     login: example('관리자 로그인 예시', {
       loginId: 'operator',
