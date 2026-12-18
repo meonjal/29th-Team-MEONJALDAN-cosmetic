@@ -1,6 +1,10 @@
 name: Backend CD
 
 on:
+  workflow_run:
+    workflows: [Backend CI]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       user_api:
@@ -16,13 +20,22 @@ on:
         type: string
         required: true
 
+concurrency:
+  group: cosmetic-backend-cd
+  cancel-in-progress: false
+
 permissions:
   actions: read
   contents: read
 
 jobs:
   resolve-image:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     outputs:
       images: ${{ steps.resolve.outputs.images }}
@@ -37,18 +50,20 @@ jobs:
       - name: Select backend modules
         id: modules
         env:
-          USER_API: ${{ inputs.user_api }}
-          ADMIN_API: ${{ inputs.admin_api }}
+          USER_API: ${{ github.event_name == 'workflow_run' || inputs.user_api }}
+          ADMIN_API: ${{ github.event_name == 'workflow_run' || inputs.admin_api }}
         run: bash tools/scripts/deploy/select-backend-target.sh
       - id: resolve
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET: ${{ steps.modules.outputs.target }}
-          CI_RUN_ID: ${{ inputs.ci_run_id }}
+          CI_RUN_ID: ${{ github.event.workflow_run.id || inputs.ci_run_id }}
+          AUTOMATIC_DEPLOY: ${{ github.event_name == 'workflow_run' }}
         run: bash tools/scripts/deploy/resolve-deployment-images.sh
 
   deploy:
     needs: resolve-image
+    if: needs.resolve-image.outputs.images != '[]'
     strategy:
       fail-fast: false
       max-parallel: 1
@@ -89,3 +104,37 @@ jobs:
           SSH_KEY: ${{ secrets.COSMETIC_SSH_KEY }}
           KNOWN_HOSTS: ${{ vars.COSMETIC_SSH_KNOWN_HOSTS }}
         run: bash tools/scripts/deploy/deploy-via-ssh.sh
+
+  verify-external:
+    needs: [resolve-image, deploy]
+    if: github.event_name == 'workflow_run' && needs.deploy.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        service: [user-api, admin-api]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: apps/.nvmrc
+          package-manager-cache: false
+      - name: Verify public API revision and rendered Swagger UI
+        env:
+          SERVICE: ${{ matrix.service }}
+          REVISION: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          for attempt in 1 2 3; do
+            echo "Checking $SERVICE at $REVISION (attempt $attempt)"
+            if bash tools/scripts/deploy/verify-worker.sh "${SERVICE%-api}" "https://cosmetic-$SERVICE.meonjaldan.workers.dev" "${REVISION:?}"; then
+              exit 0
+            fi
+            if [[ "$attempt" == 3 ]]; then exit 1; fi
+            sleep 10
+          done

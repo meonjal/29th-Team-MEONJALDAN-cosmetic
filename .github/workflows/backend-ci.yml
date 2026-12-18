@@ -1,6 +1,10 @@
 name: Backend CI
 
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
       user_api:
@@ -30,8 +34,8 @@ jobs:
       - name: Select backend modules
         id: modules
         env:
-          USER_API: ${{ inputs.user_api }}
-          ADMIN_API: ${{ inputs.admin_api }}
+          USER_API: ${{ github.event_name != 'workflow_dispatch' || inputs.user_api }}
+          ADMIN_API: ${{ github.event_name != 'workflow_dispatch' || inputs.admin_api }}
         run: bash tools/scripts/deploy/select-backend-target.sh
 
       - uses: pnpm/action-setup@v4
@@ -45,6 +49,8 @@ jobs:
           cache-dependency-path: apps/pnpm-lock.yaml
 
       - run: cd apps && pnpm install --frozen-lockfile
+      - run: bash tools/scripts/deploy/test-resolve-deployment-images.sh
+      - run: node --test tools/scripts/deploy/swagger.test.mjs infra/cloudflare/worker.test.mjs
       - run: bash tools/scripts/deploy/test-select-backend-target.sh
       - run: bash tools/scripts/deploy/test-deployment-env.sh
       - run: bash tools/scripts/deploy/test-deploy-migration.sh
@@ -83,7 +89,7 @@ jobs:
           overwrite: true
 
   contract:
-    if: inputs.user_api || inputs.admin_api
+    if: github.event_name != 'workflow_dispatch' || inputs.user_api || inputs.admin_api
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

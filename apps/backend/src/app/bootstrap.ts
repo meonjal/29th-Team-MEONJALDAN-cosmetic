@@ -8,11 +8,15 @@ import {
 } from './http-app';
 export async function bootstrap(root: Type<unknown>, service: ApiService) {
   const app = await createModuleApp(root);
+  const revision = process.env.BUILD_REVISION;
   app
     .getHttpAdapter()
     .getInstance()
     .use((_req: IncomingMessage, res: ServerResponse, next: () => void) => {
       res.setHeader('X-Cosmetic-Service', service);
+      if (revision && /^[a-f0-9]{40}$/.test(revision)) {
+        res.setHeader('X-Cosmetic-Revision', revision);
+      }
       next();
     });
   app.enableShutdownHooks();

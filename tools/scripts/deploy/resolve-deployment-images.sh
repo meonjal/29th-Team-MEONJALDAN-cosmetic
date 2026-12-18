@@ -14,6 +14,16 @@ jq -e --arg repo "$GITHUB_REPOSITORY" --argjson workflow_id "$workflow_id" '
   .conclusion == "success"
 ' <<< "$run" > /dev/null
 
+if [[ "${AUTOMATIC_DEPLOY:-false}" == true ]]; then
+  [[ "$(jq -er '.event' <<< "$run")" == push ]] || exit 65
+  latest_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+  if [[ "$(jq -er '.head_sha' <<< "$run")" != "$latest_sha" ]]; then
+    echo 'Skipping an older CI run; main has advanced.' >&2
+    echo 'images=[]' >> "$GITHUB_OUTPUT"
+    exit 0
+  fi
+fi
+
 attempt=$(jq -er '.run_attempt' <<< "$run")
 sha=$(jq -er '.head_sha' <<< "$run")
 release_dir=$(mktemp -d "${RUNNER_TEMP:-/tmp}/cosmetic-release.XXXXXX")
