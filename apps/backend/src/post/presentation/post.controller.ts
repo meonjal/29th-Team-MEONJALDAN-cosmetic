@@ -2,6 +2,8 @@ import { PostDetailResponse } from './post-detail.dto';
 import { uuidParam } from '../../app/http/validation';
 import {
   Body,
+  Delete,
+  HttpCode,
   Get,
   Header,
   Param,
@@ -12,6 +14,8 @@ import {
 } from '@nestjs/common';
 import {
   ApiOperation,
+  ApiNoContentResponse,
+  ApiForbiddenResponse,
   ApiCookieAuth,
   ApiTags,
   ApiOkResponse,
@@ -34,6 +38,7 @@ import {
   GetPostDetailUseCase,
   CreatePostCommand,
   CreatePostUseCase,
+  DeletePostUseCase,
   PostError,
 } from '../application';
 import { CreatePostRequest, CreatePostResponse } from './post.dto';
@@ -43,9 +48,42 @@ import { CreatePostRequest, CreatePostResponse } from './post.dto';
 @UseGuards(DatabaseGuard, SessionGuard)
 export class PostController {
   constructor(
+    private readonly deletion: DeletePostUseCase,
     private readonly posts: CreatePostUseCase,
     private readonly details: GetPostDetailUseCase,
   ) {}
+  @Delete(':postId')
+  @Header('Cache-Control', 'private, no-store')
+  @HttpCode(204)
+  @ProtectMutation()
+  @ApiOperation({
+    summary: '본인 게시글 삭제',
+    description:
+      '로그인한 작성자만 삭제할 수 있습니다. 삭제 후에는 복구할 수 없으며 저장한 회원에게는 삭제 표시만 남습니다. 작성자가 같은 요청을 반복해도 성공합니다.',
+  })
+  @ApiParam({ name: 'postId', format: 'uuid', description: '삭제할 게시글 ID' })
+  @ApiNoContentResponse({ description: '삭제 완료. 응답 본문 없음' })
+  @ApiBadRequestResponse({ description: '잘못된 게시글 ID' })
+  @ApiUnauthorizedResponse({ description: '로그인 필요' })
+  @ApiForbiddenResponse({ description: '타인 게시글 또는 변경 보호 헤더 누락' })
+  @ApiNotFoundResponse({ description: '찾을 수 없는 게시글' })
+  @ApiServiceUnavailableResponse({ description: 'DB 연결 필요' })
+  async deletePost(
+    @Req() req: UserRequest,
+    @Param('postId', uuidParam('postId')) postId: string,
+  ): Promise<void> {
+    try {
+      await this.deletion.delete(postId, req.userId);
+    } catch (error) {
+      if (!(error instanceof PostError)) throw error;
+      throw new ApiHttpException(
+        error.code === 'POST_FORBIDDEN' ? 403 : 404,
+        error.code,
+        error.message,
+      );
+    }
+  }
+
   @Get(':postId')
   @Header('Cache-Control', 'private, no-store')
   @ApiOperation({

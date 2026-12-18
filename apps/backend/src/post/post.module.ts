@@ -18,6 +18,7 @@ import { PostLikeCommandAdapter } from './infra-persistence/command/post-like-co
 import {
   GetPostDetailUseCase,
   CreatePostUseCase,
+  DeletePostUseCase,
   LikePostUseCase,
   BookmarkPostUseCase,
 } from './application';
@@ -53,7 +54,9 @@ import { PostController } from './presentation/post.controller';
     { provide: LikePostUseCase, useClass: PostLikeTx },
     { provide: PostBookmarkCommandPort, useClass: PostBookmarkCommandAdapter },
     { provide: PostLikeCommandPort, useClass: PostLikeCommandAdapter },
-    { provide: CreatePostUseCase, useClass: PostTx },
+    PostTx,
+    { provide: CreatePostUseCase, useExisting: PostTx },
+    { provide: DeletePostUseCase, useExisting: PostTx },
     { provide: PostCommandPort, useClass: PostCommandAdapter },
   ],
 })

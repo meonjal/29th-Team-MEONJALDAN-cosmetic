@@ -6578,6 +6578,98 @@ export function useListMyBookmarks<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getDeletePostUrl = (postId: string) => {
+  return `/api/posts/${postId}`;
+};
+
+/**
+ * 로그인한 작성자만 삭제할 수 있습니다. 삭제 후에는 복구할 수 없으며 저장한 회원에게는 삭제 표시만 남습니다. 작성자가 같은 요청을 반복해도 성공합니다.
+ * @summary 본인 게시글 삭제
+ */
+export const deletePost = async (
+  postId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getDeletePostUrl(postId), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeletePostMutationKey = () => ['deletePost'] as const;
+
+export const getDeletePostMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deletePost>>,
+    TError,
+    DeletePostMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deletePost>>,
+  TError,
+  DeletePostMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeletePostMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deletePost>>,
+    DeletePostMutationVariables
+  > = (props) => {
+    const { postId } = props ?? {};
+
+    return deletePost(postId, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeletePostMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deletePost>>
+>;
+
+export type DeletePostMutationError = ErrorType<ApiFailureBody>;
+export type DeletePostMutationVariables = { postId: string };
+
+/**
+ * 로그인한 작성자만 삭제할 수 있습니다. 삭제 후에는 복구할 수 없으며 저장한 회원에게는 삭제 표시만 남습니다. 작성자가 같은 요청을 반복해도 성공합니다.
+ * @summary 본인 게시글 삭제
+ */
+export const useDeletePost = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deletePost>>,
+      TError,
+      DeletePostMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deletePost>>,
+  TError,
+  DeletePostMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeletePostMutationOptions(options), queryClient);
+};
+
 export const getGetPostDetailUrl = (postId: string) => {
   return `/api/posts/${postId}`;
 };

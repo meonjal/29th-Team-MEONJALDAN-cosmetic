@@ -827,6 +827,13 @@ const operations: Record<string, Responses> = {
     404: failure('FOLLOW_TARGET_NOT_FOUND', '대상 회원을 찾을 수 없습니다.'),
   },
   unfollowUser: followErrors,
+  deletePost: {
+    400: invalid('postId', '올바른 UUID가 필요합니다.'),
+    401: userAuth,
+    403: failure('POST_FORBIDDEN', '본인 게시글만 삭제할 수 있습니다.'),
+    404: failure('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.'),
+    503: database,
+  },
   bookmarkPost: {
     400: invalid('postId', '올바른 UUID가 필요합니다.'),
     401: userAuth,

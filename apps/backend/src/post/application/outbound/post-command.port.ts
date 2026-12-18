@@ -1,5 +1,24 @@
 import type { Post, Snapshot } from '../../domain/post';
 export abstract class PostCommandPort {
+  abstract lockPost(
+    postId: string,
+    userId: string,
+  ): Promise<{ userId: string; deletedAt: Date | null } | undefined>;
+  abstract attachedFiles(
+    postId: string,
+    userId: string,
+  ): Promise<
+    {
+      objectKey: string;
+      mediaType: 'IMAGE' | 'VIDEO';
+      thumbnailObjectKey: string | null;
+    }[]
+  >;
+  abstract markDeleted(
+    postId: string,
+    userId: string,
+    keys: string[],
+  ): Promise<void>;
   abstract lockAuthorAndTopics(
     userId: string,
     ids: readonly string[],

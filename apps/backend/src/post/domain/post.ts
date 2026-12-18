@@ -200,6 +200,20 @@ export class Post {
     readonly media: readonly PostMedia[],
     readonly productTags: readonly PostProductTag[],
   ) {}
+  /** 잠금 후 확인한 상태에서 최초 삭제일 때만 쓰기를 수행한다. */
+  static delete(
+    post: { userId: string; deletedAt: Date | null } | undefined,
+    actorId: string,
+  ) {
+    if (!post || (post.deletedAt && post.userId !== actorId))
+      throw new PostError('POST_NOT_FOUND', '게시글을 찾을 수 없습니다.');
+    if (post.userId !== actorId)
+      throw new PostError(
+        'POST_FORBIDDEN',
+        '본인 게시글만 삭제할 수 있습니다.',
+      );
+    return post.deletedAt === null;
+  }
   static publish(
     userId: string,
     draft: PostDraft,

@@ -1,3 +1,4 @@
+import { auditSql } from '../src/app/integrity';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import request from 'supertest';
@@ -25,7 +26,10 @@ function executedIndexes(node: PlanNode): string[] {
 }
 
 export async function runPostListLoad() {
-  const pg = await new PostgreSqlContainer('postgres:17-alpine').start();
+  // 대량 데이터 전체 참조 감사의 병렬 해시 조인이 Docker 기본 /dev/shm(64MiB)을 초과한다.
+  const pg = await new PostgreSqlContainer('postgres:17-alpine')
+    .withSharedMemorySize(512 * 1024 * 1024)
+    .start();
   const env = process.env;
   process.env = {
     ...env,
@@ -212,6 +216,51 @@ export async function runPostListLoad() {
               }
             }
           }
+          // 조회 측정이 끝난 뒤 한 글에 반응을 집중시켜 삭제 비용과 참조 보존을 확인한다.
+          const target = (
+            await client.query(
+              'SELECT id FROM posts WHERE user_id=$1 AND deleted_at IS NULL ORDER BY created_at DESC LIMIT 1',
+              [ids.viewer],
+            )
+          ).rows[0].id;
+          await client.query(
+            'INSERT INTO post_bookmarks(post_id,user_id) SELECT $1,id FROM members ON CONFLICT DO NOTHING',
+            [target],
+          );
+          await client.query(
+            'INSERT INTO post_likes(post_id,user_id) SELECT $1,id FROM members ON CONFLICT DO NOTHING',
+            [target],
+          );
+          await client.query(
+            "INSERT INTO post_comments(id,post_id,user_id,content) SELECT gen_random_uuid(),$1,id,'질문' FROM members",
+            [target],
+          );
+          const start = performance.now();
+          await request(app.getHttpServer())
+            .delete('/api/posts/' + target)
+            .set('Cookie', 'cosmetic_session=' + sessionId)
+            .set('X-CSRF-Protection', '1')
+            .expect(204);
+          console.log(
+            '대량 반응 게시글 삭제 HTTP(ms)',
+            performance.now() - start,
+          );
+          const stats = await client.query(
+            `SELECT
+            (SELECT count(*)::int FROM post_bookmarks WHERE post_id=$1) saved,
+            (SELECT count(*)::int FROM post_likes WHERE post_id=$1) likes,
+            (SELECT count(*)::int FROM post_comments WHERE post_id=$1) comments,
+            (SELECT count(*)::int FROM storage_object_deletions) retired`,
+            [target],
+          );
+          expect(stats.rows).toEqual([
+            { saved: 10000, likes: 10000, comments: 10005, retired: 2 },
+          ]);
+          expect(
+            (await client.query(auditSql)).rows.filter(
+              (r) => r.violations !== 0,
+            ),
+          ).toEqual([]);
           // 풀의 다섯 연결을 모두 반환한 상태에서 서로 다른 목록을 섞어 요청한다.
           return { get, paths: cases.map((c) => c[1]) };
         } finally {

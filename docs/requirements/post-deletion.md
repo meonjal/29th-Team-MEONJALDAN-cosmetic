@@ -2,7 +2,7 @@
 
 [PRD](../prd.md) · [게시글 상세](post-detail.md) · [목록과 북마크](post-list.md) · [댓글](post-comment.md) · [인앱 알림](user/notification.md) · [도메인 설계](../superpowers/specs/2026-12-18-post-deletion-design.md)
 
-[이슈 #63](https://github.com/meonjal/29th-Team-MEONJALDAN-cosmetic/issues/63)의 구현 전 요구사항이다.
+[이슈 #63](https://github.com/meonjal/29th-Team-MEONJALDAN-cosmetic/issues/63)의 요구사항이다. 회원 세션과 변경 보호 헤더로 `DELETE /api/posts/{postId}`를 호출한다. 성공하면 응답 본문 없이 204를 반환한다.
 
 ## 작성자가 글을 지운다
 

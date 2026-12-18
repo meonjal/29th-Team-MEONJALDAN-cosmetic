@@ -105,3 +105,17 @@ it.each([-0.000001, 1.000001, 0.1234567, NaN, Infinity])(
     }
   },
 );
+
+it('작성자만 삭제하며 이미 삭제된 글은 다른 회원에게 노출하지 않는다', () => {
+  const owned = { userId: id, deletedAt: null };
+  const deleted = { ...owned, deletedAt: new Date() };
+  expect(Post.delete(owned, id)).toBe(true);
+  expect(Post.delete(deleted, id)).toBe(false);
+  expect(() => Post.delete(owned, randomUUID())).toThrow(
+    expect.objectContaining({ code: 'POST_FORBIDDEN' }),
+  );
+  for (const post of [deleted, undefined])
+    expect(() => Post.delete(post, randomUUID())).toThrow(
+      expect.objectContaining({ code: 'POST_NOT_FOUND' }),
+    );
+});
