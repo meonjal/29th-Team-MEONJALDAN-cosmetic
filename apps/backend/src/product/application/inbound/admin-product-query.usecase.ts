@@ -1,13 +1,11 @@
 import type { ProductType } from '../../../product-category/application';
 import type { ProductPosition } from './catalog.usecase';
 
-export const PRODUCT_STATUSES = [
-  'ACTIVE',
-  'INACTIVE',
-  'DRAFT',
-  'DISCONTINUED',
-] as const;
-export type ProductStatus = (typeof PRODUCT_STATUSES)[number];
+import type { ProductStatus } from '../../domain/product-edit';
+export {
+  PRODUCT_STATUSES,
+  type ProductStatus,
+} from '../../domain/product-edit';
 export const SELECTION_BLOCK_REASONS = [
   'PRODUCT_NOT_ACTIVE',
   'BRAND_MISSING',

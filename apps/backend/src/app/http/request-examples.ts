@@ -26,6 +26,25 @@ export const requestExamples: Record<
   string,
   Record<string, { summary: string; value: object }>
 > = {
+  updateAdminProduct: {
+    hide: example('상품 비활성화', {
+      version: 'd95be7ed-23ab-4679-8338-813be2f0b945',
+      status: 'INACTIVE',
+    }),
+    edit: example('옵션 가격과 상품명 변경', {
+      version: 'd95be7ed-23ab-4679-8338-813be2f0b945',
+      name: '수분 크림',
+      variants: [
+        {
+          id: productVariantId,
+          name: '기본',
+          isDefault: true,
+          isActive: true,
+          price: 0,
+        },
+      ],
+    }),
+  },
   updateNotificationSettings: {
     comment: example('댓글 알림 끄기', {
       version: 1,

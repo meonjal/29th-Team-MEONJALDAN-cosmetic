@@ -6,6 +6,9 @@ import {
 } from '@nestjs/common';
 import { replyError } from '../../app/http/error-response';
 import {
+  InvalidEdit,
+  ProductMissing,
+  ProductEditConflict,
   InvalidProduct,
   ProductBrandMissing,
   ProductCategoryMissing,
@@ -14,6 +17,8 @@ import {
 } from '../application';
 @Catch(
   StorageUnavailable,
+  ProductMissing,
+  ProductEditConflict,
   InvalidProduct,
   ProductBrandMissing,
   ProductCategoryMissing,
@@ -24,6 +29,8 @@ export class ProductErrorFilter implements ExceptionFilter {
   catch(
     error:
       | StorageUnavailable
+      | ProductMissing
+      | ProductEditConflict
       | InvalidProduct
       | ProductBrandMissing
       | ProductCategoryMissing
@@ -31,6 +38,22 @@ export class ProductErrorFilter implements ExceptionFilter {
       | ProductNameConflict,
     host: ArgumentsHost,
   ) {
+    if (error instanceof ProductMissing)
+      return replyError(host, 404, {
+        code: 'PRODUCT_NOT_FOUND',
+        message: '상품을 찾을 수 없습니다.',
+      });
+    if (error instanceof ProductEditConflict)
+      return replyError(host, 409, {
+        code: error.code,
+        message: error.message,
+      });
+    if (error instanceof InvalidEdit)
+      return replyError(host, 400, {
+        code: 'PRODUCT_INVALID',
+        message: error.message,
+        fields: { [error.field]: [error.message] },
+      });
     if (error instanceof StorageUnavailable)
       return replyError(host, 503, {
         code: 'STORAGE_UNAVAILABLE',

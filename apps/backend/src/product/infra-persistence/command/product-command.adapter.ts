@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
+import { persistProductEdit } from './persist-product-edit';
+import type { ProductEdit } from '../../application/outbound/product-command.port';
 import { eq } from 'drizzle-orm';
 import {
   constraintName,
@@ -20,6 +22,9 @@ import { ProductNameConflict } from '../../application/product.errors';
 @Injectable()
 export class ProductCommandAdapter implements ProductCommandPort {
   constructor(private readonly host: TransactionHost<WriteAdapter>) {}
+  saveEdit(edit: ProductEdit) {
+    return persistProductEdit(this.host.tx, edit);
+  }
   lockBrand(id: string) {
     return lockReferences(this.host.tx, brands, [id]);
   }

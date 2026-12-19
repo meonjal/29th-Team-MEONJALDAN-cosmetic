@@ -10,7 +10,7 @@ export type ProductInput = {
   images: readonly { objectKey: string }[];
 };
 
-function label(value: string, max: number) {
+export function label(value: string, max: number) {
   const name = value?.trim();
   if (!name || name.includes('\0') || Array.from(name).length > max)
     throw new InvalidProduct('상품명 또는 옵션명이 올바르지 않습니다.');
@@ -53,11 +53,7 @@ export class Product {
       if (names.has(name)) throw new InvalidProduct('옵션 이름이 중복됩니다.');
       names.add(name);
       const price = v.price ?? null;
-      if (
-        price !== null &&
-        (!Number.isInteger(price) || price < 0 || price > 2147483647)
-      )
-        throw new InvalidProduct('가격은 0 이상의 원 단위 정수여야 합니다.');
+      validatePrice(price);
       return { id: randomUUID(), name, price, isDefault, sortOrder };
     });
     const keys = new Set<string>();
@@ -109,4 +105,12 @@ export function validProductImageKey(objectKey: string) {
     objectKey.length <= 1024 &&
     /^products\/(?:[\w-]+\/)*[\w-]+\.(?:jpg|png|webp)$/.test(objectKey)
   );
+}
+
+export function validatePrice(price: number | null) {
+  if (
+    price !== null &&
+    (!Number.isInteger(price) || price < 0 || price > 2147483647)
+  )
+    throw new InvalidProduct('가격은 0 이상의 원 단위 정수여야 합니다.');
 }

@@ -495,6 +495,309 @@ describe('관리자 상품 카탈로그', () => {
       })(),
     ]);
   });
+  it('대량 옵션 등록에는 별도 한도를 적용하고 다른 경로의 기본 한도를 유지한다', async () => {
+    const variants = Array.from({ length: 500 }, (_, i) => ({
+      name: String(i).padStart(100, '색'),
+    }));
+    await post(products, { ...input, name: '대량 등록', variants }).expect(201);
+    await post(categories, { name: 'x'.repeat(110000) }).expect(413);
+  });
+  const createForEdit = async (extra: object = {}) => {
+    const {
+      body: { data },
+    } = await post(products, { ...input, name: randomUUID(), ...extra }).expect(
+      201,
+    );
+    return (await detail(data.id).expect(200)).body
+      .data as import('../src/product/application').AdminProductDetail;
+  };
+  const patch = (id: string, version: string, fields: object) =>
+    http()
+      .patch(products + '/' + id)
+      .set(auth)
+      .send({ version, ...fields });
+  const option = { name: '기본', isDefault: true, isActive: true, price: null };
+  it('상품 편집 권한과 잘못된 요청을 구분한다', async () => {
+    const { id, version, variants, images } = await createForEdit();
+    const other = await createForEdit();
+    await http()
+      .patch(products + '/' + id)
+      .set('X-CSRF-Protection', '1')
+      .send({ version, status: 'INACTIVE' })
+      .expect(401);
+    await http()
+      .patch(products + '/' + id)
+      .set('Cookie', auth.Cookie)
+      .send({ version, status: 'INACTIVE' })
+      .expect(403);
+    await patch(randomUUID(), version, { name: '새 이름' }).expect(404);
+    await patch(id, version, { categoryId: randomUUID() }).expect(404);
+    await patch(id, version, { categoryId: rootId }).expect(409);
+    await patch(id, version, {
+      categoryId: 'a180a1ac-7554-4e0f-ae3a-000000000086',
+    }).expect(409);
+    const v = { ...option, id: variants[0].id };
+    for (const fields of [
+      {},
+      { version: 'bad', name: 'x' },
+      { brandId },
+      { status: 'BAD' },
+      { name: ' ' },
+      { name: '가'.repeat(201) },
+      { description: '\0' },
+      { variants: null },
+      { variants: [] },
+      { variants: [v, v] },
+      { variants: [{ ...v, id: other.variants[0].id }] },
+      { variants: [{ ...v, isDefault: false }] },
+      { variants: [{ ...v, price: -1 }] },
+      { variants: [{ ...v, price: 2147483648 }] },
+      { variants: [{ ...v, price: undefined }] },
+      { variants: [{ ...v, price: 0.1 }] },
+      { variants: [option] },
+      { variants: Array(501).fill(v) },
+      { images: [] },
+      { images: null },
+      { images: [{}] },
+      { images: [{ id: images[0].id, objectKey: 'products/new.png' }] },
+      { images: [{ id: other.images[0].id }] },
+      { images: [{ id: images[0].id }, { id: images[0].id }] },
+      { images: [{ objectKey: 'products/cream.webp' }] },
+      { images: Array(21).fill({ id: images[0].id }) },
+      { images: [{ objectKey: 'products/missing.jpg' }] },
+    ])
+      await patch(id, version, fields).expect(400);
+    expect((await detail(id)).body.data.version).toBe(version);
+  });
+  it('옵션 이름 맞교환, 가격 정정, 사진 순서 변경과 재시도 충돌', async () => {
+    const p = await createForEdit({
+      variants: [{ name: 'A' }, { name: 'B' }],
+      images: [
+        { objectKey: 'products/a.jpg' },
+        { objectKey: 'products/b.jpg' },
+      ],
+    });
+    const [a, b] = p.variants;
+    const change = {
+      name: '가'.repeat(200),
+      description: '  설명  ',
+      variants: [
+        { id: b.id, name: 'A', price: 0, isDefault: false, isActive: true },
+        {
+          id: a.id,
+          name: 'B',
+          price: 2147483647,
+          isDefault: false,
+          isActive: false,
+        },
+      ],
+      images: [
+        { id: p.images[1].id },
+        { id: p.images[0].id },
+        { objectKey: 'products/new.png' },
+      ],
+    };
+    const {
+      body: { data },
+    } = await patch(p.id, p.version, change).expect(200);
+    expect(data.version).not.toBe(p.version);
+    const current = (await detail(p.id)).body.data;
+    expect(current).toMatchObject({
+      ...data,
+      name: change.name,
+      description: '설명',
+      variants: change.variants,
+    });
+    expect(current.images.map((i: { id: string }) => i.id).slice(0, 2)).toEqual(
+      [p.images[1].id, p.images[0].id],
+    );
+    expect(
+      (await patch(p.id, p.version, { status: 'INACTIVE' }).expect(409)).body
+        .error.code,
+    ).toBe('PRODUCT_VERSION_CONFLICT');
+    expect(
+      (
+        await patch(p.id, data.version, {
+          variants: change.variants,
+          name: change.name,
+        }).expect(200)
+      ).body.data,
+    ).toEqual(data);
+    await patch(p.id, data.version, {
+      name: '한',
+      description: null,
+      images: [{ id: current.images[2].id }],
+    }).expect(200);
+    expect((await detail(p.id)).body.data).toMatchObject({
+      description: null,
+      name: '한',
+      images: [{ id: current.images[2].id }],
+    });
+  });
+  it('기본 옵션에서 색상으로 전환하고 마지막 옵션을 끄면서 숨긴다', async () => {
+    const p = await createForEdit();
+    const base = { ...option, id: p.variants[0].id, isActive: false };
+    const color = { ...option, isDefault: false, name: '홍' };
+    for (const name of ['', '가'.repeat(101)])
+      await patch(p.id, p.version, {
+        variants: [base, { ...color, name }],
+      }).expect(400);
+    await patch(p.id, p.version, {
+      variants: [base, color, { ...color, name: ' 홍 ' }],
+    }).expect(400);
+    const updated = await patch(p.id, p.version, {
+      variants: [base, color],
+    }).expect(200);
+    const v = updated.body.data.version;
+    expect(v).not.toBe(p.version);
+    const c = (await detail(p.id)).body.data.variants[1];
+    const variants = [base, { ...color, id: c.id, isActive: false }];
+    await patch(p.id, v, { variants }).expect(409);
+    const hidden = await patch(p.id, v, {
+      variants,
+      status: 'INACTIVE',
+    }).expect(200);
+    const h = hidden.body.data.version;
+    await patch(p.id, h, { status: 'ACTIVE' }).expect(409);
+    await patch(p.id, h, {
+      status: 'ACTIVE',
+      variants: [{ ...base, isActive: true }, variants[1]],
+    }).expect(200);
+    expect((await detail(p.id)).body.data.activeVariantCount).toBe(1);
+  });
+  it('단종 복구와 저장소 장애, 같은 버전의 상태 변경 경합', async () => {
+    const p = await createForEdit();
+    const results = await Promise.all(
+      ['변경1', '변경2'].map((name) => patch(p.id, p.version, { name })),
+    );
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const latest = (await detail(p.id)).body.data;
+    const stopped = (
+      await patch(p.id, latest.version, { status: 'DISCONTINUED' }).expect(200)
+    ).body.data;
+    await patch(p.id, stopped.version, { status: 'ACTIVE' }).expect(409);
+    await patch(p.id, stopped.version, {
+      status: 'INACTIVE',
+      name: '변경',
+    }).expect(409);
+    const restored = (
+      await patch(p.id, stopped.version, { status: 'INACTIVE' }).expect(200)
+    ).body.data;
+    jest
+      .spyOn(app.get(ObjectStoragePort), 'exists')
+      .mockRejectedValueOnce(new StorageUnavailable());
+    await patch(p.id, restored.version, { status: 'ACTIVE' }).expect(503);
+    await patch(p.id, restored.version, { status: 'ACTIVE' }).expect(200);
+  });
+  it('마지막 사진 저장에 실패하면 버전과 옵션을 함께 롤백한다', async () => {
+    const p = await createForEdit();
+    await db.query(
+      "ALTER TABLE product_images ADD CONSTRAINT fail_edit CHECK(object_key<>'products/fail-edit.png')",
+    );
+    try {
+      await patch(p.id, p.version, {
+        name: '실패',
+        variants: [{ ...option, id: p.variants[0].id, price: 1 }],
+        images: [{ objectKey: 'products/fail-edit.png' }],
+      }).expect(500);
+      expect((await detail(p.id)).body.data).toMatchObject({
+        name: p.name,
+        version: p.version,
+        variants: p.variants,
+        images: [{ id: p.images[0].id }],
+      });
+    } finally {
+      await db.query('ALTER TABLE product_images DROP CONSTRAINT fail_edit');
+    }
+  });
+  it('최대 구성의 모든 옵션을 재정렬하고 사진 20장을 보존한다', async () => {
+    const p = await createForEdit();
+    const variants = [
+      { ...option, id: p.variants[0].id, isActive: false },
+      ...Array.from({ length: 499 }, (_, i) => ({
+        ...option,
+        isDefault: false,
+        name: String(i).padStart(100, '색'),
+      })),
+    ];
+    const images = Array.from({ length: 20 }, (_, i) => ({
+      objectKey: 'products/full' + i + '.jpg',
+    }));
+    const saved = await patch(p.id, p.version, { variants, images }).expect(
+      200,
+    );
+    const current = (await detail(p.id)).body.data;
+    await patch(p.id, saved.body.data.version, {
+      variants: variants
+        .map((v, i) => ({ ...v, id: current.variants[i].id, price: i }))
+        .reverse(),
+    }).expect(200);
+    const updated = (await detail(p.id)).body.data;
+    expect(updated.images).toHaveLength(20);
+    expect(updated.variants).toHaveLength(500);
+    expect(updated.variants[0].price).toBe(499);
+  });
+  it('같은 브랜드의 상품명 중복과 분류 이동 중 하위 분류 추가를 직렬화한다', async () => {
+    const a = await createForEdit(),
+      b = await createForEdit();
+    const name = '공통 이름';
+    const results = await Promise.all([
+      patch(a.id, a.version, { name }),
+      patch(b.id, b.version, { name }),
+    ]);
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    expect(results.find((r) => r.status === 409)?.body.error.code).toBe(
+      'PRODUCT_NAME_CONFLICT',
+    );
+    const p = await createForEdit();
+    const createCategory = async (name: string) =>
+      (await post(categories, { name, productType: 'COSMETIC' }).expect(201))
+        .body.data.id;
+    const source = await createCategory('이동 시작');
+    const target = await createCategory('이동 대상');
+    const moved = (
+      await patch(p.id, p.version, { categoryId: source }).expect(200)
+    ).body.data;
+    const [move, child] = await Promise.all([
+      patch(p.id, moved.version, { categoryId: target }),
+      post(categories, { name: '하위 분류', parentId: target }),
+    ]);
+    expect([
+      [200, 409],
+      [409, 201],
+    ]).toContainEqual([move.status, child.status]);
+    expect((await detail(p.id)).body.data.categoryId).toBe(
+      move.status === 200 ? target : source,
+    );
+  });
+  it('분류가 비활성이어도 숨길 수 있으며 공개 전에는 경로와 파일을 다시 확인한다', async () => {
+    const p = await createForEdit();
+    await db.query(
+      'UPDATE product_categories SET is_active=false WHERE id=$1',
+      [rootId],
+    );
+    let hidden: string;
+    try {
+      hidden = (
+        await patch(p.id, p.version, { status: 'INACTIVE' }).expect(200)
+      ).body.data.version;
+      await patch(p.id, hidden, { status: 'ACTIVE' }).expect(409);
+    } finally {
+      await db.query(
+        'UPDATE product_categories SET is_active=true WHERE id=$1',
+        [rootId],
+      );
+    }
+    jest
+      .spyOn(app.get(ObjectStoragePort), 'exists')
+      .mockResolvedValueOnce(false);
+    await patch(p.id, hidden, { status: 'ACTIVE' }).expect(400);
+    const result = await patch(p.id, hidden, {
+      status: 'ACTIVE',
+      images: [{ objectKey: 'products/replacement.jpg' }],
+    }).expect(200);
+    expect(result.body.data.version).not.toBe(hidden);
+  });
   if (process.env.ADMIN_PRODUCT_LOAD === '1')
     it(
       '관리자 상품 10만 건 조회 계획과 응답 시간',

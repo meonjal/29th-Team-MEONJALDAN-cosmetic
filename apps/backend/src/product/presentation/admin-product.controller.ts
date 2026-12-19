@@ -1,3 +1,7 @@
+import {
+  UpdateProductRequest,
+  UpdatedProductResponse,
+} from './dto/update-product.dto';
 import { uuidParam } from '../../app/http/validation';
 import { ApiHttpException } from '../../app/http/error-response';
 import {
@@ -18,6 +22,7 @@ import {
   Query,
   Param,
   Post,
+  Patch,
   UseGuards,
   UseFilters,
 } from '@nestjs/common';
@@ -156,5 +161,29 @@ export class AdminProductController {
         '상품을 찾을 수 없습니다.',
       );
     return { data };
+  }
+
+  @Patch(':productId')
+  @ApiOperation({
+    summary: '관리자 상품 수정 및 상태 변경',
+    description:
+      '상세의 version과 바꿀 항목을 보냅니다. 옵션 및 사진은 최종 전체 배열입니다. 버전 충돌 시 상세를 다시 확인하세요.',
+  })
+  @ApiParam({
+    name: 'productId',
+    format: 'uuid',
+    description: '수정할 상품 ID',
+  })
+  @ApiOkResponse({ type: UpdatedProductResponse })
+  @ApiBadRequestResponse({ description: '입력, 옵션 또는 사진 오류' })
+  @ApiNotFoundResponse({ description: '상품 또는 분류 누락' })
+  @ApiConflictResponse({
+    description: '편집 충돌, 허용하지 않는 전환 또는 공개 조건 미충족',
+  })
+  async updateAdminProduct(
+    @Param('productId', uuidParam('productId')) id: string,
+    @Body() body: UpdateProductRequest,
+  ): Promise<UpdatedProductResponse> {
+    return { data: await this.useCase.update(id, body) };
   }
 }

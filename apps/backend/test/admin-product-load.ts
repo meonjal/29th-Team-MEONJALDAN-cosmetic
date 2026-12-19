@@ -79,7 +79,144 @@ export async function measureAdminProducts(
             .join(' '),
         );
       }
+    const {
+      rows: [{ id }],
+    } = await client.query('SELECT id FROM sample_products WHERE n=50001');
+    await measureEdits(app, cookie, id);
   } finally {
     client.release();
   }
+}
+
+// 같은 10만 건 데이터에서 HTTP 요청부터 커밋 응답까지 측정한다.
+async function measureEdits(app: INestApplication, cookie: string, id: string) {
+  const route = '/api/products/' + id;
+  const http = () => request(app.getHttpServer());
+  const read = async () =>
+    (await http().get(route).set('Cookie', cookie).expect(200)).body
+      .data as import('../src/product/application').AdminProductDetail;
+  const write = (version: string, fields: object) =>
+    http()
+      .patch(route)
+      .set('Cookie', cookie)
+      .set('X-CSRF-Protection', '1')
+      .send({ version, ...fields });
+  let current = await read();
+  const base = current.variants[0];
+  await write(current.version, {
+    variants: [
+      {
+        id: base.id,
+        name: base.name,
+        isDefault: true,
+        isActive: false,
+        price: null,
+      },
+      ...Array.from({ length: 499 }, (_, n) => ({
+        name: String(n).padStart(100, '색'),
+        isActive: true,
+        isDefault: false,
+        price: n,
+      })),
+    ],
+    images: Array.from({ length: 20 }, (_, i) => ({
+      objectKey: 'products/perf' + i + '.jpg',
+    })),
+  }).expect(200);
+  current = await read();
+  expect(current.variants).toHaveLength(500);
+  expect(current.images).toHaveLength(20);
+  let version = current.version;
+  for (const mode of ['name', 'full']) {
+    const ms: number[] = [];
+    for (let i = 0; i < 21; i++) {
+      const payload =
+        mode === 'name'
+          ? { name: '편집 성능' + i }
+          : {
+              variants: current.variants.map(
+                ({ id, name, isDefault, isActive }, idx) => ({
+                  id,
+                  name,
+                  isDefault,
+                  isActive,
+                  price: idx + i,
+                }),
+              ),
+              images: current.images.map((_, idx) => ({
+                id: current.images[(idx + i + 1) % 20].id,
+              })),
+            };
+      const start = performance.now();
+      const result = await write(version, payload).expect(200);
+      if (i) ms.push(performance.now() - start);
+      expect(result.body.data.version).not.toBe(version);
+      version = result.body.data.version;
+    }
+    ms.sort((a, b) => a - b);
+    console.log(
+      'PRODUCT_EDIT_MS',
+      mode,
+      JSON.stringify({ p50: ms[9], p95: ms[18], max: ms[19] }),
+    );
+  }
+  expect((await read()).variants[499].price).toBe(519);
+  // 대기 중인 편집의 잠금과 해제 후의 응답을 별도로 측정한다.
+  const blocker = await app.get(Database).client.$client.connect();
+  try {
+    await blocker.query('BEGIN');
+    const {
+      rows: [{ pid }],
+    } = await blocker.query('SELECT pg_backend_pid() AS pid');
+    await blocker.query('SELECT id FROM products WHERE id=$1 FOR UPDATE', [id]);
+    const start = performance.now();
+    const edit = write(version, { description: '경합 확인' }).then(
+      (response) => response,
+    );
+    let waiting = false;
+    for (let n = 0; n < 100; n++) {
+      await blocker.query('SELECT pg_stat_clear_snapshot()');
+      if (
+        (
+          await blocker.query(
+            'SELECT pid FROM pg_stat_activity WHERE $1=ANY(pg_blocking_pids(pid))',
+            [pid],
+          )
+        ).rowCount
+      ) {
+        waiting = true;
+        break;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(waiting).toBe(true);
+    const locked = performance.now();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    await blocker.query('COMMIT');
+    const released = performance.now();
+    const result = await edit;
+    expect(result.status).toBe(200);
+    version = result.body.data.version;
+    console.log(
+      'PRODUCT_LOCK_MS',
+      JSON.stringify({
+        beforeWait: locked - start,
+        forcedWait: released - locked,
+        afterRelease: performance.now() - released,
+      }),
+    );
+  } finally {
+    await blocker.query('ROLLBACK');
+    blocker.release();
+  }
+  const concurrent = await Promise.all(
+    Array.from({ length: 10 }, (_, i) => write(version, { name: '경합' + i })),
+  );
+  expect(concurrent.filter((r) => r.status === 200)).toHaveLength(1);
+  expect(
+    concurrent.filter(
+      (r) =>
+        r.status === 409 && r.body.error.code === 'PRODUCT_VERSION_CONFLICT',
+    ),
+  ).toHaveLength(9);
 }

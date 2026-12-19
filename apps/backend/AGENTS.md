@@ -74,6 +74,8 @@
 
 관리자 상품 조회는 [관리자 조회 설계](../../docs/superpowers/specs/2026-12-18-admin-product-query-design.md)에 따라 모든 상태와 비활성 분류·옵션을 포함한다. 회원 상품 조회의 공개 조건을 유지하고 관리자 상세의 선택 가능 여부와 대조한다. 10만 건 성능 검증은 apps/에서 `ADMIN_PRODUCT_LOAD=1 pnpm nx e2e backend --testPathPatterns=product.e2e-spec --outputStyle=static`으로 실행한다.
 
+[관리자 상품 편집](../../docs/requirements/admin/product-management.md)은 상세의 version을 비교하고 상품·옵션·사진을 한 트랜잭션에서 변경한다. 옵션이나 사진만 변경해도 버전을 교체한다. 게시글 발행과 같은 순서로 참조를 잠그고 이전 옵션 ID와 발행한 태그를 보존한다. 위 10만 건 성능 검사에는 최대 옵션·사진 저장 및 동시 편집이 포함된다.
+
 ### 관리자 인증
 
 `admin`은 계정 상태와 연속 실패 횟수를 관리한다. `admin-auth`는 세션, 로그인 이력, 계정 관리 시나리오를 담당한다. 두 모듈은 관리자 API와 로컬 통합 API에만 연결한다. 관리자 컨트롤러는 `@AdminEndpoint('리소스명')` 형식으로 선언하고 전역 AdminGuard로 보호한다. 비밀번호 검증 후 계정 행을 잠그고 상태와 해시를 재확인한다. 로그인 실패는 트랜잭션이 커밋된 뒤 오류 응답으로 변환한다. 초기 계정 생성과 전원 잠금 해제는 [관리자 CLI](docs/authentication.md#관리자-로그인과-계정-복구)를 사용한다.

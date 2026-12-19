@@ -47,6 +47,7 @@ import type {
   SocialLoginApiResponse,
   UnreadNotificationCountResponse,
   UpdatePostCommentResponse,
+  UpdatedProductResponse,
 } from './model';
 
 export const getLoginAdminResponseMock = (
@@ -689,6 +690,19 @@ export const getGetAdminProductResponseMock = (
         'CATEGORY_NOT_LEAF',
         'NO_ACTIVE_VARIANT',
       ] as const),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getUpdateAdminProductResponseMock = (
+  overrideResponse: Partial<Extract<UpdatedProductResponse, object>> = {},
+): UpdatedProductResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      version: faker.string.uuid(),
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
     },
   },
   ...overrideResponse,
