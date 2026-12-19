@@ -1,7 +1,30 @@
+import { uuidParam } from '../../app/http/validation';
+import { ApiHttpException } from '../../app/http/error-response';
+import {
+  AdminProductSearchRequest,
+  AdminProductPage,
+  AdminProductDetailResponse,
+} from './admin-product-query.dto';
+import {
+  adminProductScope,
+  productCursor,
+  encodeCatalogCursor,
+} from './catalog-cursor';
 import { AdminEndpoint } from '../../app/http/admin-endpoint';
-import { Body, Post, UseGuards, UseFilters } from '@nestjs/common';
+import {
+  Body,
+  Get,
+  Header,
+  Query,
+  Param,
+  Post,
+  UseGuards,
+  UseFilters,
+} from '@nestjs/common';
 import {
   ApiOperation,
+  ApiOkResponse,
+  ApiParam,
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -14,6 +37,7 @@ import {
 import { DatabaseGuard } from '../../app/persistence.module';
 import {
   AdminProductUseCase,
+  AdminProductQueryUseCase,
   IssueProductImageCommand,
   CreateProductCommand,
 } from '../application';
@@ -37,7 +61,10 @@ import { ProductErrorFilter } from './product-error.filter';
 @UseFilters(ProductErrorFilter)
 @AdminEndpoint('products')
 export class AdminProductController {
-  constructor(private readonly useCase: AdminProductUseCase) {}
+  constructor(
+    private readonly useCase: AdminProductUseCase,
+    private readonly read: AdminProductQueryUseCase,
+  ) {}
 
   @Post('image-upload-urls')
   @ApiCreatedResponse({ type: ProductUploadApiResponse })
@@ -70,5 +97,64 @@ export class AdminProductController {
     @Body() body: CreateProductRequest,
   ): Promise<ProductApiResponse> {
     return { data: await this.useCase.create(new CreateProductCommand(body)) };
+  }
+  @Get()
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: '관리자 상품 목록 및 검색',
+    description:
+      '전체 상태의 상품을 등록 최신순으로 조회합니다. 상품명과 ID, 브랜드, 하위 분류 포함 분류, 상태를 모두 만족하는 상품을 반환합니다.',
+  })
+  @ApiOkResponse({ type: AdminProductPage })
+  @ApiBadRequestResponse({ description: '검색 조건 또는 커서 오류' })
+  async listAdminProducts(
+    @Query() page: AdminProductSearchRequest,
+  ): Promise<AdminProductPage> {
+    const filters = {
+      query: page.query,
+      productId: page.productId?.toLowerCase(),
+      brandId: page.brandId?.toLowerCase(),
+      categoryId: page.categoryId?.toLowerCase(),
+      status: page.status,
+    };
+    const scope = adminProductScope(filters);
+    const { items, next } = await this.read.list({
+      ...filters,
+      limit: page.limit,
+      after: page.cursor ? productCursor(scope, page.cursor) : undefined,
+    });
+    return {
+      data: items,
+      pagination: {
+        nextCursor: next ? encodeCatalogCursor(scope, next) : null,
+      },
+    };
+  }
+  @Get(':productId')
+  @Header('Cache-Control', 'private, no-store')
+  @ApiOperation({
+    summary: '관리자 상품 상세 조회',
+    description:
+      '전체 옵션과 사진, 회원의 신규 상품 태그 선택 가능 여부와 제한 사유를 확인합니다.',
+  })
+  @ApiParam({
+    name: 'productId',
+    format: 'uuid',
+    description: '조회할 상품 ID',
+  })
+  @ApiOkResponse({ type: AdminProductDetailResponse })
+  @ApiBadRequestResponse({ description: '잘못된 상품 ID' })
+  @ApiNotFoundResponse({ description: '존재하지 않는 상품' })
+  async getAdminProduct(
+    @Param('productId', uuidParam('productId')) id: string,
+  ): Promise<AdminProductDetailResponse> {
+    const data = await this.read.detail(id);
+    if (!data)
+      throw new ApiHttpException(
+        404,
+        'PRODUCT_NOT_FOUND',
+        '상품을 찾을 수 없습니다.',
+      );
+    return { data };
   }
 }

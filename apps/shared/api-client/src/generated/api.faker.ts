@@ -11,6 +11,8 @@ import type {
   AdminCreatedResponse,
   AdminHistoryResponse,
   AdminListResponse,
+  AdminProductDetailResponse,
+  AdminProductPage,
   AdminResetResponse,
   AdminResponse,
   BrandApiResponse,
@@ -551,6 +553,141 @@ export const getCreateAdminProductResponseMock = (
         objectKey: faker.string.alpha({ length: { min: 10, max: 20 } }),
         sortOrder: faker.number.float({ fractionDigits: 2 }),
       })),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListAdminProductsResponseMock = (
+  overrideResponse: Partial<Extract<AdminProductPage, object>> = {},
+): AdminProductPage => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    id: faker.string.uuid(),
+    name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+    status: faker.helpers.arrayElement([
+      'ACTIVE',
+      'INACTIVE',
+      'DRAFT',
+      'DISCONTINUED',
+    ] as const),
+    brandId: faker.string.uuid(),
+    brandName: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    categoryId: faker.string.uuid(),
+    productType: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(['COSMETIC', 'DEVICE'] as const),
+      null,
+    ]),
+    categoryPath: Array.from(
+      { length: faker.number.int({ min: 1, max: 10 }) },
+      (_, i) => i + 1,
+    ).map(() => ({
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      isActive: faker.datatype.boolean(),
+    })),
+    coverImageUrl: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    variantCount: faker.number.float({ fractionDigits: 2 }),
+    activeVariantCount: faker.number.float({ fractionDigits: 2 }),
+    createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+    updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getGetAdminProductResponseMock = (
+  overrideResponse: Partial<Extract<AdminProductDetailResponse, object>> = {},
+): AdminProductDetailResponse => ({
+  data: {
+    ...{
+      id: faker.string.uuid(),
+      name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+      status: faker.helpers.arrayElement([
+        'ACTIVE',
+        'INACTIVE',
+        'DRAFT',
+        'DISCONTINUED',
+      ] as const),
+      brandId: faker.string.uuid(),
+      brandName: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      categoryId: faker.string.uuid(),
+      productType: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(['COSMETIC', 'DEVICE'] as const),
+        null,
+      ]),
+      categoryPath: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        isActive: faker.datatype.boolean(),
+      })),
+      coverImageUrl: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      variantCount: faker.number.float({ fractionDigits: 2 }),
+      activeVariantCount: faker.number.float({ fractionDigits: 2 }),
+      createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      description: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      images: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+        url: faker.helpers.arrayElement([
+          faker.string.alpha({ length: { min: 10, max: 20 } }),
+          null,
+        ]),
+      })),
+      variants: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        price: faker.helpers.arrayElement([
+          faker.number.float({ fractionDigits: 2 }),
+          null,
+        ]),
+        isDefault: faker.datatype.boolean(),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+        isActive: faker.datatype.boolean(),
+      })),
+      isSelectable: faker.datatype.boolean(),
+      selectionBlockReasons: faker.helpers.arrayElements([
+        'PRODUCT_NOT_ACTIVE',
+        'BRAND_MISSING',
+        'CATEGORY_PATH_INVALID',
+        'CATEGORY_INACTIVE',
+        'CATEGORY_NOT_LEAF',
+        'NO_ACTIVE_VARIANT',
+      ] as const),
     },
   },
   ...overrideResponse,

@@ -2,11 +2,26 @@ import { createHash } from 'node:crypto';
 import { isUUID } from 'class-validator';
 import { ApiHttpException } from '../../app/http/error-response';
 import type {
+  AdminProductFilters,
   ProductFilters,
   ProductPosition,
   VariantPosition,
 } from '../application';
 
+export function adminProductScope({
+  query,
+  productId,
+  brandId,
+  categoryId,
+  status,
+}: AdminProductFilters) {
+  return (
+    'admin-products-v1:' +
+    createHash('sha256')
+      .update(JSON.stringify([query, productId, brandId, categoryId, status]))
+      .digest('base64url')
+  );
+}
 export function searchScope({
   query,
   brandId,

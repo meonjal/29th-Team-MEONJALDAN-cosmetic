@@ -162,6 +162,13 @@
       "when": 1797592354507,
       "tag": "0022_post_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1797638339402,
+      "tag": "0023_admin_product_query",
+      "breakpoints": true
     }
   ]
 }

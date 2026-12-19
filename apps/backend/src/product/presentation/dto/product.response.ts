@@ -1,7 +1,7 @@
 import { ApiSchema, ApiProperty } from '@nestjs/swagger';
 import { ApiResponse } from '../../../app/http/success-response';
 @ApiSchema({ description: '등록 상품에 속한 개별 태그 선택 단위입니다.' })
-class ProductVariantResponse {
+export class ProductVariantResponse {
   @ApiProperty({
     description: '게시글 등록 시 productVariantId에 사용할 옵션 ID입니다.',
     format: 'uuid',
