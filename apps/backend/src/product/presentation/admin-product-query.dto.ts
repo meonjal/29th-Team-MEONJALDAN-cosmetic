@@ -111,6 +111,8 @@ class AdminImageDto {
 }
 @ApiSchema({ description: '상품 등록 정보와 신규 태그 선택 가능 여부입니다.' })
 class AdminProductDetailDto extends AdminProductSummaryDto {
+  @ApiProperty({ description: '저장 시 비교할 상품 편집 버전', format: 'uuid' })
+  version!: string;
   @ApiProperty({ description: '상품 설명', type: String, nullable: true })
   description!: string | null;
   @ApiProperty({ description: '사진 목록', type: [AdminImageDto] })

@@ -406,6 +406,7 @@ const operations: Record<string, Responses> = {
     ...productAuth,
     200: success('활성 옵션이 없는 상품', {
       ...adminProductSummary,
+      version: 'd95be7ed-23ab-4679-8338-813be2f0b945',
       description: null,
       variants: [{ ...catalogOption, sortOrder: 0, isActive: false }],
       images: [

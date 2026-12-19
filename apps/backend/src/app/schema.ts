@@ -228,6 +228,7 @@ export const productCategories = pgTable(
 export const products = pgTable(
   'products',
   {
+    version: uuid().defaultRandom().notNull(),
     id: uuid().primaryKey(),
     brandId: uuid('brand_id').notNull(),
     categoryId: uuid('category_id').notNull(),

@@ -370,6 +370,16 @@ describe('관리자 상품 카탈로그', () => {
       variants: [{ name: '첫째', price: 0 }, { name: '둘째' }],
     }).expect(201);
     const original = await detail(id).expect(200);
+    const [{ version }] = await db.query(
+      'SELECT version FROM products WHERE id=$1',
+      [id],
+    );
+    expect(version).toMatch(/^[0-9a-f-]{36}$/);
+    expect(original.body.data.version).toBe(version);
+    expect((await detail(id)).body.data.version).toBe(version);
+    expect((await list({ productId: id })).body.data[0]).not.toHaveProperty(
+      'version',
+    );
     expect(original.headers['cache-control']).toBe('private, no-store');
     expect(original.body.data).toMatchObject({
       isSelectable: true,

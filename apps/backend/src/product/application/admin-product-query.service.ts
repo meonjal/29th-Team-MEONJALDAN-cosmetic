@@ -62,6 +62,7 @@ export class AdminProductQueryService implements AdminProductQueryUseCase {
     const reasons = selectionBlockReasons(row);
     return {
       ...this.summary(row, images[0]?.url ?? null),
+      version: row.version,
       description: row.description,
       images,
       variants: row.variants,
