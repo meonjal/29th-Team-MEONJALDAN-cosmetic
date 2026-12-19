@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { Transactional } from '@nestjs-cls/transactional';
-import { ProductCommandPort } from './outbound/product-command.port';
+import {
+  ProductCommandPort,
+  type ProductEdit,
+} from './outbound/product-command.port';
 import {
   ProductCategoryMissing,
   ProductBrandMissing,
@@ -11,6 +14,10 @@ import {
 @Injectable()
 export class ProductTx {
   constructor(private readonly products: ProductCommandPort) {}
+  @Transactional()
+  async update(edit: ProductEdit) {
+    return this.products.saveEdit(edit);
+  }
   @Transactional()
   async create({ product }: CreateProductCommand) {
     // 브랜드를 먼저 잠그되 기존 분류 오류 우선순위를 유지한다.

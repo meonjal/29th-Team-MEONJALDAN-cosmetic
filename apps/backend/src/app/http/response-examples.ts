@@ -397,6 +397,48 @@ const adminProductSummary = {
   updatedAt: '2026-12-18T00:00:00.000000Z',
 };
 const operations: Record<string, Responses> = {
+  updateAdminProduct: {
+    ...productAuth,
+    200: success('상품 저장 완료', {
+      id: catalogItem.id,
+      version: '5407ac85-d7bc-4d48-bc5e-af9875422ffb',
+      updatedAt: adminProductSummary.updatedAt,
+    }),
+    400: {
+      ...invalid('version', '올바른 UUID가 필요합니다.'),
+      ...failure('PRODUCT_INVALID', '기존 옵션을 빠짐없이 보내세요.'),
+    },
+    404: {
+      ...failure('PRODUCT_NOT_FOUND', '상품을 찾을 수 없습니다.'),
+      ...failure(
+        'PRODUCT_CATEGORY_NOT_FOUND',
+        '상품 카테고리를 찾을 수 없습니다.',
+      ),
+      ...failure('BRAND_NOT_FOUND', '브랜드를 찾을 수 없습니다.'),
+    },
+    409: {
+      ...failure(
+        'PRODUCT_VERSION_CONFLICT',
+        '상품이 변경되었습니다. 최신 상세를 확인하세요.',
+      ),
+      ...failure(
+        'PRODUCT_STATUS_CONFLICT',
+        '허용되지 않는 상품 상태 변경입니다.',
+      ),
+      ...failure(
+        'PRODUCT_NOT_PUBLISHABLE',
+        '활성 상품에는 사진과 활성 옵션이 필요합니다.',
+      ),
+      ...failure(
+        'PRODUCT_NAME_CONFLICT',
+        '동일 브랜드에 같은 상품명이 있습니다.',
+      ),
+      ...failure(
+        'PRODUCT_CATEGORY_UNAVAILABLE',
+        '활성 최하위 카테고리만 선택할 수 있습니다.',
+      ),
+    },
+  },
   listAdminProducts: {
     ...productAuth,
     200: catalogPage(adminProductSummary),

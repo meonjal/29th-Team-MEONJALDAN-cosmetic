@@ -3,6 +3,7 @@ import { requestExamples } from './http/request-examples';
 import { adminErrorStatuses, responseExamples } from './http/response-examples';
 import { requestValidationPipe } from './http/validation';
 import { ConsoleLogger, INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, OpenAPIObject, SwaggerModule } from '@nestjs/swagger';
 import { ApiErrorDetail, HttpErrorFilter } from './http/error-response';
@@ -21,7 +22,7 @@ export async function createModuleApp(
   root: Type<unknown>,
   options: { logger?: false } = {},
 ): Promise<INestApplication> {
-  const app = await NestFactory.create(root, options);
+  const app = await NestFactory.create<NestExpressApplication>(root, options);
   const origins =
     process.env.WEB_ORIGINS?.trim() ||
     (process.env.NODE_ENV === 'production'
@@ -52,6 +53,23 @@ export async function createModuleApp(
   if (logger) app.useLogger(logger);
   if (shipping) app.use(shipping.trackRequest);
   if (alerts) app.use(alerts.observeHttp);
+  // 500개 옵션에 이름과 기존 ID를 모두 보내면 기본 100KiB를 넘는다.
+  app.useBodyParser('json', {
+    limit: '1mb',
+    type: (req: import('node:http').IncomingMessage) => {
+      const path = req.url?.split('?')[0] ?? '';
+      const productWrite =
+        (req.method === 'POST' && /^\/api\/products\/?$/.test(path)) ||
+        (req.method === 'PATCH' &&
+          /^\/api\/products\/[a-f0-9-]{36}\/?$/i.test(path));
+      return (
+        productWrite &&
+        req.headers['content-type']?.split(';')[0].trim().toLowerCase() ===
+          'application/json'
+      );
+    },
+  });
+  app.useBodyParser('json');
   app.useGlobalPipes(requestValidationPipe());
   app.useGlobalFilters(
     new HttpErrorFilter((error) => {

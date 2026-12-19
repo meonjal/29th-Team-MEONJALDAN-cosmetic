@@ -174,7 +174,18 @@ describe('회원 상품 탐색', () => {
       null,
     ]);
     const result = await publish(await media(), options[1].id).expect(201);
-    await db.query("UPDATE products SET status='DISCONTINUED',name='변경'");
+    const adminPath = '/api/products/' + item.id;
+    const version = (
+      await request(admin.getHttpServer())
+        .get(adminPath)
+        .set(adminHeaders)
+        .expect(200)
+    ).body.data.version;
+    await request(admin.getHttpServer())
+      .patch(adminPath)
+      .set(adminHeaders)
+      .send({ version, status: 'DISCONTINUED', name: '변경' })
+      .expect(200);
     const post = (await list('/api/posts/' + result.body.data.id)).data;
     expect(post.productTags[0]).toMatchObject({
       productName: 'LED 램프',
@@ -422,10 +433,21 @@ INSERT INTO product_variants(id,product_id,name,is_default,sort_order) SELECT ge
       ]);
       const publishing = publish(upload, product.variants[0].id).then((r) => r);
       const publishingPid = await waitingOn(pid);
-      const change = db.query(
-        "UPDATE products SET status='INACTIVE',name='새 이름' WHERE id=$1",
-        [product.id],
-      );
+      const path = '/api/products/' + product.id;
+      const {
+        body: {
+          data: { version },
+        },
+      } = await request(admin.getHttpServer())
+        .get(path)
+        .set(adminHeaders)
+        .expect(200);
+      const change = request(admin.getHttpServer())
+        .patch(path)
+        .set(adminHeaders)
+        .send({ version, status: 'INACTIVE', name: '새 이름' })
+        .expect(200)
+        .then((r) => r);
       await waitingOn(publishingPid);
       await client.query('COMMIT');
       const [post] = await Promise.all([publishing, change]);
@@ -435,6 +457,56 @@ INSERT INTO product_variants(id,product_id,name,is_default,sort_order) SELECT ge
           .productName,
       ).toBe('LED 램프');
       expect((await list()).data).toEqual([]);
+    } finally {
+      await client.query('ROLLBACK');
+      client.release();
+    }
+  });
+  it('관리자가 옵션을 먼저 잠그면 발행은 최신 선택 상태를 확인한다', async () => {
+    const p = await register({ variants: [{ name: 'A' }, { name: 'B' }] });
+    const upload = await media();
+    const path = '/api/products/' + p.id;
+    const {
+      body: { data },
+    } = await request(admin.getHttpServer())
+      .get(path)
+      .set(adminHeaders)
+      .expect(200);
+    const client = await app.get(Database).client.$client.connect();
+    try {
+      await client.query('BEGIN');
+      const {
+        rows: [{ pid }],
+      } = await client.query('SELECT pg_backend_pid() pid');
+      await client.query(
+        'SELECT FROM product_images WHERE product_id=$1 FOR UPDATE',
+        [p.id],
+      );
+      const edit = request(admin.getHttpServer())
+        .patch(path)
+        .set(adminHeaders)
+        .send({
+          version: data.version,
+          variants: p.variants.map(
+            (v: { id: string; name: string }, i: number) => ({
+              id: v.id,
+              name: v.name,
+              price: null,
+              isDefault: false,
+              isActive: i !== 0,
+            }),
+          ),
+        })
+        .expect(200)
+        .then((r) => r);
+      const editPid = await waitingOn(pid);
+      const pending = publish(upload, p.variants[0].id).then((r) => r);
+      await waitingOn(editPid);
+      await client.query('COMMIT');
+      const [, post] = await Promise.all([edit, pending]);
+      expect(post.status).toBe(404);
+      expect(post.body.error.code).toBe('POST_PRODUCT_VARIANT_NOT_FOUND');
+      await publish(upload, p.variants[1].id).expect(201);
     } finally {
       await client.query('ROLLBACK');
       client.release();

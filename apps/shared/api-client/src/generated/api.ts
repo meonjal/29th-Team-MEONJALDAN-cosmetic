@@ -95,6 +95,8 @@ import type {
   UpdateNotificationSettingsRequest,
   UpdatePostCommentRequest,
   UpdatePostCommentResponse,
+  UpdateProductRequest,
+  UpdatedProductResponse,
 } from './model';
 
 import { http } from '../lib/http';
@@ -3573,6 +3575,111 @@ export function useGetAdminProduct<
 
   return withQueryKey(query, queryOptions.queryKey);
 }
+
+export const getUpdateAdminProductUrl = (productId: string) => {
+  return `/api/products/${productId}`;
+};
+
+/**
+ * 상세의 version과 바꿀 항목을 보냅니다. 옵션 및 사진은 최종 전체 배열입니다. 버전 충돌 시 상세를 다시 확인하세요.
+ * @summary 관리자 상품 수정 및 상태 변경
+ */
+export const updateAdminProduct = async (
+  productId: string,
+  updateProductRequest: UpdateProductRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<UpdatedProductResponse> => {
+  return http<UpdatedProductResponse>(getUpdateAdminProductUrl(productId), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders(
+      { 'Content-Type': 'application/json' },
+      options?.headers,
+    ),
+    body: JSON.stringify(updateProductRequest),
+  });
+};
+
+export const getUpdateAdminProductMutationKey = () =>
+  ['updateAdminProduct'] as const;
+
+export const getUpdateAdminProductMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminProduct>>,
+    TError,
+    UpdateAdminProductMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminProduct>>,
+  TError,
+  UpdateAdminProductMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateAdminProductMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminProduct>>,
+    UpdateAdminProductMutationVariables
+  > = (props) => {
+    const { productId, data } = props ?? {};
+
+    return updateAdminProduct(productId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminProductMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminProduct>>
+>;
+export type UpdateAdminProductMutationBody = UpdateProductRequest;
+export type UpdateAdminProductMutationError = ErrorType<ApiFailureBody>;
+export type UpdateAdminProductMutationVariables = {
+  productId: string;
+  data: UpdateProductRequest;
+};
+
+/**
+ * 상세의 version과 바꿀 항목을 보냅니다. 옵션 및 사진은 최종 전체 배열입니다. 버전 충돌 시 상세를 다시 확인하세요.
+ * @summary 관리자 상품 수정 및 상태 변경
+ */
+export const useUpdateAdminProduct = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdminProduct>>,
+      TError,
+      UpdateAdminProductMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminProduct>>,
+  TError,
+  UpdateAdminProductMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUpdateAdminProductMutationOptions(options),
+    queryClient,
+  );
+};
 
 export const getFollowUserUrl = (targetUserId: string) => {
   return `/api/users/${targetUserId}/follow`;

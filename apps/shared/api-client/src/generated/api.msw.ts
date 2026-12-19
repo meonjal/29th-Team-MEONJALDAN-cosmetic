@@ -61,6 +61,7 @@ import {
   getUnlockAdminResponseMock,
   getUpdateAdminBrandResponseMock,
   getUpdateAdminInterestResponseMock,
+  getUpdateAdminProductResponseMock,
   getUpdateNotificationSettingsResponseMock,
   getUpdatePostCommentResponseMock,
 } from './api.faker';
@@ -123,6 +124,8 @@ import type {
   UpdateNotificationSettingsRequest,
   UpdatePostCommentRequest,
   UpdatePostCommentResponse,
+  UpdateProductRequest,
+  UpdatedProductResponse,
 } from './model';
 
 export {
@@ -149,6 +152,7 @@ export {
   getCreateAdminProductResponseMock,
   getListAdminProductsResponseMock,
   getGetAdminProductResponseMock,
+  getUpdateAdminProductResponseMock,
   getGetMyProfileResponseMock,
   getListMyInterestsResponseMock,
   getGetMyAccountResponseMock,
@@ -887,6 +891,36 @@ export const getGetAdminProductMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getGetAdminProductResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getUpdateAdminProductMockHandler = (
+  overrideResponse?:
+    | UpdatedProductResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ productId: string }, UpdateProductRequest>
+        >[0],
+      ) => Promise<UpdatedProductResponse> | UpdatedProductResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<{ productId: string }, UpdateProductRequest>(
+    '*/api/products/:productId',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ productId: string }, UpdateProductRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateAdminProductResponseMock(),
         { status: 200 },
       );
     },
@@ -1894,6 +1928,7 @@ export const getCosmeticAPIMock = () => [
   getCreateAdminProductMockHandler(),
   getListAdminProductsMockHandler(),
   getGetAdminProductMockHandler(),
+  getUpdateAdminProductMockHandler(),
   getFollowUserMockHandler(),
   getUnfollowUserMockHandler(),
   getGetMyProfileMockHandler(),
