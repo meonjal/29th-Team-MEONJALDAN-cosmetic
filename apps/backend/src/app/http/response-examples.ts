@@ -378,7 +378,50 @@ function catalogPage(item: unknown) {
     },
   };
 }
+const adminProductSummary = {
+  id: catalogItem.id,
+  name: catalogItem.name,
+  brandId: brand.id,
+  brandName: brand.name,
+  categoryId: catalogCategory.id,
+  productType: 'COSMETIC',
+  status: 'ACTIVE',
+  coverImageUrl: photo,
+  categoryPath: [
+    { id: category.parentId, name: '화장품', isActive: true },
+    { ...catalogCategory, isActive: true },
+  ],
+  variantCount: 1,
+  activeVariantCount: 0,
+  createdAt: '2026-12-18T00:00:00.000000Z',
+  updatedAt: '2026-12-18T00:00:00.000000Z',
+};
 const operations: Record<string, Responses> = {
+  listAdminProducts: {
+    ...productAuth,
+    200: catalogPage(adminProductSummary),
+    400: catalogCursorError,
+  },
+  getAdminProduct: {
+    ...productAuth,
+    200: success('활성 옵션이 없는 상품', {
+      ...adminProductSummary,
+      description: null,
+      variants: [{ ...catalogOption, sortOrder: 0, isActive: false }],
+      images: [
+        {
+          id: '21d553c1-17cd-4d80-ac4b-bab123d47567',
+          sortOrder: 0,
+          url: photo,
+        },
+      ],
+      isSelectable: false,
+      selectionBlockReasons: ['NO_ACTIVE_VARIANT'],
+    }),
+    400: invalid('productId', '올바른 UUID가 필요합니다.'),
+    404: failure('PRODUCT_NOT_FOUND', '상품을 찾을 수 없습니다.'),
+  },
+
   listCatalogProducts: {
     200: catalogPage(catalogItem),
     400: {

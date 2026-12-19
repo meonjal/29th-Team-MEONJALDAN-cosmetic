@@ -1,4 +1,6 @@
-import { adminFixture } from './admin-fixture';
+import { measureAdminProducts } from './admin-product-load';
+import { AdminAuthUseCase } from '../src/admin-auth/application';
+import { adminFixture, loginAdminFixture } from './admin-fixture';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import {
@@ -10,7 +12,10 @@ import { Database } from '../src/app/persistence.module';
 import { postgresEnv, testDatabase } from './test-database';
 import { createModuleApp } from '../src/app/http-app';
 import { AdminApiModule } from '../src/app/admin-api.module';
-import { ObjectStoragePort } from '../src/storage/application';
+import {
+  ObjectStoragePort,
+  StorageUnavailable,
+} from '../src/storage/application';
 
 describe('관리자 상품 카탈로그', () => {
   const env = process.env;
@@ -276,4 +281,214 @@ describe('관리자 상품 카탈로그', () => {
     ]);
     expect(results.map((r) => r.status).sort()).toEqual([201, 409]);
   });
+  const list = (params: object) => http().get(products).set(auth).query(params);
+  const detail = (id: string) =>
+    http()
+      .get(products + '/' + id)
+      .set(auth);
+  it('관리자 인증, 잘못된 검색 조건과 없는 상품을 구별한다', async () => {
+    await http().get(products).expect(401);
+    await http()
+      .get(products + '/' + randomUUID())
+      .expect(401);
+    for (const params of [
+      { limit: 0 },
+      { limit: 51 },
+      { query: '가'.repeat(201) },
+      { query: '\0' },
+      { query: ['a', 'b'] },
+      { status: 'ALL' },
+      { productId: 'x' },
+      { unsupported: 1 },
+      { cursor: 'bad' },
+    ])
+      await list(params).expect(400);
+    await list({ limit: 50, query: '가'.repeat(200) }).expect(200);
+    const productId = randomUUID();
+    expect((await list({ productId }).expect(200)).body.data).toEqual([]);
+    await detail(productId).expect(404);
+    await detail('bad').expect(400);
+  });
+  it('복합 조건으로 같은 시각의 상품을 읽고 기준 행 변경 후에도 이어 본다', async () => {
+    const ids: string[] = [];
+    for (const name of ['Tint%_A', 'Tint%_B', 'TintXXX']) {
+      ids.push(
+        (await post(products, { ...input, name }).expect(201)).body.data.id,
+      );
+    }
+    await db.query(
+      "UPDATE products SET created_at='2025-10-10 00:00:00.123456Z' WHERE id=any($1::uuid[])",
+      [ids],
+    );
+    const filters = {
+      brandId,
+      categoryId: rootId,
+      status: 'ACTIVE',
+      query: ' tint%_ ',
+    };
+    const first = await list({ ...filters, limit: 1 }).expect(200);
+    const cursor = first.body.pagination.nextCursor;
+    const [a, b] = ids.slice(0, 2).sort().reverse();
+    expect(first.body.data).toMatchObject([{ id: a, variantCount: 1 }]);
+    expect(first.body.data[0]).not.toHaveProperty('images');
+    await list({ ...filters, status: 'DRAFT', cursor }).expect(400);
+    await post(products, { ...input, name: 'Tint%_신규' }).expect(201);
+    await db.query("UPDATE products SET status='DISCONTINUED' WHERE id=$1", [
+      a,
+    ]);
+    const next = await list({ ...filters, cursor }).expect(200);
+    expect(next.body.data).toMatchObject([{ id: b }]);
+    expect(next.body.pagination.nextCursor).toBeNull();
+    expect(
+      (await list({ productId: a, status: 'DISCONTINUED' })).body.data,
+    ).toMatchObject([{ id: a }]);
+  });
+  it('이름의 역슬래시와 느낌표를 문자 그대로 취급하고 브랜드 조건을 구분한다', async () => {
+    const name = '크림!\\%_A';
+    const other = randomUUID();
+    await db.query(
+      "INSERT INTO brands(id,name,sort_order) VALUES($1,'새브랜드',1)",
+      [other],
+    );
+    for (const id of [brandId, other])
+      await post(products, { ...input, name, brandId: id }).expect(201);
+    const result = await list({ query: name }).expect(200);
+    expect(result.body.data).toHaveLength(2);
+    expect(
+      (await list({ query: name, brandId: other })).body.data,
+    ).toMatchObject([{ brandId: other }]);
+    expect((await list({ query: '새브랜드' })).body.data).toEqual([]);
+  });
+  it('비활성 경로와 옵션까지 읽고 누락된 참조도 진단한다', async () => {
+    const {
+      body: {
+        data: { id },
+      },
+    } = await post(products, {
+      ...input,
+      name: '숨은 상품',
+      variants: [{ name: '첫째', price: 0 }, { name: '둘째' }],
+    }).expect(201);
+    const original = await detail(id).expect(200);
+    expect(original.headers['cache-control']).toBe('private, no-store');
+    expect(original.body.data).toMatchObject({
+      isSelectable: true,
+      selectionBlockReasons: [],
+      variants: [{ price: 0 }, { price: null }],
+    });
+    expect(original.body.data.images[0]).not.toHaveProperty('key');
+    await db.query(
+      'UPDATE product_variants SET is_active=false WHERE product_id=$1',
+      [id],
+    );
+    await db.query(
+      'UPDATE product_categories SET is_active=false WHERE id=$1',
+      [rootId],
+    );
+    try {
+      expect(
+        (await list({ productId: id, categoryId: rootId, status: 'ACTIVE' }))
+          .body.data,
+      ).toMatchObject([{ id, activeVariantCount: 0 }]);
+      expect((await detail(id)).body.data).toMatchObject({
+        isSelectable: false,
+        selectionBlockReasons: ['CATEGORY_INACTIVE', 'NO_ACTIVE_VARIANT'],
+      });
+    } finally {
+      await db.query(
+        'UPDATE product_categories SET is_active=true WHERE id=$1',
+        [rootId],
+      );
+    }
+    await db.query(
+      "UPDATE products SET brand_id=gen_random_uuid(),category_id=gen_random_uuid(),status='DRAFT' WHERE id=$1",
+      [id],
+    );
+    expect((await detail(id)).body.data).toMatchObject({
+      brandName: null,
+      categoryPath: [],
+      productType: null,
+      selectionBlockReasons: [
+        'PRODUCT_NOT_ACTIVE',
+        'BRAND_MISSING',
+        'CATEGORY_PATH_INVALID',
+        'NO_ACTIVE_VARIANT',
+      ],
+    });
+  });
+
+  it('임시 비밀번호 변경 전에는 조회하지 못한다', async () => {
+    const loginId = randomUUID().replaceAll('-', '').slice(0, 20);
+    const { temporaryPassword } = await app
+      .get(AdminAuthUseCase)
+      .create(null, loginId, '조회 관리자');
+    const headers = await loginAdminFixture(app, loginId, temporaryPassword);
+    await http().get(products).set(headers).expect(403);
+  });
+  it('최대 옵션 및 사진을 순서대로 읽고 서명 장애는 503으로 구분한다', async () => {
+    const {
+      body: {
+        data: { id },
+      },
+    } = await post(products, {
+      ...input,
+      name: '대량 옵션',
+      variants: Array.from({ length: 500 }, (_, i) => ({ name: '색상' + i })),
+      images: Array.from({ length: 20 }, (_, i) => ({
+        objectKey: 'products/test' + i + '.jpg',
+      })),
+    }).expect(201);
+    const signer = jest.spyOn(app.get(ObjectStoragePort), 'presignGet');
+    try {
+      signer.mockRejectedValueOnce(new StorageUnavailable());
+      await list({ productId: id }).expect(503);
+      const {
+        body: { data },
+      } = await detail(id).expect(200);
+      expect(data.images).toHaveLength(20);
+      expect(data.coverImageUrl).toBe(data.images[0].url);
+      expect(data.variants).toHaveLength(500);
+      expect(data.variants[499].name).toBe('색상499');
+      expect((await list({ productId: id })).body.data).toMatchObject([
+        { variantCount: 500 },
+      ]);
+    } finally {
+      signer.mockRestore();
+    }
+  });
+  it('옵션을 일괄 변경하는 동안 상세의 집계와 배열은 같은 시점을 읽는다', async () => {
+    const {
+      body: {
+        data: { id },
+      },
+    } = await post(products, {
+      ...input,
+      name: '동시 옵션',
+      variants: [{ name: 'a' }, { name: 'b' }],
+    }).expect(201);
+    await Promise.all([
+      ...Array.from({ length: 10 }, async () => {
+        const {
+          body: { data },
+        } = await detail(id).expect(200);
+        expect(data.activeVariantCount).toBe(
+          data.variants.filter((v: { isActive: boolean }) => v.isActive).length,
+        );
+        expect(data.isSelectable).toBe(data.activeVariantCount > 0);
+      }),
+      (async () => {
+        for (let i = 0; i < 10; i++)
+          await db.query(
+            'UPDATE product_variants SET is_active=NOT is_active WHERE product_id=$1',
+            [id],
+          );
+      })(),
+    ]);
+  });
+  if (process.env.ADMIN_PRODUCT_LOAD === '1')
+    it(
+      '관리자 상품 10만 건 조회 계획과 응답 시간',
+      () => measureAdminProducts(app, auth.Cookie),
+      240000,
+    );
 });

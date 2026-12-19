@@ -239,6 +239,7 @@ export const products = pgTable(
   (t) => [
     unique('products_brand_name').on(t.brandId, t.name),
     index('products_category_idx').on(t.categoryId),
+    index('products_recent_idx').on(t.createdAt.desc(), t.id.desc()),
     index('products_active_recent_idx')
       .on(t.createdAt.desc(), t.id.desc())
       .where(sql`${t.status} = 'ACTIVE'`),

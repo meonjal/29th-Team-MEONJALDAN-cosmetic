@@ -27,6 +27,8 @@ import type {
   AdminLoginRequest,
   AdminNameRequest,
   AdminPasswordRequest,
+  AdminProductDetailResponse,
+  AdminProductPage,
   AdminResetResponse,
   AdminResponse,
   ApiFailureBody,
@@ -52,6 +54,7 @@ import type {
   IssuePostMediaRequest,
   IssueUploadApiResponse,
   IssueUploadRequest,
+  ListAdminProductsParams,
   ListBrandPostsParams,
   ListCatalogProductCategoriesParams,
   ListCatalogProductVariantsParams,
@@ -3197,6 +3200,379 @@ export const useCreateAdminProduct = <
     queryClient,
   );
 };
+
+export const getListAdminProductsUrl = (params?: ListAdminProductsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/products?${stringifiedParams}`
+    : `/api/products`;
+};
+
+/**
+ * 전체 상태의 상품을 등록 최신순으로 조회합니다. 상품명과 ID, 브랜드, 하위 분류 포함 분류, 상태를 모두 만족하는 상품을 반환합니다.
+ * @summary 관리자 상품 목록 및 검색
+ */
+export const listAdminProducts = async (
+  params?: ListAdminProductsParams,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminProductPage> => {
+  return http<AdminProductPage>(getListAdminProductsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListAdminProductsQueryKey = (
+  params?: ListAdminProductsParams,
+) => {
+  return [`/api/products`, ...(params ? [params] : [])] as const;
+};
+
+export const getListAdminProductsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdminProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProducts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListAdminProductsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listAdminProducts>>
+  > = ({ signal }) => listAdminProducts(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminProducts>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListAdminProductsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAdminProducts>>
+>;
+export type ListAdminProductsQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 전체 상태의 상품을 등록 최신순으로 조회합니다. 상품명과 ID, 브랜드, 하위 분류 포함 분류, 상태를 모두 만족하는 상품을 반환합니다.
+ * @summary 관리자 상품 목록 및 검색
+ */
+export function useListAdminProducts<
+  TData = Awaited<ReturnType<typeof listAdminProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListAdminProductsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminProducts>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminProducts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 전체 상태의 상품을 등록 최신순으로 조회합니다. 상품명과 ID, 브랜드, 하위 분류 포함 분류, 상태를 모두 만족하는 상품을 반환합니다.
+ * @summary 관리자 상품 목록 및 검색
+ */
+export function useListAdminProducts<
+  TData = Awaited<ReturnType<typeof listAdminProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProducts>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminProducts>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminProducts>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 전체 상태의 상품을 등록 최신순으로 조회합니다. 상품명과 ID, 브랜드, 하위 분류 포함 분류, 상태를 모두 만족하는 상품을 반환합니다.
+ * @summary 관리자 상품 목록 및 검색
+ */
+export function useListAdminProducts<
+  TData = Awaited<ReturnType<typeof listAdminProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProducts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 전체 상태의 상품을 등록 최신순으로 조회합니다. 상품명과 ID, 브랜드, 하위 분류 포함 분류, 상태를 모두 만족하는 상품을 반환합니다.
+ * @summary 관리자 상품 목록 및 검색
+ */
+export function useListAdminProducts<
+  TData = Awaited<ReturnType<typeof listAdminProducts>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminProductsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof listAdminProducts>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListAdminProductsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetAdminProductUrl = (productId: string) => {
+  return `/api/products/${productId}`;
+};
+
+/**
+ * 전체 옵션과 사진, 회원의 신규 상품 태그 선택 가능 여부와 제한 사유를 확인합니다.
+ * @summary 관리자 상품 상세 조회
+ */
+export const getAdminProduct = async (
+  productId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminProductDetailResponse> => {
+  return http<AdminProductDetailResponse>(getGetAdminProductUrl(productId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetAdminProductQueryKey = (productId: string) => {
+  return [`/api/products/${productId}`] as const;
+};
+
+export const getGetAdminProductQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdminProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminProduct>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetAdminProductQueryKey(productId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminProduct>>> = ({
+    signal,
+  }) => getAdminProduct(productId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: productId !== null && productId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminProduct>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAdminProductQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdminProduct>>
+>;
+export type GetAdminProductQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 전체 옵션과 사진, 회원의 신규 상품 태그 선택 가능 여부와 제한 사유를 확인합니다.
+ * @summary 관리자 상품 상세 조회
+ */
+export function useGetAdminProduct<
+  TData = Awaited<ReturnType<typeof getAdminProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminProduct>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminProduct>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminProduct>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 전체 옵션과 사진, 회원의 신규 상품 태그 선택 가능 여부와 제한 사유를 확인합니다.
+ * @summary 관리자 상품 상세 조회
+ */
+export function useGetAdminProduct<
+  TData = Awaited<ReturnType<typeof getAdminProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminProduct>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminProduct>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminProduct>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 전체 옵션과 사진, 회원의 신규 상품 태그 선택 가능 여부와 제한 사유를 확인합니다.
+ * @summary 관리자 상품 상세 조회
+ */
+export function useGetAdminProduct<
+  TData = Awaited<ReturnType<typeof getAdminProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminProduct>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 전체 옵션과 사진, 회원의 신규 상품 태그 선택 가능 여부와 제한 사유를 확인합니다.
+ * @summary 관리자 상품 상세 조회
+ */
+export function useGetAdminProduct<
+  TData = Awaited<ReturnType<typeof getAdminProduct>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  productId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdminProduct>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetAdminProductQueryOptions(productId, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
 
 export const getFollowUserUrl = (targetUserId: string) => {
   return `/api/users/${targetUserId}/follow`;

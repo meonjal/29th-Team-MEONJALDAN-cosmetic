@@ -259,6 +259,15 @@ describe('회원 상품 탐색', () => {
       price: 0,
     });
   });
+  it('회원 세션과 사용자 API로 관리 상품을 읽을 수 없다', async () => {
+    for (const path of ['/api/products', '/api/products/' + randomUUID()]) {
+      await get(path).expect(404);
+      await request(admin.getHttpServer())
+        .get(path)
+        .set('Cookie', cookie)
+        .expect(401);
+    }
+  });
   it('비활성 분류와 상품·옵션은 신규 선택과 발행에서 제외한다', async () => {
     const p = await register(),
       upload = await media();
@@ -271,6 +280,11 @@ describe('회원 상품 탐색', () => {
       'UPDATE product_categories SET is_active=false WHERE parent_id IS NULL',
     ]) {
       await db.query(statement);
+      const managed = await request(admin.getHttpServer())
+        .get('/api/products/' + p.id)
+        .set(adminHeaders)
+        .expect(200);
+      expect(managed.body.data.isSelectable).toBe(false);
       expect((await list()).data).toEqual([]);
       await get(detail(p.id)).expect(404);
       await get(variants(p.id)).expect(404);

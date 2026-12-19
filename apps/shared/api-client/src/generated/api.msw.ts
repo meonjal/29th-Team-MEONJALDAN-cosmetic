@@ -23,6 +23,7 @@ import {
   getDisableAdminResponseMock,
   getEnableAdminResponseMock,
   getGetAdminHistoryResponseMock,
+  getGetAdminProductResponseMock,
   getGetAdminResponseMock,
   getGetCatalogProductResponseMock,
   getGetCurrentAdminResponseMock,
@@ -36,6 +37,7 @@ import {
   getIssuePostMediaUploadResponseMock,
   getIssueStorageUploadUrlResponseMock,
   getListAdminProductCategoriesResponseMock,
+  getListAdminProductsResponseMock,
   getListAdminsResponseMock,
   getListBrandPostsResponseMock,
   getListCatalogProductCategoriesResponseMock,
@@ -70,6 +72,8 @@ import type {
   AdminLoginRequest,
   AdminNameRequest,
   AdminPasswordRequest,
+  AdminProductDetailResponse,
+  AdminProductPage,
   AdminResetResponse,
   AdminResponse,
   BrandApiResponse,
@@ -143,6 +147,8 @@ export {
   getCreateAdminProductCategoryResponseMock,
   getIssueAdminProductImageUploadResponseMock,
   getCreateAdminProductResponseMock,
+  getListAdminProductsResponseMock,
+  getGetAdminProductResponseMock,
   getGetMyProfileResponseMock,
   getListMyInterestsResponseMock,
   getGetMyAccountResponseMock,
@@ -832,6 +838,56 @@ export const getCreateAdminProductMockHandler = (
             : overrideResponse
           : getCreateAdminProductResponseMock(),
         { status: 201 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListAdminProductsMockHandler = (
+  overrideResponse?:
+    | AdminProductPage
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<AdminProductPage> | AdminProductPage),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/products',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListAdminProductsResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetAdminProductMockHandler = (
+  overrideResponse?:
+    | AdminProductDetailResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ productId: string }>>[0],
+      ) => Promise<AdminProductDetailResponse> | AdminProductDetailResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ productId: string }>(
+    '*/api/products/:productId',
+    async (
+      info: Parameters<HttpResponseResolver<{ productId: string }>>[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetAdminProductResponseMock(),
+        { status: 200 },
       );
     },
     options,
@@ -1836,6 +1892,8 @@ export const getCosmeticAPIMock = () => [
   getCreateAdminProductCategoryMockHandler(),
   getIssueAdminProductImageUploadMockHandler(),
   getCreateAdminProductMockHandler(),
+  getListAdminProductsMockHandler(),
+  getGetAdminProductMockHandler(),
   getFollowUserMockHandler(),
   getUnfollowUserMockHandler(),
   getGetMyProfileMockHandler(),

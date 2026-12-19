@@ -6901,6 +6901,637 @@
         "tags": [
           "admin-products"
         ]
+      },
+      "get": {
+        "description": "전체 상태의 상품을 등록 최신순으로 조회합니다. 상품명과 ID, 브랜드, 하위 분류 포함 분류, 상태를 모두 만족하는 상품을 반환합니다.",
+        "operationId": "listAdminProducts",
+        "parameters": [
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "한 페이지의 최대 항목 수",
+            "schema": {
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20,
+              "type": "number"
+            }
+          },
+          {
+            "name": "cursor",
+            "required": false,
+            "in": "query",
+            "description": "같은 검색어의 이전 응답에서 받은 nextCursor입니다. 처음에는 생략하세요.",
+            "schema": {
+              "minLength": 1,
+              "maxLength": 2048,
+              "type": "string"
+            }
+          },
+          {
+            "name": "brandId",
+            "required": false,
+            "in": "query",
+            "description": "브랜드 ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "description": "하위 분류까지 포함할 분류 ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "query",
+            "required": false,
+            "in": "query",
+            "description": "상품명 일부. 앞뒤 공백 제거 후 최대 200자",
+            "schema": {
+              "maxLength": 200,
+              "type": "string"
+            }
+          },
+          {
+            "name": "productId",
+            "required": false,
+            "in": "query",
+            "description": "일치하는 상품 ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "description": "상품 상태. 생략 시 모든 상태",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ACTIVE",
+                "INACTIVE",
+                "DRAFT",
+                "DISCONTINUED"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "관리자 상품 목록 및 검색 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductPage"
+                },
+                "examples": {
+                  "last": {
+                    "summary": "마지막 페이지",
+                    "value": {
+                      "data": [
+                        {
+                          "id": "6e1bded6-e419-4eb2-a0b6-0259adb8ab13",
+                          "name": "글로우 립",
+                          "brandId": "4d40a9fa-8833-4f30-ba31-000000000001",
+                          "brandName": "피치룸",
+                          "categoryId": "a180a1ac-7554-4e0f-ae3a-000000000005",
+                          "productType": "COSMETIC",
+                          "status": "ACTIVE",
+                          "coverImageUrl": "https://images.example.com/profile/01.jpg",
+                          "categoryPath": [
+                            {
+                              "id": "a180a1ac-7554-4e0f-ae3a-000000000001",
+                              "name": "화장품",
+                              "isActive": true
+                            },
+                            {
+                              "id": "a180a1ac-7554-4e0f-ae3a-000000000005",
+                              "name": "립스틱",
+                              "isActive": true
+                            }
+                          ],
+                          "variantCount": 1,
+                          "activeVariantCount": 0,
+                          "createdAt": "2026-12-18T00:00:00.000000Z",
+                          "updatedAt": "2026-12-18T00:00:00.000000Z"
+                        }
+                      ],
+                      "pagination": {
+                        "nextCursor": null
+                      }
+                    }
+                  },
+                  "empty": {
+                    "summary": "조회 결과 없음",
+                    "value": {
+                      "data": [],
+                      "pagination": {
+                        "nextCursor": null
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "검색 조건 또는 커서 오류 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_limit": {
+                    "summary": "limit 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "limit": [
+                            "limit must not be greater than 50"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "CATALOG_CURSOR_INVALID": {
+                    "summary": "CATALOG_CURSOR_INVALID · 상품 조회 커서가 올바르지 않습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATALOG_CURSOR_INVALID",
+                        "message": "상품 조회 커서가 올바르지 않습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다. 관리자 세션을 다시 발급받으세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "임시 비밀번호 변경 후 다시 요청하세요. — 요청 권한 또는 필수 조건을 확인하세요. 오류 코드에 따라 헤더나 계정 상태를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "ADMIN_PASSWORD_CHANGE_REQUIRED · 먼저 비밀번호를 변경하세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_PASSWORD_CHANGE_REQUIRED",
+                        "message": "먼저 비밀번호를 변경하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 또는 이미지 저장소 미설정 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  },
+                  "STORAGE_UNAVAILABLE": {
+                    "summary": "STORAGE_UNAVAILABLE · 상품 이미지 저장소를 사용할 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "STORAGE_UNAVAILABLE",
+                        "message": "상품 이미지 저장소를 사용할 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "summary": "관리자 상품 목록 및 검색",
+        "tags": [
+          "admin-products"
+        ]
+      }
+    },
+    "/api/products/{productId}": {
+      "get": {
+        "description": "전체 옵션과 사진, 회원의 신규 상품 태그 선택 가능 여부와 제한 사유를 확인합니다.",
+        "operationId": "getAdminProduct",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "description": "조회할 상품 ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "관리자 상품 상세 조회 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminProductDetailResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "활성 옵션이 없는 상품",
+                    "value": {
+                      "data": {
+                        "id": "6e1bded6-e419-4eb2-a0b6-0259adb8ab13",
+                        "name": "글로우 립",
+                        "brandId": "4d40a9fa-8833-4f30-ba31-000000000001",
+                        "brandName": "피치룸",
+                        "categoryId": "a180a1ac-7554-4e0f-ae3a-000000000005",
+                        "productType": "COSMETIC",
+                        "status": "ACTIVE",
+                        "coverImageUrl": "https://images.example.com/profile/01.jpg",
+                        "categoryPath": [
+                          {
+                            "id": "a180a1ac-7554-4e0f-ae3a-000000000001",
+                            "name": "화장품",
+                            "isActive": true
+                          },
+                          {
+                            "id": "a180a1ac-7554-4e0f-ae3a-000000000005",
+                            "name": "립스틱",
+                            "isActive": true
+                          }
+                        ],
+                        "variantCount": 1,
+                        "activeVariantCount": 0,
+                        "createdAt": "2026-12-18T00:00:00.000000Z",
+                        "updatedAt": "2026-12-18T00:00:00.000000Z",
+                        "description": null,
+                        "variants": [
+                          {
+                            "id": "94be24ab-3c31-49f7-8749-d0d4b65a4020",
+                            "name": "02 코랄",
+                            "isDefault": false,
+                            "price": 18000,
+                            "sortOrder": 0,
+                            "isActive": false
+                          }
+                        ],
+                        "images": [
+                          {
+                            "id": "21d553c1-17cd-4d80-ac4b-bab123d47567",
+                            "sortOrder": 0,
+                            "url": "https://images.example.com/profile/01.jpg"
+                          }
+                        ],
+                        "isSelectable": false,
+                        "selectionBlockReasons": [
+                          "NO_ACTIVE_VARIANT"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 상품 ID — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_productId": {
+                    "summary": "productId 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "productId": [
+                            "올바른 UUID가 필요합니다."
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다. 관리자 세션을 다시 발급받으세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "임시 비밀번호 변경 후 다시 요청하세요. — 요청 권한 또는 필수 조건을 확인하세요. 오류 코드에 따라 헤더나 계정 상태를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "ADMIN_PASSWORD_CHANGE_REQUIRED · 먼저 비밀번호를 변경하세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_PASSWORD_CHANGE_REQUIRED",
+                        "message": "먼저 비밀번호를 변경하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "존재하지 않는 상품 — 사용 가능한 대상을 찾지 못했습니다. ID와 접근 가능한 항목을 다시 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "PRODUCT_NOT_FOUND": {
+                    "summary": "PRODUCT_NOT_FOUND · 상품을 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "PRODUCT_NOT_FOUND",
+                        "message": "상품을 찾을 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 또는 이미지 저장소 미설정 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  },
+                  "STORAGE_UNAVAILABLE": {
+                    "summary": "STORAGE_UNAVAILABLE · 상품 이미지 저장소를 사용할 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "STORAGE_UNAVAILABLE",
+                        "message": "상품 이미지 저장소를 사용할 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "summary": "관리자 상품 상세 조회",
+        "tags": [
+          "admin-products"
+        ]
       }
     },
     "/api/users/{targetUserId}/follow": {
@@ -17853,6 +18484,368 @@
           }
         },
         "description": "상품과 옵션 및 이미지 등록 결과입니다.",
+        "required": [
+          "data"
+        ]
+      },
+      "AdminCategoryStep": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "분류 ID",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "분류명"
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "해당 단계의 활성 여부"
+          }
+        },
+        "description": "상위부터 연결 분류까지의 각 단계입니다.",
+        "required": [
+          "id",
+          "name",
+          "isActive"
+        ]
+      },
+      "AdminProductSummaryDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "상품 ID",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "상품명"
+          },
+          "status": {
+            "type": "string",
+            "description": "상품 상태",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "DRAFT",
+              "DISCONTINUED"
+            ]
+          },
+          "brandId": {
+            "type": "string",
+            "description": "브랜드 ID",
+            "format": "uuid"
+          },
+          "brandName": {
+            "type": "string",
+            "description": "브랜드명. 참조 누락 시 null",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "연결 분류 ID",
+            "format": "uuid"
+          },
+          "productType": {
+            "type": "string",
+            "description": "상품 종류. 잘못된 경로는 null",
+            "enum": [
+              "COSMETIC",
+              "DEVICE"
+            ],
+            "nullable": true
+          },
+          "categoryPath": {
+            "description": "비활성 단계 포함 분류 경로",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCategoryStep"
+            }
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "description": "대표 사진 주소. 누락 시 null",
+            "nullable": true
+          },
+          "variantCount": {
+            "type": "number",
+            "description": "전체 옵션 수"
+          },
+          "activeVariantCount": {
+            "type": "number",
+            "description": "활성 옵션 수"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "상품 등록 시각",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "상품 수정 시각",
+            "format": "date-time"
+          }
+        },
+        "description": "관리자가 확인할 상품 요약입니다.",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "brandId",
+          "brandName",
+          "categoryId",
+          "productType",
+          "categoryPath",
+          "coverImageUrl",
+          "variantCount",
+          "activeVariantCount",
+          "createdAt",
+          "updatedAt"
+        ]
+      },
+      "AdminProductPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "요청한 페이지의 항목입니다. 결과가 없으면 빈 배열입니다.",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminProductSummaryDto"
+            }
+          },
+          "pagination": {
+            "description": "다음 페이지를 요청하기 위한 위치 정보입니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CursorPageInfo"
+              }
+            ]
+          }
+        },
+        "description": "관리자 상품 검색 결과입니다.",
+        "required": [
+          "data",
+          "pagination"
+        ]
+      },
+      "AdminImageDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "사진 ID",
+            "format": "uuid"
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "표시 순서"
+          },
+          "url": {
+            "type": "string",
+            "description": "300초간 유효한 사진 주소. 키 오류 시 null",
+            "nullable": true
+          }
+        },
+        "description": "관리자 조회용 상품 사진입니다.",
+        "required": [
+          "id",
+          "sortOrder",
+          "url"
+        ]
+      },
+      "AdminVariantDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "게시글 등록 시 productVariantId에 사용할 옵션 ID입니다.",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "색상이나 용량 등 옵션 표시명입니다. 기본 옵션은 기본으로 저장합니다."
+          },
+          "price": {
+            "type": "number",
+            "description": "옵션 가격(원). null은 가격 미입력이고 0원과 구분됩니다.",
+            "nullable": true
+          },
+          "isDefault": {
+            "type": "boolean",
+            "description": "별도 옵션이 없는 상품에 자동 생성한 단일 옵션이면 true입니다."
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "옵션 입력 순서로 0부터 시작합니다."
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "옵션 활성 여부"
+          }
+        },
+        "description": "관리자 조회용 상품 옵션입니다.",
+        "required": [
+          "id",
+          "name",
+          "price",
+          "isDefault",
+          "sortOrder",
+          "isActive"
+        ]
+      },
+      "AdminProductDetailDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "상품 ID",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "상품명"
+          },
+          "status": {
+            "type": "string",
+            "description": "상품 상태",
+            "enum": [
+              "ACTIVE",
+              "INACTIVE",
+              "DRAFT",
+              "DISCONTINUED"
+            ]
+          },
+          "brandId": {
+            "type": "string",
+            "description": "브랜드 ID",
+            "format": "uuid"
+          },
+          "brandName": {
+            "type": "string",
+            "description": "브랜드명. 참조 누락 시 null",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "연결 분류 ID",
+            "format": "uuid"
+          },
+          "productType": {
+            "type": "string",
+            "description": "상품 종류. 잘못된 경로는 null",
+            "enum": [
+              "COSMETIC",
+              "DEVICE"
+            ],
+            "nullable": true
+          },
+          "categoryPath": {
+            "description": "비활성 단계 포함 분류 경로",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminCategoryStep"
+            }
+          },
+          "coverImageUrl": {
+            "type": "string",
+            "description": "대표 사진 주소. 누락 시 null",
+            "nullable": true
+          },
+          "variantCount": {
+            "type": "number",
+            "description": "전체 옵션 수"
+          },
+          "activeVariantCount": {
+            "type": "number",
+            "description": "활성 옵션 수"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "상품 등록 시각",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "상품 수정 시각",
+            "format": "date-time"
+          },
+          "description": {
+            "type": "string",
+            "description": "상품 설명",
+            "nullable": true
+          },
+          "images": {
+            "description": "사진 목록",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminImageDto"
+            }
+          },
+          "variants": {
+            "description": "비활성 포함 옵션 목록",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdminVariantDto"
+            }
+          },
+          "isSelectable": {
+            "type": "boolean",
+            "description": "회원이 신규 태그로 선택할 수 있는지 여부"
+          },
+          "selectionBlockReasons": {
+            "type": "array",
+            "description": "신규 선택 제한 사유. 가능하면 빈 배열",
+            "items": {
+              "type": "string",
+              "enum": [
+                "PRODUCT_NOT_ACTIVE",
+                "BRAND_MISSING",
+                "CATEGORY_PATH_INVALID",
+                "CATEGORY_INACTIVE",
+                "CATEGORY_NOT_LEAF",
+                "NO_ACTIVE_VARIANT"
+              ]
+            }
+          }
+        },
+        "description": "상품 등록 정보와 신규 태그 선택 가능 여부입니다.",
+        "required": [
+          "id",
+          "name",
+          "status",
+          "brandId",
+          "brandName",
+          "categoryId",
+          "productType",
+          "categoryPath",
+          "coverImageUrl",
+          "variantCount",
+          "activeVariantCount",
+          "createdAt",
+          "updatedAt",
+          "description",
+          "images",
+          "variants",
+          "isSelectable",
+          "selectionBlockReasons"
+        ]
+      },
+      "AdminProductDetailResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "요청을 처리한 결과입니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdminProductDetailDto"
+              }
+            ]
+          }
+        },
+        "description": "관리자 상품 상세 조회 결과입니다.",
         "required": [
           "data"
         ]

@@ -72,6 +72,8 @@
 
 `product-category`와 `product` 등록은 admin-api와 통합 OpenAPI에만 연결한다. 상품 등록 및 하위 분류 추가는 같은 카테고리 행을 잠근 뒤 각각 하위 분류 및 기존 상품 유무를 조회한다. 상품은 활성 최하위 분류에 속하며 옵션과 이미지를 하나 이상 포함한다. 저장소 조회는 트랜잭션 전에 수행하고 세 테이블에는 함께 기록한다.
 
+관리자 상품 조회는 [관리자 조회 설계](../../docs/superpowers/specs/2026-12-18-admin-product-query-design.md)에 따라 모든 상태와 비활성 분류·옵션을 포함한다. 회원 상품 조회의 공개 조건을 유지하고 관리자 상세의 선택 가능 여부와 대조한다. 10만 건 성능 검증은 apps/에서 `ADMIN_PRODUCT_LOAD=1 pnpm nx e2e backend --testPathPatterns=product.e2e-spec --outputStyle=static`으로 실행한다.
+
 ### 관리자 인증
 
 `admin`은 계정 상태와 연속 실패 횟수를 관리한다. `admin-auth`는 세션, 로그인 이력, 계정 관리 시나리오를 담당한다. 두 모듈은 관리자 API와 로컬 통합 API에만 연결한다. 관리자 컨트롤러는 `@AdminEndpoint('리소스명')` 형식으로 선언하고 전역 AdminGuard로 보호한다. 비밀번호 검증 후 계정 행을 잠그고 상태와 해시를 재확인한다. 로그인 실패는 트랜잭션이 커밋된 뒤 오류 응답으로 변환한다. 초기 계정 생성과 전원 잠금 해제는 [관리자 CLI](docs/authentication.md#관리자-로그인과-계정-복구)를 사용한다.
