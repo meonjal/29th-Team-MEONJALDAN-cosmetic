@@ -44,6 +44,7 @@ export type AdminProductSummary = {
   coverImageUrl: string | null;
 };
 export type AdminProductDetail = AdminProductSummary & {
+  version: string;
   description: string | null;
   isSelectable: boolean;
   selectionBlockReasons: SelectionBlockReason[];

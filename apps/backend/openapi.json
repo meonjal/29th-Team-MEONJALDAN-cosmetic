@@ -7290,6 +7290,7 @@
                         "activeVariantCount": 0,
                         "createdAt": "2026-12-18T00:00:00.000000Z",
                         "updatedAt": "2026-12-18T00:00:00.000000Z",
+                        "version": "d95be7ed-23ab-4679-8338-813be2f0b945",
                         "description": null,
                         "variants": [
                           {
@@ -18772,6 +18773,11 @@
             "description": "상품 수정 시각",
             "format": "date-time"
           },
+          "version": {
+            "type": "string",
+            "description": "저장 시 비교할 상품 편집 버전",
+            "format": "uuid"
+          },
           "description": {
             "type": "string",
             "description": "상품 설명",
@@ -18826,6 +18832,7 @@
           "activeVariantCount",
           "createdAt",
           "updatedAt",
+          "version",
           "description",
           "images",
           "variants",

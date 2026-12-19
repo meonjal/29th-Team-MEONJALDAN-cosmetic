@@ -50,7 +50,7 @@ export function adminProductsSql(
      : sql``
  }
  page AS MATERIALIZED (
- SELECT p.id,p.name,p.brand_id,p.category_id,p.status,p.created_at,p.updated_at,
+ SELECT p.id,p.version,p.name,p.brand_id,p.category_id,p.status,p.created_at,p.updated_at,
  ${detail ? sql`p.description` : sql`NULL::text`} AS description
  FROM products p WHERE true
  ${productId ? sql`AND p.id=${productId}` : sql``}
@@ -61,7 +61,7 @@ export function adminProductsSql(
  ${after ? sql`AND (p.created_at,p.id)<(${after.at}::timestamptz,${after.id}::uuid)` : sql``}
  ORDER BY p.created_at DESC NULLS LAST,p.id DESC NULLS LAST LIMIT ${detail ? 1 : limit + 1}
  )
- SELECT p.id,p.name,p.status,p.description,p.brand_id AS "brandId",b.name AS "brandName",
+ SELECT p.id,p.version,p.name,p.status,p.description,p.brand_id AS "brandId",b.name AS "brandName",
  p.category_id AS "categoryId",c.product_type AS "productType",coalesce(c.labels,'[]') AS "categoryPath",
  to_char(p.created_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "createdAt",
  to_char(p.updated_at AT TIME ZONE 'UTC','YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "updatedAt",

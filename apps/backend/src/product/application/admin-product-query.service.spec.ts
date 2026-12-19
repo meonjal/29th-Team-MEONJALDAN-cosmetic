@@ -6,6 +6,7 @@ import type { AdminProductRow } from './outbound/admin-product-query.port';
 
 const row: AdminProductRow = {
   id: 'product',
+  version: 'version',
   name: '수분 크림',
   brandId: 'brand',
   brandName: '봄',

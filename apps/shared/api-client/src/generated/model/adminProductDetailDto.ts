@@ -50,6 +50,8 @@ export interface AdminProductDetailDto {
   createdAt: string;
   /** 상품 수정 시각 */
   updatedAt: string;
+  /** 저장 시 비교할 상품 편집 버전 */
+  version: string;
   /**
    * 상품 설명
    * @nullable

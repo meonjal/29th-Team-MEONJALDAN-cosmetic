@@ -650,6 +650,7 @@ export const getGetAdminProductResponseMock = (
       activeVariantCount: faker.number.float({ fractionDigits: 2 }),
       createdAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
       updatedAt: faker.date.past().toISOString().slice(0, 19) + 'Z',
+      version: faker.string.uuid(),
       description: faker.helpers.arrayElement([
         faker.string.alpha({ length: { min: 10, max: 20 } }),
         null,
