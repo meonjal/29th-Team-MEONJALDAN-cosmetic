@@ -4,6 +4,9 @@ import { Transactional } from '@nestjs-cls/transactional';
 import { ProductCategoryCommandPort } from './outbound/product-category-command.port';
 import {
   CategoryParentMissing,
+  CategoryConflict,
+  CategoryMissing,
+  type CategoryPatch,
   CategoryParentUnavailable,
   type CreateProductCategoryCommand,
 } from './index';
@@ -43,5 +46,31 @@ export class ProductCategoryTx {
       isLeaf: true,
       isActive: true,
     };
+  }
+
+  private async current(id: string, version: string) {
+    const row = await this.categories.lockForEdit(id);
+    if (!row) throw new CategoryMissing();
+    if (row.version !== version.toLowerCase())
+      throw new CategoryConflict('CATEGORY_VERSION_CONFLICT');
+    if (!row.valid) throw new CategoryConflict('CATEGORY_PATH_INVALID');
+    return row;
+  }
+  @Transactional()
+  async update(id: string, patch: CategoryPatch) {
+    const current = await this.current(id, patch.version);
+    const next = ProductCategory.edit(current, patch);
+    if (next.version !== current.version)
+      await this.categories.update(id, next);
+    return { id: id.toLowerCase(), version: next.version };
+  }
+  @Transactional()
+  async remove(id: string, version: string) {
+    const current = await this.current(id, version);
+    if (current.isActive) throw new CategoryConflict('CATEGORY_STILL_ACTIVE');
+    const refs = await this.categories.references(id);
+    if (refs.hasChildren) throw new CategoryConflict('CATEGORY_HAS_CHILDREN');
+    if (refs.hasProducts) throw new CategoryConflict('CATEGORY_HAS_PRODUCTS');
+    await this.categories.remove(id);
   }
 }

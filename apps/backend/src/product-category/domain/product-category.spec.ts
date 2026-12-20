@@ -27,3 +27,17 @@ it('하위는 부모의 종류를 따르고 명시한 값이 다르면 거절한
     ProductCategory.register('피부 관리기', 'COSMETIC', root),
   ).toThrow(InvalidProductCategory);
 });
+
+it('정규화 후 같은 값은 버전을 유지하고 0과 false는 저장한다', () => {
+  const current = { name: '립', sortOrder: 20, isActive: true, version: 'v1' };
+  expect(ProductCategory.edit(current, { name: ' 립 ' })).toBe(current);
+  const changed = ProductCategory.edit(current, {
+    sortOrder: 0,
+    isActive: false,
+  });
+  expect(changed).toMatchObject({ name: '립', sortOrder: 0, isActive: false });
+  expect(changed.version).not.toBe(current.version);
+  expect(() => ProductCategory.edit(current, {})).toThrow(
+    InvalidProductCategory,
+  );
+});

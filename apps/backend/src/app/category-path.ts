@@ -22,7 +22,7 @@ async function readPath(db: NodePgDatabase, id: string) {
   ).rows;
 }
 
-// 게시글 발행과 같은 UUID 순서로 잠근다. 하위 분류 생성만 직속 부모를 배타 잠금한다.
+// 게시글 발행과 같은 UUID 순서로 잠근다. 분류 변경과 자식 추가는 대상 행을 처음부터 배타 잠금한다.
 export async function lockCategoryPath(
   db: NodePgDatabase,
   id: string,

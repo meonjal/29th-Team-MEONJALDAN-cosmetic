@@ -6260,6 +6260,678 @@
         ]
       }
     },
+    "/api/product-categories/{categoryId}": {
+      "patch": {
+        "description": "목록에서 읽은 version과 바꿀 이름, 표시 순서 또는 자체 활성 여부를 보냅니다. 하위 설정은 유지됩니다.",
+        "operationId": "updateAdminProductCategory",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "description": "수정할 분류 ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "변경 요청을 보낼 때 문자열 1을 전달하세요."
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCategoryRequest"
+              },
+              "examples": {
+                "edit": {
+                  "summary": "분류 이름과 표시 순서 변경",
+                  "value": {
+                    "version": "e09cc923-86dc-42e3-8500-75360e1e255c",
+                    "name": "립 메이크업",
+                    "sortOrder": 0
+                  }
+                },
+                "hide": {
+                  "summary": "하위 설정을 유지한 채 분류 숨김",
+                  "value": {
+                    "version": "e09cc923-86dc-42e3-8500-75360e1e255c",
+                    "isActive": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "상품 분류 수정 성공",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdatedCategoryResponse"
+                },
+                "examples": {
+                  "success": {
+                    "summary": "분류 수정 완료",
+                    "value": {
+                      "data": {
+                        "id": "a180a1ac-7554-4e0f-ae3a-000000000005",
+                        "version": "de247255-8285-4265-9697-64af24c326d9"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "입력 오류 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_version": {
+                    "summary": "version 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "version": [
+                            "올바른 UUID가 필요합니다."
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "PRODUCT_CATEGORY_INVALID": {
+                    "summary": "PRODUCT_CATEGORY_INVALID · 수정할 항목을 지정하세요.",
+                    "value": {
+                      "error": {
+                        "code": "PRODUCT_CATEGORY_INVALID",
+                        "message": "수정할 항목을 지정하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다. 관리자 세션을 다시 발급받으세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패 — 요청 권한 또는 필수 조건을 확인하세요. 오류 코드에 따라 헤더나 계정 상태를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  },
+                  "ADMIN_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "ADMIN_PASSWORD_CHANGE_REQUIRED · 먼저 비밀번호를 변경하세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_PASSWORD_CHANGE_REQUIRED",
+                        "message": "먼저 비밀번호를 변경하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "존재하지 않는 분류 — 사용 가능한 대상을 찾지 못했습니다. ID와 접근 가능한 항목을 다시 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CATEGORY_NOT_FOUND": {
+                    "summary": "CATEGORY_NOT_FOUND · 분류를 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_NOT_FOUND",
+                        "message": "분류를 찾을 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "버전, 이름 또는 경로 충돌 — 현재 상태와 충돌합니다. 중복 여부와 최신 상태를 확인한 뒤 요청을 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CATEGORY_VERSION_CONFLICT": {
+                    "summary": "CATEGORY_VERSION_CONFLICT · 분류가 변경되었습니다. 목록을 다시 확인하세요.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_VERSION_CONFLICT",
+                        "message": "분류가 변경되었습니다. 목록을 다시 확인하세요."
+                      }
+                    }
+                  },
+                  "CATEGORY_PATH_INVALID": {
+                    "summary": "CATEGORY_PATH_INVALID · 분류 경로가 올바르지 않습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_PATH_INVALID",
+                        "message": "분류 경로가 올바르지 않습니다."
+                      }
+                    }
+                  },
+                  "CATEGORY_NAME_CONFLICT": {
+                    "summary": "CATEGORY_NAME_CONFLICT · 같은 상위 분류에 동일한 이름이 있습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_NAME_CONFLICT",
+                        "message": "같은 상위 분류에 동일한 이름이 있습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 미설정 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "summary": "상품 분류 수정",
+        "tags": [
+          "admin-product-categories"
+        ]
+      },
+      "delete": {
+        "description": "목록의 version을 쿼리로 전달합니다. 자체 비활성 상태이며 모든 상태의 직속 자식과 연결 상품이 없어야 합니다.",
+        "operationId": "deleteAdminProductCategory",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": true,
+            "in": "path",
+            "description": "삭제할 분류 ID",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "name": "version",
+            "required": true,
+            "in": "query",
+            "description": "관리자 분류 목록에서 확인한 편집 버전",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-Protection",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ],
+              "default": "1"
+            },
+            "description": "변경 요청을 보낼 때 문자열 1을 전달하세요."
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "삭제 완료 (응답 본문 없음)",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "잘못된 ID 또는 버전 — 입력 형식 또는 업무 규칙을 확인하고 오류가 있는 필드를 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "invalid_version": {
+                    "summary": "version 필드 검증 오류",
+                    "value": {
+                      "error": {
+                        "code": "VALIDATION_FAILED",
+                        "message": "입력값을 확인하세요.",
+                        "fields": {
+                          "version": [
+                            "올바른 UUID가 필요합니다."
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "관리자 인증 실패 — 인증 정보가 유효하지 않습니다. 로그인 입력이나 세션 만료 여부를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "ADMIN_UNAUTHORIZED": {
+                    "summary": "ADMIN_UNAUTHORIZED · 관리자 인증이 필요합니다. 관리자 세션을 다시 발급받으세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_UNAUTHORIZED",
+                        "message": "관리자 인증이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "요청 권한 또는 CSRF 확인 실패 — 요청 권한 또는 필수 조건을 확인하세요. 오류 코드에 따라 헤더나 계정 상태를 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CSRF_REJECTED": {
+                    "summary": "CSRF_REJECTED · CSRF 방어 헤더가 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "CSRF_REJECTED",
+                        "message": "CSRF 방어 헤더가 필요합니다."
+                      }
+                    }
+                  },
+                  "ADMIN_PASSWORD_CHANGE_REQUIRED": {
+                    "summary": "ADMIN_PASSWORD_CHANGE_REQUIRED · 먼저 비밀번호를 변경하세요.",
+                    "value": {
+                      "error": {
+                        "code": "ADMIN_PASSWORD_CHANGE_REQUIRED",
+                        "message": "먼저 비밀번호를 변경하세요."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "존재하지 않는 분류 — 사용 가능한 대상을 찾지 못했습니다. ID와 접근 가능한 항목을 다시 확인하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CATEGORY_NOT_FOUND": {
+                    "summary": "CATEGORY_NOT_FOUND · 분류를 찾을 수 없습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_NOT_FOUND",
+                        "message": "분류를 찾을 수 없습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "편집 충돌 또는 삭제 조건 미충족 — 현재 상태와 충돌합니다. 중복 여부와 최신 상태를 확인한 뒤 요청을 수정하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "CATEGORY_VERSION_CONFLICT": {
+                    "summary": "CATEGORY_VERSION_CONFLICT · 분류가 변경되었습니다. 목록을 다시 확인하세요.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_VERSION_CONFLICT",
+                        "message": "분류가 변경되었습니다. 목록을 다시 확인하세요."
+                      }
+                    }
+                  },
+                  "CATEGORY_PATH_INVALID": {
+                    "summary": "CATEGORY_PATH_INVALID · 분류 경로가 올바르지 않습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_PATH_INVALID",
+                        "message": "분류 경로가 올바르지 않습니다."
+                      }
+                    }
+                  },
+                  "CATEGORY_STILL_ACTIVE": {
+                    "summary": "CATEGORY_STILL_ACTIVE · 먼저 해당 분류를 비활성화하세요.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_STILL_ACTIVE",
+                        "message": "먼저 해당 분류를 비활성화하세요."
+                      }
+                    }
+                  },
+                  "CATEGORY_HAS_CHILDREN": {
+                    "summary": "CATEGORY_HAS_CHILDREN · 하위 분류가 남아 있습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_HAS_CHILDREN",
+                        "message": "하위 분류가 남아 있습니다."
+                      }
+                    }
+                  },
+                  "CATEGORY_HAS_PRODUCTS": {
+                    "summary": "CATEGORY_HAS_PRODUCTS · 연결된 상품이 남아 있습니다.",
+                    "value": {
+                      "error": {
+                        "code": "CATEGORY_HAS_PRODUCTS",
+                        "message": "연결된 상품이 남아 있습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "서버 내부 오류 — 서버 처리 오류입니다. 변경 요청은 결과를 확인한 뒤 재시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "INTERNAL_ERROR": {
+                    "summary": "INTERNAL_ERROR · 서버에서 요청을 처리하지 못했습니다.",
+                    "value": {
+                      "error": {
+                        "code": "INTERNAL_ERROR",
+                        "message": "서버에서 요청을 처리하지 못했습니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "DB 미설정 — DB 또는 외부 의존 서비스를 사용할 수 없습니다. 잠시 후 다시 시도하세요.",
+            "headers": {
+              "X-Request-Id": {
+                "description": "문제 발생 시 서버 요청을 추적하기 위한 ID입니다.",
+                "schema": {
+                  "type": "string",
+                  "format": "uuid"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiFailureBody"
+                },
+                "examples": {
+                  "DATABASE_UNAVAILABLE": {
+                    "summary": "DATABASE_UNAVAILABLE · DB 연결이 필요합니다.",
+                    "value": {
+                      "error": {
+                        "code": "DATABASE_UNAVAILABLE",
+                        "message": "DB 연결이 필요합니다."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "adminSession": []
+          }
+        ],
+        "summary": "상품 분류 삭제",
+        "tags": [
+          "admin-product-categories"
+        ]
+      }
+    },
     "/api/products/image-upload-urls": {
       "post": {
         "description": "파일마다 발급받은 uploadUrl에 같은 Content-Type으로 바이너리를 직접 PUT하세요. 최대 10 MiB이며 PUT 성공 후 objectKey를 상품 등록의 images에 전달합니다.",
@@ -18630,6 +19302,72 @@
           }
         },
         "description": "방금 등록된 상품 분류와 계층 정보입니다.",
+        "required": [
+          "data"
+        ]
+      },
+      "UpdateCategoryRequest": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "string",
+            "description": "관리자 분류 목록에서 확인한 편집 버전",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string",
+            "description": "같은 부모 아래에서 고유한 이름",
+            "maxLength": 100
+          },
+          "sortOrder": {
+            "type": "number",
+            "description": "형제 사이 표시 순서",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "isActive": {
+            "type": "boolean",
+            "description": "자체 활성 설정. 상위가 비활성이면 회원에게 보이지 않습니다."
+          }
+        },
+        "description": "분류 버전과 변경할 항목을 한 개 이상 보냅니다.",
+        "required": [
+          "version"
+        ]
+      },
+      "UpdatedCategory": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "상품 분류 ID",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "string",
+            "description": "저장 후 버전",
+            "format": "uuid"
+          }
+        },
+        "description": "저장된 분류와 현재 버전입니다.",
+        "required": [
+          "id",
+          "version"
+        ]
+      },
+      "UpdatedCategoryResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "description": "요청을 처리한 결과입니다.",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/UpdatedCategory"
+              }
+            ]
+          }
+        },
+        "description": "분류 편집 결과입니다.",
         "required": [
           "data"
         ]

@@ -70,7 +70,9 @@
 
 ### 상품 카탈로그
 
-`product-category`와 `product` 등록은 admin-api와 통합 OpenAPI에만 연결한다. 상품 등록 및 하위 분류 추가는 같은 카테고리 행을 잠근 뒤 각각 하위 분류 및 기존 상품 유무를 조회한다. 상품은 활성 최하위 분류에 속하며 옵션과 이미지를 하나 이상 포함한다. 저장소 조회는 트랜잭션 전에 수행하고 세 테이블에는 함께 기록한다.
+`product-category`와 `product` 등록은 admin-api와 통합 OpenAPI에만 연결한다. 상품 등록 및 하위 분류 추가는 대상과 조상을 ID 순으로 잠근 뒤 전체 경로의 활성 여부와 각각 하위 분류 및 기존 상품 유무를 다시 조회한다. 상품은 활성 최하위 분류에 속하며 옵션과 이미지를 하나 이상 포함한다. 저장소 조회는 트랜잭션 전에 수행하고 세 테이블에는 함께 기록한다.
+
+[관리자 상품 분류 관리](../../docs/requirements/admin/product-category-management.md)는 수정 본문과 삭제 쿼리의 version을 검사한다. 상위 노출을 변경할 때 자식과 상품을 갱신하지 않는다. 삭제는 비활성 상태에서 자식과 상품이 모두 없을 때만 허용한다. apps/에서 `CATEGORY_LOAD=1 pnpm nx e2e backend --testPathPatterns=category-management --outputStyle=static`으로 분류 1만 건과 상품 10만 건을 검증한다.
 
 관리자 상품 조회는 [관리자 조회 설계](../../docs/superpowers/specs/2026-12-18-admin-product-query-design.md)에 따라 모든 상태와 비활성 분류·옵션을 포함한다. 회원 상품 조회의 공개 조건을 유지하고 관리자 상세의 선택 가능 여부와 대조한다. 10만 건 성능 검증은 apps/에서 `ADMIN_PRODUCT_LOAD=1 pnpm nx e2e backend --testPathPatterns=product.e2e-spec --outputStyle=static`으로 실행한다.
 
