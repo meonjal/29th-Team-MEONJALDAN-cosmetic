@@ -5744,7 +5744,7 @@
     },
     "/api/product-categories": {
       "get": {
-        "description": "부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.",
+        "description": "부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isEffectivelyActive와 isLeaf가 모두 true인 항목을 선택하세요.",
         "operationId": "listAdminProductCategories",
         "parameters": [],
         "responses": {
@@ -5761,6 +5761,9 @@
                     "value": {
                       "data": [
                         {
+                          "version": "e09cc923-86dc-42e3-8500-75360e1e255c",
+                          "isEffectivelyActive": true,
+                          "hasProducts": false,
                           "id": "a180a1ac-7554-4e0f-ae3a-000000000005",
                           "parentId": "a180a1ac-7554-4e0f-ae3a-000000000001",
                           "name": "크림",
@@ -5918,7 +5921,7 @@
         ]
       },
       "post": {
-        "description": "최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.",
+        "description": "최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 상위 경로가 비활성인 분류, 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.",
         "operationId": "createAdminProductCategory",
         "parameters": [
           {
@@ -5976,6 +5979,9 @@
                     "summary": "카테고리 생성",
                     "value": {
                       "data": {
+                        "version": "e09cc923-86dc-42e3-8500-75360e1e255c",
+                        "isEffectivelyActive": true,
+                        "hasProducts": false,
                         "id": "a180a1ac-7554-4e0f-ae3a-000000000005",
                         "parentId": "a180a1ac-7554-4e0f-ae3a-000000000001",
                         "name": "크림",
@@ -18488,6 +18494,19 @@
       "ProductCategoryResponse": {
         "type": "object",
         "properties": {
+          "version": {
+            "type": "string",
+            "description": "분류 자체의 편집 버전",
+            "format": "uuid"
+          },
+          "isEffectivelyActive": {
+            "type": "boolean",
+            "description": "모든 상위 분류와 현재 분류가 활성인 경우에만 참"
+          },
+          "hasProducts": {
+            "type": "boolean",
+            "description": "상태와 무관하게 직접 연결된 상품 존재 여부"
+          },
           "id": {
             "type": "string",
             "description": "하위 분류의 parentId 또는 상품의 categoryId에 사용할 ID입니다.",
@@ -18532,6 +18551,9 @@
         },
         "description": "상품 분류 트리를 구성하는 한 항목입니다.",
         "required": [
+          "version",
+          "isEffectivelyActive",
+          "hasProducts",
           "id",
           "parentId",
           "productType",

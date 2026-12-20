@@ -477,6 +477,9 @@ export const getListAdminProductCategoriesResponseMock = (
     { length: faker.number.int({ min: 1, max: 10 }) },
     (_, i) => i + 1,
   ).map(() => ({
+    version: faker.string.uuid(),
+    isEffectivelyActive: faker.datatype.boolean(),
+    hasProducts: faker.datatype.boolean(),
     id: faker.string.uuid(),
     parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
     productType: faker.helpers.arrayElement(Object.values(ProductType)),
@@ -494,6 +497,9 @@ export const getCreateAdminProductCategoryResponseMock = (
 ): ProductCategoryApiResponse => ({
   data: {
     ...{
+      version: faker.string.uuid(),
+      isEffectivelyActive: faker.datatype.boolean(),
+      hasProducts: faker.datatype.boolean(),
       id: faker.string.uuid(),
       parentId: faker.helpers.arrayElement([faker.string.uuid(), null]),
       productType: faker.helpers.arrayElement(Object.values(ProductType)),

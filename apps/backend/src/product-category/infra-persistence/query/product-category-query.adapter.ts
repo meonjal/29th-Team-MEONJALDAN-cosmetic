@@ -1,4 +1,5 @@
-import { Injectable } from '@nestjs/common';
+import { sql } from 'drizzle-orm';
+import { Injectable, Logger } from '@nestjs/common';
 import { Database } from '../../../app/persistence.module';
 import { productCategories as categories } from '../../../app/schema';
 import type { ProductCategoryQueryPort } from '../../application/outbound/product-category-query.port';
@@ -10,6 +11,8 @@ export class ProductCategoryQueryAdapter implements ProductCategoryQueryPort {
     const rows = await this.db.client
       .select({
         id: categories.id,
+        version: categories.version,
+        hasProducts: sql<boolean>`EXISTS(SELECT FROM products p WHERE p.category_id=product_categories.id)`,
         productType: categories.productType,
         parentId: categories.parentId,
         name: categories.name,
@@ -25,13 +28,37 @@ export class ProductCategoryQueryAdapter implements ProductCategoryQueryPort {
       children.set(row.parentId, siblings);
     }
     const result: ProductCategoryResult[] = [];
-    function visit(parentId: string | null, depth: number) {
+    const visited = new Set<string>();
+    function visit(
+      parentId: string | null,
+      depth: number,
+      parentActive: boolean,
+      type?: ProductCategoryResult['productType'],
+    ) {
       for (const row of children.get(parentId) ?? []) {
-        result.push({ ...row, depth, isLeaf: !children.has(row.id) });
-        visit(row.id, depth + 1);
+        if (
+          depth > 3 ||
+          visited.has(row.id) ||
+          (type && row.productType !== type)
+        )
+          continue;
+        visited.add(row.id);
+        const isEffectivelyActive = parentActive && row.isActive;
+        result.push({
+          ...row,
+          depth,
+          isLeaf: !children.has(row.id),
+          isEffectivelyActive,
+        });
+        visit(row.id, depth + 1, isEffectivelyActive, row.productType);
       }
     }
-    visit(null, 1);
+    visit(null, 1, true);
+    if (visited.size !== rows.length)
+      Logger.error(
+        '잘못된 분류 경로 제외: ' + (rows.length - visited.size),
+        'ProductCategoryQueryAdapter',
+      );
     return result;
   }
 }

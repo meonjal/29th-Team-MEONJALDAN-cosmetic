@@ -10,6 +10,12 @@ import type { ProductType } from './productType';
  * 상품 분류 트리를 구성하는 한 항목입니다.
  */
 export interface ProductCategoryResponse {
+  /** 분류 자체의 편집 버전 */
+  version: string;
+  /** 모든 상위 분류와 현재 분류가 활성인 경우에만 참 */
+  isEffectivelyActive: boolean;
+  /** 상태와 무관하게 직접 연결된 상품 존재 여부 */
+  hasProducts: boolean;
   /** 하위 분류의 parentId 또는 상품의 categoryId에 사용할 ID입니다. */
   id: string;
   /**
