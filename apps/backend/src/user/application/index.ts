@@ -14,3 +14,4 @@ export {
 } from '../domain/profile-photo-upload';
 export * from './inbound/follow-user.usecase';
 export { SelfFollowNotAllowed } from '../domain/follow-pair';
+export * from './inbound/admin-user-query.usecase';

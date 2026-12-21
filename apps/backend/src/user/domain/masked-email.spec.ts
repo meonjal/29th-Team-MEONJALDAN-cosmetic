@@ -5,6 +5,7 @@ it.each([
   ['a@b@c', null],
   ['a@x.io', '***@x.io'],
   ['abc@x.io', 'ab***@x.io'],
+  ['abcd@x.io', 'abc***@x.io'],
   ['beauty@example.com', 'bea***@example.com'],
   ['longid@privaterelay.appleid.com', 'lon***@privaterelay.appleid.com'],
 ])(

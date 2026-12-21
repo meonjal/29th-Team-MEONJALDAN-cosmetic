@@ -406,7 +406,41 @@ const adminProductSummary = {
   createdAt: '2026-12-18T00:00:00.000000Z',
   updatedAt: '2026-12-18T00:00:00.000000Z',
 };
+const adminUserSummary = {
+  userId,
+  nickname: 'Lip01',
+  provider: 'kakao',
+  joinedAt: '2026-12-20T12:00:00.123456Z',
+};
 const operations: Record<string, Responses> = {
+  listAdminUsers: {
+    ...catalogAuth,
+    200: catalogPage(adminUserSummary),
+    400: {
+      ...invalid('limit', '1~50 사이의 정수를 입력하세요.'),
+      ...failure(
+        'ADMIN_USER_CURSOR_INVALID',
+        '회원 조회 커서가 올바르지 않습니다.',
+      ),
+    },
+  },
+  getAdminUser: {
+    ...catalogAuth,
+    200: success('회원 상세', {
+      ...adminUserSummary,
+      maskedEmail: 'lip***@example.com',
+      profilePhotoCount: 0,
+      interests: [],
+      preferredBrands: [],
+      postCount: 3,
+      commentCount: 2,
+      followerCount: 7,
+      followingCount: 1,
+    }),
+    400: memberIdError,
+    404: failure('USER_NOT_FOUND', '회원을 찾을 수 없습니다.'),
+  },
+
   updateAdminProduct: {
     ...productAuth,
     200: success('상품 저장 완료', {

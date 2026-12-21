@@ -87,9 +87,10 @@ for (const [worker, paths] of [
       '/api',
       '/api/brands',
       '/api/users/me/profile',
+      '/api/users/id',
       '/api/administrator',
       '/api/admin-other',
-      '/api/admin/../users',
+      '/api/admin/../users/me/account',
       '/health/private',
     ],
   ],
@@ -153,7 +154,7 @@ test('admin Swagger rejects writes and unrelated paths', async () => {
     '/docs-admin',
     '/docs-json/other',
     '/docs/private',
-    '/docs/../api/users',
+    '/docs/../api/users/me/profile',
     '/docs/swagger-ui-init.js.map',
   ]) {
     assert.equal(
@@ -201,9 +202,13 @@ test('every OpenAPI operation reaches only its own service', async () => {
       const isAdmin =
         operation.operationId === 'loginAdmin' ||
         operation.security?.some((s) => 'adminSession' in s);
-      const req = new Request(origin + path.replace(/\{[^}]+\}/g, 'id'), {
-        method: verb.toUpperCase(),
-      });
+      const req = new Request(
+        origin +
+          path.replace(/\{[^}]+\}/g, '28c229c8-87dd-4af3-a5a5-2e482a58a0db'),
+        {
+          method: verb.toUpperCase(),
+        },
+      );
       const expected = isAdmin ? 'COSMETIC_ADMIN_API' : 'COSMETIC_USER_API';
       const env = { [expected]: { fetch: () => new Response(expected) } };
       assert.equal(
@@ -300,5 +305,78 @@ test('member catalog and following feed reads and preflights only reach the user
       assert.equal(response.status, 204);
       assert.equal((await admin.fetch(new Request(url, init), {})).status, 404);
     }
+  }
+});
+
+test('관리자 회원 조회와 사전 요청만 관리자 API로 전달한다', async () => {
+  const id = '11111111-1111-4111-8111-111111111111';
+  for (const path of [
+    '/api/users',
+    '/api/users/',
+    '/api/users/' + id,
+    '/api/users/' + id + '/',
+  ]) {
+    for (const method of [
+      'GET',
+      'OPTIONS',
+      'POST',
+      'PATCH',
+      'DELETE',
+      'HEAD',
+    ]) {
+      const init = {
+        method,
+        headers: { 'Access-Control-Request-Method': 'GET' },
+      };
+      const req = new Request(origin + path + '?limit=3', init);
+      const result = await admin.fetch(req.clone(), {
+        COSMETIC_ADMIN_API: {
+          fetch(r) {
+            assert.equal(new URL(r.url).search, '?limit=3');
+            return new Response(null, { status: 204 });
+          },
+        },
+      });
+      assert.equal(
+        result.status,
+        ['GET', 'OPTIONS'].includes(method) ? 204 : 404,
+      );
+      assert.equal((await user.fetch(req, {})).status, 404);
+    }
+    assert.equal(
+      (
+        await admin.fetch(
+          new Request(origin + path, {
+            method: 'OPTIONS',
+            headers: { 'Access-Control-Request-Method': 'PATCH' },
+          }),
+          {},
+        )
+      ).status,
+      404,
+    );
+  }
+  for (const [method, path] of [
+    ['GET', 'me/profile'],
+    ['POST', 'social-login'],
+    ['POST', 'logout'],
+    ['GET', id + '/profile'],
+    ['PUT', id + '/follow'],
+    ['GET', id + '/followers'],
+    ['GET', id + '/followings'],
+    ['GET', id + '/posts'],
+  ]) {
+    const req = new Request(origin + '/api/users/' + path, { method });
+    assert.equal((await admin.fetch(req.clone(), {})).status, 404);
+    assert.equal(
+      (
+        await user.fetch(req, {
+          COSMETIC_USER_API: {
+            fetch: () => new Response(null, { status: 204 }),
+          },
+        })
+      ).status,
+      204,
+    );
   }
 });

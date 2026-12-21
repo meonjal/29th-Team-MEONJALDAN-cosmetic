@@ -31,6 +31,8 @@ import type {
   AdminProductPage,
   AdminResetResponse,
   AdminResponse,
+  AdminUserDetailResponse,
+  AdminUserPage,
   ApiFailureBody,
   BrandApiResponse,
   BrandPageResponse,
@@ -56,6 +58,7 @@ import type {
   IssueUploadApiResponse,
   IssueUploadRequest,
   ListAdminProductsParams,
+  ListAdminUsersParams,
   ListBrandPostsParams,
   ListCatalogProductCategoriesParams,
   ListCatalogProductVariantsParams,
@@ -1784,6 +1787,335 @@ export function useGetAdminHistory<
   queryKey: DataTag<QueryKey, TData, TError>;
 } {
   const queryOptions = getGetAdminHistoryQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListAdminUsersUrl = (params?: ListAdminUsersParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/users?${stringifiedParams}`
+    : `/api/users`;
+};
+
+/**
+ * 조건을 모두 만족하는 회원을 가입 최신순으로 조회합니다. 시각이 없는 회원은 마지막에 표시하며 가입 기간 지정 시 제외합니다.
+ * @summary 관리자 회원 목록 및 검색
+ */
+export const listAdminUsers = async (
+  params?: ListAdminUsersParams,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminUserPage> => {
+  return http<AdminUserPage>(getListAdminUsersUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListAdminUsersQueryKey = (params?: ListAdminUsersParams) => {
+  return [`/api/users`, ...(params ? [params] : [])] as const;
+};
+
+export const getListAdminUsersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listAdminUsers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminUsersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListAdminUsersQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listAdminUsers>>> = ({
+    signal,
+  }) => listAdminUsers(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listAdminUsers>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListAdminUsersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listAdminUsers>>
+>;
+export type ListAdminUsersQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 조건을 모두 만족하는 회원을 가입 최신순으로 조회합니다. 시각이 없는 회원은 마지막에 표시하며 가입 기간 지정 시 제외합니다.
+ * @summary 관리자 회원 목록 및 검색
+ */
+export function useListAdminUsers<
+  TData = Awaited<ReturnType<typeof listAdminUsers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params: undefined | ListAdminUsersParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminUsers>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminUsers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 조건을 모두 만족하는 회원을 가입 최신순으로 조회합니다. 시각이 없는 회원은 마지막에 표시하며 가입 기간 지정 시 제외합니다.
+ * @summary 관리자 회원 목록 및 검색
+ */
+export function useListAdminUsers<
+  TData = Awaited<ReturnType<typeof listAdminUsers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminUsersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listAdminUsers>>,
+          TError,
+          Awaited<ReturnType<typeof listAdminUsers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 조건을 모두 만족하는 회원을 가입 최신순으로 조회합니다. 시각이 없는 회원은 마지막에 표시하며 가입 기간 지정 시 제외합니다.
+ * @summary 관리자 회원 목록 및 검색
+ */
+export function useListAdminUsers<
+  TData = Awaited<ReturnType<typeof listAdminUsers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminUsersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 조건을 모두 만족하는 회원을 가입 최신순으로 조회합니다. 시각이 없는 회원은 마지막에 표시하며 가입 기간 지정 시 제외합니다.
+ * @summary 관리자 회원 목록 및 검색
+ */
+export function useListAdminUsers<
+  TData = Awaited<ReturnType<typeof listAdminUsers>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  params?: ListAdminUsersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listAdminUsers>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getListAdminUsersQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetAdminUserUrl = (userId: string) => {
+  return `/api/users/${userId}`;
+};
+
+/**
+ * 회원의 연결 계정과 프로필, 삭제된 글과 댓글을 제외한 활동 수를 조회합니다.
+ * @summary 관리자 회원 상세 조회
+ */
+export const getAdminUser = async (
+  userId: string,
+  options?: Parameters<typeof http>[1],
+): Promise<AdminUserDetailResponse> => {
+  return http<AdminUserDetailResponse>(getGetAdminUserUrl(userId), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getGetAdminUserQueryKey = (userId: string) => {
+  return [`/api/users/${userId}`] as const;
+};
+
+export const getGetAdminUserQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdminUser>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdminUser>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAdminUserQueryKey(userId);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdminUser>>> = ({
+    signal,
+  }) => getAdminUser(userId, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: userId !== null && userId !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAdminUser>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAdminUserQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdminUser>>
+>;
+export type GetAdminUserQueryError = ErrorType<ApiFailureBody>;
+
+/**
+ * 회원의 연결 계정과 프로필, 삭제된 글과 댓글을 제외한 활동 수를 조회합니다.
+ * @summary 관리자 회원 상세 조회
+ */
+export function useGetAdminUser<
+  TData = Awaited<ReturnType<typeof getAdminUser>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdminUser>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminUser>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminUser>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원의 연결 계정과 프로필, 삭제된 글과 댓글을 제외한 활동 수를 조회합니다.
+ * @summary 관리자 회원 상세 조회
+ */
+export function useGetAdminUser<
+  TData = Awaited<ReturnType<typeof getAdminUser>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdminUser>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdminUser>>,
+          TError,
+          Awaited<ReturnType<typeof getAdminUser>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원의 연결 계정과 프로필, 삭제된 글과 댓글을 제외한 활동 수를 조회합니다.
+ * @summary 관리자 회원 상세 조회
+ */
+export function useGetAdminUser<
+  TData = Awaited<ReturnType<typeof getAdminUser>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdminUser>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * 회원의 연결 계정과 프로필, 삭제된 글과 댓글을 제외한 활동 수를 조회합니다.
+ * @summary 관리자 회원 상세 조회
+ */
+export function useGetAdminUser<
+  TData = Awaited<ReturnType<typeof getAdminUser>>,
+  TError = ErrorType<ApiFailureBody>,
+>(
+  userId: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAdminUser>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetAdminUserQueryOptions(userId, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<
     TData,

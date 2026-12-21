@@ -1,3 +1,4 @@
+import { AdminUserQueryModule } from '../user/admin-user-query.module';
 import { AdminAuthModule } from '../admin-auth/admin-auth.module';
 import { ProductModule } from '../product/product.module';
 import { ProductCategoryModule } from '../product-category/product-category.module';
@@ -13,6 +14,7 @@ import { AdminInterestController } from '../interest/presentation/admin-interest
   imports: [
     PersistenceModule,
     AdminAuthModule,
+    AdminUserQueryModule,
     ApiCoreModule,
     InterestModule,
     BrandModule,
