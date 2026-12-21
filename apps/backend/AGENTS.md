@@ -68,6 +68,10 @@
 
 운영에서는 `backend:build-user-api`와 `backend:build-admin-api`를 독립적으로 빌드하고 배포한다. 두 서비스 모두 `/api` 아래에 등록하며 통합 앱에서는 HTTP 메서드와 경로 조합을 중복하지 않는다. 공통 상태 확인 경로와 PostgreSQL 스키마를 공유한다. 로컬 통합 실행과 OpenAPI 생성에는 기존 AppModule을 사용한다. 경로 변경 시 두 실행 모듈과 통합 계약의 일치 여부를 `api-boundaries.e2e-spec.ts`에서 검증한다.
 
+### 관리자 회원 조회
+
+[관리자 회원 조회](../../docs/requirements/admin/user-query.md)는 AdminUserQueryModule을 관리자와 통합 앱에만 연결한다. 최초 가입 동의 시각을 기준으로 조회하고 기록이 없으면 마지막으로 정렬한다. 목록은 이메일을 읽지 않고 상세는 기존 maskEmail을 적용한다. apps/에서 `ADMIN_USER_LOAD=1 pnpm nx e2e backend --testPathPatterns=admin-user-query --outputStyle=static`으로 회원 10만 명의 목록·검색·상세 실행 계획과 응답 시간을 측정한다.
+
 ### 상품 카탈로그
 
 `product-category`와 `product` 등록은 admin-api와 통합 OpenAPI에만 연결한다. 상품 등록 및 하위 분류 추가는 대상과 조상을 ID 순으로 잠근 뒤 전체 경로의 활성 여부와 각각 하위 분류 및 기존 상품 유무를 다시 조회한다. 상품은 활성 최하위 분류에 속하며 옵션과 이미지를 하나 이상 포함한다. 저장소 조회는 트랜잭션 전에 수행하고 세 테이블에는 함께 기록한다.

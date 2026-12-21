@@ -1,3 +1,4 @@
+import { AdminUserQueryModule } from '../user/admin-user-query.module';
 import { ProductCatalogModule } from '../product/product-catalog.module';
 import { CatalogCategoryModule } from '../product-category/catalog-category.module';
 import { PostCommentModule } from '../post-comment/post-comment.module';
@@ -39,6 +40,7 @@ class CatalogHttpModule {}
 @Module({
   imports: [
     AdminAuthModule,
+    AdminUserQueryModule,
     ApiCoreModule,
     CatalogHttpModule,
     UserModule,

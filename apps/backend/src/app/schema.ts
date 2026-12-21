@@ -146,6 +146,7 @@ export const userConsents = pgTable(
       .notNull(),
   },
   (t) => [
+    index('user_consents_recent_idx').on(t.acceptedAt.desc(), t.userId.desc()),
     check(
       'user_consents_policy_version_check',
       sql`length(${t.policyVersion}) > 0`,
@@ -471,6 +472,9 @@ export const postComments = pgTable(
       'post_comments_content_check',
       sql`char_length(${t.content}) between 1 and 200 and ${t.content} ~ '[^[:space:]]'`,
     ),
+    index('post_comments_active_author_idx')
+      .on(t.userId, t.postId)
+      .where(sql`${t.deletedAt} IS NULL`),
     index('post_comments_active_idx')
       .on(t.postId, t.createdAt, t.id)
       .where(sql`${t.deletedAt} IS NULL`),

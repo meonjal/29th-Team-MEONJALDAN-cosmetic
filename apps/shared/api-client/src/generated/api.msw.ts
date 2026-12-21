@@ -25,6 +25,7 @@ import {
   getGetAdminHistoryResponseMock,
   getGetAdminProductResponseMock,
   getGetAdminResponseMock,
+  getGetAdminUserResponseMock,
   getGetCatalogProductResponseMock,
   getGetCurrentAdminResponseMock,
   getGetMyAccountResponseMock,
@@ -38,6 +39,7 @@ import {
   getIssueStorageUploadUrlResponseMock,
   getListAdminProductCategoriesResponseMock,
   getListAdminProductsResponseMock,
+  getListAdminUsersResponseMock,
   getListAdminsResponseMock,
   getListBrandPostsResponseMock,
   getListCatalogProductCategoriesResponseMock,
@@ -78,6 +80,8 @@ import type {
   AdminProductPage,
   AdminResetResponse,
   AdminResponse,
+  AdminUserDetailResponse,
+  AdminUserPage,
   BrandApiResponse,
   BrandPageResponse,
   CatalogCategoriesResponse,
@@ -143,6 +147,8 @@ export {
   getEnableAdminResponseMock,
   getResetAdminPasswordResponseMock,
   getGetAdminHistoryResponseMock,
+  getListAdminUsersResponseMock,
+  getGetAdminUserResponseMock,
   getCreateAdminInterestResponseMock,
   getListInterestsResponseMock,
   getUpdateAdminInterestResponseMock,
@@ -523,6 +529,54 @@ export const getGetAdminHistoryMockHandler = (
             ? await overrideResponse(info)
             : overrideResponse
           : getGetAdminHistoryResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getListAdminUsersMockHandler = (
+  overrideResponse?:
+    | AdminUserPage
+    | ((
+        info: Parameters<HttpResponseResolver>[0],
+      ) => Promise<AdminUserPage> | AdminUserPage),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get(
+    '*/api/users',
+    async (info: Parameters<HttpResponseResolver>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getListAdminUsersResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getGetAdminUserMockHandler = (
+  overrideResponse?:
+    | AdminUserDetailResponse
+    | ((
+        info: Parameters<HttpResponseResolver<{ userId: string }>>[0],
+      ) => Promise<AdminUserDetailResponse> | AdminUserDetailResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.get<{ userId: string }>(
+    '*/api/users/:userId',
+    async (info: Parameters<HttpResponseResolver<{ userId: string }>>[0]) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getGetAdminUserResponseMock(),
         { status: 200 },
       );
     },
@@ -1971,6 +2025,8 @@ export const getCosmeticAPIMock = () => [
   getEnableAdminMockHandler(),
   getResetAdminPasswordMockHandler(),
   getGetAdminHistoryMockHandler(),
+  getListAdminUsersMockHandler(),
+  getGetAdminUserMockHandler(),
   getCreateAdminInterestMockHandler(),
   getListInterestsMockHandler(),
   getUpdateAdminInterestMockHandler(),

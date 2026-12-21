@@ -60,6 +60,8 @@ bash tools/scripts/deploy/deploy-worker.sh user
 bash tools/scripts/deploy/deploy-worker.sh admin
 ```
 
+회원 조회는 백엔드 배포 후 사용자·관리자 Worker를 각각 갱신한다. 관리자 Worker는 `GET /api/users`와 `GET /api/users/{회원 UUID}` 및 두 요청의 GET 사전 요청을 허용한다. 로그아웃 상태에서 두 경로는 관리자 도메인에서 401, 사용자 도메인에서 404여야 한다. `GET /api/users/me/profile`은 사용자 도메인에서 401, 관리자 도메인에서 404여야 한다. `/api/users` 전체를 관리자 경로로 지정하면 회원 로그인과 프로필도 차단되므로 정확한 경로만 분리한다.
+
 관리자 Worker는 `/api` 아래의 관리자 인증·계정·상품·상품 분류 및 브랜드·관심사 변경 요청과 두 상태 검사를 허용한다. [관리자 Swagger](https://cosmetic-admin-api.meonjaldan.workers.dev/docs)와 화면에 필요한 정적 파일, `/docs-json` 및 `/docs-yaml`은 GET·HEAD로 공개한다. 문서에서 관리자 API를 실행할 때도 기존 세션과 CSRF 검증을 적용한다. Swagger UI 업그레이드 시 정적 파일 경로를 Worker 허용 목록과 대조한다. 사용자 Worker는 관리자 경로를 차단한다. 두 주소에서 각각 `/health/liveness`와 `/health/readiness`를 확인한다. 인증이 없는 관리자 정보 요청은 401, 교차 요청은 원본 서버에 도달하지 않고 404가 나와야 한다.
 
 ### 운영 검증과 복구

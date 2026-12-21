@@ -15,6 +15,8 @@ import type {
   AdminProductPage,
   AdminResetResponse,
   AdminResponse,
+  AdminUserDetailResponse,
+  AdminUserPage,
   BrandApiResponse,
   BrandPageResponse,
   CatalogCategoriesResponse,
@@ -371,6 +373,86 @@ export const getGetAdminHistoryResponseMock = (
       offset: faker.number.float({ fractionDigits: 2 }),
       limit: faker.number.float({ fractionDigits: 2 }),
       total: faker.number.float({ fractionDigits: 2 }),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getListAdminUsersResponseMock = (
+  overrideResponse: Partial<Extract<AdminUserPage, object>> = {},
+): AdminUserPage => ({
+  data: Array.from(
+    { length: faker.number.int({ min: 1, max: 10 }) },
+    (_, i) => i + 1,
+  ).map(() => ({
+    userId: faker.string.uuid(),
+    nickname: faker.helpers.arrayElement([
+      faker.string.alpha({ length: { min: 10, max: 20 } }),
+      null,
+    ]),
+    provider: faker.helpers.arrayElement([
+      faker.helpers.arrayElement(['kakao', 'apple'] as const),
+      null,
+    ]),
+    joinedAt: faker.helpers.arrayElement([
+      faker.date.past().toISOString().slice(0, 19) + 'Z',
+      null,
+    ]),
+  })),
+  pagination: {
+    ...{
+      nextCursor: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+    },
+  },
+  ...overrideResponse,
+});
+
+export const getGetAdminUserResponseMock = (
+  overrideResponse: Partial<Extract<AdminUserDetailResponse, object>> = {},
+): AdminUserDetailResponse => ({
+  data: {
+    ...{
+      userId: faker.string.uuid(),
+      nickname: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      provider: faker.helpers.arrayElement([
+        faker.helpers.arrayElement(['kakao', 'apple'] as const),
+        null,
+      ]),
+      joinedAt: faker.helpers.arrayElement([
+        faker.date.past().toISOString().slice(0, 19) + 'Z',
+        null,
+      ]),
+      maskedEmail: faker.helpers.arrayElement([
+        faker.string.alpha({ length: { min: 10, max: 20 } }),
+        null,
+      ]),
+      profilePhotoCount: faker.number.float({ fractionDigits: 2 }),
+      interests: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+      preferredBrands: Array.from(
+        { length: faker.number.int({ min: 1, max: 10 }) },
+        (_, i) => i + 1,
+      ).map(() => ({
+        id: faker.string.uuid(),
+        name: faker.string.alpha({ length: { min: 10, max: 20 } }),
+        sortOrder: faker.number.float({ fractionDigits: 2 }),
+      })),
+      postCount: faker.number.float({ fractionDigits: 2 }),
+      commentCount: faker.number.float({ fractionDigits: 2 }),
+      followerCount: faker.number.float({ fractionDigits: 2 }),
+      followingCount: faker.number.float({ fractionDigits: 2 }),
     },
   },
   ...overrideResponse,

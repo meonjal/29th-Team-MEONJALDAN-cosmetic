@@ -778,7 +778,21 @@ describe('POST /api/users/social-login', () => {
     const first = await login({ ...body, appleName: '사과' })
       .expect(200)
       .expect('Cache-Control', 'no-store');
+    const { headers: operator } = await adminFixture(app);
+    const member = () =>
+      request(app.getHttpServer())
+        .get('/api/users/' + first.body.data.userId)
+        .set(operator)
+        .expect(200);
+    const before = (await member()).body.data;
+    expect(before.provider).toBe('apple');
+    expect(before.joinedAt).toBeTruthy();
     const second = await login(await loginBody('apple', '123')).expect(200);
+    expect((await member()).body.data.joinedAt).toBe(before.joinedAt);
+    await request(app.getHttpServer())
+      .get('/api/users')
+      .set(sessionHeaders(second.headers))
+      .expect(401);
     expect(second.body.data.userId).toEqual(first.body.data.userId);
     expect(second.body.data).not.toHaveProperty('accessToken');
     const auth = sessionHeaders(second.headers);

@@ -21,7 +21,17 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
       await app.init();
       if (forbidden)
         await request(app.getHttpServer()).post(forbidden).expect(404);
+      if (root === UserApiModule) {
+        for (const path of [
+          '/api/users',
+          '/api/users/28c229c8-87dd-4af3-a5a5-2e482a58a0db',
+        ])
+          await request(app.getHttpServer()).get(path).expect(404);
+      }
       if (root === AdminApiModule) {
+        await request(app.getHttpServer())
+          .get('/api/users/me/profile')
+          .expect(404);
         await request(app.getHttpServer())
           .get('/api/users/me/notifications')
           .expect(404);
@@ -106,6 +116,14 @@ it('각 실행 모듈은 자기 경로와 공통 헬스 체크만 제공한다',
         expect(auth[key]).toMatchObject({ type: 'apiKey', in: 'cookie', name });
         if (service !== 'local')
           expect(document.info.description).toContain(name);
+      }
+      for (const path of ['/api/users', '/api/users/{userId}']) {
+        if (service === 'user-api')
+          expect(document.paths[path]).toBeUndefined();
+        else
+          expect(document.paths[path].get?.security).toContainEqual({
+            adminSession: [],
+          });
       }
       const following = document.paths['/api/users/me/following-posts'];
       if (service === 'admin-api') expect(following).toBeUndefined();
