@@ -16,6 +16,7 @@
 | 회원   | [인앱 알림과 수신 설정](requirements/user/notification.md)                     | 가입 시 어떤 설정을 만들고 누구에게 알리는가?             |
 | 관리자 | [로그인과 잠금](requirements/admin/authentication.md)                          | 언제 잠기고 누가 해제하는가?                              |
 | 관리자 | [계정 관리](requirements/admin/admin-management.md)                            | 초기화와 재활성화의 효과는 어떻게 다른가?                 |
+| 관리자 | [회원 목록·검색·상세](requirements/admin/user-query.md)                        | 회원 문의 시 어떤 정보와 활동 수치를 확인할 수 있는가?    |
 | 공통   | [브랜드](requirements/brand.md)                                                | 어떤 브랜드를 삭제할 수 있는가?                           |
 | 공통   | [관심사](requirements/interest.md)                                             | 이름을 바꾸면 기존 선택은 어떻게 되는가?                  |
 | 상품   | [분류와 상품 등록](requirements/product.md)                                    | 옵션이 없는 상품은 어떻게 등록하는가?                     |
