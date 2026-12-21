@@ -2728,7 +2728,7 @@ export const getListAdminProductCategoriesUrl = () => {
 };
 
 /**
- * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isEffectivelyActive와 isLeaf가 모두 true인 항목을 선택하세요.
  * @summary 상품 분류 목록 조회
  */
 export const listAdminProductCategories = async (
@@ -2779,7 +2779,7 @@ export type ListAdminProductCategoriesQueryResult = NonNullable<
 export type ListAdminProductCategoriesQueryError = ErrorType<ApiFailureBody>;
 
 /**
- * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isEffectivelyActive와 isLeaf가 모두 true인 항목을 선택하세요.
  * @summary 상품 분류 목록 조회
  */
 export function useListAdminProductCategories<
@@ -2809,7 +2809,7 @@ export function useListAdminProductCategories<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isEffectivelyActive와 isLeaf가 모두 true인 항목을 선택하세요.
  * @summary 상품 분류 목록 조회
  */
 export function useListAdminProductCategories<
@@ -2839,7 +2839,7 @@ export function useListAdminProductCategories<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isEffectivelyActive와 isLeaf가 모두 true인 항목을 선택하세요.
  * @summary 상품 분류 목록 조회
  */
 export function useListAdminProductCategories<
@@ -2861,7 +2861,7 @@ export function useListAdminProductCategories<
   queryKey: DataTag<QueryKey, TData, TError>;
 };
 /**
- * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isActive와 isLeaf가 모두 true인 항목을 선택하세요.
+ * 부모 다음에 하위 항목이 이어지는 목록입니다. parentId와 depth로 트리를 구성하고 상품 등록에는 isEffectivelyActive와 isLeaf가 모두 true인 항목을 선택하세요.
  * @summary 상품 분류 목록 조회
  */
 export function useListAdminProductCategories<
@@ -2897,7 +2897,7 @@ export const getCreateAdminProductCategoryUrl = () => {
 };
 
 /**
- * 최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.
+ * 최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 상위 경로가 비활성인 분류, 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.
  * @summary 상품 분류 등록
  */
 export const createAdminProductCategory = async (
@@ -2967,7 +2967,7 @@ export type CreateAdminProductCategoryMutationVariables = {
 };
 
 /**
- * 최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.
+ * 최상위는 productType이 필수이고 하위는 부모의 종류를 상속합니다. 최대 3단계이며 상위 경로가 비활성인 분류, 비활성 분류나 상품이 연결된 분류에는 하위를 만들 수 없습니다. 같은 부모 아래 이름 중복은 409입니다.
  * @summary 상품 분류 등록
  */
 export const useCreateAdminProductCategory = <

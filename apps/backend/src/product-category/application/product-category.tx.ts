@@ -33,7 +33,15 @@ export class ProductCategoryTx {
       parentCategory,
       sortOrder,
     );
-    await this.categories.insert(category);
-    return { ...category, depth, isLeaf: true, isActive: true };
+    const version = await this.categories.insert(category);
+    return {
+      ...category,
+      version,
+      hasProducts: false,
+      isEffectivelyActive: true,
+      depth,
+      isLeaf: true,
+      isActive: true,
+    };
   }
 }

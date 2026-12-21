@@ -3,6 +3,14 @@ import { ApiSchema, ApiProperty } from '@nestjs/swagger';
 import { ApiResponse } from '../../../app/http/success-response';
 @ApiSchema({ description: '상품 분류 트리를 구성하는 한 항목입니다.' })
 class ProductCategoryResponse {
+  @ApiProperty({ description: '분류 자체의 편집 버전', format: 'uuid' })
+  version!: string;
+  @ApiProperty({
+    description: '모든 상위 분류와 현재 분류가 활성인 경우에만 참',
+  })
+  isEffectivelyActive!: boolean;
+  @ApiProperty({ description: '상태와 무관하게 직접 연결된 상품 존재 여부' })
+  hasProducts!: boolean;
   @ApiProperty({
     description:
       '하위 분류의 parentId 또는 상품의 categoryId에 사용할 ID입니다.',

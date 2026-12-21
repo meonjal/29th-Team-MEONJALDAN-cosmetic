@@ -156,6 +156,9 @@ function adminExamples(
 const brands = adminExamples('BRAND', '브랜드', brand);
 const interests = adminExamples('INTEREST', '관심사', interest);
 const category = {
+  version: 'e09cc923-86dc-42e3-8500-75360e1e255c',
+  isEffectivelyActive: true,
+  hasProducts: false,
   id: 'a180a1ac-7554-4e0f-ae3a-000000000005',
   parentId: 'a180a1ac-7554-4e0f-ae3a-000000000001',
   name: '크림',

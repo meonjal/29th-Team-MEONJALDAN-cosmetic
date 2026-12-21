@@ -11,6 +11,9 @@ export class CreateProductCategoryCommand {
   ) {}
 }
 export type ProductCategoryResult = ProductCategory & {
+  version: string;
+  isEffectivelyActive: boolean;
+  hasProducts: boolean;
   depth: number;
   isLeaf: boolean;
   isActive: boolean;

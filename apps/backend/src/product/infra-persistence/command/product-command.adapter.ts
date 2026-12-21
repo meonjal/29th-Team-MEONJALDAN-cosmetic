@@ -1,3 +1,4 @@
+import { lockCategoryPath } from '../../../app/category-path';
 import { Injectable } from '@nestjs/common';
 import { TransactionHost } from '@nestjs-cls/transactional';
 import { persistProductEdit } from './persist-product-edit';
@@ -30,19 +31,14 @@ export class ProductCommandAdapter implements ProductCommandPort {
   }
   async lockCategory(id: string) {
     const db = this.host.tx;
-    // 하위 분류 추가와 같은 행을 잠근 다음 새 스냅샷으로 자식 유무를 확인한다.
-    const [category] = await db
-      .select({ isActive: productCategories.isActive })
-      .from(productCategories)
-      .where(eq(productCategories.id, id))
-      .for('share');
-    if (!category) return null;
+    const path = await lockCategoryPath(db, id, 'share');
+    if (!path) return null;
     const [child] = await db
       .select({ id: productCategories.id })
       .from(productCategories)
       .where(eq(productCategories.parentId, id))
       .limit(1);
-    return { ...category, hasChildren: !!child };
+    return { isActive: path.isEffectivelyActive, hasChildren: !!child };
   }
   async insert({ variants, images, ...row }: Product) {
     const db = this.host.tx;

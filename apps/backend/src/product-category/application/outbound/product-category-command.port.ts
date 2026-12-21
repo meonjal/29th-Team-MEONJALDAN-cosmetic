@@ -9,5 +9,5 @@ export abstract class ProductCategoryCommandPort {
     isActive: boolean;
     hasProducts: boolean;
   } | null>;
-  abstract insert(category: ProductCategory): Promise<void>;
+  abstract insert(category: ProductCategory): Promise<string>;
 }

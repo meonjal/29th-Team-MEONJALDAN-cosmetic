@@ -197,6 +197,7 @@ const auditColumns = () => ({
 export const productCategories = pgTable(
   'product_categories',
   {
+    version: uuid().defaultRandom().notNull(),
     id: uuid().primaryKey(),
     parentId: uuid('parent_id'),
     productType: text('product_type', {
