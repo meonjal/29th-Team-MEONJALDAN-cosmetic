@@ -1,7 +1,26 @@
+import { uuidParam } from '../../app/http/validation';
+import {
+  CategoryVersionRequest,
+  UpdateCategoryRequest,
+  UpdatedCategoryResponse,
+} from './dto/update-category.dto';
 import { AdminEndpoint } from '../../app/http/admin-endpoint';
-import { Body, Post, UseGuards, UseFilters, Get } from '@nestjs/common';
+import {
+  Body,
+  Patch,
+  Param,
+  Delete,
+  Query,
+  HttpCode,
+  Post,
+  UseGuards,
+  UseFilters,
+  Get,
+} from '@nestjs/common';
 import {
   ApiOperation,
+  ApiParam,
+  ApiNoContentResponse,
   ApiBadRequestResponse,
   ApiConflictResponse,
   ApiCreatedResponse,
@@ -66,5 +85,49 @@ export class AdminProductCategoryController {
         ),
       ),
     };
+  }
+
+  @Patch(':categoryId')
+  @ApiParam({
+    name: 'categoryId',
+    format: 'uuid',
+    description: '수정할 분류 ID',
+  })
+  @ApiOperation({
+    summary: '상품 분류 수정',
+    description:
+      '목록에서 읽은 version과 바꿀 이름, 표시 순서 또는 자체 활성 여부를 보냅니다. 하위 설정은 유지됩니다.',
+  })
+  @ApiOkResponse({ type: UpdatedCategoryResponse })
+  @ApiBadRequestResponse({ description: '입력 오류' })
+  @ApiNotFoundResponse({ description: '존재하지 않는 분류' })
+  @ApiConflictResponse({ description: '버전, 이름 또는 경로 충돌' })
+  async updateAdminProductCategory(
+    @Param('categoryId', uuidParam('categoryId')) id: string,
+    @Body() body: UpdateCategoryRequest,
+  ): Promise<UpdatedCategoryResponse> {
+    return { data: await this.useCase.update(id, body) };
+  }
+  @Delete(':categoryId')
+  @HttpCode(204)
+  @ApiParam({
+    name: 'categoryId',
+    format: 'uuid',
+    description: '삭제할 분류 ID',
+  })
+  @ApiOperation({
+    summary: '상품 분류 삭제',
+    description:
+      '목록의 version을 쿼리로 전달합니다. 자체 비활성 상태이며 모든 상태의 직속 자식과 연결 상품이 없어야 합니다.',
+  })
+  @ApiNoContentResponse({ description: '삭제 완료' })
+  @ApiBadRequestResponse({ description: '잘못된 ID 또는 버전' })
+  @ApiNotFoundResponse({ description: '존재하지 않는 분류' })
+  @ApiConflictResponse({ description: '편집 충돌 또는 삭제 조건 미충족' })
+  deleteAdminProductCategory(
+    @Param('categoryId', uuidParam('categoryId')) id: string,
+    @Query() query: CategoryVersionRequest,
+  ) {
+    return this.useCase.remove(id, query.version);
   }
 }

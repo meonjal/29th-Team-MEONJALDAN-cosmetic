@@ -1,3 +1,4 @@
+import { raceAtCategory } from './category-race';
 import { measureCatalog } from './catalog-load';
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
@@ -608,4 +609,91 @@ INSERT INTO product_variants(id,product_id,name,is_default,sort_order) SELECT ge
       () => measureCatalog(app, cookie, sign),
       240000,
     );
+  const adminCategories = '/api/product-categories';
+  const adminApi = () => request(admin.getHttpServer());
+  const category = async (id: string) =>
+    (
+      await adminApi().get(adminCategories).set(adminHeaders).expect(200)
+    ).body.data.find((c: { id: string }) => c.id === id);
+  const toggle = (id: string, version: string, isActive: boolean) =>
+    adminApi()
+      .patch(adminCategories + '/' + id)
+      .set(adminHeaders)
+      .send({ version, isActive });
+  it('상위 분류의 변경은 회원 탐색과 신규 태그에만 반영하고 기존 글을 보존한다', async () => {
+    const p = await register();
+    const rootRow = await category(root);
+    const leafRow = await category(leaf);
+    const adminProduct = async () =>
+      (
+        await adminApi()
+          .get('/api/products/' + p.id)
+          .set(adminHeaders)
+          .expect(200)
+      ).body.data;
+    const initial = await adminProduct();
+    const option = p.variants[0].id;
+    const published = await publish(await media(), option).expect(201);
+    const path = '/api/posts/' + published.body.data.id;
+    const before = (await list(path)).data.productTags;
+    const hidden = await toggle(root, rootRow.version, false).expect(200);
+    expect(await category(leaf)).toMatchObject({
+      version: leafRow.version,
+      isActive: true,
+      isEffectivelyActive: false,
+    });
+    expect(
+      (await list(categories)).data.map((c: { id: string }) => c.id),
+    ).not.toContain(leaf);
+    expect((await list()).data).toEqual([]);
+    await get(detail(p.id)).expect(404);
+    await get(variants(p.id)).expect(404);
+    expect(await adminProduct()).toMatchObject({
+      version: initial.version,
+      status: 'ACTIVE',
+      selectionBlockReasons: ['CATEGORY_INACTIVE'],
+    });
+    expect((await list(path)).data.productTags).toEqual(before);
+    const upload = await media();
+    await publish(upload, option).expect(404);
+    const child = await toggle(leaf, leafRow.version, false).expect(200);
+    await toggle(root, hidden.body.data.version, true).expect(200);
+    expect((await list()).data).toEqual([]);
+    await toggle(leaf, child.body.data.version, true).expect(200);
+    await get(detail(p.id)).expect(200);
+    await publish(upload, option).expect(201);
+    await api()
+      .patch(adminCategories + '/' + root)
+      .set('Cookie', cookie)
+      .set('X-CSRF-Protection', '1')
+      .send({ version: rootRow.version, isActive: false })
+      .expect(404);
+    await api()
+      .delete(adminCategories + '/' + root)
+      .query({ version: rootRow.version })
+      .set('X-CSRF-Protection', '1')
+      .expect(404);
+  });
+  it.each([true, false])(
+    '상위 숨김 선점 여부 %s에 따라 발행 시점의 선택 가능 여부를 확인한다',
+    async (hideFirst) => {
+      const p = await register();
+      const target = await category(root);
+      const hide = toggle(root, target.version, false),
+        send = publish(await media(), p.variants[0].id);
+      const pair = await raceAtCategory(
+        app.get(Database),
+        root,
+        hideFirst ? hide : send,
+        hideFirst ? send : hide,
+      );
+      expect(pair[hideFirst ? 0 : 1].status).toBe(200);
+      expect(pair[hideFirst ? 1 : 0].status).toBe(hideFirst ? 404 : 201);
+      expect(await db.query('SELECT FROM posts')).toHaveLength(
+        hideFirst ? 0 : 1,
+      );
+      expect((await list()).data).toEqual([]);
+    },
+    20000,
+  );
 });

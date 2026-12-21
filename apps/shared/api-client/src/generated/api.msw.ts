@@ -61,6 +61,7 @@ import {
   getUnlockAdminResponseMock,
   getUpdateAdminBrandResponseMock,
   getUpdateAdminInterestResponseMock,
+  getUpdateAdminProductCategoryResponseMock,
   getUpdateAdminProductResponseMock,
   getUpdateNotificationSettingsResponseMock,
   getUpdatePostCommentResponseMock,
@@ -120,11 +121,13 @@ import type {
   SocialLoginRequest,
   UnreadNotificationCountResponse,
   UpdateBrandRequest,
+  UpdateCategoryRequest,
   UpdateInterestRequest,
   UpdateNotificationSettingsRequest,
   UpdatePostCommentRequest,
   UpdatePostCommentResponse,
   UpdateProductRequest,
+  UpdatedCategoryResponse,
   UpdatedProductResponse,
 } from './model';
 
@@ -148,6 +151,7 @@ export {
   getUpdateAdminBrandResponseMock,
   getListAdminProductCategoriesResponseMock,
   getCreateAdminProductCategoryResponseMock,
+  getUpdateAdminProductCategoryResponseMock,
   getIssueAdminProductImageUploadResponseMock,
   getCreateAdminProductResponseMock,
   getListAdminProductsResponseMock,
@@ -783,6 +787,59 @@ export const getCreateAdminProductCategoryMockHandler = (
           : getCreateAdminProductCategoryResponseMock(),
         { status: 201 },
       );
+    },
+    options,
+  );
+};
+
+export const getUpdateAdminProductCategoryMockHandler = (
+  overrideResponse?:
+    | UpdatedCategoryResponse
+    | ((
+        info: Parameters<
+          HttpResponseResolver<{ categoryId: string }, UpdateCategoryRequest>
+        >[0],
+      ) => Promise<UpdatedCategoryResponse> | UpdatedCategoryResponse),
+  options?: RequestHandlerOptions,
+) => {
+  return http.patch<{ categoryId: string }, UpdateCategoryRequest>(
+    '*/api/product-categories/:categoryId',
+    async (
+      info: Parameters<
+        HttpResponseResolver<{ categoryId: string }, UpdateCategoryRequest>
+      >[0],
+    ) => {
+      return HttpResponse.json(
+        overrideResponse !== undefined
+          ? typeof overrideResponse === 'function'
+            ? await overrideResponse(info)
+            : overrideResponse
+          : getUpdateAdminProductCategoryResponseMock(),
+        { status: 200 },
+      );
+    },
+    options,
+  );
+};
+
+export const getDeleteAdminProductCategoryMockHandler = (
+  overrideResponse?:
+    | void
+    | ((
+        info: Parameters<HttpResponseResolver<{ categoryId: string }>>[0],
+      ) => Promise<void> | void),
+  options?: RequestHandlerOptions,
+) => {
+  return http.delete<{ categoryId: string }>(
+    '*/api/product-categories/:categoryId',
+    async (
+      info: Parameters<HttpResponseResolver<{ categoryId: string }>>[0],
+    ) => {
+      if (typeof overrideResponse === 'function') {
+        await overrideResponse(info);
+      }
+
+      return new HttpResponse(null, { status: 204 });
     },
     options,
   );
@@ -1924,6 +1981,8 @@ export const getCosmeticAPIMock = () => [
   getDeleteAdminBrandMockHandler(),
   getListAdminProductCategoriesMockHandler(),
   getCreateAdminProductCategoryMockHandler(),
+  getUpdateAdminProductCategoryMockHandler(),
+  getDeleteAdminProductCategoryMockHandler(),
   getIssueAdminProductImageUploadMockHandler(),
   getCreateAdminProductMockHandler(),
   getListAdminProductsMockHandler(),

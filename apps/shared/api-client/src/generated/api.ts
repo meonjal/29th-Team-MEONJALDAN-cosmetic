@@ -47,6 +47,7 @@ import type {
   CreatePostResponse,
   CreateProductCategoryRequest,
   CreateProductRequest,
+  DeleteAdminProductCategoryParams,
   FollowPageResponse,
   GetAdminHistoryParams,
   InterestApiResponse,
@@ -91,11 +92,13 @@ import type {
   SocialLoginRequest,
   UnreadNotificationCountResponse,
   UpdateBrandRequest,
+  UpdateCategoryRequest,
   UpdateInterestRequest,
   UpdateNotificationSettingsRequest,
   UpdatePostCommentRequest,
   UpdatePostCommentResponse,
   UpdateProductRequest,
+  UpdatedCategoryResponse,
   UpdatedProductResponse,
 } from './model';
 
@@ -2992,6 +2995,229 @@ export const useCreateAdminProductCategory = <
 > => {
   return useMutation(
     getCreateAdminProductCategoryMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getUpdateAdminProductCategoryUrl = (categoryId: string) => {
+  return `/api/product-categories/${categoryId}`;
+};
+
+/**
+ * 목록에서 읽은 version과 바꿀 이름, 표시 순서 또는 자체 활성 여부를 보냅니다. 하위 설정은 유지됩니다.
+ * @summary 상품 분류 수정
+ */
+export const updateAdminProductCategory = async (
+  categoryId: string,
+  updateCategoryRequest: UpdateCategoryRequest,
+  options?: Parameters<typeof http>[1],
+): Promise<UpdatedCategoryResponse> => {
+  return http<UpdatedCategoryResponse>(
+    getUpdateAdminProductCategoryUrl(categoryId),
+    {
+      ...options,
+      method: 'PATCH',
+      headers: getHeaders(
+        { 'Content-Type': 'application/json' },
+        options?.headers,
+      ),
+      body: JSON.stringify(updateCategoryRequest),
+    },
+  );
+};
+
+export const getUpdateAdminProductCategoryMutationKey = () =>
+  ['updateAdminProductCategory'] as const;
+
+export const getUpdateAdminProductCategoryMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdminProductCategory>>,
+    TError,
+    UpdateAdminProductCategoryMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdminProductCategory>>,
+  TError,
+  UpdateAdminProductCategoryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getUpdateAdminProductCategoryMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdminProductCategory>>,
+    UpdateAdminProductCategoryMutationVariables
+  > = (props) => {
+    const { categoryId, data } = props ?? {};
+
+    return updateAdminProductCategory(categoryId, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdminProductCategoryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdminProductCategory>>
+>;
+export type UpdateAdminProductCategoryMutationBody = UpdateCategoryRequest;
+export type UpdateAdminProductCategoryMutationError = ErrorType<ApiFailureBody>;
+export type UpdateAdminProductCategoryMutationVariables = {
+  categoryId: string;
+  data: UpdateCategoryRequest;
+};
+
+/**
+ * 목록에서 읽은 version과 바꿀 이름, 표시 순서 또는 자체 활성 여부를 보냅니다. 하위 설정은 유지됩니다.
+ * @summary 상품 분류 수정
+ */
+export const useUpdateAdminProductCategory = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdminProductCategory>>,
+      TError,
+      UpdateAdminProductCategoryMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdminProductCategory>>,
+  TError,
+  UpdateAdminProductCategoryMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getUpdateAdminProductCategoryMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getDeleteAdminProductCategoryUrl = (
+  categoryId: string,
+  params: DeleteAdminProductCategoryParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/product-categories/${categoryId}?${stringifiedParams}`
+    : `/api/product-categories/${categoryId}`;
+};
+
+/**
+ * 목록의 version을 쿼리로 전달합니다. 자체 비활성 상태이며 모든 상태의 직속 자식과 연결 상품이 없어야 합니다.
+ * @summary 상품 분류 삭제
+ */
+export const deleteAdminProductCategory = async (
+  categoryId: string,
+  params: DeleteAdminProductCategoryParams,
+  options?: Parameters<typeof http>[1],
+): Promise<void> => {
+  return http<void>(getDeleteAdminProductCategoryUrl(categoryId, params), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getDeleteAdminProductCategoryMutationKey = () =>
+  ['deleteAdminProductCategory'] as const;
+
+export const getDeleteAdminProductCategoryMutationOptions = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteAdminProductCategory>>,
+    TError,
+    DeleteAdminProductCategoryMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof http>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteAdminProductCategory>>,
+  TError,
+  DeleteAdminProductCategoryMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeleteAdminProductCategoryMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      'mutationKey' in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteAdminProductCategory>>,
+    DeleteAdminProductCategoryMutationVariables
+  > = (props) => {
+    const { categoryId, params } = props ?? {};
+
+    return deleteAdminProductCategory(categoryId, params, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteAdminProductCategoryMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteAdminProductCategory>>
+>;
+
+export type DeleteAdminProductCategoryMutationError = ErrorType<ApiFailureBody>;
+export type DeleteAdminProductCategoryMutationVariables = {
+  categoryId: string;
+  params: DeleteAdminProductCategoryParams;
+};
+
+/**
+ * 목록의 version을 쿼리로 전달합니다. 자체 비활성 상태이며 모든 상태의 직속 자식과 연결 상품이 없어야 합니다.
+ * @summary 상품 분류 삭제
+ */
+export const useDeleteAdminProductCategory = <
+  TError = ErrorType<ApiFailureBody>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof deleteAdminProductCategory>>,
+      TError,
+      DeleteAdminProductCategoryMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof http>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof deleteAdminProductCategory>>,
+  TError,
+  DeleteAdminProductCategoryMutationVariables,
+  TContext
+> => {
+  return useMutation(
+    getDeleteAdminProductCategoryMutationOptions(options),
     queryClient,
   );
 };

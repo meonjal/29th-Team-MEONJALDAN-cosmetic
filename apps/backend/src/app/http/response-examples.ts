@@ -168,6 +168,13 @@ const category = {
   isLeaf: true,
   sortOrder: 40,
 };
+const categoryConflicts = {
+  ...failure(
+    'CATEGORY_VERSION_CONFLICT',
+    '분류가 변경되었습니다. 목록을 다시 확인하세요.',
+  ),
+  ...failure('CATEGORY_PATH_INVALID', '분류 경로가 올바르지 않습니다.'),
+};
 const catalogAuth = { 401: brands.create[401], 503: brands.create[503] };
 const imageKey = 'products/33333333-3333-4333-8333-333333333333.webp';
 const productAuth = {
@@ -638,6 +645,36 @@ const operations: Record<string, Responses> = {
     },
   },
 
+  updateAdminProductCategory: {
+    ...catalogAuth,
+    200: success('분류 수정 완료', {
+      id: category.id,
+      version: 'de247255-8285-4265-9697-64af24c326d9',
+    }),
+    400: {
+      ...invalid('version', '올바른 UUID가 필요합니다.'),
+      ...failure('PRODUCT_CATEGORY_INVALID', '수정할 항목을 지정하세요.'),
+    },
+    404: failure('CATEGORY_NOT_FOUND', '분류를 찾을 수 없습니다.'),
+    409: {
+      ...categoryConflicts,
+      ...failure(
+        'CATEGORY_NAME_CONFLICT',
+        '같은 상위 분류에 동일한 이름이 있습니다.',
+      ),
+    },
+  },
+  deleteAdminProductCategory: {
+    ...catalogAuth,
+    400: invalid('version', '올바른 UUID가 필요합니다.'),
+    404: failure('CATEGORY_NOT_FOUND', '분류를 찾을 수 없습니다.'),
+    409: {
+      ...categoryConflicts,
+      ...failure('CATEGORY_STILL_ACTIVE', '먼저 해당 분류를 비활성화하세요.'),
+      ...failure('CATEGORY_HAS_CHILDREN', '하위 분류가 남아 있습니다.'),
+      ...failure('CATEGORY_HAS_PRODUCTS', '연결된 상품이 남아 있습니다.'),
+    },
+  },
   listAdminProductCategories: {
     ...catalogAuth,
     200: success('카테고리 목록', [category]),

@@ -84,6 +84,17 @@ export const requestExamples: Record<
     order: example('순서만 변경', { sortOrder: 20 }),
     rename: example('이름만 변경', { name: '피치룸 뷰티' }),
   },
+  updateAdminProductCategory: {
+    edit: example('분류 이름과 표시 순서 변경', {
+      version: 'e09cc923-86dc-42e3-8500-75360e1e255c',
+      name: '립 메이크업',
+      sortOrder: 0,
+    }),
+    hide: example('하위 설정을 유지한 채 분류 숨김', {
+      version: 'e09cc923-86dc-42e3-8500-75360e1e255c',
+      isActive: false,
+    }),
+  },
   createAdminProductCategory: {
     root: example('최상위 분류와 상품 종류 지정', {
       name: '홈케어 기기',

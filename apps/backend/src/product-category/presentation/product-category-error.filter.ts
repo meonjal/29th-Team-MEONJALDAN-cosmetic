@@ -5,12 +5,16 @@ import {
 } from '@nestjs/common';
 import { replyError } from '../../app/http/error-response';
 import {
+  CategoryConflict,
+  CategoryMissing,
   InvalidProductCategory,
   CategoryParentMissing,
   CategoryParentUnavailable,
   CategoryNameConflict,
 } from '../application';
 @Catch(
+  CategoryConflict,
+  CategoryMissing,
   InvalidProductCategory,
   CategoryParentMissing,
   CategoryParentUnavailable,
@@ -19,12 +23,24 @@ import {
 export class ProductCategoryErrorFilter implements ExceptionFilter {
   catch(
     error:
+      | CategoryConflict
+      | CategoryMissing
       | InvalidProductCategory
       | CategoryParentMissing
       | CategoryParentUnavailable
       | CategoryNameConflict,
     host: ArgumentsHost,
   ) {
+    if (error instanceof CategoryMissing)
+      return replyError(host, 404, {
+        code: 'CATEGORY_NOT_FOUND',
+        message: '분류를 찾을 수 없습니다.',
+      });
+    if (error instanceof CategoryConflict)
+      return replyError(host, 409, {
+        code: error.code,
+        message: error.message,
+      });
     if (error instanceof CategoryParentMissing)
       return replyError(host, 404, {
         code: 'CATEGORY_PARENT_NOT_FOUND',

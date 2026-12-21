@@ -47,6 +47,7 @@ import type {
   SocialLoginApiResponse,
   UnreadNotificationCountResponse,
   UpdatePostCommentResponse,
+  UpdatedCategoryResponse,
   UpdatedProductResponse,
 } from './model';
 
@@ -510,6 +511,13 @@ export const getCreateAdminProductCategoryResponseMock = (
       depth: faker.number.float({ min: 1, max: 3, fractionDigits: 2 }),
     },
   },
+  ...overrideResponse,
+});
+
+export const getUpdateAdminProductCategoryResponseMock = (
+  overrideResponse: Partial<Extract<UpdatedCategoryResponse, object>> = {},
+): UpdatedCategoryResponse => ({
+  data: { ...{ id: faker.string.uuid(), version: faker.string.uuid() } },
   ...overrideResponse,
 });
 
