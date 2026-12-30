@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import { PRODUCTS, productOf } from '../data/products';
+import { FEED, reviewOf } from '../data/reviews';
+import { feedOf, findProducts, findReviews, headlineOf, josa } from './feed';
+
+const me = { skinType: '수부지' as const, concerns: ['트러블' as const] };
+
+test('나와 닮은 피드는 피부타입과 고민이 모두 같은 사람이 맨 앞이고, 아무도 빠지지 않는다', () => {
+  const feed = feedOf(FEED, 'similar', me);
+  assert.equal(feed[0].id, 'pad-cushion');
+  assert.equal(feed.length, FEED.length);
+});
+
+test('랭킹은 많이 저장한 순서다', () => {
+  const saves = feedOf(FEED, 'ranking', me).map((r) => r.saves);
+  assert.deepEqual(
+    saves,
+    [...saves].sort((a, b) => b - a),
+  );
+});
+
+test('화면에서 이어지는 리뷰와 제품이 모두 있다', () => {
+  const rows = PRODUCTS.flatMap((p) => [
+    ...(p.combos ?? []),
+    ...(p.colors ?? []).flatMap((c) => c.combos ?? []),
+  ]);
+  const swaps = FEED.flatMap((r) => r.swaps ?? []);
+  assert.ok(rows.length && swaps.length);
+  for (const { reviewId } of [...rows, ...swaps]) {
+    const review = reviewOf(reviewId);
+    assert.ok(review, reviewId);
+    review.steps.forEach(productOf);
+  }
+  for (const p of PRODUCTS) p.together?.forEach(productOf);
+});
+
+test('제품 화면의 조합에는 그 제품이 들어 있다', () => {
+  for (const p of PRODUCTS) {
+    for (const { reviewId } of p.combos ?? []) {
+      assert.ok(
+        reviewOf(reviewId)?.steps.some((s) => s.productId === p.slug),
+        `${p.slug}: ${reviewId}`,
+      );
+    }
+  }
+});
+
+test('제품, 고민, 바른 때로 찾는다', () => {
+  assert.equal(findProducts(PRODUCTS, '선크림').length, 3);
+  const sun = findReviews(FEED, '선크림');
+  assert.ok(
+    sun.length >= 2 &&
+      sun.every((r) => r.steps.some((s) => productOf(s).category === '선크림')),
+  );
+  assert.ok(
+    findReviews(FEED, '트러블').every((r) => r.concerns?.includes('트러블')),
+  );
+  assert.ok(findReviews(FEED, '자기 전').length > 0);
+  assert.deepEqual(findReviews(FEED, ' '), []);
+});
+
+test('받침에 맞는 조사를 붙인다', () => {
+  assert.equal(josa('딸기우유', '이', '가'), '딸기우유가');
+  assert.equal(josa('선크림', '이', '가'), '선크림이');
+  assert.equal(josa('수부지', '으로', '로'), '수부지로');
+  assert.equal(josa('건성', '으로', '로'), '건성으로');
+});
+
+test('내 리뷰 제목은 바른 순서와 결과로 만든다', () => {
+  assert.equal(
+    headlineOf([productOf('crayon'), productOf('tint')], '안 번져요'),
+    '크레용 다음에 틴트,\n안 번져요',
+  );
+  assert.equal(
+    headlineOf([productOf('tint')], '안 번져요'),
+    '틴트,\n안 번져요',
+  );
+});

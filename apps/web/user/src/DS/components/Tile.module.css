@@ -1,0 +1,44 @@
+.tile {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 64px;
+  color: var(--secondary);
+  font: var(--t-caption1);
+  white-space: nowrap;
+}
+.tile > span {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+}
+.tile[data-shape='square'] {
+  font: var(--t-label1);
+}
+.tile[data-shape='square'] > span {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--r-20);
+}
+.tile:active > span {
+  scale: 0.9;
+}
+.tile {
+  transition: opacity var(--fade);
+}
+.tile > span {
+  box-shadow: inset 0 0 0 1px transparent;
+  transition:
+    var(--press),
+    box-shadow var(--fade);
+}
+/* 고른 것만 얇은 분홍 선을 두르고, 나머지는 한발 물러난다 */
+.tile[aria-pressed='true'] > span {
+  box-shadow: inset 0 0 0 1px var(--pink-300);
+}
+:has(> .tile[aria-pressed='true']) > .tile[aria-pressed='false'] {
+  opacity: 0.6;
+}

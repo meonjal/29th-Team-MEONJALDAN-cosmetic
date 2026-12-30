@@ -1,0 +1,40 @@
+.start,
+.found {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  padding-bottom: calc(32px + var(--bottom));
+}
+.start section,
+.found section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.start section + section:last-child:not(:nth-child(2)) {
+  margin-top: -4px;
+}
+.found {
+  gap: 16px;
+}
+.products {
+  margin: 0 var(--inset);
+  padding: 16px 12px;
+  border-radius: var(--r-20);
+  background: var(--surface);
+}
+/* 검색칸이 늘어나는 동안 아래 묶음이 하나씩 올라온다 */
+.start section {
+  animation: var(--in-rise);
+  animation-delay: 0.12s;
+}
+.start {
+  --from: 28px;
+  --in-rise: rise 0.6s var(--ease) backwards;
+}
+.start section:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.start section:nth-child(3) {
+  animation-delay: 0.28s;
+}

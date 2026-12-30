@@ -1,0 +1,20 @@
+.results {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  font: var(--t-body1-medium);
+}
+.results li + li::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 13px;
+  margin: 0 12px;
+  background: var(--separator);
+  vertical-align: -1px;
+}
+.results span {
+  margin-left: 4px;
+  color: var(--caption);
+  font: var(--t-label1-medium);
+}

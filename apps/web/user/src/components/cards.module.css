@@ -1,0 +1,12 @@
+.art {
+  object-fit: contain;
+}
+.count {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: var(--tertiary);
+  font: var(--t-label1);
+  pointer-events: none;
+}

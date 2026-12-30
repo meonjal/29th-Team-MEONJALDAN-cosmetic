@@ -1,0 +1,155 @@
+.screen {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 430px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--bg);
+  overflow-x: clip;
+}
+
+.glow {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+/* 시안 좌표에서 상태바 44px를 뺀 값이라, 상태바가 있으면 그만큼 다시 내린다 */
+.glow img {
+  position: absolute;
+  top: calc(-211px + var(--safe-top));
+  left: 50%;
+  max-width: none;
+  translate: -50% 0;
+}
+.glow[data-glow='landing'] img {
+  top: calc(-84px + var(--safe-top));
+  left: -10.67%;
+  width: 121.34%;
+  opacity: 0.9;
+  transform-origin: 50% 0;
+  translate: none;
+  will-change: transform;
+}
+/* 핑크 양쪽 자락이 서로 다른 박자로 늘어났다 줄며 물결처럼 일렁인다 */
+.glow[data-glow='landing'] img:first-child {
+  mask-image: linear-gradient(90deg, #000 42%, transparent 58%);
+  animation: sway-left 8s ease-in-out infinite;
+}
+.glow[data-glow='landing'] img:last-child {
+  mask-image: linear-gradient(90deg, transparent 42%, #000 58%);
+  animation: sway-right 10s ease-in-out infinite;
+}
+@keyframes sway-left {
+  30% {
+    transform: scale(1.08, 1.24) skewX(-6deg);
+  }
+  65% {
+    transform: scale(1.03, 0.84) skewX(5deg);
+  }
+}
+@keyframes sway-right {
+  25% {
+    transform: scale(1.03, 0.82) skewX(-5deg);
+  }
+  70% {
+    transform: scale(1.1, 1.18) skewX(6deg);
+  }
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: calc(8px + var(--safe-top)) var(--inset) 0;
+}
+.top > p {
+  margin-left: auto;
+  padding-right: 6px;
+  color: var(--tertiary);
+  font: var(--t-label1-semibold);
+}
+
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.back[data-over] {
+  position: sticky;
+  z-index: 4;
+  top: calc(8px + var(--safe-top));
+  margin: calc(8px + var(--safe-top)) 0 calc(-52px - var(--safe-top))
+    var(--inset);
+}
+
+.bottom {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding: 8px var(--inset) var(--bottom);
+  /* 아이폰 사파리는 여기 바탕색으로 주소창 줄을 칠한다. 없으면 검은 버튼 색을 가져간다.
+     색을 글자 모양으로만 칠해(버튼 뒤라 안 보인다) 위쪽이 흐려지는 모양은 그대로 둔다. */
+  background:
+    linear-gradient(#f2f2f200, var(--bg) 47px) border-box,
+    var(--bg) text;
+  box-shadow: 0 8px var(--bg); /* 사파리 주소창 줄과의 틈으로 뒤 내용이 비치지 않게 한다 */
+}
+.back {
+  transition: var(--press);
+}
+.back:active {
+  scale: 0.9;
+}
+.back img {
+  transition: transform 0.28s var(--spring);
+}
+.back:active img {
+  transform: translateX(-3px);
+}
+.bottom[data-enter] {
+  animation: var(--in-rise);
+}
+.glow {
+  animation: var(--in-fade);
+}
+/* 홈의 핑크는 제자리에 머물다가 화면을 내리는 만큼(--away: 0에서 1) 옅어진다 */
+.glow[data-glow='home'] {
+  position: fixed;
+  right: auto;
+  left: 50%;
+  width: 100%;
+  max-width: 430px;
+  opacity: calc(1 - var(--away, 0));
+  translate: -50% 0;
+  will-change: opacity;
+}
+/* 화면이 앱보다 넓으면 핑크가 양옆에서 네모나게 잘리지 않게 풀어 준다. 딱 맞는 폭에서 풀면 끝에 가는 선이 남아 바깥으로 40px 넓힌다. */
+@media (min-width: 431px) {
+  .glow[data-glow='landing'] {
+    inset: 0 -40px;
+    mask-image: linear-gradient(
+      90deg,
+      transparent 40px,
+      #000 28%,
+      #000 72%,
+      transparent calc(100% - 40px)
+    );
+  }
+  .glow[data-glow='landing'] img {
+    left: calc(50% - 261px);
+    width: 522px;
+  }
+}

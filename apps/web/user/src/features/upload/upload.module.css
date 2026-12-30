@@ -1,0 +1,109 @@
+.inputs {
+  display: grid;
+  gap: 12px;
+}
+.kinds {
+  display: grid;
+  gap: 8px;
+}
+.photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.photos button {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--r-12);
+}
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -4px -14px;
+}
+.colors {
+  margin: 12px 0 -4px;
+}
+.addProduct {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: var(--t-body1-semibold);
+}
+.addProduct span {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-12);
+  background: var(--fill);
+}
+.comment {
+  display: block;
+  width: 100%;
+  resize: none;
+  field-sizing: content;
+}
+.pick {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  pointer-events: none;
+}
+.pick[data-on] {
+  background: var(--picked-solid);
+}
+.manual {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: var(--r-20);
+  background: var(--surface);
+  color: var(--tertiary);
+  font: var(--t-label1);
+}
+.manual span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--ink);
+  font: var(--t-label1-semibold);
+}
+.photos button {
+  animation: var(--in-pop);
+  transition: var(--press);
+}
+.photos button:active,
+.remove:active {
+  scale: 0.9;
+}
+.remove,
+.addProduct span,
+.manual {
+  transition: var(--press);
+}
+.addProduct:active span {
+  scale: 0.9;
+}
+.manual:active {
+  scale: 0.98;
+}
+.colors {
+  animation: var(--in-rise);
+}
+.pick {
+  transition: background var(--fade);
+}
+.pick[data-on] img {
+  animation: var(--in-pop);
+}

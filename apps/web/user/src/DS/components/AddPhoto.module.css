@@ -1,0 +1,25 @@
+.add {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--r-12);
+  background: var(--fill);
+  cursor: pointer;
+}
+.add[data-round] {
+  border-radius: var(--r-16);
+  cursor: default;
+}
+.add:has(:focus-visible) {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.add {
+  transition: var(--press);
+}
+label.add:active {
+  scale: 0.92;
+}

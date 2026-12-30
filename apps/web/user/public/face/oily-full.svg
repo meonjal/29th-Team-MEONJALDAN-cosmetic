@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="75.4" height="69.6" viewBox="0 0 75.4 69.6" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="&#235;&#178;&#136;&#235;&#147;&#164;&#234;&#177;&#176;&#235;&#166;&#188;" filter="url(#filter0_f_0_47)">
+<path id="Vector" d="M37.7 22.04C45.0675 22.04 51.04 19.7029 51.04 16.82C51.04 13.9371 45.0675 11.6 37.7 11.6C30.3325 11.6 24.36 13.9371 24.36 16.82C24.36 19.7029 30.3325 22.04 37.7 22.04Z" fill="#ff5d7c"/>
+<path id="Vector_2" d="M37.7 44.66C39.7821 44.66 41.47 39.2068 41.47 32.48C41.47 25.7532 39.7821 20.3 37.7 20.3C35.6179 20.3 33.93 25.7532 33.93 32.48C33.93 39.2068 35.6179 44.66 37.7 44.66Z" fill="#ff5d7c"/>
+<path id="Vector_3" d="M24.94 49.3C28.7839 49.3 31.9 46.1839 31.9 42.34C31.9 38.4961 28.7839 35.38 24.94 35.38C21.0961 35.38 17.98 38.4961 17.98 42.34C17.98 46.1839 21.0961 49.3 24.94 49.3Z" fill="#ff5d7c"/>
+<path id="Vector_4" d="M50.46 49.3C54.3039 49.3 57.42 46.1839 57.42 42.34C57.42 38.4961 54.3039 35.38 50.46 35.38C46.6161 35.38 43.5 38.4961 43.5 42.34C43.5 46.1839 46.6161 49.3 50.46 49.3Z" fill="#ff5d7c"/>
+<path id="Vector_5" d="M37.7 62.35C41.2236 62.35 44.08 60.9218 44.08 59.16C44.08 57.3982 41.2236 55.97 37.7 55.97C34.1764 55.97 31.32 57.3982 31.32 59.16C31.32 60.9218 34.1764 62.35 37.7 62.35Z" fill="#ff5d7c"/>
+</g>
+<defs>
+<filter id="filter0_f_0_47" x="-6.38" y="-6.38" width="88.16" height="82.36" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="3.19" result="effect1_foregroundBlur_0_47"/>
+</filter>
+</defs>
+</svg>

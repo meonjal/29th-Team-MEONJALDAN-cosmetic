@@ -1,0 +1,57 @@
+.cards {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 0 var(--inset);
+}
+.cards[data-loose] {
+  gap: 16px;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--r-20);
+  background: var(--surface);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tertiary);
+}
+.head h2 {
+  font: var(--t-label1-medium);
+}
+.side {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  font: var(--t-caption1);
+}
+/* 눈에 보이는 크기는 그대로 두고 누를 수 있는 자리만 넓힌다 */
+a.side::after {
+  content: '';
+  position: absolute;
+  inset: -14px -16px -10px;
+}
+/* 화면을 열면 위에서부터 차례로 올라온다 */
+.cards > * {
+  animation: var(--in-rise);
+}
+.cards > * {
+  --i: 0;
+  animation-delay: calc(var(--wait, 0s) + var(--step, 0.05s) * var(--i));
+}
+.cards > :nth-child(2) {
+  --i: 1;
+}
+.cards > :nth-child(3) {
+  --i: 2;
+}
+.cards > :nth-child(n + 4) {
+  --i: 3;
+}

@@ -1,0 +1,11 @@
+.photo {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.photo img {
+  position: absolute;
+  max-width: none;
+  object-fit: cover;
+}

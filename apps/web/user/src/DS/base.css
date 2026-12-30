@@ -1,0 +1,147 @@
+/* 모든 화면에 깔리는 기본값 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: var(--t-body1);
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+}
+
+input,
+textarea {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  caret-color: var(--pink);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--disabled);
+  opacity: 1;
+}
+
+input[type='search'] {
+  appearance: none;
+}
+
+input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+img {
+  display: block;
+  flex: none;
+}
+
+a,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 키보드로 옮겨 다닐 때 지금 있는 곳. 입력칸은 커서와 TextField의 핑크 선으로 알 수 있어 두르지 않는다. */
+:focus-visible:not(input, textarea) {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--from, 14px));
+  }
+}
+@keyframes side {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from, 28px));
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+/* 기기에서 움직임 줄이기를 켠 사람에게는 바로 보여준다 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after,
+  *::backdrop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 옅어지며 사라지는 앞 화면(lib/searchMorph)에서는 등장 움직임을 다시 하지 않는다 */
+[data-ghost] *,
+[data-ghost] *::before,
+[data-ghost] *::after {
+  animation: none !important;
+}

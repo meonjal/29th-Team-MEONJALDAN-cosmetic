@@ -1,0 +1,25 @@
+.keyword {
+  display: flex;
+  flex: none;
+  height: 36px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  font: var(--t-label1-medium);
+}
+.keyword button {
+  height: 100%;
+}
+.keyword button:first-child {
+  padding: 0 4px 0 16px;
+  border-radius: 18px 0 0 18px;
+}
+.keyword button:last-child {
+  padding: 0 12px 0 4px;
+  border-radius: 0 18px 18px 0;
+}
+.keyword {
+  transition: var(--press);
+}
+.keyword:active {
+  scale: 0.95;
+}

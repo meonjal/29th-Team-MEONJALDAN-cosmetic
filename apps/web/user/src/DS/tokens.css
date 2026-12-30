@@ -1,0 +1,97 @@
+/* 바름 디자인 토큰. 옆 주석은 피그마 변수 이름이다. 색, 글자, 간격은 모두 여기서 고친다. */
+:root {
+  /* 바탕과 면 */
+  --bg: #f2f2f2; /* surface/page */
+  --surface: #ffffff; /* surface/card */
+  --fill: #f4f4f4; /* surface/fill: 흰 면 안의 칸과 칩 */
+  --off: #e6e6e9; /* surface/disabled */
+  --glass: #ffffff99; /* surface/glass */
+  --dim: #2b2a3073; /* surface/dim */
+  --popup: #232228; /* surface/popup */
+  --popup-item: #34323b; /* surface/popup-item */
+  --toast: #3b3443; /* surface/2 */
+  --menu-selected: #e3e3e3; /* surface/menu-selected */
+
+  /* 글자 */
+  --ink: #2b2a30; /* text/primary */
+  --strong: #4d4b55; /* text/strong */
+  --secondary: #5c5a64; /* text/secondary */
+  --sub: #6b6774; /* text/muted */
+  --tertiary: #7b7885; /* text/tertiary */
+  --caption: #8b8894; /* text/caption */
+  --disabled: #a9a7b0; /* text/disabled */
+  --on-dark: #ffffff; /* text/on-dark */
+  --on-dark-muted: #a9a7b0; /* text/on-dark-muted */
+  --on-toast: #e2d8e4; /* text/secondary: 토스트 글자 */
+
+  /* 버튼과 고른 것 */
+  --main: #343436; /* control/primary */
+  --on-main: #ffffff; /* control/on-primary */
+  --selected: #34323b; /* control/selected: 리뷰를 쓸 때 고른 칩 */
+  --menu: #474546; /* control/menu */
+  --upload: #000000; /* control/upload */
+  --pink: #fe8db9; /* brand/primary */
+  --picked: linear-gradient(
+    90deg,
+    #ffc6dc,
+    #d9d0ff
+  ); /* gradient/selected: 내 피부로 고른 칩 */
+  --picked-solid: #ffc6dc; /* brand/selected */
+  --pink-100: #ffdce9; /* pink/100 */
+  --pink-300: #ffa9cb; /* pink/300 */
+
+  /* 선 */
+  --separator: #d5d4da; /* line/separator */
+  --divider: #efeff1; /* line/divider */
+  --line-dark: #4d4b55; /* line/on-dark */
+
+  /* 글자 모양: font: var(--t-…)로 쓴다. 이름은 피그마 글자 스타일과 같다. */
+  --font:
+    'Pretendard Variable', Pretendard, -apple-system, 'Apple SD Gothic Neo',
+    sans-serif;
+  --t-title2: 700 28px/38px var(--font);
+  --t-title3: 700 24px/32px var(--font);
+  --t-heading1: 700 22px/30px var(--font);
+  --t-headline1: 700 18px/26px var(--font);
+  --t-body1: 400 16px/22px var(--font);
+  --t-body1-medium: 500 16px/22px var(--font);
+  --t-body1-semibold: 600 16px/22px var(--font);
+  --t-body1-bold: 700 16px/22px var(--font);
+  --t-label1: 400 14px/20px var(--font);
+  --t-label1-medium: 500 14px/20px var(--font);
+  --t-label1-semibold: 600 14px/20px var(--font);
+  --t-label1-reading: 400 14px/22px var(--font);
+  --t-caption1: 400 12px/16px var(--font);
+  --t-caption1-semibold: 600 12px/16px var(--font);
+
+  /* 화면 가장자리: 카드와 버튼은 inset, 글자는 gutter에 맞춘다 */
+  --inset: 12px;
+  --gutter: 20px;
+  /* 시안의 상태바(44px)와 브라우저 바는 기기가 그린다. 화면에는 그 안쪽 간격만 둔다. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+
+  /* 모서리: radius/8 … radius/9999 */
+  --r-8: 8px;
+  --r-12: 12px;
+  --r-16: 16px;
+  --r-20: 20px;
+  --r-24: 24px;
+  --r-28: 28px;
+  --r-full: 9999px;
+
+  /* 그림자 */
+  --shadow: 0 2px 5px #2b2a300f;
+  --shadow-float: 0 6px 15px #2b2a301f;
+  --shadow-toast: 0 6px 16px #00000029;
+
+  /* 움직임: 누름은 press, 색이 바뀔 때는 fade, 나타날 때는 in-… 을 animation에 쓴다. 모양은 base.css에 있다. */
+  --ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --press: scale 0.28s var(--spring);
+  --fade: 0.2s var(--ease);
+  --in-rise: rise 0.42s var(--ease) backwards;
+  --in-side: side 0.46s var(--ease) backwards;
+  --in-fade: fade 0.28s var(--ease) backwards;
+  --in-pop: pop 0.32s var(--spring) backwards;
+}

@@ -1,0 +1,113 @@
+/* 시안의 로고 위치 188에서 상태바 44를 뺀 값 */
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding-top: calc(144px + var(--safe-top));
+  text-align: center;
+}
+.brand h1 img {
+  display: block;
+}
+.brand p {
+  color: var(--sub);
+  font: var(--t-label1);
+}
+.brand strong {
+  display: block;
+  color: var(--ink);
+  font: var(--t-label1-semibold);
+}
+
+.logins {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+.login {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 56px;
+  border-radius: var(--r-full);
+  font: var(--t-body1-semibold);
+}
+/* 로그인 버튼 색은 각 회사가 정한 색이라 토큰으로 두지 않는다 */
+.google {
+  background: #fff;
+  color: #191a1f;
+}
+.apple {
+  background: #191a1f;
+  color: #fff;
+}
+.kakao {
+  background: #fee500;
+  color: #191919;
+}
+.logins p {
+  margin-top: 4px;
+  color: var(--sub);
+  font: var(--t-caption1);
+  text-align: center;
+}
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+.field {
+  padding: 32px var(--inset) 0;
+}
+.brand h1 {
+  animation: var(--in-rise);
+}
+.brand span {
+  display: block;
+}
+/* 첫 화면은 로고, 두 줄의 말, 시작하기 순서로 하나씩 올라온다 */
+.intro h1,
+.intro strong,
+.intro span,
+.intro + * > a {
+  animation: lift 0.9s var(--ease) backwards;
+  animation-delay: 0.2s;
+}
+.intro strong {
+  animation-delay: 0.45s;
+}
+.intro span {
+  animation-delay: 0.6s;
+}
+.intro + * > a {
+  animation-delay: 0.85s;
+}
+/* 로그인 버튼은 위에서부터 하나씩 올라온다 */
+.logins > * {
+  animation: lift 0.6s var(--ease) backwards;
+  animation-delay: 0.15s;
+}
+.logins > :nth-child(2) {
+  animation-delay: 0.28s;
+}
+.logins > :nth-child(3) {
+  animation-delay: 0.41s;
+}
+.logins > :nth-child(4) {
+  animation-delay: 0.54s;
+}
+@keyframes lift {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+.login {
+  transition: var(--press);
+}
+.login:active {
+  scale: 0.97;
+}

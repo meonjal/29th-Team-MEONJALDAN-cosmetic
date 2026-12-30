@@ -1,0 +1,157 @@
+.row {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.row > * {
+  flex: none;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 var(--inset);
+}
+
+.card {
+  position: relative;
+  height: 232px;
+  border-radius: var(--r-20);
+  background: var(--surface);
+  overflow: hidden;
+}
+.row > .card[data-size='small'] {
+  width: 160px;
+}
+.card > a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  border-radius: inherit;
+}
+.card > a:focus-visible {
+  outline-offset: -2px;
+}
+.photo {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 190px;
+}
+/* 사진이 아래로 갈수록 투명해져 카드 색과 이어진다. 색을 덮으면 사진 가장자리가 가는 선으로 비친다. */
+.photo {
+  mask-image: linear-gradient(#000 52%, #00000026 80%, transparent 97%);
+}
+.text {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  padding: 0 12px 16px;
+}
+.text strong {
+  overflow: hidden;
+  font: var(--t-body1-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.action {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.rank {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  background: url('/icons/rank.svg');
+  color: var(--on-dark);
+  font: 700 12px/1 var(--font);
+  letter-spacing: 0;
+}
+
+.card[data-size='large'] {
+  width: 236px;
+  height: 264px;
+  border-radius: var(--r-24);
+  background: var(--bg);
+}
+.card[data-size='large'] .photo {
+  height: 100%;
+  mask-image: linear-gradient(#000 40%, #00000024 64%, transparent 84%);
+}
+.card[data-size='large'] .text {
+  gap: 0;
+  padding: 0 16px 12px;
+}
+.card[data-size='large'] .text strong {
+  margin-bottom: 8px;
+  font: var(--t-headline1);
+  white-space: pre-line;
+}
+.eyebrow {
+  margin-bottom: 4px;
+  color: var(--strong);
+  font: var(--t-label1-medium);
+}
+.card[data-size='large'] .action {
+  padding: 4px;
+}
+/* 카드가 들어오는 동안에는 맞춰 멈추기를 끈다. 켜 두면 스크롤이 움직이는 카드를 따라가 움직임이 사라진다. */
+.row {
+  scroll-snap-type: x proximity;
+  animation: free 1.5s;
+}
+@keyframes free {
+  from,
+  to {
+    scroll-snap-type: none;
+  }
+}
+.row > * {
+  scroll-snap-align: start;
+}
+.row > .card {
+  animation: var(--in-side);
+}
+.grid > * {
+  animation: var(--in-rise);
+}
+/* 한 장씩 올라온다. 화면에서 --wait(시작), --step(간격), --from(거리)을 바꿀 수 있다. */
+.row > *,
+.grid > * {
+  --i: 0;
+}
+.row > .card,
+.grid > .card {
+  animation-delay: calc(var(--wait, 0s) + var(--step, 0.05s) * var(--i));
+}
+.row > :nth-child(2),
+.grid > :nth-child(2) {
+  --i: 1;
+}
+.row > :nth-child(3),
+.grid > :nth-child(3) {
+  --i: 2;
+}
+.row > :nth-child(n + 4),
+.grid > :nth-child(4) {
+  --i: 3;
+}
+.grid > :nth-child(5) {
+  --i: 4;
+}
+.grid > :nth-child(n + 6) {
+  --i: 5;
+}
+.card {
+  transition: var(--press);
+}
+/* 저장 버튼을 누를 때는 카드가 눌리지 않는다 */
+.card:has(> a:active) {
+  scale: 0.97;
+}

@@ -1,21 +1,26 @@
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
+@import '../DS/tokens.css';
+@import '../DS/base.css';
+
+/* 시연 목업 안에서는 상태바와 홈 막대 자리를 비워 둔다 */
+:root[data-framed] {
+  --safe-top: 50px;
+  --bottom: 30px;
+  scrollbar-width: none;
 }
 
-body {
-  margin: 0;
-}
-
+/* 카카오 로그인과 가입 동의 (features/auth) */
 .account {
   max-width: 28rem;
   margin: 12vh auto;
   padding: 0 1.5rem;
   font-family: system-ui, sans-serif;
   color: #282323;
+  line-height: 1.5;
 }
 .account h1 {
+  margin-bottom: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
   font-size: 2.4rem;
   letter-spacing: -0.06em;
 }
@@ -28,6 +33,9 @@ body {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+}
+.account button {
+  background: #e4e4e7;
 }
 .account .kakao {
   background: #fee500;

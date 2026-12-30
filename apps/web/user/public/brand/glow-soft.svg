@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="375" height="523" viewBox="0 0 375 523" fill="none">
+<g filter="url(#b)"><path d="M246.392 39.9166C30.876 -38.5293 -96.3343 230.273 -133 374.48V-127H508V483C504.836 423.63 484.924 193.378 232.521 286.642C-90.2651 405.912 515.787 137.974 246.392 39.9166Z" fill="url(#g)" fill-opacity="0.4"/></g>
+<defs>
+<filter id="b" x="-173" y="-167" width="721" height="690" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="20"/></filter>
+<radialGradient id="g" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(187.5 178) rotate(89.9708) scale(477.513 501.78)"><stop offset="0.161847" stop-color="#F2F2F2"/><stop offset="0.84984" stop-color="#FE8DB9"/></radialGradient>
+</defs>
+</svg>

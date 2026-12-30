@@ -1,0 +1,7 @@
+.cards {
+  padding-bottom: calc(32px + var(--bottom));
+}
+.none {
+  color: var(--tertiary);
+  font: var(--t-label1);
+}

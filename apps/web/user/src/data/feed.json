@@ -1,0 +1,756 @@
+[
+  {
+    "id": "mute-balm",
+    "headline": "립밤 닦아내고 바르면\n뮤트 색이 안 떠요",
+    "title": "안 떠요",
+    "period": "3주째",
+    "skinType": "복합성",
+    "concerns": ["트러블"],
+    "nickname": "카페출근러",
+    "ago": "30분 전",
+    "hero": { "src": "/photos/review-tint-cafe.webp" },
+    "results": ["안 떠요", "오래가요", "또 할래요"],
+    "steps": [
+      { "productId": "lip-balm", "note": "휴지로 닦았어요" },
+      { "productId": "tint", "color": "뮤트" }
+    ],
+    "comment": "라떼 마셔도 안쪽은 남아 있어요",
+    "saves": 133
+  },
+  {
+    "id": "pad-cushion",
+    "headline": "패드 3분 올리고 바르면\n쿠션이 안 밀려요",
+    "title": "쿠션 안 떠요",
+    "card": "쿠션 안 떠요, 선크림…",
+    "period": "2주째",
+    "skinType": "수부지",
+    "concerns": ["트러블"],
+    "nickname": "출근하는지은",
+    "ago": "1시간 전",
+    "hero": { "src": "/photos/pad-hero.webp" },
+    "results": ["쿠션 안 떠요", "안 밀려요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "pad", "note": "3분 올렸어요" },
+      { "productId": "sunscreen", "note": "3분 기다렸어요" },
+      { "productId": "cushion" }
+    ],
+    "comment": "코 옆은 퍼프에 남은 양만 써요",
+    "saves": 128
+  },
+  {
+    "id": "pad-skin-blusher",
+    "headline": "패드랑 스킨 먼저 하면\n블러셔가 더 오래가요",
+    "title": "촉촉해요",
+    "period": "3주째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "볼빨간건성",
+    "ago": "2시간 전",
+    "hero": {
+      "src": "/photos/blusher-peach-yogurt.webp",
+      "crop": [-39.86, -17.19, 139.86, 120.94]
+    },
+    "photo": {
+      "src": "/photos/blusher-peach-yogurt.webp",
+      "crop": [-49.06, -15.09, 150.94, 146.04]
+    },
+    "photos": [
+      {
+        "src": "/photos/blusher-peach-yogurt.webp",
+        "crop": [-85.29, -76.47, 235.29, 227.65]
+      },
+      {
+        "src": "/photos/blusher-peach-yogurt.webp",
+        "crop": [-49.06, -15.09, 150.94, 146.04]
+      },
+      {
+        "src": "/photos/blusher-hero.webp",
+        "crop": [-52.38, -35.71, 190.48, 174.29]
+      }
+    ],
+    "results": ["촉촉해요", "오래가요", "안 떠요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "calming-pad", "note": "5분 올렸어요" },
+      { "productId": "cream-skin", "note": "1분 기다렸어요" },
+      { "productId": "blusher", "color": "피치 요거트" }
+    ],
+    "comment": "패드는 5분만 올려도 충분해요",
+    "saves": 94,
+    "swaps": [
+      {
+        "reviewId": "pad-skin-blusher-swap-1",
+        "title": "촉촉해요",
+        "change": "크림 스킨 대신 토너",
+        "photo": {
+          "src": "/photos/blusher-raspberry-chip.webp",
+          "crop": [-38, -24, 160, 158.4]
+        }
+      },
+      {
+        "reviewId": "pad-skin-blusher-swap-2",
+        "title": "더 화사해요",
+        "change": "피치 요거트 대신 01 핑크",
+        "photo": {
+          "src": "/photos/blusher-01-pink.webp",
+          "crop": [-24, -20, 160, 140.4]
+        }
+      }
+    ]
+  },
+  {
+    "id": "cushion-stay",
+    "headline": "크림 스킨이 다 스민 다음\n쿠션을 올려야 안 떠요",
+    "title": "안 떠요",
+    "period": "2주째",
+    "skinType": "복합성",
+    "concerns": ["홍조"],
+    "nickname": "볼부터톡톡",
+    "ago": "2시간 전",
+    "hero": { "src": "/photos/review-cushion-cheek.webp" },
+    "results": ["안 떠요", "촉촉해요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "1분 기다렸어요" },
+      { "productId": "amuse-cushion", "color": "21 내추럴" }
+    ],
+    "comment": "볼은 두 번, 코는 한 번만 두드려요",
+    "saves": 173
+  },
+  {
+    "id": "cream-skin-twice",
+    "headline": "크림 스킨 두 번,\n아침에도 안 당겨요",
+    "title": "안 당겨요",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "건조주의보",
+    "ago": "3시간 전",
+    "hero": { "src": "/photos/cream-skin-closeup.webp" },
+    "photo": { "src": "/photos/cream-skin-lying.webp" },
+    "photos": [
+      { "src": "/photos/cream-skin-lying.webp" },
+      { "src": "/photos/model-towel.webp", "crop": [-25, -13.95, 125, 139.55] },
+      { "src": "/photos/cream-skin-hero.webp" }
+    ],
+    "results": ["안 당겨요", "촉촉해요", "또 할래요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "두 번 덧발랐어요" },
+      { "productId": "calming-serum", "note": "1분 기다렸어요" },
+      { "productId": "gel-cream" }
+    ],
+    "comment": "손으로 꾹꾹 눌러 바르면 좋아요",
+    "saves": 94,
+    "swaps": [
+      {
+        "reviewId": "cream-skin-twice-swap-1",
+        "title": "촉촉해요",
+        "change": "젤 크림 대신 장벽 크림",
+        "photo": {
+          "src": "/photos/cream-skin-blue.webp",
+          "crop": [-12.5, -46.06, 125, 153.53]
+        }
+      },
+      {
+        "reviewId": "cream-skin-twice-swap-2",
+        "title": "안 당겨요",
+        "change": "진정 세럼 대신 토너",
+        "photo": {
+          "src": "/photos/model-towel.webp",
+          "crop": [-25, -13.95, 125, 139.55]
+        }
+      }
+    ]
+  },
+  {
+    "id": "raspberry-cheek",
+    "headline": "쿠션 다음에 블러셔,\n저녁까지 색이 남아요",
+    "title": "오래가요",
+    "period": "2주째",
+    "skinType": "지성",
+    "concerns": ["홍조"],
+    "nickname": "볼터치장인",
+    "ago": "4시간 전",
+    "hero": { "src": "/photos/review-blusher-raspberry.webp" },
+    "results": ["오래가요", "안 떠요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "cushion", "note": "1분 기다렸어요" },
+      { "productId": "blusher", "color": "라즈베리 칩" }
+    ],
+    "comment": "퍼프에 남은 걸로 경계를 풀어요",
+    "saves": 167,
+    "photo": { "src": "/photos/review-cheek-raspberry.webp" }
+  },
+  {
+    "id": "crayon-tint",
+    "headline": "크레용 먼저 그리면\n틴트가 안 번져요",
+    "title": "안 번져요",
+    "period": "한 달째",
+    "skinType": "복합성",
+    "concerns": ["홍조"],
+    "nickname": "립덕후",
+    "ago": "5시간 전",
+    "hero": {
+      "src": "/photos/crayon-tint-model.webp",
+      "crop": [-77.33, -11.9, 177.07, 219.52]
+    },
+    "photo": { "src": "/photos/crayon-photo.webp" },
+    "photos": [
+      {
+        "src": "/photos/tint-strawberry-milk.webp",
+        "crop": [-15.79, 0, 131.58, 132.45]
+      },
+      {
+        "src": "/photos/crayon-photo.webp",
+        "crop": [-19.35, -34, 161.29, 170.01]
+      },
+      {
+        "src": "/photos/tint-on-wood.webp",
+        "crop": [-32.26, -36.67, 161.29, 183.37]
+      }
+    ],
+    "results": ["안 번져요", "촉촉해요", "또 할래요"],
+    "steps": [
+      { "productId": "crayon", "color": "모브 라떼" },
+      { "productId": "tint", "color": "딸기우유" }
+    ],
+    "comment": "입술선만 그리고 틴트로 채워요",
+    "saves": 94,
+    "swaps": [
+      {
+        "reviewId": "crayon-tint-swap-1",
+        "title": "더 예뻐요",
+        "change": "딸기우유 대신 소프트 웜",
+        "photo": {
+          "src": "/photos/tint-soft-warm.webp",
+          "crop": [-15.79, 0, 131.58, 132.45]
+        }
+      },
+      {
+        "reviewId": "crayon-tint-swap-2",
+        "title": "오래가요",
+        "change": "틴트 대신 유리알 글로스",
+        "photo": { "src": "/photos/crayon-swatch-thumb.webp" }
+      }
+    ]
+  },
+  {
+    "id": "cushion-bright",
+    "headline": "세럼 바르고 쿠션,\n형광등 아래서도 화사해요",
+    "title": "화사해요",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "아침햇살",
+    "ago": "5시간 전",
+    "hero": { "src": "/photos/review-cushion-model.webp" },
+    "results": ["화사해요", "촉촉해요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "calming-serum", "note": "1분 기다렸어요" },
+      { "productId": "amuse-cushion", "color": "21 내추럴" }
+    ],
+    "comment": "각질이 있는 날은 세럼을 넉넉히요",
+    "saves": 196
+  },
+  {
+    "id": "butter-sun",
+    "headline": "선크림이 마른 다음에\n블러셔를 얹어야 안 밀려요",
+    "title": "안 밀려요",
+    "period": "한 달째",
+    "skinType": "수부지",
+    "concerns": ["각질"],
+    "nickname": "민낯처럼",
+    "ago": "6시간 전",
+    "hero": { "src": "/photos/review-blusher-butter.webp" },
+    "results": ["안 밀려요", "더 예뻐요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "sunscreen", "note": "3분 기다렸어요" },
+      { "productId": "blusher", "color": "버터 크루아상" }
+    ],
+    "comment": "손가락으로 두드리는 게 제일 나아요",
+    "saves": 102,
+    "photo": { "src": "/photos/review-cheek-butter.webp" }
+  },
+  {
+    "id": "potion-face",
+    "headline": "크레용으로 채우고\n립 포션을 얹으면 통통해요",
+    "title": "더 예뻐요",
+    "period": "10일째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "거울앞에서",
+    "ago": "7시간 전",
+    "hero": { "src": "/photos/review-potion-face.webp" },
+    "results": ["더 예뻐요", "촉촉해요", "또 할래요"],
+    "steps": [
+      { "productId": "crayon", "note": "바로 이어서", "color": "로즈 밀크티" },
+      { "productId": "lip-potion", "color": "모카 30%" }
+    ],
+    "comment": "입꼬리는 비워두고 가운데만요",
+    "saves": 189
+  },
+  {
+    "id": "skin-pool-sun",
+    "headline": "크림 스킨만 바르고\n선크림, 아침이 가벼워요",
+    "title": "안 밀려요",
+    "period": "2주째",
+    "skinType": "지성",
+    "concerns": ["트러블"],
+    "nickname": "여름은산뜻",
+    "ago": "8시간 전",
+    "hero": { "src": "/photos/review-skin-pool.webp" },
+    "results": ["안 밀려요", "편안해요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "두 번 발랐어요" },
+      { "productId": "sunscreen" }
+    ],
+    "comment": "겨울엔 크림이 하나 더 필요해요",
+    "saves": 118
+  },
+  {
+    "id": "pad-serum-cream",
+    "headline": "패드 다음에 세럼,\n아침에 볼이 안 당겨요",
+    "title": "편안해요",
+    "period": "2주째",
+    "skinType": "수부지",
+    "concerns": ["민감성", "홍조"],
+    "nickname": "밤샘전문가",
+    "ago": "9시간 전",
+    "hero": { "src": "/photos/pad-product.webp" },
+    "results": ["편안해요", "안 당겨요", "또 할래요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "pad", "note": "바로 이어서" },
+      { "productId": "calming-serum", "note": "1분 기다렸어요" },
+      { "productId": "gel-cream" }
+    ],
+    "comment": "여름엔 조금 무거울 것 같아요",
+    "saves": 94,
+    "swaps": [
+      {
+        "reviewId": "pad-barrier-cream",
+        "title": "안 겉돌아요",
+        "change": "젤 크림 대신 장벽 크림",
+        "photo": { "src": "/photos/pad-stack.webp" }
+      },
+      {
+        "reviewId": "pad-serum-cream-swap-2",
+        "title": "안 밀려요",
+        "change": "진정 세럼 대신 토너",
+        "photo": { "src": "/photos/pad-hero.webp" }
+      }
+    ]
+  },
+  {
+    "id": "cushion-dewy",
+    "headline": "선크림 먼저 말리고\n쿠션은 얇게, 종일 촉촉해요",
+    "title": "촉촉해요",
+    "period": "5일째",
+    "skinType": "지성",
+    "concerns": ["트러블"],
+    "nickname": "얇게한겹",
+    "ago": "9시간 전",
+    "hero": { "src": "/photos/amuse-cushion-open.webp" },
+    "results": ["촉촉해요", "안 밀려요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "sunscreen", "note": "3분 기다렸어요" },
+      { "productId": "amuse-cushion", "color": "20 바닐라" }
+    ],
+    "comment": "오후엔 코 옆이 조금 무너져요",
+    "saves": 88
+  },
+  {
+    "id": "potion-rose",
+    "headline": "엔 로즈 위에 글로스,\n한 번만 얹어도 반짝여요",
+    "title": "더 예뻐요",
+    "period": "5일째",
+    "skinType": "복합성",
+    "concerns": ["각질"],
+    "nickname": "디저트립",
+    "ago": "10시간 전",
+    "hero": { "src": "/photos/review-potion-rose.webp" },
+    "results": ["더 예뻐요", "촉촉해요"],
+    "steps": [
+      {
+        "productId": "lip-potion",
+        "note": "1분 기다렸어요",
+        "color": "엔 로즈"
+      },
+      { "productId": "gloss" }
+    ],
+    "comment": "컵에는 조금 묻어나요",
+    "saves": 76
+  },
+  {
+    "id": "pink-cheek",
+    "headline": "크림 스킨 먼저 바르면\n블러셔가 안 뭉쳐요",
+    "title": "안 떠요",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["홍조"],
+    "nickname": "봄날볼",
+    "ago": "11시간 전",
+    "hero": { "src": "/photos/review-blusher-pink.webp" },
+    "results": ["안 떠요", "촉촉해요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "1분 기다렸어요" },
+      { "productId": "cushion", "note": "바로 이어서" },
+      { "productId": "blusher", "color": "01 핑크" }
+    ],
+    "comment": "한쪽에 두 번씩만 두드려요",
+    "saves": 204,
+    "photo": { "src": "/photos/review-cheek-pink.webp" }
+  },
+  {
+    "id": "pad-barrier-cream",
+    "headline": "패드 떼고 바로 발라야\n크림이 안 겉돌아요",
+    "title": "안 겉돌아요",
+    "card": "안 겉돌아요, 패드…",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "속건조탈출",
+    "ago": "12시간 전",
+    "hero": { "src": "/photos/pad-stack.webp" },
+    "results": ["안 겉돌아요", "안 당겨요", "또 할래요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "pad", "note": "바로 이어서" },
+      { "productId": "calming-serum", "note": "바로 이어서" },
+      { "productId": "barrier-cream" }
+    ],
+    "comment": "볼부터 바르고 남은 걸 이마에 써요",
+    "saves": 211
+  },
+  {
+    "id": "cushion-tint",
+    "headline": "쿠션을 입술까지 얇게,\n틴트 색이 더 맑아요",
+    "title": "더 예뻐요",
+    "period": "3주째",
+    "skinType": "중성",
+    "concerns": ["홍조"],
+    "nickname": "맑은얼굴",
+    "ago": "13시간 전",
+    "hero": { "src": "/photos/review-cushion-compact.webp" },
+    "results": ["더 예뻐요", "오래가요"],
+    "when": "화장 전",
+    "steps": [
+      {
+        "productId": "amuse-cushion",
+        "note": "1분 기다렸어요",
+        "color": "17 페어"
+      },
+      { "productId": "tint", "color": "맑은 피치" }
+    ],
+    "comment": "입술에는 퍼프에 남은 양이면 돼요",
+    "saves": 112
+  },
+  {
+    "id": "towel-skin",
+    "headline": "씻고 바로 크림 스킨,\n세럼까지 바르면 안 당겨요",
+    "title": "안 당겨요",
+    "period": "두 달째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "씻자마자",
+    "ago": "14시간 전",
+    "hero": { "src": "/photos/model-towel.webp" },
+    "results": ["안 당겨요", "편안해요", "또 할래요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "바로 이어서" },
+      { "productId": "calming-serum" }
+    ],
+    "comment": "물기가 조금 있을 때 발라요",
+    "saves": 156
+  },
+  {
+    "id": "tint-first",
+    "headline": "틴트 먼저 바르고\n글로스를 얹으면 오래가요",
+    "title": "오래가요",
+    "card": "오래가요, 틴트 먼저…",
+    "period": "10일째",
+    "skinType": "복합성",
+    "concerns": ["트러블"],
+    "nickname": "입술만건조",
+    "ago": "어제",
+    "hero": { "src": "/photos/review-lips-strawberry.webp" },
+    "results": ["오래가요", "안 번져요", "또 할래요"],
+    "steps": [
+      { "productId": "cushion", "note": "바로 이어서" },
+      { "productId": "tint", "note": "1분 기다렸어요", "color": "딸기우유" },
+      { "productId": "gloss" }
+    ],
+    "comment": "글로스는 가운데에만 한 번이요",
+    "saves": 176
+  },
+  {
+    "id": "warm-crayon",
+    "headline": "크레용으로 선을 잡으면\n틴트가 입가로 안 번져요",
+    "title": "안 번져요",
+    "period": "3주째",
+    "skinType": "중성",
+    "concerns": ["각질"],
+    "nickname": "가을입술",
+    "ago": "어제",
+    "hero": { "src": "/photos/review-lips-warm.webp" },
+    "results": ["안 번져요", "오래가요", "또 할래요"],
+    "steps": [
+      {
+        "productId": "crayon",
+        "note": "바로 이어서",
+        "color": "카라멜 드리즐"
+      },
+      { "productId": "tint", "color": "소프트 웜" }
+    ],
+    "comment": "선은 입술보다 살짝 안쪽에요",
+    "saves": 95
+  },
+  {
+    "id": "pad-sleep",
+    "headline": "패드 하고 장벽 크림,\n아침까지 볼이 편안해요",
+    "title": "편안해요",
+    "period": "한 달째",
+    "skinType": "수부지",
+    "concerns": ["민감성"],
+    "nickname": "꿀잠피부",
+    "ago": "어제",
+    "hero": { "src": "/photos/pad-model-closeup.webp" },
+    "results": ["편안해요", "안 당겨요", "또 할래요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "pad", "note": "5분 올렸어요" },
+      { "productId": "cream-skin", "note": "1분 기다렸어요" },
+      { "productId": "barrier-cream" }
+    ],
+    "comment": "볼에만 크림을 한 번 더 발라요",
+    "saves": 221
+  },
+  {
+    "id": "cushion-blusher",
+    "headline": "쿠션 다음 바로 블러셔,\n경계 없이 스며들어요",
+    "title": "안 떠요",
+    "period": "10일째",
+    "skinType": "수부지",
+    "concerns": ["각질"],
+    "nickname": "물먹은볼",
+    "ago": "어제",
+    "hero": { "src": "/photos/review-cushion-pair.webp" },
+    "results": ["안 떠요", "더 예뻐요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      {
+        "productId": "amuse-cushion",
+        "note": "바로 이어서",
+        "color": "19 포슬린"
+      },
+      { "productId": "blusher", "color": "피치 요거트" }
+    ],
+    "comment": "쿠션이 촉촉할 때 두드려야 해요",
+    "saves": 139
+  },
+  {
+    "id": "tint-gloss-mix",
+    "headline": "보송한 틴트엔 글로스를\n섞어야 안 터요",
+    "title": "안 터요",
+    "period": "두 달째",
+    "skinType": "수부지",
+    "concerns": ["각질"],
+    "nickname": "체리한스푼",
+    "ago": "2일 전",
+    "hero": { "src": "/photos/review-lips-peach.webp" },
+    "results": ["안 터요", "촉촉해요", "또 할래요"],
+    "steps": [
+      { "productId": "tint", "note": "바로 이어서", "color": "복숭아" },
+      { "productId": "gloss" }
+    ],
+    "comment": "틴트가 마르기 전에 섞어요",
+    "saves": 152
+  },
+  {
+    "id": "gloss-on-tint",
+    "headline": "틴트만 바를 때보다\n글로스를 얹으니 예뻐요",
+    "title": "더 예뻐요",
+    "card": "더 예뻐요, 글로스를…",
+    "period": "5일째",
+    "skinType": "지성",
+    "concerns": ["아토피"],
+    "nickname": "코끝만반짝",
+    "ago": "2일 전",
+    "hero": { "src": "/photos/review-lips-cool-pink.webp" },
+    "results": ["더 예뻐요", "촉촉해요"],
+    "steps": [
+      { "productId": "tint", "note": "1분 기다렸어요", "color": "쿨핑크" },
+      { "productId": "gloss" }
+    ],
+    "comment": "머리카락이 조금 붙어요",
+    "saves": 63
+  },
+  {
+    "id": "potion-fruit",
+    "headline": "립밤을 얇게 깔고\n립 포션을 바르면 안 터요",
+    "title": "안 터요",
+    "period": "2주째",
+    "skinType": "건성",
+    "concerns": ["아토피"],
+    "nickname": "겨울입술",
+    "ago": "2일 전",
+    "hero": { "src": "/photos/review-potion-fruit.webp" },
+    "results": ["안 터요", "촉촉해요"],
+    "steps": [
+      { "productId": "lip-balm", "note": "1분 기다렸어요" },
+      { "productId": "lip-potion", "color": "차이 로즈" }
+    ],
+    "comment": "립밤이 많으면 색이 연해져요",
+    "saves": 84
+  },
+  {
+    "id": "peach-cheek",
+    "headline": "쿠션 전에 블러셔,\n속에서 올라온 색 같아요",
+    "title": "더 예뻐요",
+    "period": "10일째",
+    "skinType": "복합성",
+    "concerns": ["홍조"],
+    "nickname": "복숭아볼",
+    "ago": "2일 전",
+    "hero": { "src": "/photos/review-blusher-peach.webp" },
+    "results": ["더 예뻐요", "안 떠요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      {
+        "productId": "blusher",
+        "note": "1분 기다렸어요",
+        "color": "피치 요거트"
+      },
+      { "productId": "cushion" }
+    ],
+    "comment": "평소보다 진하게 발라야 비쳐요",
+    "saves": 142,
+    "photo": { "src": "/photos/review-cheek-peach.webp" }
+  },
+  {
+    "id": "cushion-pad",
+    "headline": "패드 떼고 쿠션 바르면\n오후에도 안 당겨요",
+    "title": "안 당겨요",
+    "period": "두 달째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "속당김끝",
+    "ago": "2일 전",
+    "hero": { "src": "/photos/review-cushion-inside.webp" },
+    "results": ["안 당겨요", "촉촉해요", "또 할래요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "pad", "note": "3분 올렸어요" },
+      { "productId": "amuse-cushion", "color": "23 미디엄" }
+    ],
+    "comment": "패드 물기는 손으로 눌러줘요",
+    "saves": 91
+  },
+  {
+    "id": "serum-first",
+    "headline": "크림 스킨 먼저 바르면\n크림만 발라도 안 당겨요",
+    "title": "안 당겨요",
+    "card": "안 당겨요, 크림 스킨…",
+    "period": "5일째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "건조주의보",
+    "ago": "3일 전",
+    "hero": { "src": "/photos/cream-skin-closeup.webp" },
+    "results": ["안 당겨요", "촉촉해요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "1분 기다렸어요" },
+      { "productId": "gel-cream" }
+    ],
+    "comment": "볼에만 한 번 더 발라요",
+    "saves": 58
+  },
+  {
+    "id": "gloss-last",
+    "headline": "글로스는 맨 마지막에 발라야\n틴트가 안 번져요",
+    "title": "안 번져요",
+    "card": "안 번져요, 글로스는…",
+    "period": "한 달째",
+    "skinType": "복합성",
+    "concerns": ["홍조"],
+    "nickname": "립덕후",
+    "ago": "3일 전",
+    "hero": { "src": "/photos/tint-on-wood.webp" },
+    "results": ["안 번져요", "오래가요"],
+    "steps": [
+      { "productId": "tint", "color": "딸기우유", "note": "1분 기다렸어요" },
+      { "productId": "gloss" }
+    ],
+    "comment": "입술 안쪽에만 얹어요",
+    "saves": 87
+  },
+  {
+    "id": "rosy-gloss",
+    "headline": "로지 틴트에 글로스,\n점심 먹고도 남아 있어요",
+    "title": "오래가요",
+    "period": "5일째",
+    "skinType": "수부지",
+    "concerns": ["홍조"],
+    "nickname": "점심시간",
+    "ago": "3일 전",
+    "hero": { "src": "/photos/review-lips-rosy.webp" },
+    "results": ["오래가요", "촉촉해요"],
+    "steps": [
+      { "productId": "tint", "note": "1분 기다렸어요", "color": "로지" },
+      { "productId": "gloss" }
+    ],
+    "comment": "가운데만 다시 발랐어요",
+    "saves": 69
+  },
+  {
+    "id": "pad-sunscreen",
+    "headline": "패드 먼저 올리고\n선크림을 바르면 안 밀려요",
+    "title": "안 밀려요",
+    "card": "안 밀려요, 패드 먼저…",
+    "period": "5일째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "볼빨간건성",
+    "ago": "4일 전",
+    "hero": {
+      "src": "/photos/sunscreen-hero.webp",
+      "crop": [-19.8, -61.02, 138.98, 183.67]
+    },
+    "results": ["안 밀려요", "촉촉해요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "pad", "note": "5분 올렸어요" },
+      { "productId": "sunscreen" }
+    ],
+    "comment": "문지르지 말고 두드려요",
+    "saves": 41
+  },
+  {
+    "id": "crayon-gloss",
+    "headline": "크레용 위에 글로스,\n선이 티 나지 않아요",
+    "title": "더 예뻐요",
+    "period": "한 달째",
+    "skinType": "지성",
+    "concerns": ["트러블"],
+    "nickname": "문구덕후",
+    "ago": "4일 전",
+    "hero": { "src": "/photos/crayon-swatch-thumb.webp" },
+    "results": ["더 예뻐요", "오래가요"],
+    "steps": [
+      { "productId": "crayon", "note": "바로 이어서", "color": "밀키 시럽" },
+      { "productId": "gloss" }
+    ],
+    "comment": "손끝으로 한 번 풀어줘요",
+    "saves": 58
+  }
+]

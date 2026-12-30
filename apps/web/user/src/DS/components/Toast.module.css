@@ -1,0 +1,28 @@
+.toast {
+  position: fixed;
+  z-index: 5;
+  right: 0;
+  bottom: calc(76px + var(--bottom));
+  left: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--inset);
+  pointer-events: none;
+}
+.toast span {
+  padding: 12px 20px;
+  border-radius: var(--r-full);
+  background: var(--toast);
+  box-shadow: var(--shadow-toast);
+  color: var(--on-toast);
+  font: var(--t-label1-medium);
+  text-align: center;
+  animation: rise 0.42s var(--spring) backwards;
+}
+.toast span[data-leaving] {
+  opacity: 0;
+  transform: translateY(8px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+}

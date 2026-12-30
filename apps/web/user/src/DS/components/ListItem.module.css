@@ -1,0 +1,87 @@
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.list > li {
+  min-width: 0;
+}
+.list > li + li::before {
+  content: '';
+  display: block;
+  height: 1px;
+  margin: 0 0 12px 64px;
+  background: var(--divider);
+}
+.list[data-plain] {
+  gap: 16px;
+}
+.list[data-plain] > li + li::before {
+  content: none;
+}
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: left;
+}
+/* 줄 전체를 눌러도 열린다. 오른쪽 버튼은 그 위에 놓인다. */
+a.main::after,
+button.main::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: var(--r-16);
+}
+.item > :not(.main) {
+  position: relative;
+  z-index: 1;
+}
+.thumb {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: var(--r-12);
+  background: var(--fill);
+  overflow: hidden;
+}
+.text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.text strong {
+  overflow: hidden;
+  font: var(--t-body1-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.item[data-small] .thumb {
+  width: 48px;
+  height: 48px;
+}
+.item[data-small] .text {
+  gap: 2px;
+}
+/* 고르거나 찾아서 새로 생긴 줄 */
+.list > li {
+  animation: var(--in-fade);
+}
+.main::after {
+  transition: background var(--fade);
+}
+.main:is(a, button):active::after {
+  background: #2b2a300d;
+}

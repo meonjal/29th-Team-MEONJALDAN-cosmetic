@@ -1,0 +1,75 @@
+.dock {
+  position: sticky;
+  z-index: 3;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  margin-top: auto;
+  padding: 20px var(--inset) calc(10px + var(--bottom));
+  background: linear-gradient(#f2f2f200, #f2f2f2cc 54%, var(--bg));
+  box-shadow: 0 8px var(--bg); /* 사파리 주소창 줄과의 틈으로 뒤 내용이 비치지 않게 한다 */
+  pointer-events: none;
+}
+.dock > * {
+  pointer-events: auto;
+}
+.tabbar {
+  display: flex;
+  padding: 4px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  box-shadow: var(--shadow-float);
+}
+.tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 89.66px;
+  height: 49px;
+  border-radius: var(--r-full);
+  color: var(--sub);
+  font: var(--t-caption1);
+}
+.tab[aria-current='page'] {
+  background: var(--menu-selected);
+  box-shadow: inset 0 4px 2px #ffffff40;
+  color: var(--menu);
+  font: var(--t-caption1-semibold);
+}
+/* 아이콘은 시안의 색 그대로 두고, 고른 상태가 바뀐 화면에서만 진하기를 맞춘다 */
+.tab[aria-current='page'] img[src*='saved'] {
+  filter: brightness(0.42);
+}
+.tab:not([aria-current]) img[src*='home'] {
+  filter: brightness(0) invert(0.66);
+}
+.add {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 57px;
+  height: 57px;
+  border-radius: var(--r-full);
+  background: radial-gradient(circle at 33.5px 86.5px, #f296bd, #00000000 65px)
+    var(--upload);
+  box-shadow: var(--shadow-float);
+}
+.add:focus-visible {
+  outline-offset: 3px;
+}
+.tab,
+.add {
+  transition: var(--press);
+}
+.tab:active,
+.add:active {
+  scale: 0.92;
+}
+.add img {
+  transition: rotate 0.36s var(--spring);
+}
+.add:active img {
+  rotate: 90deg;
+}
