@@ -78,6 +78,7 @@
     "skinType": "복합성",
     "concerns": ["홍조"],
     "nickname": "볼터치장인",
+    "personalColor": "겨울 쿨",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/crayon-lips-sheet.webp",
@@ -95,6 +96,7 @@
     "skinType": "건성",
     "concerns": ["각질"],
     "nickname": "촉촉한하루",
+    "personalColor": "봄 웜",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/crayon-lips-sheet.webp",
@@ -112,6 +114,7 @@
     "skinType": "지성",
     "concerns": ["트러블"],
     "nickname": "말랑복숭아",
+    "personalColor": "가을 웜",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/crayon-lips-sheet.webp",
@@ -129,6 +132,7 @@
     "skinType": "건성",
     "concerns": ["홍조"],
     "nickname": "선크림두번",
+    "personalColor": "여름 쿨",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/crayon-lips-sheet.webp",
@@ -146,6 +150,7 @@
     "skinType": "수부지",
     "concerns": ["트러블"],
     "nickname": "틴트수집가",
+    "personalColor": "가을 웜",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/blusher-butter-croissant.webp",
@@ -163,6 +168,7 @@
     "skinType": "복합성",
     "concerns": ["홍조"],
     "nickname": "새벽세안",
+    "personalColor": "겨울 쿨",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/blusher-01-pink.webp",
@@ -180,6 +186,7 @@
     "skinType": "복합성",
     "concerns": ["홍조"],
     "nickname": "거울앞에서",
+    "personalColor": "가을 웜",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/lip-potion-lips-b.webp",
@@ -197,6 +204,7 @@
     "skinType": "건성",
     "concerns": ["각질"],
     "nickname": "한겹더",
+    "personalColor": "여름 쿨",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/lip-potion-model.webp",
@@ -214,6 +222,7 @@
     "skinType": "지성",
     "concerns": ["트러블"],
     "nickname": "오후세시",
+    "personalColor": "겨울 쿨",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/lip-potion-lips-a.webp",
@@ -282,6 +291,7 @@
     "skinType": "복합성",
     "concerns": ["홍조"],
     "nickname": "볼터치장인",
+    "personalColor": "겨울 쿨",
     "ago": "5일 전",
     "hero": {
       "src": "/photos/pad-product.webp",
@@ -299,6 +309,7 @@
     "skinType": "수부지",
     "concerns": ["민감성", "홍조"],
     "nickname": "촉촉한하루",
+    "personalColor": "봄 웜",
     "ago": "6일 전",
     "hero": { "src": "/photos/pad-hero.webp" },
     "results": ["안 밀려요"],
@@ -318,6 +329,7 @@
     "skinType": "건성",
     "concerns": ["각질"],
     "nickname": "말랑복숭아",
+    "personalColor": "가을 웜",
     "ago": "6일 전",
     "hero": {
       "src": "/photos/cream-skin-blue.webp",
@@ -340,6 +352,7 @@
     "skinType": "건성",
     "concerns": ["각질"],
     "nickname": "선크림두번",
+    "personalColor": "여름 쿨",
     "ago": "6일 전",
     "hero": {
       "src": "/photos/model-towel.webp",
@@ -362,6 +375,7 @@
     "skinType": "복합성",
     "concerns": ["홍조"],
     "nickname": "틴트수집가",
+    "personalColor": "가을 웜",
     "ago": "6일 전",
     "hero": {
       "src": "/photos/tint-soft-warm.webp",
@@ -382,6 +396,7 @@
     "skinType": "복합성",
     "concerns": ["홍조"],
     "nickname": "새벽세안",
+    "personalColor": "겨울 쿨",
     "ago": "6일 전",
     "hero": { "src": "/photos/crayon-swatch-thumb.webp" },
     "results": ["오래가요"],
@@ -399,6 +414,7 @@
     "skinType": "건성",
     "concerns": ["각질"],
     "nickname": "거울앞에서",
+    "personalColor": "가을 웜",
     "ago": "6일 전",
     "hero": {
       "src": "/photos/blusher-raspberry-chip.webp",
@@ -421,6 +437,7 @@
     "skinType": "건성",
     "concerns": ["각질"],
     "nickname": "한겹더",
+    "personalColor": "여름 쿨",
     "ago": "6일 전",
     "hero": {
       "src": "/photos/blusher-01-pink.webp",
@@ -443,6 +460,7 @@
     "skinType": "수부지",
     "concerns": ["민감성"],
     "nickname": "오후세시",
+    "personalColor": "겨울 쿨",
     "ago": "6일 전",
     "hero": {
       "src": "/photos/pad-model-closeup.webp",

@@ -1,3 +1,3 @@
 export { EditProfile } from './EditProfile';
 export { MyHome } from './MyHome';
-export { AllProducts, AllReviews } from './MyLists';
+export { AllFollowing, AllProducts, AllReviews } from './MyLists';

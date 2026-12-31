@@ -6,6 +6,14 @@ export type SkinType = (typeof SKIN_TYPES)[number];
 export const CONCERNS = ['민감성', '아토피', '트러블', '홍조', '각질'] as const;
 export type Concern = (typeof CONCERNS)[number];
 
+export const PERSONAL_COLORS = [
+  '봄 웜',
+  '여름 쿨',
+  '가을 웜',
+  '겨울 쿨',
+] as const;
+export type PersonalColor = (typeof PERSONAL_COLORS)[number];
+
 /** 6시간 뒤에 어땠는지와 그렇게 말한 사람 수 */
 export type Result = [text: string, count: number];
 
@@ -70,6 +78,8 @@ export interface Review {
   nickname: string;
   skinType: SkinType;
   concerns?: Concern[];
+  /** 글쓴이가 적었을 때만 있다 */
+  personalColor?: PersonalColor;
   period: string;
   ago: string;
   hero?: PhotoSource;

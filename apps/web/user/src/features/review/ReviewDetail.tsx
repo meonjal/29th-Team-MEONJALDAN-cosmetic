@@ -16,6 +16,7 @@ import {
   Screen,
   TopBar,
 } from '@/DS';
+import { FollowButton } from '@/components/FollowButton';
 import { ComboItem, skinOf, Steps } from '@/components/cards';
 import { Results } from '@/components/Results';
 import { reviewOf } from '@/data/reviews';
@@ -53,6 +54,7 @@ export function ReviewDetail({ id }: { id: string }) {
     );
   }
 
+  const mine = !reviewOf(id);
   const saved = me.savedIds.includes(id);
   const count = review.saves + (saved ? 1 : 0);
   const save = () => {
@@ -107,6 +109,19 @@ export function ReviewDetail({ id }: { id: string }) {
             />
           </Card>
         )}
+        <Card icon="profile-line" title="글쓴이">
+          <ListItem
+            title={review.nickname}
+            meta={[
+              review.skinType,
+              ...(review.personalColor ? [review.personalColor] : []),
+            ]}
+            art={
+              <img src="/photos/icon-face.webp" alt="" width={30} height={38} />
+            }
+            trailing={!mine && <FollowButton nickname={review.nickname} />}
+          />
+        </Card>
         {!!review.swaps?.length && (
           <Card icon="swap" title="하나만 바꾼 사람들">
             <List>

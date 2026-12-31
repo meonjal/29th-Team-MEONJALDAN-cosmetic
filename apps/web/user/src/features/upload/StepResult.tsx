@@ -60,6 +60,7 @@ export function StepResult() {
       nickname: me.nickname || '나',
       skinType: me.skinType ?? '중성',
       concerns: me.concerns,
+      personalColor: me.personalColor ?? undefined,
       period: period!,
       ago: '내가 쓴 리뷰',
       hero: photos[0] ?? shown?.hero ?? shown?.thumb,

@@ -13,13 +13,17 @@ import {
   Popup,
 } from '@/DS';
 import { SkinPicker } from '@/components/SkinPicker';
+import { TonePicker } from '@/components/TonePicker';
 import { NICKNAME, NICKNAME_RULE } from '@/lib/nickname';
 import { shrink } from '@/lib/photo';
 import { updateMe, useMe, useReady, type Me } from '@/stores/me';
 import { toast } from '@/stores/toast';
 import styles from './my.module.css';
 
-type Profile = Pick<Me, 'nickname' | 'skinType' | 'concerns' | 'cover'>;
+type Profile = Pick<
+  Me,
+  'nickname' | 'skinType' | 'concerns' | 'personalColor' | 'cover'
+>;
 
 export const EditProfile = () => (useReady() ? <Form /> : null);
 
@@ -30,6 +34,7 @@ function Form() {
     nickname: me.nickname,
     skinType: me.skinType,
     concerns: me.concerns,
+    personalColor: me.personalColor,
     cover: me.cover,
   }));
   const [draft, setDraft] = useState(saved);
@@ -49,7 +54,13 @@ function Form() {
   };
 
   const sorted = (p: Profile) =>
-    JSON.stringify([p.nickname, p.skinType, [...p.concerns].sort(), p.cover]);
+    JSON.stringify([
+      p.nickname,
+      p.skinType,
+      [...p.concerns].sort(),
+      p.personalColor,
+      p.cover,
+    ]);
   const changed = sorted(draft) !== sorted(saved);
   const badName = !NICKNAME.test(draft.nickname);
   const cover = placing ?? draft.cover;
@@ -103,6 +114,10 @@ function Form() {
             </p>
           </Card>
           <SkinPicker value={draft} onChange={edit} />
+          <TonePicker
+            value={draft.personalColor}
+            onChange={(personalColor) => edit({ personalColor })}
+          />
         </Cards>
       </div>
       <Bottom>

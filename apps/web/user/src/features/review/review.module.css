@@ -112,6 +112,7 @@
 }
 .more {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   margin-top: 29px;
   scroll-margin-top: calc(239px + var(--safe-top));

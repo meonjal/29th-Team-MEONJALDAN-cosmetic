@@ -18,6 +18,9 @@
     var(--press),
     color var(--fade);
 }
+.chip[data-on='page'] {
+  background: var(--surface);
+}
 .chip:active {
   scale: 0.92;
 }

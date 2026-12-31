@@ -1,7 +1,15 @@
 import assert from 'node:assert/strict';
 import { PRODUCTS, productOf } from '../data/products';
-import { FEED, reviewOf } from '../data/reviews';
-import { feedOf, findProducts, findReviews, headlineOf, josa } from './feed';
+import { FEED, reviewOf, REVIEWS } from '../data/reviews';
+import {
+  feedOf,
+  findProducts,
+  findReviews,
+  followingFeed,
+  headlineOf,
+  inTone,
+  josa,
+} from './feed';
 
 const me = { skinType: '수부지' as const, concerns: ['트러블' as const] };
 
@@ -16,6 +24,27 @@ test('랭킹은 많이 저장한 순서다', () => {
   assert.deepEqual(
     saves,
     [...saves].sort((a, b) => b - a),
+  );
+});
+
+test('퍼스널컬러로 고르면 그 톤을 적은 사람만 남고, 고르지 않으면 그대로다', () => {
+  const warm = inTone(FEED, '봄 웜');
+  assert.ok(warm.length && warm.every((r) => r.personalColor === '봄 웜'));
+  assert.equal(inTone(FEED).length, FEED.length);
+});
+
+test('팔로잉은 팔로우한 사람의 리뷰만 최신순으로 모은다', () => {
+  assert.deepEqual(followingFeed(REVIEWS, []), []);
+  const mine = followingFeed(REVIEWS, ['볼터치장인', '속건조탈출']);
+  assert.deepEqual(
+    mine.map((r) => r.id),
+    [
+      'pad-ten-minutes',
+      'raspberry-cheek',
+      'pad-barrier-cream',
+      'crayon-1',
+      'pad-3',
+    ],
   );
 });
 

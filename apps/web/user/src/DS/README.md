@@ -39,7 +39,7 @@ import { BackLink, Bottom, Button, Card, Cards, Screen, TopBar } from '@/DS';
 | `Photo` · `AddPhoto` · `PhotoInput` · `EmptyThumb`  | 사진, 사진 넣기, 빈 칸                                                                     |
 | `Colors` · `FadeRight`                              | 색상 고르기, 옆으로 넘기는 카드 안 목록                                                    |
 | `Button`                                            | `size` lg 56 / md 52 / sm 48 / xs 36, `variant` main / surface / popup. `href`를 주면 링크 |
-| `Chips` · `Chip` · `Keyword`                        | 고르기(`tone` skin / review), 최근 검색어                                                  |
+| `Chips` · `Chip` · `Keyword`                        | 고르기(`tone` skin / review, 화면 바탕에 바로 놓으면 `on="page"`), 최근 검색어             |
 | `TextField` · `SearchField` · `InputRow`            | 큰 입력칸, 검색칸, 카드 안 한 줄 입력                                                      |
 | `Popup`                                             | 진한 팝업. `kind` dialog / menu                                                            |
 | `TabBar` · `Tile` · `Toast` · `EmptyState` · `Icon` | 하단 메뉴, 바로가기, 잠깐 뜨는 안내, 빈 화면, 아이콘                                       |
@@ -49,7 +49,7 @@ import { BackLink, Bottom, Button, Card, Cards, Screen, TopBar } from '@/DS';
 - 저장이나 올리기처럼 결과가 바로 보이지 않는 행동 뒤에는 `stores/toast`의 `toast('이 조합을 저장했어요')`로 알려준다. 화면마다 `Toast`를 따로 두지 않는다.
 - 색과 글자는 숫자 대신 토큰으로 쓴다. 예: `color: var(--sub)`, `font: var(--t-label1)`
 - 주요 버튼(진회색)은 한 화면에 하나만 둔다.
-- 연핑크에서 라일락으로 가는 `--picked`는 내 피부로 고른 칩에만 쓴다. 리뷰를 쓸 때 고른 칩은 진회색이다.
+- 연핑크에서 라일락으로 가는 `--picked`는 내 피부와 퍼스널컬러로 고른 칩에만 쓴다. 리뷰를 쓸 때 고른 칩은 진회색이다.
 - 아이콘은 피그마에서 내보낸 파일과 크기를 그대로 쓴다. 아이콘만 있는 버튼에는 `aria-label`을 붙인다.
 - 시안의 상태바(44px)와 브라우저 바는 만들지 않는다. 위쪽 위치는 시안 값에서 44를 뺀다.
 - 두 화면 이상에서 쓰면 DS에 두고, 한 화면에서만 쓰면 `features`에 둔다. 리뷰와 제품 데이터를 아는 것은 `components`에 둔다.

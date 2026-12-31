@@ -2,6 +2,7 @@
 
 import { Bottom, Button, Cards } from '@/DS';
 import { SkinPicker } from '@/components/SkinPicker';
+import { TonePicker } from '@/components/TonePicker';
 import { updateMe, useMe } from '@/stores/me';
 import { useRouter } from 'next/navigation';
 
@@ -12,6 +13,10 @@ export function SkinForm() {
     <>
       <Cards loose>
         <SkinPicker value={me} onChange={updateMe} />
+        <TonePicker
+          value={me.personalColor}
+          onChange={(personalColor) => updateMe({ personalColor })}
+        />
       </Cards>
       <Bottom>
         <Button

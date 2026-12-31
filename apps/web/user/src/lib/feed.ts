@@ -1,5 +1,11 @@
 import { nameOf, productOf } from '../data/products';
-import type { Concern, Product, Review, SkinType } from '../data/types';
+import type {
+  Concern,
+  PersonalColor,
+  Product,
+  Review,
+  SkinType,
+} from '../data/types';
 
 export type FeedKind = 'similar' | 'latest' | 'ranking';
 export interface SkinProfile {
@@ -21,6 +27,24 @@ export function feedOf(latest: Review[], kind: FeedKind, me: SkinProfile) {
       : (r: Review) => similarity(me, r);
   return [...latest].sort((a, b) => score(b) - score(a));
 }
+
+const UNIT: Record<string, number> = { 분: 1, 시간: 60, 일: 1440 };
+/** "3시간 전"을 분으로 바꾼다 */
+const minutesAgo = (ago: string) => {
+  if (ago === '어제') return UNIT.일;
+  const [, n, unit] = /^(\d+)(분|시간|일) 전$/.exec(ago) ?? [];
+  return n ? Number(n) * UNIT[unit] : 0;
+};
+
+/** 팔로우한 사람들의 리뷰를 최신순으로 */
+export const followingFeed = (reviews: Review[], following: string[]) =>
+  reviews
+    .filter((r) => following.includes(r.nickname))
+    .sort((a, b) => minutesAgo(a.ago) - minutesAgo(b.ago));
+
+/** 톤을 적지 않은 사람은 어느 톤에도 넣지 않는다 */
+export const inTone = (reviews: Review[], tone?: PersonalColor) =>
+  tone ? reviews.filter((r) => r.personalColor === tone) : reviews;
 
 export const using = (reviews: Review[], slug: string) =>
   reviews.filter((r) => r.steps.some((s) => s.productId === slug));

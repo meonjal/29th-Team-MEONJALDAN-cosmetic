@@ -39,7 +39,11 @@ export function MyHome() {
                 <Meta
                   items={
                     me.skinType
-                      ? [me.skinType, ...me.concerns]
+                      ? [
+                          me.skinType,
+                          ...(me.personalColor ? [me.personalColor] : []),
+                          ...me.concerns,
+                        ]
                       : ['피부타입을 골라주세요']
                   }
                 />
@@ -110,6 +114,16 @@ export function MyHome() {
                   <EmptyThumb icon="plus-muted" />
                   리뷰를 올리면 여기에 모여요
                 </div>
+              </Card>
+            )}
+            {me.following.length > 0 && (
+              <Card
+                icon="profile-line"
+                title="팔로우하는 사람"
+                side={`${me.following.length}명`}
+                href="/my/following"
+              >
+                <p className={styles.names}>{me.following.join(', ')}</p>
               </Card>
             )}
             <ul className={styles.settings}>

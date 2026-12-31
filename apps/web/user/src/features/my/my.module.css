@@ -33,6 +33,12 @@
 .ask {
   font: var(--t-body1-semibold);
 }
+.names {
+  overflow: hidden;
+  font: var(--t-body1-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .none {
   display: flex;
   align-items: center;

@@ -1,0 +1,25 @@
+.follow {
+  position: relative;
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  color: var(--ink);
+  font: var(--t-label1-semibold);
+  transition:
+    var(--press),
+    color var(--fade);
+}
+.follow::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.follow:active {
+  scale: 0.94;
+}
+.follow[aria-pressed='true'] {
+  color: var(--tertiary);
+  font: var(--t-label1-medium);
+}

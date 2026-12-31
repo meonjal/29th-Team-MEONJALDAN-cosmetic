@@ -38,6 +38,11 @@ const ME: Partial<Me> = {
   skinType: '건성',
   concerns: ['트러블'],
 };
+const TONED: Partial<Me> = { ...ME, personalColor: '봄 웜' };
+const FAN: Partial<Me> = {
+  ...TONED,
+  following: ['볼빨간건성', '볼터치장인', '립덕후'],
+};
 const WRITER: Partial<Me> = {
   ...ME,
   reviews: [
@@ -147,6 +152,61 @@ export const SCENARIOS: Scenario[] = [
         { tap: '뒤로' },
         { tap: { css: 'nav a[href="/saved"]' } },
         { wait: 1000 },
+      ],
+    },
+  },
+  {
+    name: '내 톤으로 보고 팔로우하기',
+    scenes: [
+      {
+        name: '내 톤만 보기',
+        path: '/home',
+        me: TONED,
+        steps: [{ tap: '내 톤 · 봄 웜' }],
+      },
+      {
+        name: '내 톤을 모를 때',
+        path: '/home',
+        me: ME,
+        steps: [{ tap: '내 톤 찾기' }],
+      },
+      {
+        name: '팔로우했을 때',
+        path: '/reviews/pad-skin-blusher',
+        me: TONED,
+        steps: [{ tap: '볼빨간건성 팔로우' }],
+      },
+      {
+        name: '팔로잉만 보기',
+        path: '/home',
+        me: FAN,
+        steps: [{ tap: '팔로잉' }],
+      },
+      {
+        name: '팔로우한 사람이 없을 때',
+        path: '/home',
+        me: TONED,
+        steps: [{ tap: '팔로잉' }],
+      },
+      { name: '팔로우하는 사람', path: '/my/following', me: FAN },
+    ],
+    auto: {
+      path: '/home',
+      me: ME,
+      steps: [
+        { wait: 1000 },
+        { tap: '내 톤 찾기' },
+        { wait: 500 },
+        { tap: '봄 웜, 코랄 립' },
+        { tap: '봄 웜으로 고르기' },
+        { wait: 1200 },
+        { tap: { css: 'section a[href^="/reviews/"]' } },
+        { wait: 800 },
+        { tap: { css: 'button[aria-label$="팔로우"]' } },
+        { wait: 1200 },
+        { tap: '뒤로' },
+        { tap: '팔로잉' },
+        { wait: 1600 },
       ],
     },
   },
