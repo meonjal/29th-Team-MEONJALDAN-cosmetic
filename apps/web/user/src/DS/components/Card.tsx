@@ -8,18 +8,25 @@ interface Props {
   title: string;
   /** 오른쪽 작은 글자 */
   side?: string;
+  /** 채워야 넘어갈 수 있는 칸. 오른쪽에 '필수'라고 적는다. */
+  required?: boolean;
   /** 주면 오른쪽 글자가 전체 보기 링크가 된다 */
   href?: string;
   children: ReactNode;
 }
 
 /** 작은 아이콘 제목이 있는 흰 카드. 화면의 내용은 대부분 이 카드로 묶는다. */
-export function Card({ icon, title, side, href, children }: Props) {
+export function Card({ icon, title, side, required, href, children }: Props) {
   return (
     <section className={styles.card}>
       <header className={styles.head}>
         <Icon name={icon} box={16} />
         <h2>{title}</h2>
+        {required && (
+          <span className={styles.side} data-required>
+            필수
+          </span>
+        )}
         {side && !href && <span className={styles.side}>{side}</span>}
         {side && href && (
           <Link

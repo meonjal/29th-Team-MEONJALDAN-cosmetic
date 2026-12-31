@@ -11,13 +11,15 @@ const openedHere = () => {
   return first?.name.split('#')[0] === location.href.split('#')[0];
 };
 
-/** 바로 앞 화면으로 간다. 링크로 바로 들어왔으면 href로 간다. over는 큰 사진 위에 떠 있게 한다. */
+/** 바로 앞 화면으로 간다. 링크로 바로 들어왔으면 href로 간다. over는 큰 사진 위에 떠 있게 하고, direct는 앞 화면과 상관없이 href로 간다. */
 export function BackLink({
   href,
   over = false,
+  direct = false,
 }: {
   href: string;
   over?: boolean;
+  direct?: boolean;
 }) {
   const router = useRouter();
   return (
@@ -26,8 +28,10 @@ export function BackLink({
       className={styles.back}
       data-over={over || undefined}
       aria-label="뒤로"
+      replace={direct}
       onClick={(e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || openedHere()) return;
+        if (direct || e.metaKey || e.ctrlKey || e.shiftKey || openedHere())
+          return;
         e.preventDefault();
         router.back();
       }}

@@ -81,7 +81,7 @@ const TEXTS: [token: string, value: string, use: string, sample: string][] = [
   ['body1-bold', '16/22 Bold', '묶음 제목', '최근 검색어'],
   ['body1-semibold', '16/22 SemiBold', '목록 제목, 버튼', '진정 세럼'],
   ['body1-medium', '16/22 Medium', '결과, 입력값', '안 당겨요'],
-  ['label1-medium', '14/20 Medium', '카드 제목', '6시간 뒤'],
+  ['label1-medium', '14/20 Medium', '카드 제목', '시간이 지나니'],
   ['label1', '14/20 Regular', '작은 정보, 칩', '수부지'],
   ['caption1', '12/16 Regular', '이름표', '화장 전'],
 ];

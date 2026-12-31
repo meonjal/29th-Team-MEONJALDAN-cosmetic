@@ -237,8 +237,8 @@ body:has(.cover:not([data-photo])) {
   inset: -12px;
 }
 .rule {
-  color: var(--tertiary);
-  font: var(--t-label1);
+  color: var(--error);
+  font: var(--t-label1-medium);
 }
 .rule:empty {
   display: none;

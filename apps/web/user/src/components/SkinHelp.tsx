@@ -48,6 +48,7 @@ export function SkinHelp({
   const [type, setType] = useState<SkinType | null>(null);
   return (
     <Popup
+      kind="sheet"
       title="어떤 얼굴과 비슷해요?"
       description="세안하고 30분 뒤"
       onClose={onClose}

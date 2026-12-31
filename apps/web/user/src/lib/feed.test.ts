@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { PRODUCTS, productOf } from '../data/products';
 import { FEED, reviewOf, REVIEWS } from '../data/reviews';
+import { personOf } from '../data/people';
 import {
   feedOf,
   findProducts,
@@ -104,4 +105,14 @@ test('내 리뷰 제목은 바른 순서와 결과로 만든다', () => {
     headlineOf([productOf('tint')], '안 번져요'),
     '틴트,\n안 번져요',
   );
+});
+
+test('글쓴이 화면에는 그 사람의 리뷰만 최신순으로 나오고, 어느 리뷰에서나 피부타입이 같다', () => {
+  assert.deepEqual(
+    personOf('볼터치장인')?.reviews.map((r) => r.id),
+    ['raspberry-cheek', 'crayon-1', 'pad-3'],
+  );
+  assert.equal(personOf('없는사람'), undefined);
+  for (const r of REVIEWS)
+    assert.equal(personOf(r.nickname)!.reviews[0].skinType, r.skinType, r.id);
 });

@@ -99,13 +99,18 @@
   display: flex;
   gap: 8px;
   margin-top: auto;
-  padding: 8px var(--inset) var(--bottom);
+  /* 위쪽 32px에서 뒤 내용이 흐려진다. 끝까지 내리면 마지막 카드와 버튼 사이의 간격이 된다. */
+  padding: 32px var(--inset) var(--bottom);
+  pointer-events: none; /* 흐려지는 자리에 비치는 칩도 누를 수 있게 한다 */
   /* 아이폰 사파리는 여기 바탕색으로 주소창 줄을 칠한다. 없으면 검은 버튼 색을 가져간다.
      색을 글자 모양으로만 칠해(버튼 뒤라 안 보인다) 위쪽이 흐려지는 모양은 그대로 둔다. */
   background:
-    linear-gradient(#f2f2f200, var(--bg) 47px) border-box,
+    linear-gradient(#f2f2f200, var(--bg) 32px) border-box,
     var(--bg) text;
   box-shadow: 0 8px var(--bg); /* 사파리 주소창 줄과의 틈으로 뒤 내용이 비치지 않게 한다 */
+}
+.bottom > * {
+  pointer-events: auto;
 }
 .back {
   transition: var(--press);

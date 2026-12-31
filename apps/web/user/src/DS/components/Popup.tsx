@@ -8,8 +8,11 @@ interface Props {
   title: string;
   description?: string;
   onClose: () => void;
-  /** menu는 할 일 목록만 아래쪽에 띄운다. 제목은 화면 읽기 프로그램만 읽는다. */
-  kind?: 'dialog' | 'menu';
+  /**
+   * dialog는 가운데에서 한 번 확인할 때, sheet는 아래에서 몇 개 중에 고를 때 쓴다.
+   * menu는 할 일 목록만 아래쪽에 띄운다. 제목은 화면 읽기 프로그램만 읽는다.
+   */
+  kind?: 'dialog' | 'sheet' | 'menu';
   children: ReactNode;
 }
 
@@ -54,7 +57,7 @@ export function Popup({
       }}
       onClick={(e) => e.target === e.currentTarget && close()}
     >
-      {kind === 'dialog' && (
+      {kind !== 'menu' && (
         <header className={styles.head}>
           <h2>{title}</h2>
           <button type="button" onClick={close} aria-label="닫기">

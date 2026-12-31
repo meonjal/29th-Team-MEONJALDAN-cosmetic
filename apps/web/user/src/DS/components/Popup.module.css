@@ -40,8 +40,27 @@
   }
 }
 
-.popup[data-kind='menu'] {
+/* 아래에서 올라오는 것 */
+.popup:is([data-kind='sheet'], [data-kind='menu']) {
   margin: auto auto calc(6px + var(--bottom));
+}
+/* 뒤에 있는 아래 버튼이 비져 나오지 않게 끝을 맞춘다 */
+.popup[data-kind='sheet'] {
+  margin-bottom: var(--bottom);
+}
+.popup[data-kind='sheet'][open] {
+  animation-name: slide;
+}
+.popup[data-kind='sheet'][data-closing] {
+  transform: translateY(48px);
+}
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+.popup[data-kind='menu'] {
   padding: 12px 20px;
 }
 .popup[data-kind='menu'][open] {

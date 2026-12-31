@@ -149,10 +149,16 @@
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
 }
-.photos li {
+.photos button {
   position: relative;
+  display: block;
+  width: 100%;
   aspect-ratio: 1;
   border-radius: var(--r-12);
+  transition: var(--press);
+}
+.photos button:active {
+  scale: 0.96;
 }
 .list {
   padding-bottom: 40px;

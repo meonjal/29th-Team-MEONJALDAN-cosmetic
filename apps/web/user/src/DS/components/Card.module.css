@@ -32,6 +32,11 @@
   margin-left: auto;
   font: var(--t-caption1);
 }
+/* 빨강은 고칠 것에만 쓰므로 브랜드 핑크로 알린다 */
+.side[data-required] {
+  color: var(--pink);
+  font: var(--t-caption1-semibold);
+}
 /* 눈에 보이는 크기는 그대로 두고 누를 수 있는 자리만 넓힌다 */
 a.side::after {
   content: '';

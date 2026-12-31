@@ -29,11 +29,18 @@
 }
 .button[data-variant='surface'] {
   background: var(--surface);
+  color: var(--ink);
+}
+.button[data-variant='surface'][data-size='xs'] {
   color: var(--strong);
 }
 .button[data-variant='popup'] {
   background: var(--surface);
   color: var(--ink);
+}
+.button[data-variant='popup-sub'] {
+  background: var(--popup-item);
+  color: var(--on-dark);
 }
 .button:active:not(:disabled) {
   scale: 0.97;

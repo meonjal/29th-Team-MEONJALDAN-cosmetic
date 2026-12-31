@@ -1,7 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import {
+  AddedPhoto,
   AddPhoto,
   BackLink,
   Bottom,
@@ -13,7 +15,8 @@ import {
   List,
   ListItem,
   PageTitle,
-  Photo,
+  PhotoGrid,
+  PhotoViewer,
   TopBar,
 } from '@/DS';
 import { thumbOf } from '@/components/cards';
@@ -25,6 +28,8 @@ import styles from './upload.module.css';
 
 export function StepProducts() {
   const { photos, steps } = useDraft();
+  /** 크게 보고 있는 사진의 번호 */
+  const [viewing, setViewing] = useState<number | null>(null);
 
   const addPhotos = async (files: File[]) => {
     try {
@@ -43,24 +48,23 @@ export function StepProducts() {
       </TopBar>
       <PageTitle>무엇을 발랐어요?</PageTitle>
       <Cards>
-        <Card icon="camera" title="사진">
-          <div className={styles.photos}>
+        <Card icon="camera" title="사진" required>
+          <PhotoGrid>
             {photos.map((p, i) => (
-              <button
+              <AddedPhoto
                 key={i}
-                type="button"
-                aria-label={`사진 ${i + 1} 지우기`}
-                onClick={() =>
+                photo={p}
+                label={`사진 ${i + 1}`}
+                onOpen={() => setViewing(i)}
+                onRemove={() =>
                   updateDraft({ photos: photos.filter((_, n) => n !== i) })
                 }
-              >
-                <Photo photo={p} />
-              </button>
+              />
             ))}
             <AddPhoto multiple onPick={addPhotos} />
-          </div>
+          </PhotoGrid>
         </Card>
-        <Card icon="drop" title="바른 순서">
+        <Card icon="drop" title="바른 순서" required>
           <List>
             {steps.map((step, i) => {
               const product = productOf(step);
@@ -118,8 +122,16 @@ export function StepProducts() {
           </List>
         </Card>
       </Cards>
+      {viewing !== null && (
+        <PhotoViewer
+          photos={photos}
+          start={viewing}
+          label="사진"
+          onClose={() => setViewing(null)}
+        />
+      )}
       <Bottom>
-        {steps.length ? (
+        {photos.length && steps.length ? (
           <Button size="md" href="/upload?step=2">
             다음
           </Button>

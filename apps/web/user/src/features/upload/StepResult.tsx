@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   BackLink,
   Bottom,
@@ -15,7 +15,7 @@ import {
 } from '@/DS';
 import { productOf } from '@/data/products';
 import type { Review } from '@/data/types';
-import { headlineOf } from '@/lib/feed';
+import { AFTER, headlineOf } from '@/lib/feed';
 import {
   clearDraft,
   updateDraft,
@@ -43,16 +43,24 @@ export function StepResult() {
   const draft = useDraft();
   const ready = useDraftReady();
   const { photos, steps, results, period, again, comment } = draft;
-  const empty = ready && !steps.length;
+  const missing = ready && (!photos.length || !steps.length);
+  const sent = useRef(false);
 
   useEffect(() => {
-    if (empty) router.replace('/upload');
-  }, [empty, router]);
+    if (missing && !sent.current) router.replace('/upload');
+  }, [missing, router]);
+  // 올린 다음 이 화면을 떠날 때 비운다. 먼저 비우면 고른 것이 사라져 보이고 1단계로 튕긴다.
+  useEffect(
+    () => () => {
+      if (sent.current) clearDraft();
+    },
+    [],
+  );
 
   const submit = () => {
+    if (sent.current) return;
+    sent.current = true;
     const products = steps.map(productOf);
-    // 올린 사진이 없으면 바른 제품의 사진을 보여준다
-    const shown = products.find((p) => p.hero ?? p.thumb);
     const review: Review = {
       id: `my-${Date.now()}`,
       headline: headlineOf(products, results[0]),
@@ -63,8 +71,8 @@ export function StepResult() {
       personalColor: me.personalColor ?? undefined,
       period: period!,
       ago: '내가 쓴 리뷰',
-      hero: photos[0] ?? shown?.hero ?? shown?.thumb,
-      photo: photos[0] ?? shown?.thumb,
+      hero: photos[0],
+      photo: photos[0],
       photos,
       results: again === AGAIN[0] ? [...results, '또 할래요'] : results,
       steps: steps.map((s, i) =>
@@ -75,9 +83,7 @@ export function StepResult() {
     };
     addReview(review);
     toast('리뷰를 올렸어요');
-    router.replace('/my');
-    // 화면을 옮긴 다음에 비워야 1단계로 튕기지 않는다
-    setTimeout(clearDraft, 1000);
+    router.replace(`/reviews/${review.id}?posted=1`);
   };
 
   return (
@@ -88,7 +94,7 @@ export function StepResult() {
       </TopBar>
       <PageTitle>써보니 어땠어요?</PageTitle>
       <Cards>
-        <Card icon="clock" title="6시간 뒤">
+        <Card icon="clock" title={`${AFTER} 어땠어요?`} required>
           <Chips tone="review">
             {RESULTS.map((r) => (
               <Chip
@@ -107,7 +113,7 @@ export function StepResult() {
             ))}
           </Chips>
         </Card>
-        <Card icon="calendar" title="쓴 기간">
+        <Card icon="calendar" title="쓴 기간" required>
           <Chips tone="review">
             {PERIODS.map((p) => (
               <Chip
@@ -120,7 +126,7 @@ export function StepResult() {
             ))}
           </Chips>
         </Card>
-        <Card icon="repeat" title="또 이렇게 바를래요?">
+        <Card icon="repeat" title="또 이렇게 바를래요?" side="안 골라도 돼요">
           <Chips tone="review">
             {AGAIN.map((a) => (
               <Chip
@@ -150,7 +156,7 @@ export function StepResult() {
       <Bottom>
         <Button
           size="md"
-          disabled={!results.length || !period || !steps.length}
+          disabled={!results.length || !period || missing}
           onClick={submit}
         >
           올리기

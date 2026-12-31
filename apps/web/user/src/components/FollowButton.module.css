@@ -23,3 +23,12 @@
   color: var(--tertiary);
   font: var(--t-label1-medium);
 }
+/* 그 사람 화면에서는 팔로우가 가장 중요한 버튼이라 진하게 둔다 */
+.follow[data-on='page'] {
+  background: var(--main);
+  color: var(--on-main);
+}
+.follow[data-on='page'][aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--tertiary);
+}

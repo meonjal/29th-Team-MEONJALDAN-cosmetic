@@ -1,4 +1,10 @@
-export { AddPhoto, EmptyThumb, PhotoInput } from './components/AddPhoto';
+export {
+  AddedPhoto,
+  AddPhoto,
+  EmptyThumb,
+  PhotoGrid,
+  PhotoInput,
+} from './components/AddPhoto';
 export { BackLink } from './components/BackLink';
 export { Button } from './components/Button';
 export { Card, Cards } from './components/Card';
@@ -12,6 +18,7 @@ export { List, ListItem } from './components/ListItem';
 export { Meta } from './components/Meta';
 export { Photo, type PhotoSource } from './components/Photo';
 export { Grid, PhotoCard, Row } from './components/PhotoCard';
+export { PhotoViewer } from './components/PhotoViewer';
 export { Popup } from './components/Popup';
 export { Bottom, Screen, TopBar } from './components/Screen';
 export { TabBar, type Tab } from './components/TabBar';

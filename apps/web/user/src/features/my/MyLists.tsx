@@ -5,7 +5,7 @@ import { BackLink, Cards, Icon, List, ListItem, PageTitle, TopBar } from '@/DS';
 import { photoOf, ProductItem, thumbOf } from '@/components/cards';
 import { FollowButton } from '@/components/FollowButton';
 import { hasPage, productOf } from '@/data/products';
-import { REVIEWS } from '@/data/reviews';
+import { personOf, personPath } from '@/data/people';
 import type { Product, Review } from '@/data/types';
 import { useMe, useReady } from '@/stores/me';
 import styles from './my.module.css';
@@ -95,13 +95,15 @@ function People() {
   return (
     <List>
       {people.map((name) => {
-        const wrote = REVIEWS.filter((r) => r.nickname === name);
-        const tone = wrote.find((r) => r.personalColor)?.personalColor;
+        const person = personOf(name);
         return (
           <li key={name}>
             <ListItem
               title={name}
-              meta={[...(tone ? [tone] : []), `조합 ${wrote.length}개`]}
+              meta={[
+                ...(person?.tone ? [person.tone] : []),
+                `리뷰 ${person?.reviews.length ?? 0}개`,
+              ]}
               art={
                 <img
                   src="/photos/icon-face.webp"
@@ -110,6 +112,7 @@ function People() {
                   height={38}
                 />
               }
+              href={personPath(name)}
               trailing={<FollowButton nickname={name} />}
             />
           </li>

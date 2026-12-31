@@ -38,7 +38,7 @@ export function ChipDemo() {
         <figcaption>skin · 내 피부 고르기</figcaption>
       </figure>
       <figure>
-        <Card icon="clock" title="6시간 뒤">
+        <Card icon="clock" title="시간이 지나니 어땠어요?" required>
           <Chips tone="review">
             {['안 번져요', '촉촉해요', '오래가요'].map((r) => (
               <Chip
@@ -144,18 +144,26 @@ export function FieldDemo() {
 }
 
 export function PopupDemo() {
-  const [open, setOpen] = useState<'dialog' | 'menu' | null>(null);
+  const [open, setOpen] = useState<'dialog' | 'sheet' | 'menu' | null>(null);
   const close = () => setOpen(null);
   return (
     <div className={styles.row}>
       <Button size="xs" variant="surface" onClick={() => setOpen('dialog')}>
         팝업 열기
       </Button>
+      <Button size="xs" variant="surface" onClick={() => setOpen('sheet')}>
+        시트 열기
+      </Button>
       <Button size="xs" variant="surface" onClick={() => setOpen('menu')}>
         메뉴 열기
       </Button>
-      {open === 'dialog' && (
-        <Popup title="팝업 제목" description="짧은 설명" onClose={close}>
+      {(open === 'dialog' || open === 'sheet') && (
+        <Popup
+          kind={open}
+          title="팝업 제목"
+          description="짧은 설명"
+          onClose={close}
+        >
           <p className={styles.popupBody}>내용이 들어가는 자리</p>
           <Button variant="popup" size="md" onClick={close}>
             고르기

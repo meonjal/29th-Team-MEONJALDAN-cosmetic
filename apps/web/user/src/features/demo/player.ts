@@ -102,7 +102,11 @@ async function run(step: Step, stage: Stage, quick = false) {
     return sleep(150, signal);
   }
   await reveal(el, win, signal);
-  const box = el.getBoundingClientRect();
+  // 사진 넣기는 보이지 않는 칸이라 그것을 감싼 버튼을 누르는 것처럼 보인다
+  const box = (
+    ('photo' in step && el.closest('label')) ||
+    el
+  ).getBoundingClientRect();
   const at = { x: box.left + box.width / 2, y: box.top + box.height / 2 };
   onFinger({ ...at, down: false });
   await sleep(MOVE, signal);
@@ -112,6 +116,13 @@ async function run(step: Step, stage: Stage, quick = false) {
   else el.focus({ preventScroll: true });
   onFinger({ ...at, down: false });
 
+  if ('photo' in step) {
+    const blob = await (await win.fetch(step.photo, { signal })).blob();
+    const files = new win.DataTransfer();
+    files.items.add(new win.File([blob], 'photo.webp', { type: blob.type }));
+    (el as HTMLInputElement).files = files.files;
+    el.dispatchEvent(new win.Event('change', { bubbles: true }));
+  }
   if ('type' in step) {
     const field = el as HTMLInputElement | HTMLTextAreaElement;
     const proto =

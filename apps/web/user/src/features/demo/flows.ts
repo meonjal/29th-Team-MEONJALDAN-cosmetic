@@ -8,6 +8,8 @@ export type Target = string | { css: string; nth?: number };
 export type Step =
   | { tap: Target }
   | { type: string; into: string }
+  /** public에 있는 사진을 사진 넣기 칸에 넣는다 */
+  | { photo: string; into: string }
   | { scroll: number }
   | { wait: number }
   /** 기다리는 화면의 시계를 이만큼(초) 빨리 감는다 */
@@ -57,7 +59,10 @@ const WRITER: Partial<Me> = {
     },
   ],
 };
+const PHOTOS = ['/photos/pad-model-closeup.webp', '/photos/lip-memo.jpg'];
+// 사진이 없으면 2단계로 갈 수 없다
 const PRODUCTS: Partial<Draft> = {
+  photos: PHOTOS.map((src) => ({ src })),
   steps: [
     { productId: 'cream-skin' },
     { productId: 'tint', color: '딸기우유' },
@@ -123,6 +128,12 @@ export const SCENARIOS: Scenario[] = [
       },
       { name: '리뷰 자세히', path: '/reviews/pad-skin-blusher', me: ME },
       {
+        name: '사진 크게 보기',
+        path: '/reviews/pad-skin-blusher',
+        me: ME,
+        steps: [{ tap: '후기 사진 1 크게 보기' }],
+      },
+      {
         name: '저장했을 때',
         path: '/reviews/pad-skin-blusher',
         me: ME,
@@ -143,10 +154,14 @@ export const SCENARIOS: Scenario[] = [
       me: ME,
       steps: [
         { wait: 1000 },
-        { tap: { css: 'a[href^="/reviews/"]' } },
+        { tap: { css: 'a[href="/reviews/pad-skin-blusher"]' } },
         { wait: 600 },
-        { scroll: 420 },
+        { tap: '후기 사진 1 크게 보기' },
         { wait: 700 },
+        { tap: '후기 사진 2' },
+        { wait: 900 },
+        { tap: '닫기' },
+        { wait: 500 },
         { tap: SAVE },
         { wait: 1200 },
         { tap: '뒤로' },
@@ -169,6 +184,11 @@ export const SCENARIOS: Scenario[] = [
         path: '/home',
         me: ME,
         steps: [{ tap: '내 톤 찾기' }],
+      },
+      {
+        name: '글쓴이의 다른 리뷰',
+        path: `/people/${encodeURIComponent('볼터치장인')}`,
+        me: TONED,
       },
       {
         name: '팔로우했을 때',
@@ -202,8 +222,12 @@ export const SCENARIOS: Scenario[] = [
         { wait: 1200 },
         { tap: { css: 'section a[href^="/reviews/"]' } },
         { wait: 800 },
+        { tap: { css: 'main a[href^="/people/"]' } },
+        { wait: 1200 },
         { tap: { css: 'button[aria-label$="팔로우"]' } },
         { wait: 1200 },
+        { tap: '뒤로' },
+        { wait: 500 },
         { tap: '뒤로' },
         { tap: '팔로잉' },
         { wait: 1600 },
@@ -271,6 +295,13 @@ export const SCENARIOS: Scenario[] = [
     name: '리뷰 올리기',
     scenes: [
       { name: '바른 순서 적기', path: '/upload', me: ME, draft: PRODUCTS },
+      {
+        name: '사진을 X로 지울 때',
+        path: '/upload',
+        me: ME,
+        draft: PRODUCTS,
+        steps: [{ tap: '사진 2 지우기' }],
+      },
       { name: '제품 고르기', path: '/upload/product', me: ME, draft: PRODUCTS },
       { name: '목록에 없는 제품 추가', path: '/upload/product/new', me: ME },
       {
@@ -280,7 +311,7 @@ export const SCENARIOS: Scenario[] = [
         draft: DONE,
       },
       {
-        name: '올렸을 때',
+        name: '올린 리뷰 바로 보기',
         path: '/upload?step=2',
         me: ME,
         draft: DONE,
@@ -293,6 +324,11 @@ export const SCENARIOS: Scenario[] = [
       steps: [
         { wait: 1000 },
         { tap: { css: 'a[href="/upload"]' } },
+        { photo: PHOTOS[0], into: '사진 넣기' },
+        { photo: PHOTOS[1], into: '사진 넣기' },
+        { wait: 500 },
+        { tap: '사진 2 지우기' },
+        { wait: 400 },
         { tap: '제품 추가' },
         { tap: { css: 'main li button[aria-pressed="false"]' } },
         {
@@ -309,7 +345,9 @@ export const SCENARIOS: Scenario[] = [
         { tap: '네, 또 할래요' },
         { type: '얇게 두 번이면 충분해요', into: '한마디' },
         { tap: '올리기' },
-        { wait: 1600 },
+        { wait: 1400 },
+        { scroll: 420 },
+        { wait: 1200 },
       ],
     },
   },

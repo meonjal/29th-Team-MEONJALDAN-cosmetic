@@ -14,7 +14,7 @@ export const PERSONAL_COLORS = [
 ] as const;
 export type PersonalColor = (typeof PERSONAL_COLORS)[number];
 
-/** 6시간 뒤에 어땠는지와 그렇게 말한 사람 수 */
+/** 시간이 지나서 어땠는지와 그렇게 말한 사람 수 */
 export type Result = [text: string, count: number];
 
 /** 제품 화면에 보이는 조합 한 줄. 사진은 그 제품이 잘 보이는 것으로 따로 고른다. */

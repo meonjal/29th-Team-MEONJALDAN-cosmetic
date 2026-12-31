@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import {
+  AddedPhoto,
   AddPhoto,
   BackLink,
   Bottom,
@@ -13,7 +14,8 @@ import {
   Chips,
   InputRow,
   PageTitle,
-  Photo,
+  PhotoGrid,
+  PhotoViewer,
   TopBar,
 } from '@/DS';
 import { shrink } from '@/lib/photo';
@@ -34,6 +36,7 @@ export function ManualProduct() {
   const [color, setColor] = useState('');
   const [category, setCategory] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string>();
+  const [viewing, setViewing] = useState(false);
   const done = brand.trim() && name.trim() && category;
 
   const add = () => {
@@ -104,15 +107,14 @@ export function ManualProduct() {
           </div>
         </Card>
         <Card icon="camera" title="사진" side="없어도 돼요">
-          <div className={styles.photos}>
+          <PhotoGrid>
             {photo ? (
-              <button
-                type="button"
-                aria-label="사진 지우기"
-                onClick={() => setPhoto(undefined)}
-              >
-                <Photo photo={{ src: photo }} />
-              </button>
+              <AddedPhoto
+                photo={{ src: photo }}
+                label="제품 사진"
+                onOpen={() => setViewing(true)}
+                onRemove={() => setPhoto(undefined)}
+              />
             ) : (
               <AddPhoto
                 onPick={([file]) =>
@@ -122,9 +124,17 @@ export function ManualProduct() {
                 }
               />
             )}
-          </div>
+          </PhotoGrid>
         </Card>
       </Cards>
+      {viewing && photo && (
+        <PhotoViewer
+          photos={[{ src: photo }]}
+          start={0}
+          label="제품 사진"
+          onClose={() => setViewing(false)}
+        />
+      )}
       <Bottom>
         <Button size="md" disabled={!done} onClick={add}>
           추가하기

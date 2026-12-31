@@ -23,6 +23,7 @@
   --on-dark: #ffffff; /* text/on-dark */
   --on-dark-muted: #a9a7b0; /* text/on-dark-muted */
   --on-toast: #e2d8e4; /* text/secondary: 토스트 글자 */
+  --error: #ff4242; /* text/error: 고칠 것을 알리는 글자와 테두리. 밝은 색이라 글자는 medium으로 쓴다 */
 
   /* 버튼과 고른 것 */
   --main: #343436; /* control/primary */

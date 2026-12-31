@@ -85,6 +85,9 @@ export function josa(word: string, withFinal: string, without: string) {
 }
 
 /** 내가 쓴 리뷰의 제목: 앞의 두 제품과 첫 번째 결과로 만든다 */
+/** 바른 직후가 아니라 얼마나 가는지를 묻는 말. 꼭 맞춰야 할 것처럼 보이지 않게 시간은 적지 않는다. */
+export const AFTER = '시간이 지나니';
+
 export function headlineOf(products: Product[], result: string) {
   const [a, b] = products.map((p) => p.label || nameOf(p));
   return `${b ? `${a} 다음에 ${b}` : a},\n${result}`;

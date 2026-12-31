@@ -235,7 +235,7 @@ function Finish({
         </ul>
         <h1>다 발랐어요!</h1>
         <p>
-          6시간 뒤에 어땠는지 남겨 주세요.
+          시간이 지나고 어땠는지 남겨 주세요.
           <br />
           바른 제품은 미리 채워 둘게요
         </p>
@@ -262,12 +262,12 @@ function Finish({
           description="새로 쓰면 쓰던 내용은 지워져요"
           onClose={() => setAsking(false)}
         >
-          <div className={styles.choices}>
-            <Button variant="popup" onClick={() => leave('/upload')}>
-              쓰던 리뷰 이어 쓰기
+          <div className={styles.asking}>
+            <Button variant="popup" size="md" onClick={() => leave('/upload')}>
+              이어서 쓰기
             </Button>
-            <Button variant="popup" onClick={write}>
-              이 조합으로 새로 쓰기
+            <Button variant="popup-sub" size="md" onClick={write}>
+              새로 쓰기
             </Button>
           </div>
         </Popup>

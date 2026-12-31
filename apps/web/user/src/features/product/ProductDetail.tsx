@@ -6,7 +6,7 @@ import { ComboItem, photoOf, ProductItem, skinOf } from '@/components/cards';
 import { Results } from '@/components/Results';
 import { productOf } from '@/data/products';
 import { FEED, reviewOf } from '@/data/reviews';
-import { josa, using } from '@/lib/feed';
+import { AFTER, josa, using } from '@/lib/feed';
 import styles from './product.module.css';
 
 export function ProductDetail({ slug }: { slug: string }) {
@@ -56,7 +56,7 @@ export function ProductDetail({ slug }: { slug: string }) {
             </Card>
           )}
           {after6h && (
-            <Card icon="clock" title="6시간 뒤">
+            <Card icon="clock" title={AFTER}>
               <Results items={after6h} />
             </Card>
           )}

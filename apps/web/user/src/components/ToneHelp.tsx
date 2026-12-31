@@ -44,6 +44,7 @@ export function ToneHelp({
   const [tone, setTone] = useState<PersonalColor | null>(null);
   return (
     <Popup
+      kind="sheet"
       title="어떤 립이 제일 잘 받아요?"
       description="가장 가까운 톤을 찾아드려요"
       onClose={onClose}
