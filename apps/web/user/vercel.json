@@ -1,6 +1,19 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "git": { "deploymentEnabled": false },
-  "buildCommand": "cd ../.. && pnpm nx build user"
+  "git": {
+    "deploymentEnabled": false
+  },
+  "buildCommand": "cd ../.. && pnpm nx build user",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
 }

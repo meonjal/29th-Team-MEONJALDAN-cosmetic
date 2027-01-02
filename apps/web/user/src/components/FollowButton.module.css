@@ -1,0 +1,34 @@
+.follow {
+  position: relative;
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  color: var(--ink);
+  font: var(--t-label1-semibold);
+  transition:
+    var(--press),
+    color var(--fade);
+}
+.follow::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+}
+.follow:active {
+  scale: 0.94;
+}
+.follow[aria-pressed='true'] {
+  color: var(--tertiary);
+  font: var(--t-label1-medium);
+}
+/* 그 사람 화면에서는 팔로우가 가장 중요한 버튼이라 진하게 둔다 */
+.follow[data-on='page'] {
+  background: var(--main);
+  color: var(--on-main);
+}
+.follow[data-on='page'][aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--tertiary);
+}

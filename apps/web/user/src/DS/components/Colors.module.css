@@ -1,0 +1,73 @@
+/* 카드 안쪽 여백을 지나 오른쪽 끝까지 넘긴다 */
+.fade {
+  position: relative;
+  margin-right: -16px;
+}
+.fade::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 44px;
+  background: linear-gradient(90deg, #ffffff00, #ffffff59 50%, #fffffff2);
+  pointer-events: none;
+}
+.colors {
+  display: flex;
+  gap: 12px;
+  padding-right: 32px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.colors button {
+  transition: color var(--fade);
+  display: grid;
+  flex: 0 0 60px;
+  justify-items: center;
+  gap: 8px;
+  color: var(--sub);
+  font: var(--t-caption1);
+  white-space: nowrap;
+}
+.swatch {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--r-12);
+}
+.swatch > span {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+.colors button[aria-pressed='true'] {
+  color: var(--ink);
+  font: var(--t-caption1-semibold);
+}
+/* 고르면 사진은 그대로 있고, 가장자리에서 안쪽으로 테두리와 흰 틈이 자라난다 */
+.swatch::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 0 var(--ink),
+    inset 0 0 0 0 var(--surface);
+  transition: box-shadow 0.32s var(--ease);
+}
+.colors button[aria-pressed='true'] .swatch::after {
+  box-shadow:
+    inset 0 0 0 2px var(--ink),
+    inset 0 0 0 4px var(--surface);
+}
+.colors button:focus-visible {
+  outline-offset: -2px;
+}
+.swatch {
+  transition: var(--press);
+}
+.colors button:active .swatch {
+  scale: 0.92;
+}

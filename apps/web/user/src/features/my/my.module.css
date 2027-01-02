@@ -1,0 +1,267 @@
+.page {
+  padding-bottom: calc(32px + var(--bottom));
+}
+.box {
+  padding: 16px;
+  border-radius: var(--r-20);
+  background: var(--surface);
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 4px;
+  padding: 0 8px;
+}
+.profile > img {
+  border-radius: var(--r-20);
+  background: var(--surface);
+}
+.profile > div {
+  flex: 1;
+  min-width: 0;
+}
+.profile h1 {
+  margin-bottom: 4px;
+  overflow: hidden;
+  font: var(--t-title2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ask {
+  font: var(--t-body1-semibold);
+}
+.names {
+  overflow: hidden;
+  font: var(--t-body1-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.none {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 4px;
+  color: var(--tertiary);
+  font: var(--t-label1);
+}
+.product {
+  display: grid;
+  flex: 0 0 66px;
+  gap: 4px;
+  color: var(--sub);
+  font: var(--t-caption1);
+  text-align: center;
+  white-space: nowrap;
+}
+.product > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border-radius: var(--r-12);
+  background: var(--fill);
+}
+
+.settings {
+  display: grid;
+  padding: 6px 16px;
+  border-radius: var(--r-20);
+  background: var(--surface);
+}
+.settings button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 50px;
+  font: var(--t-body1-medium);
+}
+.logout {
+  justify-self: start;
+  padding: 0 16px;
+  color: var(--caption);
+  font: var(--t-label1);
+}
+
+/* 고치기: 배경 260과 그 위로 겹치는 내용. 높이는 상태바 44를 뺀 값이다 */
+.cover {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: calc(216px + var(--safe-top));
+  overflow: hidden;
+}
+.cover img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  max-width: none;
+  translate: -50% 0;
+}
+/* 사진이 없을 때의 핑크는 앱 폭을 넘어 화면 양끝까지 채운다. 아래쪽은 옆까지 똑같이 옅어지도록 시트 대신 여기서 흐린다. */
+.cover:not([data-photo]) {
+  right: auto;
+  left: 50%;
+  width: 100vw;
+  translate: -50% 0;
+  mask-image: linear-gradient(
+    #000 calc(94px + var(--safe-top)),
+    transparent calc(174px + var(--safe-top))
+  );
+}
+.cover:not([data-photo]) img {
+  left: 0;
+  width: 100%;
+  height: max(260px, 100%);
+  translate: none;
+}
+main:has(> .cover:not([data-photo])) {
+  overflow-x: visible;
+}
+body:has(.cover:not([data-photo])) {
+  overflow-x: clip;
+}
+.cover[data-photo] {
+  background: linear-gradient(var(--pink-100), var(--bg));
+}
+.cover[data-photo] img {
+  bottom: auto;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.cover[data-photo]::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0 0 auto;
+  height: 72px;
+  background: linear-gradient(#f2f2f2d9, #f2f2f200);
+  pointer-events: none;
+}
+.cover[data-moving] {
+  cursor: grab;
+  touch-action: none;
+}
+.cover[data-moving]:active {
+  cursor: grabbing;
+}
+/* 위치를 맞출 때만 보이는 3등분 선 */
+.cover[data-moving]::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 64px;
+  height: 196px;
+  background:
+    linear-gradient(#fff 0 0) 33.33% 0 / 1px 100% no-repeat,
+    linear-gradient(#fff 0 0) 66.67% 0 / 1px 100% no-repeat,
+    linear-gradient(#fff 0 0) 0 50% / 100% 1px no-repeat;
+  pointer-events: none;
+}
+.button {
+  position: absolute;
+  z-index: 3;
+  top: calc(126px + var(--safe-top));
+  right: var(--inset);
+  left: var(--inset);
+  display: flex;
+  justify-content: flex-end;
+  pointer-events: none;
+}
+.button label,
+.button button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: var(--r-full);
+  background: var(--glass);
+  backdrop-filter: blur(2px);
+  font: var(--t-label1-medium);
+  cursor: pointer;
+  pointer-events: auto;
+}
+.button button {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.button label:has(:focus-visible) {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.button p {
+  margin: 0 auto;
+  padding: 8px 16px;
+  border-radius: var(--r-full);
+  background: var(--popup);
+  color: var(--on-dark);
+  font: var(--t-label1-medium);
+}
+
+.sheet {
+  flex: 1;
+  margin-top: calc(94px + var(--safe-top));
+  padding: 80px 0 16px;
+  background: linear-gradient(#f2f2f200, var(--bg) 80px);
+}
+/* 고를 수 없는 동안에는 그 아래 사진을 바로 끌 수 있다 */
+.cover:not([data-photo]) ~ .sheet {
+  background: none;
+}
+.sheet[inert] > * {
+  opacity: 0.4;
+}
+.name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.name input {
+  flex: 1;
+  min-width: 0;
+  font: var(--t-body1-medium);
+}
+.name button {
+  position: relative;
+}
+.name button::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+}
+.rule {
+  color: var(--error);
+  font: var(--t-label1-medium);
+}
+.rule:empty {
+  display: none;
+}
+.button label,
+.button button,
+.product > span {
+  transition: var(--press);
+}
+.button :is(label, button):active,
+.product:is(a):active > span {
+  scale: 0.94;
+}
+.button p {
+  animation: var(--in-pop);
+}
+.sheet > * {
+  transition: opacity var(--fade);
+}
+.settings button {
+  transition: opacity var(--fade);
+}
+.settings button:active,
+.logout:active {
+  opacity: 0.5;
+}

@@ -14,8 +14,14 @@ src/
 ├── lib/
 ├── stores/
 ├── utils/
+├── DS/           # 디자인 시스템. 토큰과 공통 컴포넌트, 새 화면은 여기서 가져다 쓴다 (/ds에서 확인)
+├── data/         # API 연결 전까지 쓰는 예시 리뷰와 제품
 └── test/         # 테스트 공통 설정 (setup.ts, render.tsx)
 ```
+
+- 넓은 컴퓨터 화면으로 열면 `/demo`의 휴대폰 목업 안에서 앱이 열린다 ([이동 규칙](src/lib/demo.ts)). 휴대폰과 WebView에서는 앱이 바로 열린다. `/ds`와 카카오 로그인 후 돌아오는 `/?login=`은 제외한다.
+- 화면은 아직 API에 연결하지 않았다. 저장, 작성한 리뷰, 프로필은 기기의 localStorage에 남는다.
+- `public/photos`는 임시 사진이라 정식 공개 전에 바꾼다. 그 전까지 `vercel.json`의 noindex 헤더를 유지한다.
 
 - import 방향: `공용 → features → app`. feature끼리는 import하지 않는다. 린트가 막는다.
 - 컴포넌트는 폴더로 묶는다: `LikeButton/{LikeButton.tsx, LikeButton.test.tsx, index.ts}`.

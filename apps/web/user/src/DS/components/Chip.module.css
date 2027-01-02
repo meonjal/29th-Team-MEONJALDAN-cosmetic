@@ -1,0 +1,56 @@
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chips[data-tone='review'] {
+  column-gap: 4px;
+}
+.chip {
+  flex: none;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: var(--r-full);
+  background: var(--fill);
+  color: var(--secondary);
+  font: var(--t-label1);
+  transition:
+    var(--press),
+    color var(--fade);
+}
+.chip[data-on='page'] {
+  background: var(--surface);
+}
+.chip:active {
+  scale: 0.92;
+}
+.chip[data-tone='review'] {
+  padding: 0 12px;
+}
+.chip[aria-pressed='true'] {
+  color: var(--ink);
+  font: var(--t-label1-semibold);
+}
+/* 내 피부로 고르면 색이 아래에서 둥글게 차오르고, 다시 누르면 빠진다 */
+.chip[data-tone='skin'] {
+  position: relative;
+  isolation: isolate;
+}
+.chip[data-tone='skin']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--picked);
+  clip-path: ellipse(90% 0% at 50% 100%);
+  transition: clip-path 0.3s var(--ease);
+}
+.chip[data-tone='skin'][aria-pressed='true']::before {
+  clip-path: ellipse(90% 160% at 50% 100%);
+  transition: clip-path 0.6s cubic-bezier(0.4, 0, 0.3, 1);
+}
+.chip[aria-pressed='true'][data-tone='review'] {
+  background: var(--selected);
+  color: var(--on-dark);
+}

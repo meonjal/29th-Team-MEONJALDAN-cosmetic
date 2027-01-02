@@ -1,0 +1,188 @@
+.back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transition: var(--press);
+}
+.back:active {
+  scale: 0.9;
+}
+
+.step {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 16px var(--gutter);
+  text-align: center;
+}
+.step > * {
+  animation: rise 0.6s var(--ease) backwards;
+  --from: 24px;
+}
+.step > :nth-child(2) {
+  animation-delay: 0.1s;
+}
+.step > :nth-child(3) {
+  animation-delay: 0.2s;
+}
+
+/* 기다리는 동안 원이 아래에서부터 핑크로 차오른다. --level은 0에서 1까지다. */
+.disc {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: min(264px, 68vw, 40dvh);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--surface);
+  overflow: hidden;
+}
+.water {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  transform: translateY(calc((1 - var(--level)) * 108% - 8%));
+  transition: transform 1s linear;
+}
+.water::before,
+.water::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -60%;
+  width: 220%;
+  height: 220%;
+  border-radius: 48%;
+  background: #d9d0ffb3;
+  animation: swirl 9s linear infinite;
+}
+.water::after {
+  top: 3%;
+  border-radius: 47.5%;
+  background: #ffc6dce6;
+  animation-duration: 7s;
+  animation-direction: reverse;
+}
+@keyframes swirl {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.thumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 64%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fill);
+  overflow: hidden;
+}
+.thumb > img {
+  width: 62%;
+  height: 62%;
+  object-fit: contain;
+}
+
+.words {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-top: 28px;
+}
+.words h1 {
+  font: var(--t-title3);
+}
+.how,
+.time {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  margin-top: 12px;
+}
+.how {
+  color: var(--strong);
+  font: var(--t-body1-medium);
+}
+.time {
+  font: 700 36px/44px var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.after {
+  padding: 0 var(--gutter) 8px;
+  color: var(--tertiary);
+  font: var(--t-label1);
+  text-align: center;
+}
+.after strong {
+  color: var(--strong);
+  font: var(--t-label1-semibold);
+}
+
+.finish {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px var(--gutter);
+  text-align: center;
+}
+.finish > * {
+  animation: rise 0.7s var(--ease) backwards;
+  --from: 28px;
+}
+.finish > h1 {
+  margin-top: 24px;
+  font: var(--t-title2);
+  animation-delay: 0.3s;
+}
+.finish > p {
+  margin-top: 8px;
+  color: var(--sub);
+  font: var(--t-label1-reading);
+  animation-delay: 0.42s;
+}
+/* 바른 제품이 순서대로 겹쳐 모인다 */
+.finish ul {
+  display: flex;
+  justify-content: center;
+}
+.finish li {
+  width: 84px;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--surface);
+  animation: pop 0.5s var(--spring) backwards;
+}
+.finish li + li {
+  margin-left: -16px;
+  animation-delay: 0.12s;
+}
+.finish li:nth-child(n + 3) {
+  animation-delay: 0.24s;
+}
+.finish .thumb {
+  width: 100%;
+}
+.choices {
+  display: grid;
+  flex: 1;
+  gap: 8px;
+}
+.asking {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 16px;
+}

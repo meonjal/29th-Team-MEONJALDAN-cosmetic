@@ -1,0 +1,57 @@
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  height: 56px;
+  border-radius: var(--r-full);
+  background: var(--main);
+  color: var(--on-main);
+  font: var(--t-body1-semibold);
+  transition:
+    var(--press),
+    background var(--fade),
+    color var(--fade);
+}
+.button[data-size='md'] {
+  height: 52px;
+}
+.button[data-size='sm'] {
+  height: 48px;
+}
+.button[data-size='xs'] {
+  flex: none;
+  width: auto;
+  height: 36px;
+  padding: 0 16px;
+  font: var(--t-label1-medium);
+}
+.button[data-variant='surface'] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.button[data-variant='surface'][data-size='xs'] {
+  color: var(--strong);
+}
+.button[data-variant='popup'] {
+  background: var(--surface);
+  color: var(--ink);
+}
+.button[data-variant='popup-sub'] {
+  background: var(--popup-item);
+  color: var(--on-dark);
+}
+.button:active:not(:disabled) {
+  scale: 0.97;
+}
+.button:disabled {
+  background: var(--off);
+  color: var(--disabled);
+  opacity: 1;
+  cursor: default;
+}
+.button[data-variant='popup']:disabled {
+  background: var(--popup-item);
+  color: var(--tertiary);
+}

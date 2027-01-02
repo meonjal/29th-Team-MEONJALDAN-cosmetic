@@ -1,0 +1,54 @@
+/* 그림보다 넓게 눌리도록 44px 자리를 준다 */
+.save {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--r-full);
+}
+.save[data-on='row'] {
+  margin: -4px -13px;
+}
+.save {
+  position: relative;
+  transition: var(--press);
+}
+.save:active {
+  scale: 0.85;
+}
+/* 저장하면 책갈피가 튀어 오르고 핑크 원이 번진다 */
+.save[data-touched][aria-pressed='true'] img {
+  animation: hop 0.46s var(--spring);
+}
+.save[data-touched][aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--pink);
+  opacity: 0;
+  animation: ring 0.46s ease-out;
+  pointer-events: none;
+}
+@keyframes hop {
+  0% {
+    transform: scale(0.5);
+  }
+  55% {
+    transform: scale(1.25) translateY(-2px);
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 0.45;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+/* 하얀 사진 위에서도 흰 책갈피가 보이게 옅은 그림자를 둔다 */
+.save[data-on='photo'][aria-pressed='false'] img {
+  filter: drop-shadow(0 0 2.5px #00000059);
+}

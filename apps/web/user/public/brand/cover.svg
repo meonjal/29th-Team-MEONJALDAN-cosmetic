@@ -1,0 +1,27 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="375" height="260" viewBox="0 0 375 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="profile-image" clip-path="url(#clip0_0_123)">
+<rect width="375" height="260" fill="url(#paint0_linear_0_123)"/>
+<g id="glow" opacity="0.4" filter="url(#filter0_f_0_123)">
+<ellipse cx="187" cy="195" rx="115" ry="75" fill="#FFA9CB"/>
+</g>
+<rect id="fade" y="196" width="375" height="64" fill="url(#paint1_linear_0_123)"/>
+</g>
+<defs>
+<filter id="filter0_f_0_123" x="32" y="80" width="310" height="230" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="20" result="effect1_foregroundBlur_0_123"/>
+</filter>
+<linearGradient id="paint0_linear_0_123" x1="187.5" y1="0" x2="187.5" y2="260" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FFDCE9"/>
+<stop offset="1" stop-color="#F2F2F2"/>
+</linearGradient>
+<linearGradient id="paint1_linear_0_123" x1="187.5" y1="196" x2="187.5" y2="260" gradientUnits="userSpaceOnUse">
+<stop stop-color="#F2F2F2" stop-opacity="0"/>
+<stop offset="0.7" stop-color="#F2F2F2"/>
+</linearGradient>
+<clipPath id="clip0_0_123">
+<rect width="375" height="260" fill="white"/>
+</clipPath>
+</defs>
+</svg>

@@ -1,0 +1,19 @@
+.empty {
+  padding: 16px;
+  border-radius: var(--r-20);
+  background: var(--surface);
+}
+.empty h2 {
+  font: var(--t-body1-semibold);
+}
+.empty p {
+  margin-top: 4px;
+  color: var(--tertiary);
+  font: var(--t-label1);
+}
+.empty > div {
+  margin-top: 12px;
+}
+.empty {
+  animation: var(--in-rise);
+}

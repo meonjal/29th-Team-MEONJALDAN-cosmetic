@@ -1,0 +1,30 @@
+.meta {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  color: var(--tertiary);
+  font: var(--t-label1);
+  white-space: nowrap;
+}
+.meta[data-small] {
+  font: var(--t-caption1);
+}
+.meta > span + span::before {
+  content: '';
+  display: inline-block;
+  width: 1px;
+  height: 10px;
+  margin: 0 8px;
+  background: var(--separator);
+  vertical-align: -0.5px;
+}
+.meta > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.meta[data-tone='dark'] {
+  color: var(--on-dark-muted);
+}
+.meta[data-tone='dark'] > span + span::before {
+  background: var(--line-dark);
+}

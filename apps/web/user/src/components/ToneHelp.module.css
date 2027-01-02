@@ -1,0 +1,49 @@
+.lips {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 20px;
+}
+.lips button {
+  color: var(--on-dark-muted);
+  font: var(--t-caption1);
+  transition: color var(--fade);
+}
+/* 테두리는 그림자로 그려서 칸의 크기가 바뀌지 않는다 */
+.lips span {
+  display: block;
+  height: 64px;
+  margin-bottom: 8px;
+  border-radius: var(--r-16);
+  box-shadow:
+    inset 0 0 0 2px #ffffff00,
+    inset 0 0 0 4px #23222800;
+  transition:
+    var(--press),
+    box-shadow 0.28s var(--ease);
+}
+.lips button:active span {
+  scale: 0.94;
+}
+.lips button[aria-pressed='true'] {
+  color: var(--on-dark);
+  font: var(--t-caption1-semibold);
+}
+.lips button[aria-pressed='true'] span {
+  box-shadow:
+    inset 0 0 0 2px var(--on-dark),
+    inset 0 0 0 4px var(--popup);
+}
+.guide {
+  display: grid;
+  gap: 4px;
+  margin: 16px 0;
+  padding: 16px 4px 0;
+  border-top: 1px solid var(--line-dark);
+  color: var(--on-dark-muted);
+  font: var(--t-label1);
+}
+.guide strong {
+  color: var(--on-dark);
+  font: var(--t-body1-semibold);
+}

@@ -1,0 +1,50 @@
+.page {
+  padding: 0 var(--gutter) 16px;
+}
+.page h1 {
+  font: var(--t-title2);
+  white-space: pre-line;
+}
+.page:not(:has(p)) {
+  padding-bottom: 12px;
+}
+.page p {
+  margin-top: 8px;
+  color: var(--tertiary);
+  font: var(--t-label1);
+}
+.page[data-small] {
+  padding-bottom: 0;
+}
+.page[data-small] h1 {
+  font: var(--t-title3);
+}
+.page[data-small] p {
+  margin-top: 4px;
+  color: var(--sub);
+  font: var(--t-label1-reading);
+}
+.section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 var(--gutter);
+}
+.section h2 {
+  font: var(--t-body1-bold);
+}
+.section[data-large] h2 {
+  font: var(--t-headline1);
+}
+.section span {
+  color: var(--disabled);
+  font: var(--t-caption1);
+}
+.section > div {
+  margin-left: auto;
+  color: var(--sub);
+  font: var(--t-label1);
+}
+.page {
+  animation: var(--in-rise);
+}

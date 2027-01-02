@@ -1,0 +1,498 @@
+[
+  {
+    "id": "pad-ten-minutes",
+    "headline": "패드 10분 올리면\n크림 스킨만 발라도 돼요",
+    "title": "촉촉해요",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "속건조탈출",
+    "ago": "1시간 전",
+    "hero": {
+      "src": "/photos/pad-model-closeup.webp",
+      "crop": [-25, -16.76, 125, 133.8]
+    },
+    "photo": { "src": "/photos/pad-model-portrait.webp" },
+    "photos": [
+      {
+        "src": "/photos/pad-model-portrait.webp",
+        "crop": [-18.18, -12.12, 121.21, 166.67]
+      },
+      {
+        "src": "/photos/pad-model-closeup.webp",
+        "crop": [-57.89, -78.95, 210.53, 252.11]
+      },
+      { "src": "/photos/pad-hero.webp", "crop": [-2.63, -5.26, 105.26, 129.47] }
+    ],
+    "results": ["촉촉해요", "광이 나요", "또 할래요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "pad", "note": "10분 올렸어요" },
+      { "productId": "cream-skin", "note": "두 번 덧발랐어요" }
+    ],
+    "comment": "볼에 붙여두고 머리 말려요",
+    "saves": 94,
+    "swaps": [
+      {
+        "reviewId": "pad-ten-minutes-swap-1",
+        "title": "안 당겨요",
+        "change": "크림 스킨 대신 진정 세럼",
+        "photo": {
+          "src": "/photos/pad-model-closeup.webp",
+          "crop": [-77.27, -50, 181.82, 217.73]
+        }
+      },
+      {
+        "reviewId": "pad-ten-minutes-swap-2",
+        "title": "안 끈적여요",
+        "change": "크림 스킨 대신 젤 크림",
+        "photo": {
+          "src": "/photos/pad-stack.webp",
+          "crop": [-10.53, -2.63, 210.53, 208.42]
+        }
+      }
+    ]
+  },
+  {
+    "id": "sunscreen-3",
+    "headline": "안 겉돌아요",
+    "title": "안 겉돌아요",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "아침형피부",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/sunscreen-hero.webp",
+      "crop": [-19.8, -61.02, 138.98, 183.67]
+    },
+    "results": ["안 겉돌아요"],
+    "steps": [{ "productId": "sunscreen" }],
+    "saves": 26
+  },
+  {
+    "id": "crayon-1",
+    "headline": "안 번져요",
+    "title": "안 번져요",
+    "period": "2주째",
+    "skinType": "지성",
+    "concerns": ["홍조"],
+    "nickname": "볼터치장인",
+    "personalColor": "겨울 쿨",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/crayon-lips-sheet.webp",
+      "crop": [-111.07, -134.36, 357.14, 512.82]
+    },
+    "results": ["안 번져요"],
+    "steps": [{ "productId": "crayon" }],
+    "saves": 12
+  },
+  {
+    "id": "crayon-2",
+    "headline": "더 예뻐요",
+    "title": "더 예뻐요",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "촉촉한하루",
+    "personalColor": "봄 웜",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/crayon-lips-sheet.webp",
+      "crop": [-111.07, -262.56, 357.14, 512.82]
+    },
+    "results": ["더 예뻐요"],
+    "steps": [{ "productId": "crayon" }],
+    "saves": 19
+  },
+  {
+    "id": "crayon-3",
+    "headline": "보송해요",
+    "title": "보송해요",
+    "period": "5일째",
+    "skinType": "지성",
+    "concerns": ["트러블"],
+    "nickname": "말랑복숭아",
+    "personalColor": "가을 웜",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/crayon-lips-sheet.webp",
+      "crop": [-111.07, -389.74, 357.14, 512.82]
+    },
+    "results": ["보송해요"],
+    "steps": [{ "productId": "crayon" }],
+    "saves": 26
+  },
+  {
+    "id": "crayon-c2",
+    "headline": "눈에도 예뻐요",
+    "title": "눈에도 예뻐요",
+    "period": "3주째",
+    "skinType": "건성",
+    "concerns": ["홍조"],
+    "nickname": "선크림두번",
+    "personalColor": "여름 쿨",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/crayon-lips-sheet.webp",
+      "crop": [-18.75, -473.44, 421.88, 606.25]
+    },
+    "results": ["눈에도 예뻐요"],
+    "steps": [{ "productId": "crayon", "color": "모브 라떼" }],
+    "saves": 19
+  },
+  {
+    "id": "blusher-2",
+    "headline": "안 떠요",
+    "title": "안 떠요",
+    "period": "2주째",
+    "skinType": "수부지",
+    "concerns": ["트러블"],
+    "nickname": "틴트수집가",
+    "personalColor": "가을 웜",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/blusher-butter-croissant.webp",
+      "crop": [-52.17, -26.09, 173.91, 169.57]
+    },
+    "results": ["안 떠요"],
+    "steps": [{ "productId": "blusher" }],
+    "saves": 19
+  },
+  {
+    "id": "blusher-3",
+    "headline": "화사해요",
+    "title": "화사해요",
+    "period": "5일째",
+    "skinType": "복합성",
+    "concerns": ["홍조"],
+    "nickname": "새벽세안",
+    "personalColor": "겨울 쿨",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/blusher-01-pink.webp",
+      "crop": [-24, -20, 160, 140.4]
+    },
+    "results": ["화사해요"],
+    "steps": [{ "productId": "blusher" }],
+    "saves": 26
+  },
+  {
+    "id": "lip-potion-1",
+    "headline": "안 번져요",
+    "title": "안 번져요",
+    "period": "2주째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "거울앞에서",
+    "personalColor": "가을 웜",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/lip-potion-lips-b.webp",
+      "crop": [-20.19, -137.5, 278.85, 351.45]
+    },
+    "results": ["안 번져요"],
+    "steps": [{ "productId": "lip-potion" }],
+    "saves": 12
+  },
+  {
+    "id": "lip-potion-2",
+    "headline": "더 예뻐요",
+    "title": "더 예뻐요",
+    "period": "한 달째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "한겹더",
+    "personalColor": "여름 쿨",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/lip-potion-model.webp",
+      "crop": [-16.25, -12.5, 150.75, 206.25]
+    },
+    "results": ["더 예뻐요"],
+    "steps": [{ "productId": "lip-potion" }],
+    "saves": 19
+  },
+  {
+    "id": "lip-potion-3",
+    "headline": "촉촉해요",
+    "title": "촉촉해요",
+    "period": "5일째",
+    "skinType": "지성",
+    "concerns": ["트러블"],
+    "nickname": "오후세시",
+    "personalColor": "겨울 쿨",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/lip-potion-lips-a.webp",
+      "crop": [-21.99, -36.17, 283.69, 316.38]
+    },
+    "results": ["촉촉해요"],
+    "steps": [{ "productId": "lip-potion" }],
+    "saves": 26
+  },
+  {
+    "id": "cream-skin-2",
+    "headline": "쿠션 안 떠요",
+    "title": "쿠션 안 떠요",
+    "period": "2주째",
+    "skinType": "수부지",
+    "concerns": ["트러블"],
+    "nickname": "보송파",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/cream-skin-blue.webp",
+      "crop": [-12.5, -46.06, 125, 153.53]
+    },
+    "results": ["쿠션 안 떠요"],
+    "steps": [{ "productId": "cream-skin" }],
+    "saves": 19
+  },
+  {
+    "id": "cream-skin-3",
+    "headline": "촉촉해요",
+    "title": "촉촉해요",
+    "period": "5일째",
+    "skinType": "건성",
+    "concerns": ["민감성"],
+    "nickname": "물광원해",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/model-towel.webp",
+      "crop": [-25, -13.95, 125, 139.55]
+    },
+    "results": ["촉촉해요"],
+    "steps": [{ "productId": "cream-skin" }],
+    "saves": 26
+  },
+  {
+    "id": "pad-1",
+    "headline": "광이 나요",
+    "title": "광이 나요",
+    "period": "3주째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "아침형피부",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/pad-model-closeup.webp",
+      "crop": [-48, -48, 160, 191.6]
+    },
+    "results": ["광이 나요"],
+    "steps": [{ "productId": "pad" }],
+    "saves": 12
+  },
+  {
+    "id": "pad-3",
+    "headline": "화장이 안 떠요",
+    "title": "화장이 안 떠요",
+    "period": "5일째",
+    "skinType": "지성",
+    "concerns": ["홍조"],
+    "nickname": "볼터치장인",
+    "personalColor": "겨울 쿨",
+    "ago": "5일 전",
+    "hero": {
+      "src": "/photos/pad-product.webp",
+      "crop": [-16.13, -6.45, 129.03, 121.61]
+    },
+    "results": ["화장이 안 떠요"],
+    "steps": [{ "productId": "pad" }],
+    "saves": 26
+  },
+  {
+    "id": "pad-serum-cream-swap-2",
+    "headline": "안 밀려요",
+    "title": "안 밀려요",
+    "period": "5일째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "촉촉한하루",
+    "personalColor": "봄 웜",
+    "ago": "6일 전",
+    "hero": { "src": "/photos/pad-hero.webp" },
+    "results": ["안 밀려요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "pad", "note": "바로 이어서" },
+      { "productId": "toner", "note": "1분 기다렸어요" },
+      { "productId": "gel-cream" }
+    ],
+    "saves": 14
+  },
+  {
+    "id": "cream-skin-twice-swap-1",
+    "headline": "촉촉해요",
+    "title": "촉촉해요",
+    "period": "2주째",
+    "skinType": "지성",
+    "concerns": ["트러블"],
+    "nickname": "말랑복숭아",
+    "personalColor": "가을 웜",
+    "ago": "6일 전",
+    "hero": {
+      "src": "/photos/cream-skin-blue.webp",
+      "crop": [-12.5, -46.06, 125, 153.53]
+    },
+    "results": ["촉촉해요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "두 번 덧발랐어요" },
+      { "productId": "calming-serum", "note": "1분 기다렸어요" },
+      { "productId": "barrier-cream" }
+    ],
+    "saves": 9
+  },
+  {
+    "id": "cream-skin-twice-swap-2",
+    "headline": "안 당겨요",
+    "title": "안 당겨요",
+    "period": "5일째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "선크림두번",
+    "personalColor": "여름 쿨",
+    "ago": "6일 전",
+    "hero": {
+      "src": "/photos/model-towel.webp",
+      "crop": [-25, -13.95, 125, 139.55]
+    },
+    "results": ["안 당겨요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "cream-skin", "note": "두 번 덧발랐어요" },
+      { "productId": "toner", "note": "1분 기다렸어요" },
+      { "productId": "gel-cream" }
+    ],
+    "saves": 14
+  },
+  {
+    "id": "crayon-tint-swap-1",
+    "headline": "더 예뻐요",
+    "title": "더 예뻐요",
+    "period": "5일째",
+    "skinType": "수부지",
+    "concerns": ["트러블"],
+    "nickname": "틴트수집가",
+    "personalColor": "가을 웜",
+    "ago": "6일 전",
+    "hero": {
+      "src": "/photos/tint-soft-warm.webp",
+      "crop": [-15.79, 0, 131.58, 132.45]
+    },
+    "results": ["더 예뻐요"],
+    "steps": [
+      { "productId": "crayon", "color": "모브 라떼" },
+      { "productId": "tint", "color": "소프트 웜" }
+    ],
+    "saves": 9
+  },
+  {
+    "id": "crayon-tint-swap-2",
+    "headline": "오래가요",
+    "title": "오래가요",
+    "period": "10일째",
+    "skinType": "복합성",
+    "concerns": ["홍조"],
+    "nickname": "새벽세안",
+    "personalColor": "겨울 쿨",
+    "ago": "6일 전",
+    "hero": { "src": "/photos/crayon-swatch-thumb.webp" },
+    "results": ["오래가요"],
+    "steps": [
+      { "productId": "crayon", "color": "모브 라떼" },
+      { "productId": "gloss" }
+    ],
+    "saves": 14
+  },
+  {
+    "id": "pad-skin-blusher-swap-1",
+    "headline": "촉촉해요",
+    "title": "촉촉해요",
+    "period": "2주째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "거울앞에서",
+    "personalColor": "가을 웜",
+    "ago": "6일 전",
+    "hero": {
+      "src": "/photos/blusher-raspberry-chip.webp",
+      "crop": [-38, -24, 160, 158.4]
+    },
+    "results": ["촉촉해요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "calming-pad", "note": "5분 올렸어요" },
+      { "productId": "toner", "note": "1분 기다렸어요" },
+      { "productId": "blusher", "color": "피치 요거트" }
+    ],
+    "saves": 9
+  },
+  {
+    "id": "pad-skin-blusher-swap-2",
+    "headline": "더 화사해요",
+    "title": "더 화사해요",
+    "period": "5일째",
+    "skinType": "건성",
+    "concerns": ["각질"],
+    "nickname": "한겹더",
+    "personalColor": "여름 쿨",
+    "ago": "6일 전",
+    "hero": {
+      "src": "/photos/blusher-01-pink.webp",
+      "crop": [-24, -20, 160, 140.4]
+    },
+    "results": ["더 화사해요"],
+    "when": "화장 전",
+    "steps": [
+      { "productId": "calming-pad", "note": "5분 올렸어요" },
+      { "productId": "cream-skin", "note": "1분 기다렸어요" },
+      { "productId": "blusher", "color": "01 핑크" }
+    ],
+    "saves": 14
+  },
+  {
+    "id": "pad-ten-minutes-swap-1",
+    "headline": "안 당겨요",
+    "title": "안 당겨요",
+    "period": "2주째",
+    "skinType": "지성",
+    "concerns": ["트러블"],
+    "nickname": "오후세시",
+    "personalColor": "겨울 쿨",
+    "ago": "6일 전",
+    "hero": {
+      "src": "/photos/pad-model-closeup.webp",
+      "crop": [-77.27, -50, 181.82, 217.73]
+    },
+    "results": ["안 당겨요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "pad", "note": "10분 올렸어요" },
+      { "productId": "calming-serum", "note": "두 번 덧발랐어요" }
+    ],
+    "saves": 9
+  },
+  {
+    "id": "pad-ten-minutes-swap-2",
+    "headline": "안 끈적여요",
+    "title": "안 끈적여요",
+    "period": "5일째",
+    "skinType": "수부지",
+    "concerns": ["민감성"],
+    "nickname": "보송파",
+    "ago": "6일 전",
+    "hero": {
+      "src": "/photos/pad-stack.webp",
+      "crop": [-10.53, -2.63, 210.53, 208.42]
+    },
+    "results": ["안 끈적여요"],
+    "when": "자기 전",
+    "steps": [
+      { "productId": "pad", "note": "10분 올렸어요" },
+      { "productId": "gel-cream", "note": "두 번 덧발랐어요" }
+    ],
+    "saves": 14
+  }
+]

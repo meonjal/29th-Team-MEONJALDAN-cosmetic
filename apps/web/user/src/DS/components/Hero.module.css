@@ -1,0 +1,111 @@
+/* 높이는 시안에서 상태바 44px를 뺀 값이다 */
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(376px + var(--safe-top));
+  margin-bottom: 4px;
+  padding: 0 var(--gutter) 12px;
+  overflow: hidden;
+}
+.photo {
+  position: absolute;
+  z-index: -2;
+  inset: auto 0 0;
+  height: 420px;
+}
+.shade {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 420px;
+  background: linear-gradient(
+    #f2f2f200 38%,
+    #f2f2f2b3 60%,
+    #f2f2f2eb 76%,
+    var(--bg)
+  );
+}
+/* 맨 아래는 이미 가려진 곳이라 투명하게 끝낸다. 그대로 두면 사진 끝이 가는 선으로 비친다. */
+.photo {
+  mask-image: linear-gradient(
+    #000 calc(100% - 28px),
+    transparent calc(100% - 4px)
+  );
+}
+.hero[data-kind='product'] {
+  height: calc(370px + var(--safe-top));
+  margin-bottom: 0;
+  padding-bottom: 16px;
+}
+.hero[data-kind='product'] .photo {
+  height: max(414px, calc(370px + var(--safe-top)));
+}
+.hero[data-kind='product'][data-cover] .photo {
+  bottom: 74px;
+  height: max(340px, calc(296px + var(--safe-top)));
+}
+.hero[data-kind='product'] .shade {
+  height: 214px;
+  background: linear-gradient(#f2f2f200, #f2f2f2cc 42%, var(--bg) 62%);
+}
+.hero p {
+  color: var(--strong);
+  font: var(--t-label1-medium);
+}
+.hero h1 {
+  margin: 4px 0 8px;
+  font: var(--t-title2);
+  white-space: pre-line;
+}
+/* 상태바가 투명한 기기에서는 사진이 그 뒤까지 올라간다 */
+@supports (padding: max(0px)) {
+  .hero[data-kind='review'] .photo,
+  .hero[data-kind='review'] .shade {
+    height: max(420px, calc(376px + var(--safe-top)));
+  }
+}
+.art {
+  position: absolute;
+  z-index: -2;
+  bottom: 156px;
+  left: 50%;
+  translate: -50% 0;
+}
+/* 사진은 살짝 당겨졌다 돌아오고, 색상을 바꿀 때도 부드럽게 바뀐다 */
+.photo {
+  animation: settle 0.7s var(--ease);
+}
+@keyframes settle {
+  from {
+    opacity: 0.2;
+    transform: scale(1.05);
+  }
+}
+.shade ~ * {
+  animation: var(--in-rise);
+}
+/* 상세 화면은 사진 위 글자부터 아래 카드까지 하나씩 이어서 올라온다 */
+.hero,
+.hero ~ * {
+  --step: 0.14s;
+  --from: 40px;
+  --in-rise: rise 0.8s var(--ease) backwards;
+}
+.hero {
+  --from: 24px;
+}
+.hero > p {
+  animation-delay: 0.08s;
+}
+.hero > h1 {
+  animation-delay: 0.16s;
+}
+.hero > h1 + * {
+  animation-delay: 0.24s;
+}
+.hero ~ * {
+  --wait: 0.36s;
+}

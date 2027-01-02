@@ -1,0 +1,69 @@
+.add {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: var(--r-12);
+  background: var(--fill);
+  cursor: pointer;
+}
+.add[data-round] {
+  border-radius: var(--r-16);
+  cursor: default;
+}
+.add:has(:focus-visible) {
+  outline: 2px solid var(--pink);
+  outline-offset: 2px;
+}
+.add {
+  transition: var(--press);
+}
+label.add:active {
+  scale: 0.92;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.grid > * {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.added {
+  position: relative;
+  border-radius: var(--r-12);
+  animation: var(--in-pop);
+}
+.open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+/* X는 24px로 보이고 누르는 자리는 44px이다. 작은 폰에서는 사진 가운데를 눌렀을 때 지워지지 않게 더 좁힌다. */
+.remove {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: start end;
+  width: min(44px, 42%);
+  height: min(44px, 42%);
+  padding: 6px;
+}
+.remove > span {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-full);
+  background: var(--selected);
+  transition: var(--press);
+}
+.remove:active > span {
+  scale: 0.88;
+}
