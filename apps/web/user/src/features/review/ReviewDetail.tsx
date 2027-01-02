@@ -80,10 +80,7 @@ export function ReviewDetail({
   };
   return (
     <Screen>
-      <BackLink
-        over
-        {...(posted ? { href: '/my', direct: true } : { href: '/home' })}
-      />
+      <BackLink over href="/home" direct={posted} />
       <Hero
         kind="review"
         photo={review.hero}

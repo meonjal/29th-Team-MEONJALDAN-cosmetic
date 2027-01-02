@@ -13,6 +13,7 @@ import {
   PageTitle,
   TopBar,
 } from '@/DS';
+import { setPosted } from '@/components/PostedBack';
 import { productOf } from '@/data/products';
 import type { Review } from '@/data/types';
 import { AFTER, headlineOf } from '@/lib/feed';
@@ -83,6 +84,7 @@ export function StepResult() {
     };
     addReview(review);
     toast('리뷰를 올렸어요');
+    setPosted(true);
     router.replace(`/reviews/${review.id}?posted=1`);
   };
 

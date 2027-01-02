@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
+import { PostedBack } from '@/components/PostedBack';
 import { Toaster } from '@/components/Toaster';
 import { ROUTE } from '@/lib/demo';
 import './global.css';
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <Providers>{children}</Providers>
         <Toaster />
+        <PostedBack />
       </body>
     </html>
   );
